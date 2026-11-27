@@ -678,7 +678,11 @@ public partial class MainActivity : Activity
         
         body.HapticFeedbackEnabled = false;
         body.LongClick += (_, _) => { if (page == "Tiles" && !searching) { Haptic(body, HapticCue.Hold); QuickControls(); } };
-        scroll = new ScrollView(this) { FillViewport = true, VerticalScrollBarEnabled = false, OverScrollMode = OverScrollMode.Never, VerticalFadingEdgeEnabled = state.LayeredInterface };
+        scroll = page == "Root" ? new TodayScrollView(this) : new ScrollView(this);
+        scroll.FillViewport = true;
+        scroll.VerticalScrollBarEnabled = false;
+        scroll.OverScrollMode = OverScrollMode.Never;
+        scroll.VerticalFadingEdgeEnabled = state.LayeredInterface;
         if (IsWallpaperHome)
             scroll.ScrollChange += (_, _) =>
             {
