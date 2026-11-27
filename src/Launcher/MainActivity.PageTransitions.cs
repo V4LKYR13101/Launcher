@@ -90,11 +90,21 @@ public partial class MainActivity
             FinishPageSlide(true);
             return;
         }
+        string origin = page;
         HideKeyboard();
         searching = false;
         query = "";
         page = target;
-        Render();
+        if (!TryOpenAllAppsKeyboard(origin))
+            Render();
+    }
+
+    private bool TryOpenAllAppsKeyboard(string origin)
+    {
+        if (!state.AutoKeyboardInAllApps || origin != GroupedDrawerPage || page != AllAppsDrawerPage || searching)
+            return false;
+        StartSearch();
+        return true;
     }
 
     private bool BeginPageSlide(SwipeRoute route)
@@ -165,7 +175,10 @@ public partial class MainActivity
         void Complete()
         {
             if (commit)
+            {
                 StopPageSlide();
+                TryOpenAllAppsKeyboard(slide.Origin);
+            }
             else
                 Render();
         }

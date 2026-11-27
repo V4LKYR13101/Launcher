@@ -168,6 +168,10 @@ public sealed class LauncherState
     public bool MinimalStatusBar { get; set; } = true;
     public bool ShowHomeBattery { get; set; } = true;
     public string StatusPlacement { get; set; } = "Top";
+    public bool AutoKeyboardInAllApps { get; set; } = true;
+    public string HomeClockFont { get; set; } = "Default";
+    public int HomeClockSize { get; set; } = 100;
+    public int HomeClockWeight { get; set; } = 100;
     public bool ShowMediaCard { get; set; } = true;
     public bool ConversationMessagesOnly
     {
@@ -299,6 +303,11 @@ public sealed class LauncherState
             Alignment = "Top";
         if (StatusPlacement is not ("Top" or "Safe"))
             StatusPlacement = "Top";
+        if (HomeClockFont is not ("Default" or "Sans" or "Serif" or "Mono"))
+            HomeClockFont = "Default";
+        HomeClockSize = Math.Clamp(HomeClockSize, 70, 130);
+        if (HomeClockWeight is not (100 or 400 or 700))
+            HomeClockWeight = 100;
         ConversationExcludedApps = (ConversationExcludedApps ?? []).Where(p => !string.IsNullOrWhiteSpace(p)).Distinct().Take(3000).ToList();
         if (IconStyle is not ("Monochrome" or "Grayscale" or "Original"))
             IconStyle = "Monochrome";

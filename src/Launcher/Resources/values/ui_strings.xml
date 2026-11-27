@@ -1508,4 +1508,15 @@
     <string name="ui_play_privacy_device">Launcher uses your installed app list to build your home screen and drawers. Your layout, notes and preferences are stored in the app on your device. Optional notification access lets Launcher display and manage notifications you choose to use in its interface.</string>
     <string name="ui_play_privacy_network">If you use weather, news, downloads or optional model packs, Launcher connects to the selected service or download source. An external service receives the information needed for that request, such as a weather location, feed URL or download address. Opening Google Discover uses the Google app.</string>
     <string name="ui_play_privacy_choices">You can revoke optional permissions in Android settings. You choose where to keep exported layouts or files. Clearing Launcher storage removes its local data; it does not delete copies you exported or files you saved elsewhere. For questions, use the developer contact on the Google Play listing.</string>
+    <string name="ui_open_keyboard_in_all_apps" formatted="false">Open keyboard in All Apps</string>
+    <string name="ui_open_keyboard_in_all_apps_description" formatted="false">When you move from the grouped drawer to All Apps</string>
+    <string name="ui_home_clock_font" formatted="false">Home clock font</string>
+    <string name="ui_home_clock_size" formatted="false">Home clock size</string>
+    <string name="ui_home_clock_weight" formatted="false">Home clock weight</string>
+    <string name="ui_clock_sans_serif" formatted="false">Sans serif</string>
+    <string name="ui_clock_serif" formatted="false">Serif</string>
+    <string name="ui_clock_monospace" formatted="false">Monospace</string>
+    <string name="ui_clock_thin" formatted="false">Thin</string>
+    <string name="ui_clock_regular" formatted="false">Regular</string>
+    <string name="ui_clock_bold" formatted="false">Bold</string>
 </resources>

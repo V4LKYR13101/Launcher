@@ -1,4 +1,4 @@
-﻿using Launcher.Core;
+using Launcher.Core;
 
 int checks = 0;
 void Check(bool result, string name) { checks++; if (!result) throw new Exception("FAIL: " + name); }
@@ -21,6 +21,12 @@ var homeDefaults = LauncherState.Deserialize("{}");
 Check(homeDefaults.LiquidGlassCards && !homeDefaults.SwipeRightOpensDiscover, "glass defaults on and Today remains the default Home swipe");
 var homePreferences = LauncherState.Deserialize("{\"LiquidGlassNotifications\":false,\"SwipeRightOpensDiscover\":true}");
 var restoredHomePreferences = LauncherState.Deserialize(homePreferences.Serialize());
+Check(homeDefaults.AutoKeyboardInAllApps && homeDefaults.HomeClockFont == "Default" && homeDefaults.HomeClockSize == 100 && homeDefaults.HomeClockWeight == 100, "older layouts get keyboard on and retain the original home clock");
+var homeClock = new LauncherState { AutoKeyboardInAllApps = false, HomeClockFont = "Mono", HomeClockSize = 115, HomeClockWeight = 700 };
+var restoredHomeClock = LauncherState.Deserialize(homeClock.Serialize());
+Check(!restoredHomeClock.AutoKeyboardInAllApps && restoredHomeClock.HomeClockFont == "Mono" && restoredHomeClock.HomeClockSize == 115 && restoredHomeClock.HomeClockWeight == 700, "drawer keyboard and clock customisation survive backup");
+var invalidClock = LauncherState.Deserialize("{\"HomeClockFont\":\"Invalid\",\"HomeClockSize\":900,\"HomeClockWeight\":123}");
+Check(invalidClock.HomeClockFont == "Default" && invalidClock.HomeClockSize == 130 && invalidClock.HomeClockWeight == 100, "invalid clock settings normalize");
 Check(!restoredHomePreferences.LiquidGlassCards && restoredHomePreferences.SwipeRightOpensDiscover, "restore preserves glass opt-out and Discover selection");
 var iconState = new LauncherState { TileIconScale = 135 };
 Check(LauncherState.Deserialize(iconState.Serialize()).TileIconScale == 135, "icon size survives layout backup");

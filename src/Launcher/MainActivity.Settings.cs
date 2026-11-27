@@ -754,6 +754,11 @@ public partial class MainActivity
     private void AddAppearanceNavigationSettings(LinearLayout parent, Action<Action> go)
     {
         AddHomeSwipeSetting(parent, go);
+        ToggleRow(parent, Localize(Resource.String.ui_open_keyboard_in_all_apps), state.AutoKeyboardInAllApps, value =>
+        {
+            state.AutoKeyboardInAllApps = value;
+            Save();
+        }, Localize(Resource.String.ui_open_keyboard_in_all_apps_description));
         SettingRow(parent, Localize(Resource.String.ui_drawer_alignment), AppearanceValue(state.Alignment),
             () => go(() => Choose(Resource.String.ui_drawer_alignment, [Localize(Resource.String.ui_top), Localize(Resource.String.ui_center), Localize(Resource.String.ui_bottom)], index =>
             {
@@ -780,6 +785,7 @@ public partial class MainActivity
             Save();
             Render();
         }, Localize(Resource.String.ui_clock_battery_status));
+        AddHomeClockSettings(parent, go);
         ToggleRow(parent, Localize(Resource.String.ui_show_battery_on_home), state.ShowHomeBattery, value =>
         {
             state.ShowHomeBattery = value;
@@ -792,6 +798,28 @@ public partial class MainActivity
                 Save();
                 Render();
             })));
+    }
+
+    private void AddHomeClockSettings(LinearLayout parent, Action<Action> go)
+    {
+        string[] fonts = ["Default", "Sans", "Serif", "Mono"];
+        string[] fontLabels = [Localize(Resource.String.ui_system_default),
+            Localize(Resource.String.ui_clock_sans_serif), Localize(Resource.String.ui_clock_serif),
+            Localize(Resource.String.ui_clock_monospace)];
+        int[] sizes = [70, 85, 100, 115, 130];
+        string[] sizeLabels = sizes.Select(Percent).ToArray();
+        int[] weights = [100, 400, 700];
+        string[] weightLabels = [Localize(Resource.String.ui_clock_thin), Localize(Resource.String.ui_clock_regular),
+            Localize(Resource.String.ui_clock_bold)];
+
+        SettingRow(parent, Localize(Resource.String.ui_home_clock_font), fontLabels[Math.Max(0, Array.IndexOf(fonts, state.HomeClockFont))],
+            () => go(() => Choose(Resource.String.ui_home_clock_font, fontLabels, index => { state.HomeClockFont = fonts[index]; Save(); Render(); })));
+        SettingRow(parent, Localize(Resource.String.ui_home_clock_size), Percent(state.HomeClockSize),
+            () => go(() => Choose(Resource.String.ui_home_clock_size, sizeLabels, index => { state.HomeClockSize = sizes[index]; Save(); Render(); })));
+        SettingRow(parent, Localize(Resource.String.ui_home_clock_weight), weightLabels[Math.Max(0, Array.IndexOf(weights, state.HomeClockWeight))],
+            () => go(() => Choose(Resource.String.ui_home_clock_weight, weightLabels, index => { state.HomeClockWeight = weights[index]; Save(); Render(); })));
+
+        static string Percent(int size) => (size / 100d).ToString("P0", UiCulture);
     }
 
     private void AddHomeSwipeSetting(LinearLayout parent, Action<Action> go) =>

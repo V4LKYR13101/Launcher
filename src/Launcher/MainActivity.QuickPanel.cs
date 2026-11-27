@@ -28,6 +28,23 @@ public partial class MainActivity
     private string StatusClockText(DateTime now) => now.ToString(page == "Tiles" ? "HH:mm" : "HH:mm   ·   ddd, d MMM");
     private static string HomeStatusDateText(DateTime now) => now.ToString("dddd, dd MMMM", UiCulture);
 
+    private Typeface? CreateHomeClockTypeface()
+    {
+        string? family = state.HomeClockFont switch
+        {
+            "Sans" => "sans-serif",
+            "Serif" => "serif",
+            "Mono" => "monospace",
+            _ => null
+        };
+        if (OperatingSystem.IsAndroidVersionAtLeast(28))
+            return Typeface.Create(family is null ? Typeface.Default : Typeface.Create(family, TypefaceStyle.Normal),
+                state.HomeClockWeight, false);
+        if (state.HomeClockWeight == 100 && family is null or "sans-serif")
+            return Typeface.Create("sans-serif-thin", TypefaceStyle.Normal);
+        return Typeface.Create(family, state.HomeClockWeight == 700 ? TypefaceStyle.Bold : TypefaceStyle.Normal);
+    }
+
     private void AddMinimalStatus()
     {
         var status = Stack(true);
@@ -36,7 +53,7 @@ public partial class MainActivity
         status.SetGravity(centered ? GravityFlags.Center : GravityFlags.CenterVertical);
         status.SetPadding(Dp(12), centered ? 0 : Dp(4), Dp(12), centered ? 0 : Dp(4));
         var clockInk = AccentGlowDrawable.Blend(palette.Text, palette.Accent, palette.Light ? .17f : .3f);
-        statusTime = Text(StatusClockText(DateTime.Now), centered ? (FontScale >= 1.4f ? 40 : 64) : 10,
+        statusTime = Text(StatusClockText(DateTime.Now), centered ? (FontScale >= 1.4f ? 40 : 64) * (state.HomeClockSize / 100f) : 10,
             !centered, centered ? clockInk : palette.Muted);
         statusTime.SetSingleLine(true);
         statusNotificationText = Text("", 10, true, palette.Accent);
@@ -55,9 +72,7 @@ public partial class MainActivity
         {
             statusTime.Gravity = GravityFlags.Center;
             statusTime.SetIncludeFontPadding(false);
-            statusTime.Typeface = OperatingSystem.IsAndroidVersionAtLeast(28)
-                ? Typeface.Create(Typeface.Default, 100, false)
-                : Typeface.Create("sans-serif-thin", TypefaceStyle.Normal);
+            statusTime.Typeface = CreateHomeClockTypeface();
             statusTime.TextScaleX = FontScale >= 1.4f ? 1.07f : 1.16f;
             status.AddView(statusTime, new LinearLayout.LayoutParams(-2, -2));
         }
