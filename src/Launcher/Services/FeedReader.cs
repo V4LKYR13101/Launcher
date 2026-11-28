@@ -72,7 +72,7 @@ public static class FeedReader
                     long published = DateTimeOffset.TryParse(Read(entry, "pubDate", "published", "date", "updated"), CultureInfo.InvariantCulture, DateTimeStyles.AllowWhiteSpaces | DateTimeStyles.AssumeUniversal, out var time) ? time.ToUnixTimeMilliseconds() : 0;
                     string title = Plain(Read(entry, "title"), 300);
                     if (title.Length == 0)
-                        title = "Untitled article";
+                        title = Localize(Resource.String.interface_article_untitled);
                     string source = Read(entry, "source");
                     links.Add(new(title, Plain(Read(entry, "description", "summary", "encoded", "content"), 250), article.AbsoluteUri, published, Plain(source, 100), Image(entry, uri)));
                 }

@@ -7,7 +7,7 @@ using AndroidX.Wear.WatchFace.Complications.Datasource;
 
 namespace LauncherWear;
 
-[Service(Name = ComponentName, Exported = true, Label = "Launcher accent",
+[Service(Name = ComponentName, Exported = true, Label = "@string/accent_label",
     Permission = "com.google.android.wearable.permission.BIND_COMPLICATION_PROVIDER")]
 [IntentFilter(["android.support.wearable.complications.ACTION_COMPLICATION_UPDATE_REQUEST"])]
 [MetaData("android.support.wearable.complications.SUPPORTED_TYPES", Value = "SMALL_IMAGE")]

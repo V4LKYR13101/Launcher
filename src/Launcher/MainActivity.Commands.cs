@@ -151,7 +151,7 @@ public partial class MainActivity
         }
         catch (Exception e) when (e is HttpRequestException or IOException or ArgumentException or KeyNotFoundException or InvalidOperationException or FormatException or System.Text.Json.JsonException or System.Xml.XmlException or TaskCanceledException)
         {
-            onlineCardCache[card.Id] = ([], "Could not load results. Check the address, key or provider quota, then refresh.", Now);
+            onlineCardCache[card.Id] = ([], Localize(Resource.String.interface_results_load_error), Now);
         }
         finally { onlineLoading.Remove(card.Id); if (!IsDestroyed && resumed && page == "Root" && !searching && WorkspaceEditing.NoteId is null) RefreshBodyInPlace(); }
     }

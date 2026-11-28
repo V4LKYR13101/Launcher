@@ -4,6 +4,12 @@ int checks = 0;
 void Check(bool result, string name) { checks++; if (!result) throw new Exception("FAIL: " + name); }
 void Reject(Action action, string name) { bool rejected = false; try { action(); } catch (Exception e) when (e is InvalidDataException or System.Text.Json.JsonException) { rejected = true; } Check(rejected, name); }
 
+string[] languages = ["en", "es", "sv"];
+Check(LauncherLanguages.FirstSupported(["sv-SE", "en"], languages) == "sv-SE", "Swedish in Sweden keeps regional formatting");
+Check(LauncherLanguages.FirstSupported(["sv-FI"], languages) == "sv-FI", "Swedish in Finland resolves through sv resources");
+Check(LauncherLanguages.FirstSupported(["fi-FI", "es-MX", "en"], languages) == "es-MX", "first supported Android preference wins");
+Check(LauncherLanguages.FirstSupported(["fi-FI", "de-DE"], languages) is null, "unsupported list uses the caller's English fallback");
+Check(LauncherLanguages.Match("SV-Fi", languages) == "sv", "language selector matches regional Android overrides case-insensitively");
 Check(LauncherState.Deserialize("{}").HapticFeedback == "Subtle", "older layouts receive subtle haptics");
 foreach (string mode in new[] { "Off", "Subtle", "Crisp" })
 {
@@ -16,8 +22,31 @@ var panelState = LauncherState.Deserialize("{\"SystemPanelEnabled\":true,\"Syste
 Check(panelState.SystemPanelOpacity == 90 && panelState.SystemPanelOffset == 16 && panelState.SystemPanelSide == "Right" && panelState.SystemPanelTheme == "Follow Launcher", "imported panel appearance is bounded");
 Check(panelState.SystemPanelControls.Count == 6 && panelState.SystemPanelControls[0] == "Sound", "panel controls retain order while repairing duplicates and missing controls");
 Check(LauncherState.Deserialize(panelState.Serialize()).SystemPanelEnabled, "panel preference survives backup");
+var notificationFilters = LauncherState.Deserialize("{}");
+Check(notificationFilters.ShowsQuickPanelNotification("fixture", true, true), "existing layouts show every quick panel notification");
+notificationFilters.QuickPanelHideSilent = true;
+Check(!notificationFilters.ShowsQuickPanelNotification("fixture", false, true) &&
+    notificationFilters.ShowsQuickPanelNotification("fixture", true, false), "silent filtering is independent of persistence");
+notificationFilters.QuickPanelHidePersistent = true;
+notificationFilters.QuickPanelExcludedApps.Add("fixture.hidden");
+var restoredFilters = LauncherState.Deserialize(notificationFilters.Serialize());
+Check(!restoredFilters.ShowsQuickPanelNotification("fixture", true, false) &&
+    !restoredFilters.ShowsQuickPanelNotification("fixture", false, true) &&
+    !restoredFilters.ShowsQuickPanelNotification("fixture.hidden", false, false) &&
+    restoredFilters.ShowsQuickPanelNotification("fixture", false, false), "every quick panel filter survives backup");
+Check(!restoredFilters.ConversationExcludedApps.Contains("fixture.hidden"), "panel filters keep Notification Centre preferences independent");
+Check(LauncherState.Deserialize("{\"QuickPanelExcludedApps\":null}").ShowsQuickPanelNotification("fixture", false, false),
+    "null imported notification filter repairs to show all");
 Check(LauncherState.Deserialize("{}").TileIconScale == 100, "existing layouts keep their default icon size");
 var homeDefaults = LauncherState.Deserialize("{}");
+Check(homeDefaults.ShowHomeClock == homeDefaults.MinimalStatusBar && homeDefaults.HomeClockAlignment == "Center", "existing clock follows the original home layout");
+var legacyClock = LauncherState.Deserialize("""{"MinimalStatusBar":false}""");
+Check(!legacyClock.ShowHomeClock, "legacy system status bar keeps its original clock appearance");
+legacyClock.HomeClockVisible = true;
+legacyClock.HomeClockAlignment = "Right";
+var restoredClock = LauncherState.Deserialize(legacyClock.Serialize());
+Check(restoredClock.ShowHomeClock && restoredClock.HomeClockAlignment == "Right", "clock visibility and alignment survive a layout restore");
+Check(LauncherState.Deserialize("""{"HomeClockAlignment":"invalid","HomeClockVisible":false}""").HomeClockAlignment == "Center", "unknown clock alignment uses the original centered layout");
 Check(homeDefaults.LiquidGlassCards && !homeDefaults.SwipeRightOpensDiscover, "glass defaults on and Today remains the default Home swipe");
 var homePreferences = LauncherState.Deserialize("{\"LiquidGlassNotifications\":false,\"SwipeRightOpensDiscover\":true}");
 var restoredHomePreferences = LauncherState.Deserialize(homePreferences.Serialize());
@@ -37,6 +66,25 @@ Check(LauncherState.Deserialize(iconState.Serialize()).TileIconScale == 135, "ic
 Check(LauncherState.Deserialize("{\"TileIconScale\":900}").TileIconScale == 150 && LauncherState.Deserialize("{\"TileIconScale\":1}").TileIconScale == 60, "imported icon size is bounded");
 var state = new LauncherState();
 AppEntry[] apps = [new("phone/main", "com.android.dialer", "main", "Phone"), new("chat/main", "org.telegram.messenger", "main", "Telegram"), new("video/main", "com.youtube", "main", "YouTube"), new("video/second", "com.youtube", "second", "YouTube Studio")];
+Check(LauncherState.Deserialize("{}").DrawerLayout is null && !LauncherState.Deserialize("{}").OpenKeyboardOnDrawerSwipe, "legacy drawer surface and swipe keyboard default are preserved");
+foreach (string layout in new[] { "Vertical", "Horizontal", "Category" })
+{
+    var preferences = LauncherState.Deserialize(new LauncherState { DrawerLayout = layout, OpenKeyboardOnDrawerSwipe = true }.Serialize());
+    Check(preferences.DrawerLayout == layout && preferences.OpenKeyboardOnDrawerSwipe, "drawer layout and swipe keyboard survive restore: " + layout);
+}
+Check(LauncherState.Deserialize("""{"DrawerLayout":"Unknown"}""").DrawerLayout is null, "invalid drawer layout returns to legacy surface");
+var categories = new[] { "games", "audio", "video", "images", "social", "news", "maps", "productivity", "accessibility" };
+for (int i = 0; i < categories.Length; i++)
+    Check(AppOrganization.Category(apps[1] with { Category = i }) == categories[i], "Android category metadata takes precedence over package hints: " + i);
+Check(AppOrganization.Category(apps[1]) == "messaging" && AppOrganization.Category(new("q/m", "org.example.q", "m", "Q")) == "other", "uncategorised applications use package hints or the fallback drawer");
+Check(AppOrganization.GuessDrawer(new("q/m", "org.example.w4b", "m", "Business")) == "messaging", "legacy alphanumeric package tokens remain recognisable");
+var packing = new LauncherState();
+AppOrganization.Reconcile(packing, apps);
+packing.Apps[apps[0].Id].Wide = true;
+packing.Apps[apps[1].Id].Wide = true;
+var packedRows = AppOrganization.TileRows(packing, apps, 3).ToArray();
+Check(packedRows.Select(r => r.Length).SequenceEqual(new[] { 1, 2, 1 }) && packedRows.SelectMany(r => r).SequenceEqual(apps),
+    "wide apps keep their full span across row and page boundaries without losing app order");
 AppOrganization.Reconcile(state, apps);
 Check(state.Apps.Count == 4, "separate launcher components are retained");
 Check(AppOrganization.GuessDrawer(new("a/b", "com.jbl.headphones", "b", "JBL Headphones")) != "essentials", "headphones aren't mistaken for Phone");

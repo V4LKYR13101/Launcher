@@ -1,0 +1,120 @@
+<resources>
+    <string name="interface_dashboard_unavailable" formatted="false">"Inte tillgängligt på den här enheten"</string>
+    <string name="interface_network_week" formatted="false">"NÄTVERK · 7 DAGAR"</string>
+    <string name="interface_no_recorded_time" formatted="false">"Ingen tid registrerad"</string>
+    <string name="interface_under_one_second" formatted="false">"Mindre än en sekund"</string>
+    <string name="interface_size_mb" formatted="false">"{0:0.0} MB"</string>
+    <string name="interface_duration_hours" formatted="false">"{0} tim {1:00} min {2:00} s"</string>
+    <string name="interface_duration_minutes" formatted="false">"{0} min {1:00} s"</string>
+    <string name="interface_duration_seconds" formatted="false">"{0} s"</string>
+    <string name="interface_install_unknown" formatted="false">"Okänd installationskälla"</string>
+    <string name="interface_installed_directly" formatted="false">"Installerad direkt"</string>
+    <string name="interface_installed_from" formatted="false">"Installerad från {0}"</string>
+    <string name="interface_unknown" formatted="false">"Okänd"</string>
+    <string name="interface_just_now" formatted="false">"Nyss"</string>
+    <string name="interface_minutes_ago" formatted="false">"För {0} min sedan"</string>
+    <string name="interface_hours_ago" formatted="false">"För {0} tim sedan"</string>
+    <string name="interface_feed_refresh_error" formatted="false">"Det gick inte att uppdatera. Kontrollera anslutningen eller redigera källan."</string>
+    <string name="interface_results_load_error" formatted="false">"Det gick inte att läsa in resultaten. Kontrollera adressen, nyckeln och leverantörens kvot. Uppdatera sedan sökningen."</string>
+    <string name="interface_name_person" formatted="false">"Ange personens namn"</string>
+    <string name="interface_in_focus" formatted="false">"Fokus på"</string>
+    <string name="interface_empty_note" formatted="false">"Tom anteckning"</string>
+    <string name="interface_captured_note" formatted="false">"Sparad anteckning"</string>
+    <string name="interface_haptic_subtle" formatted="false">"Diskret"</string>
+    <string name="interface_haptic_crisp" formatted="false">"Tydlig"</string>
+    <string name="interface_haptic_off_detail" formatted="false">"Stäng av vibrationer när du använder Launcher."</string>
+    <string name="interface_haptic_subtle_detail" formatted="false">"Lätta vibrationer med tydligare respons vid långtryck."</string>
+    <string name="interface_haptic_crisp_detail" formatted="false">"Tydligare vibrationer vid tryck och gester."</string>
+    <string name="interface_tap" formatted="false">"Tryck"</string>
+    <string name="interface_hold" formatted="false">"Håll ned"</string>
+    <string name="interface_confirm" formatted="false">"Bekräfta"</string>
+    <string name="interface_accent_warm_white" formatted="false">"Varmvit"</string>
+    <string name="interface_accent_mint" formatted="false">"Mintgrön"</string>
+    <string name="interface_accent_yellow" formatted="false">"Citrongul"</string>
+    <string name="interface_accent_sky" formatted="false">"Himmelsblå"</string>
+    <string name="interface_accent_lilac" formatted="false">"Lila"</string>
+    <string name="interface_accent_peach" formatted="false">"Persika"</string>
+    <string name="interface_accent_forge" formatted="false">"Forge-orange"</string>
+    <string name="interface_accent_custom" formatted="false">"Anpassad · {0}"</string>
+    <string name="interface_prepare_model" formatted="false">"Förbereder nedladdning av modellen …"</string>
+    <string name="interface_text_in_images" formatted="false">"Text i bilder"</string>
+    <string name="interface_apk_invalid" formatted="false">"APK-filen är ogiltig."</string>
+    <string name="interface_update_mismatch" formatted="false">"Uppdateringen passar inte den här installationen."</string>
+    <string name="interface_doc_unavailable" formatted="false">"Dokumentet är inte tillgängligt."</string>
+    <string name="interface_backup_too_large" formatted="false">"Säkerhetskopian är för stor."</string>
+    <string name="interface_weather_unavailable" formatted="false">"Väderuppgifter saknas"</string>
+    <string name="interface_cached_weather" formatted="false">", sparad prognos"</string>
+    <string name="interface_weather_clear" formatted="false">"Klart"</string>
+    <string name="interface_weather_mostly_clear" formatted="false">"Mestadels klart"</string>
+    <string name="interface_weather_partly_cloudy" formatted="false">"Halvklart"</string>
+    <string name="interface_weather_overcast" formatted="false">"Mulet"</string>
+    <string name="interface_weather_fog" formatted="false">"Dimma"</string>
+    <string name="interface_weather_drizzle" formatted="false">"Duggregn"</string>
+    <string name="interface_weather_freezing_drizzle" formatted="false">"Underkylt duggregn"</string>
+    <string name="interface_weather_rain" formatted="false">"Regn"</string>
+    <string name="interface_weather_freezing_rain" formatted="false">"Underkylt regn"</string>
+    <string name="interface_weather_snow" formatted="false">"Snö"</string>
+    <string name="interface_weather_rain_showers" formatted="false">"Regnskurar"</string>
+    <string name="interface_weather_snow_showers" formatted="false">"Snöbyar"</string>
+    <string name="interface_weather_thunder" formatted="false">"Åska"</string>
+    <string name="interface_weather_unknown" formatted="false">"Väderuppgifter saknas"</string>
+    <string name="interface_news_intro" formatted="false">"Här är dina senaste nyheter, {0} stycken."</string>
+    <string name="interface_news_story" formatted="false">"Nyhet {0}. {1}."</string>
+    <string name="interface_news_end" formatted="false">"Det var allt i nyhetssammanfattningen."</string>
+    <string name="interface_notification_from" formatted="false">"Ny avisering från {0}."</string>
+    <string name="interface_message_from" formatted="false">"Nytt meddelande från {0}."</string>
+    <string name="interface_new_message" formatted="false">"Du har ett nytt meddelande."</string>
+    <string name="interface_spoken_notification" formatted="false">"Avisering. {0}."</string>
+    <string name="interface_new_notification" formatted="false">"Du har en ny avisering."</string>
+    <string name="interface_timer_finished" formatted="false">"Timern har ringt. Det är dags att komma tillbaka."</string>
+    <string name="interface_private_search_hint" formatted="false">"Hantera eller lås upp dina privata appar"</string>
+    <string name="interface_saved_story" formatted="false">"Sparad artikel"</string>
+    <string name="interface_model_downloading" formatted="false">"Laddar ned modellfiler …"</string>
+    <string name="interface_people_models" formatted="false">"Modeller för personsökning"</string>
+    <string name="interface_image_text_model" formatted="false">"Modell för text i bilder"</string>
+    <string name="interface_allow_download_storage" formatted="false">"Tillåt åtkomst till lagringen för att spara filer i Hämtade filer."</string>
+    <string name="interface_download_start_error" formatted="false">"Det gick inte att starta nedladdningen."</string>
+    <string name="interface_download_create_error" formatted="false">"Det gick inte att skapa en fil i Hämtade filer."</string>
+    <string name="interface_download_open_error" formatted="false">"Det gick inte att öppna filen i Hämtade filer."</string>
+    <string name="interface_download_publish_error" formatted="false">"Det gick inte att spara den hämtade filen på dess slutliga plats."</string>
+    <string name="interface_launcher_downloads" formatted="false">"Hämtade filer i Launcher"</string>
+    <string name="interface_shared_storage" formatted="false">"Delat lagringsutrymme"</string>
+    <string name="interface_internal_shared_storage" formatted="false">"Delat internt lagringsutrymme"</string>
+    <string name="interface_article_untitled" formatted="false">"Namnlös artikel"</string>
+    <string name="interface_battery_charging" formatted="false">"Laddar"</string>
+    <string name="interface_battery_on" formatted="false">"Batteridrift"</string>
+    <string name="interface_battery_not_charging" formatted="false">"Laddar inte"</string>
+    <string name="interface_battery_full" formatted="false">"Fulladdat"</string>
+    <string name="interface_display" formatted="false">"Skärm"</string>
+    <string name="interface_open_android_settings" formatted="false">"Öppna Androids inställningar"</string>
+    <string name="interface_kokoro_already_installing" formatted="false">"En installation av Kokoro-modellen pågår redan."</string>
+    <string name="interface_kokoro_installed" formatted="false">"Kokoro är redan installerat."</string>
+    <string name="interface_model_verification" formatted="false">"Kontrollerar det hämtade arkivet …"</string>
+    <string name="interface_model_extraction" formatted="false">"Packar upp modell- och röstfiler …"</string>
+    <string name="interface_kokoro_missing" formatted="false">"Arkivet saknar filer som Kokoro behöver."</string>
+    <string name="interface_model_installation" formatted="false">"Installerar de kontrollerade modellfilerna …"</string>
+    <string name="interface_model_complete" formatted="false">"Kokoro har installerats."</string>
+    <string name="interface_model_title" formatted="false">"Kokoros röstmodell"</string>
+    <string name="interface_model_connecting" formatted="false">"Ansluter för att hämta Kokoro-modellen …"</string>
+    <string name="interface_model_size" formatted="false">"Arkivet har oväntad storlek: {0} byte."</string>
+    <string name="interface_model_too_large" formatted="false">"Det hämtade arkivet är för stort."</string>
+    <string name="interface_kokoro_progress" formatted="false">"Laddar ned Kokoro: {0} %"</string>
+    <string name="interface_model_incomplete" formatted="false">"Ofullständig nedladdning: {0} av {1} byte."</string>
+    <string name="interface_model_checksum" formatted="false">"Kontrollsumman för Kokoro-arkivet stämmer inte."</string>
+    <string name="interface_model_many_entries" formatted="false">"Arkivet innehåller för många poster."</string>
+    <string name="interface_model_links" formatted="false">"Länkar tillåts inte i arkivet: {0}"</string>
+    <string name="interface_model_unexpected" formatted="false">"Oväntad post i arkivet: {0}"</string>
+    <string name="interface_model_empty" formatted="false">"Tom sökväg i arkivet: {0}"</string>
+    <string name="interface_model_unsafe" formatted="false">"Osäker sökväg i arkivet: {0}"</string>
+    <string name="interface_model_escapes" formatted="false">"Sökvägen i arkivet leder utanför modellmappen: {0}"</string>
+    <string name="interface_model_directory" formatted="false">"Ogiltig mapppost: {0}"</string>
+    <string name="interface_model_file_size" formatted="false">"Oväntad storlek på modellfilen: {0}"</string>
+    <string name="interface_model_extracted_size" formatted="false">"Det uppackade arkivet överskrider storleksgränsen."</string>
+    <string name="interface_us_female_voice" formatted="false">"{0}, amerikansk kvinnlig röst"</string>
+    <string name="interface_us_male_voice" formatted="false">"{0}, amerikansk manlig röst"</string>
+    <string name="interface_uk_female_voice" formatted="false">"{0}, brittisk kvinnlig röst"</string>
+    <string name="interface_uk_male_voice" formatted="false">"{0}, brittisk manlig röst"</string>
+    <string name="interface_launcher_reader" formatted="false">"Uppläsare i Launcher"</string>
+    <string name="interface_source_notification" formatted="false">"Avisering: {0}"</string>
+    <string name="interface_notification_whisper" formatted="false">"Viskad avisering"</string>
+</resources>

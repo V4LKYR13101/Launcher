@@ -19,7 +19,7 @@ public partial class MainActivity
     private string conversationFilter = "All";
     private HorizontalScrollView? conversationFilterScroll;
 
-    private void RootCard(string id, string title, string glyph, Action<LinearLayout> build, string? summary = null, Func<string>? liveSummary = null)
+    private void RootCard(string id, string title, string glyph, Action<LinearLayout> build, string? summary = null, Func<string>? liveSummary = null, LinearLayout? parent = null)
     {
         bool collapsed = state.CollapsedCards.GetValueOrDefault(id);
         var card = Stack();
@@ -124,7 +124,7 @@ public partial class MainActivity
         };
         var lp = Match();
         lp.BottomMargin = Dp(HomeCardSpacingDp);
-        body.AddView(card, lp);
+        (parent ?? body).AddView(card, lp);
     }
 
     private void RenderRoot() => RenderWorkspace();
@@ -132,7 +132,7 @@ public partial class MainActivity
     private string FocusTime()
     {
         if (state.FocusEndsAt <= 0)
-            return state.Focus ? "In focus" : "25:00";
+            return state.Focus ? Localize(Resource.String.interface_in_focus) : "25:00";
         var t = TimeSpan.FromMilliseconds(Math.Max(0, state.FocusEndsAt - Now));
         return $"{(int)t.TotalMinutes:00}:{t.Seconds:00}";
     }
@@ -487,14 +487,14 @@ public partial class MainActivity
             if (requestCode == 701)
             {
                 string json = state.Serialize();
-                using (var stream = ContentResolver!.OpenOutputStream(data.Data, "wt") ?? throw new IOException("Document unavailable."))
+                using (var stream = ContentResolver!.OpenOutputStream(data.Data, "wt") ?? throw new IOException(Localize(Resource.String.interface_doc_unavailable)))
                 using (var writer = new StreamWriter(stream))
                     writer.Write(json);
                 Toast(Localize(Resource.String.ui_layout_saved));
             }
             if (requestCode == 702)
             {
-                using var stream = ContentResolver!.OpenInputStream(data.Data) ?? throw new IOException("Document unavailable.");
+                using var stream = ContentResolver!.OpenInputStream(data.Data) ?? throw new IOException(Localize(Resource.String.interface_doc_unavailable));
                 using var reader = new StreamReader(stream);
                 var text = new System.Text.StringBuilder();
                 var buffer = new char[16384];
@@ -502,7 +502,7 @@ public partial class MainActivity
                 while ((n = reader.Read(buffer)) > 0)
                 {
                     if (text.Length + n > LauncherState.MaximumJsonCharacters)
-                        throw new InvalidDataException("Backup too large.");
+                        throw new InvalidDataException(Localize(Resource.String.interface_backup_too_large));
                     text.Append(buffer, 0, n);
                 }
                 var restored = LauncherState.Deserialize(text.ToString());

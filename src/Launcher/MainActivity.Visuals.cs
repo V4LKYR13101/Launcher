@@ -21,12 +21,29 @@ public partial class MainActivity
     private void TouchFeedback(View view, int radius = 12, HapticCue cue = HapticCue.Tap)
     {
         var ink = new Color(palette.Text.R, palette.Text.G, palette.Text.B, (byte)25);
-        view.Foreground = new RippleDrawable(ColorStateList.ValueOf(ink), null, Background(Color.White, radius));
+        view.Foreground = new PressRipple(this, ColorStateList.ValueOf(ink), Background(Color.White, radius));
         view.Focusable = true;
         BindTapHaptics(view, cue);
-        ApplyPressMotion(view);
+        view.SetAccessibilityDelegate(buttonSemantics);
     }
-    private static int AppLabelLines(string label) => label.Trim().Contains(' ') ? 2 : 1;
+
+    private readonly ButtonSemantics buttonSemantics = new();
+    private sealed class PressRipple(MainActivity host, ColorStateList ink, Drawable mask)
+        : RippleDrawable(ink, null, mask)
+    {
+        private bool configured;
+        protected override bool OnStateChange(int[]? stateSet)
+        {
+            bool changed = base.OnStateChange(stateSet ?? []);
+            if (!configured && stateSet is not null && Array.IndexOf(stateSet, Android.Resource.Attribute.StatePressed) >= 0 &&
+                Callback is View owner && host.LayerMotionEnabled)
+            {
+                configured = true;
+                InstallPressMotion(owner);
+            }
+            return changed;
+        }
+    }
     private float FontScale => Math.Max(1, Resources?.Configuration?.FontScale ?? 1);
     private void StyleEntry(EditText input)
     {
@@ -123,7 +140,7 @@ public partial class MainActivity
             return;
         string requestedPage = page;
         var target = scroll;
-        int observed = target.ScrollY;
+        var observed = ContentScrollPosition;
         pendingBodyRefresh = () =>
         {
             if (IsDestroyed || !resumed || page != requestedPage || !ReferenceEquals(scroll, target))
@@ -132,13 +149,19 @@ public partial class MainActivity
                 return;
             }
             if (depthTouchActive || openSheetCount > 0 || pageSlide is not null || drawerAnimations.Count > 0 || rootFoldAnimations.Count > 0
-                || System.Environment.TickCount64 - lastHomeTouch < 220 || target.ScrollY != observed)
+                || System.Environment.TickCount64 - lastHomeTouch < 220 || ContentScrollPosition != observed)
             {
-                observed = target.ScrollY;
+                observed = ContentScrollPosition;
                 handler.PostDelayed(pendingBodyRefresh!, 100);
                 return;
             }
             pendingBodyRefresh = null;
+            if (!ReferenceEquals(ContentViewport, target))
+            {
+                // Native drawer lists and pages restore their own item/offset anchors.
+                RenderBody();
+                return;
+            }
             int y = target.ScrollY, offset = 0;
             string? anchor = null;
             for (int i = 0; i < body.ChildCount; i++)
@@ -159,6 +182,26 @@ public partial class MainActivity
         };
         handler.PostDelayed(pendingBodyRefresh, 80);
     }
+    private void ShowFloatingGlassDialog(Android.App.Dialog dialog, View card, int radius, bool editor = false)
+    {
+        dialog.SetContentView(card);
+        var neutral = palette.Light ? new Color(242, 242, 242) : new Color(32, 32, 32);
+        dialog.SetCanceledOnTouchOutside(true);
+        var window = dialog.Window!;
+        window.SetBackgroundDrawable(Background(WithVolumeAlpha(neutral, 8), radius, WithVolumeAlpha(palette.Text, 50)));
+        window.DecorView.SetPadding(0, 0, 0, 0);
+        window.SetLayout(Math.Min(Dp(374), root.Width - Dp(32)), -2);
+        window.SetGravity(GravityFlags.Center);
+        if (editor) window.SetSoftInputMode(SoftInput.AdjustResize | SoftInput.StateAlwaysVisible);
+        window.AddFlags(WindowManagerFlags.DimBehind);
+        window.SetDimAmount(.16f);
+        if (OperatingSystem.IsAndroidVersionAtLeast(31) && state.LiquidGlassCards)
+            window.SetBackgroundBlurRadius(Dp(5));
+        dialog.Show();
+        TrackOpenSheet(dialog);
+        ApplyGlassCard(card, radius, dialog: dialog);
+    }
+
     private void DialogActions(LinearLayout panel, (string Title, Action Action) secondary, (string Title, Action Action) primary)
     {
         bool stacked = FontScale >= 1.4f;

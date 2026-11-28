@@ -1,0 +1,12 @@
+<resources>
+    <string name="notification_new_message">Nytt meddelande</string>
+    <string name="quick_notification_filters">Aviseringsfilter</string>
+    <string name="quick_notification_filters_description">Välj vilka aviseringar som visas och räknas i snabbpanelen. Dolda aviseringar finns kvar i Android.</string>
+    <string name="quick_hide_persistent">Dölj permanenta och pågående aviseringar</string>
+    <string name="quick_hide_silent">Dölj tysta aviseringar</string>
+    <string name="quick_show_all_notifications">Visa alla aviseringar</string>
+    <string name="notification_open">Öppna avisering</string>
+    <string name="notification_dismiss">Avvisa avisering</string>
+    <string name="notification_persistent">Permanent avisering</string>
+    <string name="notification_snooze">Skjut upp i en timme</string>
+</resources>

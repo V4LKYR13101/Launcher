@@ -1,101 +1,106 @@
 using Android.Content;
+using Android.Provider;
 using LauncherApp.Services;
-using System;
-using System.Collections.Generic;
-using System.Text;
 
-namespace LauncherApp
+namespace LauncherApp;
+
+public partial class MainActivity
 {
-    public partial class MainActivity : Activity
-    {
-        private void ShowGestureSetup() => Sheet(Localize(Resource.String.ui_screen_gestures), (panel, dialog) =>
-        {
-            Paragraph(
-                Localize(Resource.String.ui_configure_how_launcher_responds_to_gestures_on_your_home) +
-                Localize(Resource.String.ui_gestures_only_work_within_launcher_and_do_not_interfere),
-                panel);
+    private bool returnToGestureSettings;
+    private const string ScreenLockConsent = "accepted-screen-lock-disclosure-v1";
+    private ISharedPreferences GesturePermissions => GetSharedPreferences("gesture-permissions", FileCreationMode.Private)!;
+    private bool HasScreenLockConsent => !LauncherDistribution.IsPlay || GesturePermissions.GetBoolean(ScreenLockConsent, false);
 
-            SectionCaption(panel, Localize(Resource.String.ui_screen_locking));
-
-            ToggleRow(
-                panel,
-                Localize(Resource.String.ui_double_tap_to_lock_screen),
-                state.DoubleTapToLock,
-                enabled =>
-                {
-                    state.DoubleTapToLock = enabled;
-                    Save();
-
-                    if (enabled && !SystemPanelService.IsEnabled(this))
-                    {
-                        Toast(Localize(Resource.String.ui_enable_launcher_accessibility_access_to_use_screen_locking));
-                    }
-                });
-
-            Paragraph(
-                Localize(Resource.String.ui_double_tap_an_empty_area_on_the_today_or) +
-                Localize(Resource.String.ui_tapping_app_icons_widgets_and_other_controls_will_continue),
-                panel);
-
-            Gap(panel, 8);
-
-            SectionCaption(panel, Localize(Resource.String.ui_required_access));
-
-            bool accessibilityEnabled = SystemPanelService.IsEnabled(this);
-
-            SettingRow(
-                panel,
-                Localize(Resource.String.ui_launcher_accessibility),
-                accessibilityEnabled
-                    ? Localize(Resource.String.ui_connected_screen_locking_available)
-                    : Localize(Resource.String.ui_not_connected_required_for_screen_locking),
-                () =>
-                {
-                    OpenIntent(new Intent(
-                        Android.Provider.Settings.ActionAccessibilitySettings));
-                },
-                "lock");
-
-            Paragraph(
-                accessibilityEnabled
-                    ? Localize(Resource.String.ui_launcher_can_request_android_to_lock_the_screen_using)
-                    : Localize(Resource.String.ui_android_requires_accessibility_access_to_lock_the_screen) +
-                      Localize(Resource.String.ui_open_accessibility_settings_and_enable_launcher_system_panel) +
-                      Localize(Resource.String.ui_you_do_not_need_to_enable_the_system_panel),
-                panel);
-
-            Gap(panel, 8);
-
-            if (accessibilityEnabled && state.DoubleTapToLock)
+    private void ShowScreenLockConsent(int actionLabel, Action accepted) =>
+        Confirm(Localize(Resource.String.ui_launcher_accessibility), Localize(Resource.String.gesture_lock_disclosure),
+            Localize(actionLabel), () =>
             {
-                panel.AddView(
-                    Button(
-                        Localize(Resource.String.ui_test_screen_lock),
-                        () =>
-                        {
-                            dialog.Dismiss();
+                GesturePermissions.Edit()!.PutBoolean(ScreenLockConsent, true)!.Apply();
+                accepted();
+            });
 
-                            if (!SystemPanelService.TryLockScreen())
-                            {
-                                Toast(Localize(Resource.String.ui_unable_to_lock_the_screen_check_launcher_accessibility_access));
-                            }
-                        }),
-                    Match());
-            }
-
-        }, (footer, dialog) =>
-        {
-            footer.AddView(
-                Button(
-                    Localize(Resource.String.ui_done),
-                    () =>
-                    {
-                        dialog.Dismiss();
-                        RenderBody();
-                    },
-                    true),
-                Match());
-        });
-
+    private void OpenGestureAccessibilitySettings()
+    {
+        returnToGestureSettings = true;
+        OpenIntent(new Intent(Settings.ActionAccessibilitySettings));
     }
+
+    private void SetLockGesture(bool enabled)
+    {
+        state.DoubleTapToLock = enabled;
+        lastEmptyTapAt = 0;
+        if (LauncherDistribution.IsPlay && !enabled)
+            GesturePermissions.Edit()!.Remove(ScreenLockConsent)!.Apply();
+        Save();
+    }
+
+    private void ShowGestureSetup() => Sheet(Localize(Resource.String.ui_screen_gestures), (panel, dialog) =>
+    {
+        if (!OperatingSystem.IsAndroidVersionAtLeast(28))
+        {
+            Paragraph(Localize(Resource.String.gesture_lock_requires_android), panel);
+            return;
+        }
+
+        bool access = SystemPanelService.IsEnabled(this);
+        ToggleRow(panel, Localize(Resource.String.ui_double_tap_to_lock_screen), state.DoubleTapToLock, enabled =>
+        {
+            if (enabled && !HasScreenLockConsent)
+            {
+                dialog.Dismiss();
+                AskForConsent(enableGesture: true);
+                return;
+            }
+            SetLockGesture(enabled);
+            if (enabled && !access)
+                RequestAccess();
+        });
+        Paragraph(Localize(Resource.String.ui_double_tap_an_empty_area_on_the_today_or) +
+            Localize(Resource.String.ui_tapping_app_icons_widgets_and_other_controls_will_continue), panel);
+        SectionCaption(panel, Localize(Resource.String.ui_required_access));
+        SettingRow(panel, Localize(Resource.String.ui_launcher_accessibility),
+            Localize(!access ? Resource.String.ui_not_connected_required_for_screen_locking :
+                HasScreenLockConsent ? Resource.String.ui_connected_screen_locking_available : Resource.String.gesture_lock_consent_required),
+            RequestAccess, "lock");
+
+        if (access)
+            panel.AddView(Button(Localize(Resource.String.ui_test_screen_lock), () =>
+            {
+                if (!state.DoubleTapToLock)
+                {
+                    Toast(Localize(Resource.String.gesture_lock_enable_toggle));
+                    return;
+                }
+                dialog.Dismiss();
+                LockScreenFromGesture();
+            }), Match());
+
+        void RequestAccess()
+        {
+            if (!HasScreenLockConsent)
+            {
+                dialog.Dismiss();
+                AskForConsent(enableGesture: false);
+                return;
+            }
+            Confirm(Localize(Resource.String.ui_launcher_accessibility),
+                Localize(LauncherDistribution.IsPlay ? Resource.String.gesture_lock_disclosure : Resource.String.gesture_panel_disclosure),
+                Localize(Resource.String.gesture_lock_open_settings), () =>
+                {
+                    dialog.Dismiss();
+                    OpenGestureAccessibilitySettings();
+                });
+        }
+
+        void AskForConsent(bool enableGesture) =>
+            ShowScreenLockConsent(access ? Resource.String.gesture_lock_consent_allow : Resource.String.gesture_lock_consent_settings, () =>
+            {
+                if (enableGesture)
+                    SetLockGesture(true);
+                if (access)
+                    ShowGestureSetup();
+                else
+                    OpenGestureAccessibilitySettings();
+            });
+    }, (footer, dialog) => footer.AddView(Button(Localize(Resource.String.ui_done), dialog.Dismiss, true), Match()));
 }

@@ -129,7 +129,7 @@ public sealed class RollListenerService : WearableListenerService
     }
 }
 
-[Service(Name = ComponentName, Exported = true, Label = "Launcher Roll settings",
+[Service(Name = ComponentName, Exported = true, Label = "@string/roll_settings_label",
     Permission = "com.google.android.wearable.permission.BIND_COMPLICATION_PROVIDER")]
 [IntentFilter(["android.support.wearable.complications.ACTION_COMPLICATION_UPDATE_REQUEST"])]
 [MetaData("android.support.wearable.complications.SUPPORTED_TYPES", Value = "SHORT_TEXT")]
@@ -154,7 +154,7 @@ public sealed class RollStyleService : ComplicationDataSourceService
             new PlainComplicationText.Builder(text.Get(WatchResource.String.roll_appearance)).Build()).Build();
 }
 
-[Service(Name = ComponentName, Exported = true, Label = "Launcher Activity",
+[Service(Name = ComponentName, Exported = true, Label = "@string/activity_label",
     Permission = "com.google.android.wearable.permission.BIND_COMPLICATION_PROVIDER")]
 [IntentFilter(["android.support.wearable.complications.ACTION_COMPLICATION_UPDATE_REQUEST"])]
 [MetaData("android.support.wearable.complications.SUPPORTED_TYPES", Value = "SHORT_TEXT")]
@@ -205,7 +205,7 @@ public sealed class RollActivityService : ComplicationDataSourceService
     }
 }
 
-[Activity(Label = "Launcher Activity", Exported = false, Theme = "@android:style/Theme.DeviceDefault.NoActionBar")]
+[Activity(Label = "@string/activity_label", Exported = false, Theme = "@android:style/Theme.DeviceDefault.NoActionBar")]
 public sealed class RollActivity : Activity
 {
     private Handler? main;

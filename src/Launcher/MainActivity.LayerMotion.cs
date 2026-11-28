@@ -13,9 +13,13 @@ public partial class MainActivity
     private readonly List<View> depthHeadings = [];
     private readonly Dictionary<string, ValueAnimator> rootFoldAnimations = [];
     private readonly Dictionary<string, Action> rootFoldFinishes = [];
-    private bool LayerMotionEnabled => state.LayeredInterface && DepthAvailable && Android.Provider.Settings.Global.GetFloat(ContentResolver, Android.Provider.Settings.Global.AnimatorDurationScale, 1f) > 0;
+    private bool LayerMotionEnabled => state.LayeredInterface && DepthAvailable &&
+        (OperatingSystem.IsAndroidVersionAtLeast(26) ? ValueAnimator.AreAnimatorsEnabled() :
+            Android.Provider.Settings.Global.GetFloat(ContentResolver, Android.Provider.Settings.Global.AnimatorDurationScale, 1f) > 0);
     private void ResetDeviceDepth()
     {
+        if (OperatingSystem.IsAndroidVersionAtLeast(33))
+            (liquidGlass ?? dockGlass)?.SetTilt(0, 0);
         if (body is not null)
         {
             body.TranslationX = body.TranslationY = body.RotationX = body.RotationY = 0;
@@ -71,8 +75,11 @@ public partial class MainActivity
             SurfaceOrientation.Rotation270 => (-y, x),
             _ => (x, y)
         };
+        if (OperatingSystem.IsAndroidVersionAtLeast(33))
+            (liquidGlass ?? dockGlass)?.SetTilt(x, y);
         body.PivotX = body.Width / 2f;
-        body.PivotY = scroll.ScrollY + scroll.Height / 2f;
+        var viewport = ContentViewport;
+        body.PivotY = viewport.ScrollY + viewport.Height / 2f;
         body.SetCameraDistance(Dp(2400));
         body.TranslationX = Dp(5) * x;
         body.TranslationY = Dp(3) * y;

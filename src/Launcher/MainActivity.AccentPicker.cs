@@ -10,27 +10,27 @@ namespace LauncherApp;
 
 public partial class MainActivity
 {
-    private static readonly (string Name, string Hex)[] AccentPresets =
+    private static readonly (int Label, string Hex)[] AccentPresets =
     [
-        ("Warm white", "#F4F4E8"),
-        ("Mint", "#9FE7C1"),
-        ("Acid yellow", "#E4FF00"),
-        ("Sky", "#9BCBFF"),
-        ("Lilac", "#CEB8FF"),
-        ("Peach", "#FFBB98"),
-        ("Forge Orange", "#FF553B")
+        (Resource.String.interface_accent_warm_white, "#F4F4E8"),
+        (Resource.String.interface_accent_mint, "#9FE7C1"),
+        (Resource.String.interface_accent_yellow, "#E4FF00"),
+        (Resource.String.interface_accent_sky, "#9BCBFF"),
+        (Resource.String.interface_accent_lilac, "#CEB8FF"),
+        (Resource.String.interface_accent_peach, "#FFBB98"),
+        (Resource.String.interface_accent_forge, "#FF553B")
     ];
 
     private AccentGlowDrawable? homeAccentGlow;
 
     private void ShowAccentChoice()
     {
-        var choices = AccentPresets.ToList();
+        var choices = AccentPresets.Select(preset => (Name: Localize(preset.Label), preset.Hex)).ToList();
         int selected = choices.FindIndex(choice => string.Equals(choice.Hex, state.Accent, StringComparison.OrdinalIgnoreCase));
         if (selected < 0)
         {
             selected = choices.Count;
-            choices.Add(("Custom · " + state.Accent.ToUpperInvariant(), state.Accent));
+            choices.Add((Localize(Resource.String.interface_accent_custom, state.Accent.ToUpperInvariant()), state.Accent));
         }
 
         var glow = new AccentGlowDrawable(Color.ParseColor(state.Accent), (byte)(palette.Light ? 46 : 86));

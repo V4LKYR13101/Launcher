@@ -76,7 +76,7 @@ public partial class MainActivity
                     panel.AddView(input, Match());
                     RootActions(panel, (Localize(Resource.String.ui_rename), () => Prompt(Resource.String.ui_note_title, item.Title, s => { item.Title = LauncherState.CleanName(s, "Note"); item.UpdatedAt = Now; Save(); RenderBody(); })));
                 }, liveSummary: () => item.Checklist ? Counted(Checklist.Read(item.Text).Count(entry => !entry.Done), Resource.Plurals.task) + " left"
-                    : item.Text.Length == 0 ? "Empty note" : item.Text.Split('\n')[0]);
+                    : item.Text.Length == 0 ? Localize(Resource.String.interface_empty_note) : item.Text.Split('\n')[0]);
             }
         }
         cards["timers"] = () => RootCard("timers", Localize(Resource.String.ui_timers), "clock", panel =>
@@ -255,7 +255,7 @@ public partial class MainActivity
         Save();
         RenderBody();
     }
-    private string WeatherSummary() => string.IsNullOrEmpty(state.Weather.City) ? "Choose a city" : state.Weather.City + " · " + Degrees(state.Weather.Temperature) + " · " + WeatherCondition.Label(state.Weather.Code);
+    private string WeatherSummary() => string.IsNullOrEmpty(state.Weather.City) ? Localize(Resource.String.ui_choose_a_city) : state.Weather.City + " · " + Degrees(state.Weather.Temperature) + " · " + WeatherLabel(state.Weather.Code);
     private void BuildForecast(LinearLayout panel)
     {
         if (string.IsNullOrEmpty(state.Weather.City))
@@ -274,7 +274,7 @@ public partial class MainActivity
         current.AddView(Text(Degrees(state.Weather.Temperature), 42, true, palette.Accent), new LinearLayout.LayoutParams(-2, -2));
         var condition = Stack();
         condition.SetPadding(Dp(16), 0, 0, 0);
-        condition.AddView(Text(WeatherCondition.Label(state.Weather.Code), 14, true, palette.Accent), Match());
+        condition.AddView(Text(WeatherLabel(state.Weather.Code), 14, true, palette.Accent), Match());
         var range = Text(Localize(Resource.String.ui_high) + Degrees(state.Weather.High) + Localize(Resource.String.ui_low) + Degrees(state.Weather.Low), 11, color: palette.Muted);
         range.SetPadding(0, Dp(6), 0, 0);
         condition.AddView(range, Match());
@@ -290,7 +290,7 @@ public partial class MainActivity
             string label = DateTime.TryParse(day.Date, out var date) ? date.ToString("ddd", UiCulture) : day.Date;
             row.AddView(Text(label, 12, true), new LinearLayout.LayoutParams(Dp(42), -2));
             row.AddView(new GlyphView(this, WeatherCondition.Glyph(day.Code), palette.Muted), new LinearLayout.LayoutParams(Dp(17), Dp(17)));
-            var description = Text(WeatherCondition.Label(day.Code), 11, color: palette.Muted);
+            var description = Text(WeatherLabel(day.Code), 11, color: palette.Muted);
             description.SetPadding(Dp(8), 0, Dp(6), 0);
             description.SetSingleLine(true);
             description.Ellipsize = Android.Text.TextUtils.TruncateAt.End;

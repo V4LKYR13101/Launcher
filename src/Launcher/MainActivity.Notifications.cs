@@ -20,7 +20,10 @@ public partial class MainActivity
         if (!OperatingSystem.IsAndroidVersionAtLeast(33) || (!state.LiquidGlassCards && !drawDock)
             || (!IsHomePage && page != "Quick panel" && !IsStyledSettingsPage(page)))
             return;
-        var glass = new LiquidGlass(scene, palette, homeAccentGlow);
+        // The real glow remains on the scene below transparent glass. Painting
+        // it into the sampled texture again tints the rim and uploads a bitmap
+        // on every animation frame when the glow changes opacity.
+        var glass = new LiquidGlass(scene, palette);
         if (state.LiquidGlassCards) liquidGlass = glass;
         if (drawDock) dockGlass = glass;
         scene.Background = glass;
@@ -39,23 +42,35 @@ public partial class MainActivity
     {
         int dim = IsWallpaperHome ? 0 : state.WallpaperDim;
         bool visible = state.UseWallpaper || IsWallpaperHome;
-        if (!visible || !SharedStorage.CanRead(this))
+        // Android 13+ may substitute its stock image when wallpaper access is
+        // restricted. A live wallpaper is a separate compositor layer as well.
+        if (!visible || !Android.OS.Environment.IsExternalStorageManager ||
+            WallpaperManager.GetInstance(this)?.WallpaperInfo is not null)
         {
             glass.SetWallpaper(null, dim, visible);
             return;
         }
         var task = glassWallpaper ??= Task.Run(ReadGlassWallpaper);
         var image = await task;
-        if (!IsDestroyed && ReferenceEquals(glass, liquidGlass ?? dockGlass) && ReferenceEquals(task, glassWallpaper))
+        if (!IsDestroyed && ReferenceEquals(task, glassWallpaper) && ReferenceEquals(glass, liquidGlass ?? dockGlass))
             glass.SetWallpaper(image, dim, visible);
     }
 
     private bool ApplyGlassCard(View card, float cornerDp = 22, Color? surface = null, NotificationGroup.StackDepth? stack = null,
-        bool persistent = false)
+        bool persistent = false, Dialog? dialog = null, bool recycled = false)
     {
         if (!OperatingSystem.IsAndroidVersionAtLeast(33) || liquidGlass is not { } glass)
             return false;
-        glass.AddPanel(card, cornerDp, surface, stack, persistent);
+        if (recycled)
+            glass.AddRecycledPanel(card, cornerDp, surface);
+        else if (dialog is null)
+            glass.AddPanel(card, cornerDp, surface, stack, persistent);
+        else
+        {
+            var material = glass.AddFloatingPanel(card, cornerDp, surface);
+            if (material is null) return false;
+            dialog.DismissEvent += (_, _) => material.Dispose();
+        }
         return true;
     }
 
@@ -94,7 +109,7 @@ public partial class MainActivity
         catch (Android.Content.PM.PackageManager.NameNotFoundException) { label = package.Split('.').Last(); }
         return packageLabels[package] = string.IsNullOrWhiteSpace(label) ? package : label;
     }
-    private void AddNotificationGroups(LinearLayout feed, IEnumerable<Conversation> notifications, bool actions = false, bool swipe = false)
+    private void AddNotificationGroups(LinearLayout feed, IEnumerable<Conversation> notifications, bool actions = false)
     {
         // GroupBy keeps the order of first occurrence, so the latest item sets the app's position.
         foreach (var group in notifications.OrderByDescending(item => item.Time).GroupBy(item => item.Package))
@@ -143,9 +158,9 @@ public partial class MainActivity
             }
             section.AddView(header, Match());
             (View Row, Action<bool> SetCollapsed)? front = actions && total > 1
-                ? NotificationCard(items[0], label, actions, swipe) : null;
+                ? NotificationCard(items[0], label, actions) : null;
             var stack = NotificationGroup.AddRows(section, header, chevron, label, items, expandedNotificationApps,
-                item => NotificationCard(item, label, actions, swipe).Row, palette.Muted, glass,
+                item => NotificationCard(item, label, actions).Row, palette.Muted, glass,
                 () => LayerMotionEnabled && state.PageTransitions, front: front);
             ApplyGlassCard(section, stack: stack);
             var layout = Match();
@@ -154,10 +169,12 @@ public partial class MainActivity
         }
     }
 
-    private (View Row, Action<bool> SetCollapsed) NotificationCard(Conversation item, string app, bool actions, bool swipe)
+    private (View Row, Action<bool> SetCollapsed) NotificationCard(Conversation item, string app, bool actions)
     {
         bool concealed = ConcealPreview(item.Package);
-        var card = Stack();
+        var card = new NotificationSwipeRow(this, item.Dismissible, () => ConversationService.Dismiss(item.Key),
+            () => Toast(Localize(Resource.String.ui_android_keeps_this_notification_while_its_service_is_active)),
+            (view, success) => Haptic(view, success ? HapticCue.Commit : HapticCue.Reject), () => swipeOnNotification = true);
         card.SetMinimumHeight(Dp(48));
         card.SetPaddingRelative(Dp(38), Dp(4), Dp(4), Dp(7));
         card.Tag = "notification:" + item.Key;
@@ -185,22 +202,22 @@ public partial class MainActivity
             card.AddView(preview, Match());
         }
         LinearLayout? controls = null;
-        if (actions)
+        if (actions || ConversationService.CanReply(item.Key))
         {
             var buttons = new List<(string Title, Action Action)>();
 
             if (ConversationService.CanReply(item.Key))
             {
                 buttons.Add((
-                    "Reply",
+                    Localize(Resource.String.ui_reply),
                     () => ReplyTo(item)
                 ));
             }
 
-            if (state.KeepMessageHistory)
+            if (actions && state.KeepMessageHistory)
             {
                 buttons.Add((
-                    "History",
+                    Localize(Resource.String.ui_history),
                     () => WithAppUnlock(
                         item.Package,
                         () => ShowMessageHistory(
@@ -236,23 +253,21 @@ public partial class MainActivity
         {
             var menu = new List<(string Label, Action Run)>
             {
-                ("Open notification", () => OpenNotification(item)),
+                (Localize(Resource.String.notification_open), () => OpenNotification(item)),
                 item.Dismissible
-                    ? ("Dismiss notification", () => ConversationService.Dismiss(item.Key))
-                    : ("Persistent notification", () => Toast(Localize(Resource.String.ui_android_keeps_this_notification_while_its_service_is_active)))
+                    ? (Localize(Resource.String.notification_dismiss), () => ConversationService.Dismiss(item.Key))
+                    : (Localize(Resource.String.notification_persistent), () => Toast(Localize(Resource.String.ui_android_keeps_this_notification_while_its_service_is_active)))
             };
             if (OperatingSystem.IsAndroidVersionAtLeast(26))
-                menu.Add(("Snooze for one hour", () =>
+                menu.Add((Localize(Resource.String.notification_snooze), () =>
                 {
                     if (!ConversationService.Snooze(item.Key, 3600000))
                         Toast(Localize(Resource.String.ui_android_could_not_snooze_this_notification));
                 }));
             if (actions)
-                menu.Add(("Read aloud", () => ShowNotificationSpeech(item)));
+                menu.Add((Localize(Resource.String.ui_read_aloud), () => ShowNotificationSpeech(item)));
             Choose(app, menu.Select(option => option.Label).ToArray(), i => menu[i].Run());
         };
-        if (swipe)
-            card.SetOnTouchListener(new LauncherApp.UI.NotificationSwipeListener(Dp(90), item.Dismissible, () => ConversationService.Dismiss(item.Key), () => Toast(Localize(Resource.String.ui_android_keeps_this_notification_while_its_service_is_active)), (view, success) => Haptic(view, success ? HapticCue.Commit : HapticCue.Reject)));
         return (card, collapsed =>
         {
             title.SetMaxLines(collapsed ? 1 : 2);

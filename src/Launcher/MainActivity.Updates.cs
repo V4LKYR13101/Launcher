@@ -145,7 +145,7 @@ public partial class MainActivity
     {
         var flags = OperatingSystem.IsAndroidVersionAtLeast(28) ? PackageInfoFlags.SigningCertificates : PackageInfoFlags.Signatures;
         var installed = PackageManager!.GetPackageInfo(PackageName!, flags)!;
-        var archive = PackageManager.GetPackageArchiveInfo(UpdatePath, flags) ?? throw new IOException("The APK is invalid.");
+        var archive = PackageManager.GetPackageArchiveInfo(UpdatePath, flags) ?? throw new IOException(Localize(Resource.String.interface_apk_invalid));
         var left = OperatingSystem.IsAndroidVersionAtLeast(28) ? installed.SigningInfo?.GetApkContentsSigners() : installed.Signatures;
         var right = OperatingSystem.IsAndroidVersionAtLeast(28) ? archive.SigningInfo?.GetApkContentsSigners() : archive.Signatures;
         var history = OperatingSystem.IsAndroidVersionAtLeast(28) && archive.SigningInfo?.HasMultipleSigners == false ? archive.SigningInfo.GetSigningCertificateHistory() : null;
@@ -153,7 +153,7 @@ public partial class MainActivity
         if (archive.PackageName != PackageName || build != release.Build || archive.VersionName != release.Version ||
             left is not { Count: > 0 } || right is not { Count: > 0 } ||
             !SigningTrust.Accepts(left.Select(s => Convert.ToHexString(SHA256.HashData(s.ToByteArray()!))), right.Select(s => Convert.ToHexString(SHA256.HashData(s.ToByteArray()!))), history?.Select(s => Convert.ToHexString(SHA256.HashData(s.ToByteArray()!))) ?? []))
-            throw new IOException("The update does not match this installation.");
+            throw new IOException(Localize(Resource.String.interface_update_mismatch));
     }
     private void ResumeUpdateInstall()
     {

@@ -110,12 +110,12 @@ internal sealed class PhotoSearchPack
     {
         using var current = new CancellationTokenSource();
         download = current;
-        status = status with { Activity = "Downloading model files…", Percentage = 0, Error = null };
+        status = status with { Activity = Localize(Resource.String.interface_model_downloading), Percentage = 0, Error = null };
         try
         {
             await Task.Run(() => ImageSearchModels.Download(directory,
                 bytes => status = status with { Percentage = (int)(bytes * 100 / ModelBytes) }, current.Token, files,
-                people ? "People search models" : "Image text model"));
+                people ? Localize(Resource.String.interface_people_models) : Localize(Resource.String.interface_image_text_model)));
         }
         catch (OperationCanceledException) when (current.IsCancellationRequested)
         {
@@ -140,7 +140,7 @@ internal sealed class PhotoSearchPack
     {
         if (outer.IsCancellationRequested || !Enabled || !Ready || !SharedStorage.CanRead(context) || removing || !gate.Wait(0))
             return;
-        status = status with { Activity = "Looking for new and changed images…", Percentage = null, Error = null };
+        status = status with { Activity = Localize(Resource.String.ui_looking_for_new_and_changed_images), Percentage = null, Error = null };
         try
         {
             await Task.Run(() =>
@@ -149,7 +149,7 @@ internal sealed class PhotoSearchPack
                 try
                 {
                     index.Update(context, directory, people, () => Enabled && SharedStorage.CanRead(context),
-                        (done, total) => status = status with { Activity = $"Indexing images · {done:N0} of {total:N0}", Indexed = done,
+                        (done, total) => status = status with { Activity = Localize(Resource.String.ui_indexing_images_value_of_value_processed, done, total), Indexed = done,
                             Percentage = total > 0 ? (int)(done * 100L / total) : 100 }, outer);
                 }
                 finally
@@ -182,7 +182,7 @@ internal sealed class PhotoSearchPack
         removing = true;
         await gate.WaitAsync();
         await nameWrite.WaitAsync();
-        status = new(Activity: "Removing model and index…");
+        status = new(Activity: Localize(Resource.String.ui_removing_model_and_index));
         try
         {
             await Task.Run(() => { if (Directory.Exists(directory)) Directory.Delete(directory, recursive: true); });

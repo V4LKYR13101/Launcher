@@ -55,7 +55,8 @@ internal sealed class TodayScrollView(Context context) : ScrollView(context)
                 return intercept;
 
             using var bounds = new Rect();
-            if (!CanScrollAt(touchedWidget, 1, bounds) && !CanScrollAt(touchedWidget, -1, bounds))
+            if (!CanScrollAt(touchedWidget, false, 1, bounds) && !CanScrollAt(touchedWidget, false, -1, bounds) &&
+                !CanScrollAt(touchedWidget, true, 1, bounds) && !CanScrollAt(touchedWidget, true, -1, bounds))
                 return true;
 
             // ScrollView normally takes DOWN during a fling. Let its native touch
@@ -75,17 +76,11 @@ internal sealed class TodayScrollView(Context context) : ScrollView(context)
             if (Math.Max(Math.Abs(dx), Math.Abs(dy)) <= touchSlop)
                 return false;
 
+            widgetOwnsDrag = WidgetConsumesDrag(dx, dy);
+            if (widgetOwnsDrag)
+                return false;
             if (Math.Abs(dy) >= Math.Abs(dx))
-            {
-                using var bounds = new Rect();
-                // A finger moving up requests scrolling toward later content.
-                widgetOwnsDrag = CanScrollAt(touchedWidget, dy < 0 ? 1 : -1, bounds);
-                if (widgetOwnsDrag)
-                    return false;
-
-                // At an edge, let Today handle the drag rather than trapping it.
                 touchedWidget = null;
-            }
         }
 
         return base.OnInterceptTouchEvent(touch);
@@ -104,15 +99,24 @@ internal sealed class TodayScrollView(Context context) : ScrollView(context)
         return null;
     }
 
-    private bool CanScrollAt(View? view, int direction, Rect bounds)
+    internal bool WidgetConsumesDrag(float dx, float dy)
+    {
+        if (touchedWidget is null) return false;
+        if (widgetOwnsDrag) return true;
+        bool horizontal = Math.Abs(dx) > Math.Abs(dy);
+        using var bounds = new Rect();
+        return CanScrollAt(touchedWidget, horizontal, (horizontal ? dx : dy) < 0 ? 1 : -1, bounds);
+    }
+
+    private bool CanScrollAt(View? view, bool horizontal, int direction, Rect bounds)
     {
         if (view is null || !ContainsDown(view, bounds))
             return false;
-        if (view.CanScrollVertically(direction))
+        if (horizontal ? view.CanScrollHorizontally(direction) : view.CanScrollVertically(direction))
             return true;
         if (view is ViewGroup group)
             for (int i = group.ChildCount - 1; i >= 0; i--)
-                if (CanScrollAt(group.GetChildAt(i), direction, bounds))
+                if (CanScrollAt(group.GetChildAt(i), horizontal, direction, bounds))
                     return true;
         return false;
     }

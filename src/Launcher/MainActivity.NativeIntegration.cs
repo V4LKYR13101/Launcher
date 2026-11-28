@@ -10,15 +10,19 @@ namespace LauncherApp;
 
 public partial class MainActivity
 {
-    private void RenderPrivateSpace()
+    private bool catalogHasPrivateProfile, refreshPrivateSurface;
+
+    private void RenderPrivateSpace(LinearLayout? parent = null)
     {
-        if (!OperatingSystem.IsAndroidVersionAtLeast(35))
+        // The normal single-profile path needs no binder calls during the opening gesture.
+        // Where private space exists, always check its current lock state before displaying it.
+        if (!OperatingSystem.IsAndroidVersionAtLeast(35) || !state.ShowPrivateSpace || !catalogHasPrivateProfile)
             return;
         var profile = ProfileCatalog.Profiles(this).FirstOrDefault(p => p.Private);
         if (profile is null)
             return;
         bool locked = profile.Quiet || !profile.Unlocked;
-        if (!state.ShowPrivateSpace || locked && (state.HidePrivateSpaceWhenLocked || profile.HideWhenLocked))
+        if (locked && (state.HidePrivateSpaceWhenLocked || profile.HideWhenLocked))
             return;
         RootCard("private-space", Localize(Resource.String.ui_private_space), "lock", panel =>
         {
@@ -30,7 +34,7 @@ public partial class MainActivity
                 Gap(panel, 8);
                 AddTileGrid(panel, AppOrganization.Visible(state, apps).Where(a => a.PrivateProfile));
             }
-        }, locked ? Localize(Resource.String.ui_locked_2) : Localize(Resource.String.ui_unlocked));
+        }, locked ? Localize(Resource.String.ui_locked_2) : Localize(Resource.String.ui_unlocked), parent: parent);
     }
     private void SetProfileQuiet(HomeProfile profile, bool quiet)
     {

@@ -78,8 +78,9 @@ public partial class MainActivity
             return;
         }
         var matches = AppSearchMatches().Select(a => new SearchHit(a, null)).Concat(LocalSearch.Find(state, query).Select(hit => new SearchHit(null, hit))).ToArray();
-        if (query.Trim().Equals("private space", StringComparison.OrdinalIgnoreCase) && OperatingSystem.IsAndroidVersionAtLeast(35) && ProfileCatalog.Profiles(this).Any(p => p.Private))
-            matches = matches.Append(new SearchHit(null, new("Private space", "private-space", "Private space", "Manage or unlock your private apps"))).ToArray();
+        if ((query.Trim().Equals("private space", StringComparison.OrdinalIgnoreCase) ||
+            query.Trim().Equals(Localize(Resource.String.ui_private_space), StringComparison.OrdinalIgnoreCase)) && OperatingSystem.IsAndroidVersionAtLeast(35) && ProfileCatalog.Profiles(this).Any(p => p.Private))
+            matches = matches.Append(new SearchHit(null, new("Private space", "private-space", Localize(Resource.String.ui_private_space), Localize(Resource.String.interface_private_search_hint)))).ToArray();
         appSearchAdapter.Replace(matches);
         appSearchList?.SetSelection(0);
         if (appSearchTitle is not null)
@@ -237,13 +238,21 @@ public partial class MainActivity
             }
             else
             {
-                holder.Label.Text = app is not null ? AppOrganization.DisplayName(host.state, app) : hit.Local!.Title + "\n" + hit.Local.Kind;
+                holder.Label.SetMaxLines(app is null ? 2 : 1);
+                holder.Label.Text = app is not null ? AppOrganization.DisplayName(host.state, app) : hit.Local!.Title + "\n" + Localize(hit.Local.Kind switch
+                {
+                    "Private space" => Resource.String.ui_private_space,
+                    "Journey" => Resource.String.ui_journey,
+                    "Saved story" => Resource.String.interface_saved_story,
+                    "Reminder" => Resource.String.ui_reminder,
+                    _ => Resource.String.ui_note
+                });
                 row.ContentDescription = holder.Label.Text;
             }
             holder.Art.RemoveAllViews();
             int binding = ++holder.ArtBinding;
             string glyph = hit.File is not null || hit.Local?.Kind == "Journey" ? "file" : hit.Local?.Kind == "Saved story" ? "rss" : "note";
-            holder.Art.AddView(app is not null ? host.AppIcon(app, host.palette.Text) : new GlyphView(host, glyph, host.palette.Accent), new FrameLayout.LayoutParams(host.Dp(28), host.Dp(28), GravityFlags.Center));
+            holder.Art.AddView(app is not null ? host.DrawerAppIcon(app, host.palette.Text) : new GlyphView(host, glyph, host.palette.Accent), new FrameLayout.LayoutParams(host.Dp(28), host.Dp(28), GravityFlags.Center));
             if (fileResults && holder.Art.Parent is View frame && frame.LayoutParameters is { } size)
             {
                 bool image = hit.File?.IsImage == true;

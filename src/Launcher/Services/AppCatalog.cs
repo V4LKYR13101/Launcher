@@ -9,7 +9,7 @@ namespace LauncherApp.Services;
 
 public static class AppCatalog
 {
-    public static List<AppEntry> Load(Context context)
+    public static List<AppEntry> Load(Context context, HomeProfile[]? profiles = null)
     {
         var pm = context.PackageManager!;
         var intent = new Intent(Intent.ActionMain);
@@ -23,7 +23,7 @@ public static class AppCatalog
                     r.LoadLabel(pm) ?? a.PackageName!, OperatingSystem.IsAndroidVersionAtLeast(26) ? (int)a.ApplicationInfo!.Category : -1);
             }).DistinctBy(a => a.Id).ToList();
         var launcher = context.GetSystemService(Context.LauncherAppsService) as LauncherApps;
-        var profiles = ProfileCatalog.Profiles(context);
+        profiles ??= ProfileCatalog.Profiles(context);
         foreach (var profile in profiles.Where(p => !p.User.Equals(Android.OS.Process.MyUserHandle()) && !p.Quiet && p.Unlocked))
         {
             try
@@ -35,19 +35,20 @@ public static class AppCatalog
                         continue;
                     string label = activity.Label?.ToString() ?? component.PackageName;
                     if (!profile.Private)
-                        label += " · Work";
-                    entries.Add(new(component.PackageName + "/" + component.ClassName + "@profile:" + profile.Serial, component.PackageName, component.ClassName, label, -1, profile.Serial, profile.Private));
+                        label += " · " + UiText.Localize(Resource.String.drawer_work_profile);
+                    int category = OperatingSystem.IsAndroidVersionAtLeast(26) && activity.ApplicationInfo is { } info ? (int)info.Category : -1;
+                    entries.Add(new(component.PackageName + "/" + component.ClassName + "@profile:" + profile.Serial, component.PackageName, component.ClassName, label, category, profile.Serial, profile.Private));
                 }
             }
             catch (Java.Lang.SecurityException) { }
         }
-        var installedPackages = entries.Select(a => (a.PackageName, a.ProfileSerial)).ToHashSet();
-        foreach (var shortcut in new StateStore(context).Load().Shortcuts.Where(s => installedPackages.Contains((s.Package, s.ProfileSerial))))
+        var installedPackages = entries.DistinctBy(a => (a.PackageName, a.ProfileSerial)).ToDictionary(a => (a.PackageName, a.ProfileSerial));
+        foreach (var shortcut in new StateStore(context).Load().Shortcuts.Where(s => installedPackages.ContainsKey((s.Package, s.ProfileSerial))))
         {
             var profile = profiles.FirstOrDefault(p => p.Serial == shortcut.ProfileSerial);
             if (shortcut.ProfileSerial >= 0 && (profile is null || profile.Quiet || !profile.Unlocked))
                 continue;
-            entries.Add(new(shortcut.Package + "/shortcut:" + shortcut.ShortcutId + "@" + shortcut.ProfileSerial, shortcut.Package, "", shortcut.Label, -1, shortcut.ProfileSerial, profile?.Private == true, shortcut.ShortcutId));
+            entries.Add(new(shortcut.Package + "/shortcut:" + shortcut.ShortcutId + "@" + shortcut.ProfileSerial, shortcut.Package, "", shortcut.Label, installedPackages[(shortcut.Package, shortcut.ProfileSerial)].Category, shortcut.ProfileSerial, profile?.Private == true, shortcut.ShortcutId));
         }
         return entries.OrderBy(a => a.Label).ToList();
     }
@@ -58,9 +59,9 @@ public static class AppCatalog
         return ops?.CheckOpNoThrow("android:get_usage_stats", Android.OS.Process.MyUid(), context.PackageName!) == AppOpsManagerMode.Allowed;
     }
 
-    public static Dictionary<string, long> UsageToday(Context context)
+    public static Dictionary<string, long> UsageToday(Context context, bool hasAccess)
     {
-        if (!HasUsageAccess(context))
+        if (!hasAccess)
             return new();
         var manager = (UsageStatsManager?)context.GetSystemService(Context.UsageStatsService);
         long start = new DateTimeOffset(DateTime.Today).ToUnixTimeMilliseconds();

@@ -1,0 +1,120 @@
+<resources>
+    <string name="interface_dashboard_unavailable" formatted="false">"Unavailable on this device"</string>
+    <string name="interface_network_week" formatted="false">"NETWORK · 7 DAYS"</string>
+    <string name="interface_no_recorded_time" formatted="false">"No recorded time"</string>
+    <string name="interface_under_one_second" formatted="false">"Less than a second"</string>
+    <string name="interface_size_mb" formatted="false">"{0:0.0} MB"</string>
+    <string name="interface_duration_hours" formatted="false">"{0}h {1:00}m {2:00}s"</string>
+    <string name="interface_duration_minutes" formatted="false">"{0}m {1:00}s"</string>
+    <string name="interface_duration_seconds" formatted="false">"{0}s"</string>
+    <string name="interface_install_unknown" formatted="false">"Unknown install source"</string>
+    <string name="interface_installed_directly" formatted="false">"Installed directly"</string>
+    <string name="interface_installed_from" formatted="false">"Installed from {0}"</string>
+    <string name="interface_unknown" formatted="false">"Unknown"</string>
+    <string name="interface_just_now" formatted="false">"Just now"</string>
+    <string name="interface_minutes_ago" formatted="false">"{0}m ago"</string>
+    <string name="interface_hours_ago" formatted="false">"{0}h ago"</string>
+    <string name="interface_feed_refresh_error" formatted="false">"Could not update. Check the connection or edit this source."</string>
+    <string name="interface_results_load_error" formatted="false">"Could not load results. Check the address, key or provider quota, then refresh."</string>
+    <string name="interface_name_person" formatted="false">"Name this person"</string>
+    <string name="interface_in_focus" formatted="false">"In focus"</string>
+    <string name="interface_empty_note" formatted="false">"Empty note"</string>
+    <string name="interface_captured_note" formatted="false">"Captured note"</string>
+    <string name="interface_haptic_subtle" formatted="false">"Subtle"</string>
+    <string name="interface_haptic_crisp" formatted="false">"Crisp"</string>
+    <string name="interface_haptic_off_detail" formatted="false">"Disable Launcher interaction feedback"</string>
+    <string name="interface_haptic_subtle_detail" formatted="false">"Light ticks with a firmer touch-and-hold"</string>
+    <string name="interface_haptic_crisp_detail" formatted="false">"More distinct taps and gesture confirmations"</string>
+    <string name="interface_tap" formatted="false">"Tap"</string>
+    <string name="interface_hold" formatted="false">"Hold"</string>
+    <string name="interface_confirm" formatted="false">"Confirm"</string>
+    <string name="interface_accent_warm_white" formatted="false">"Warm white"</string>
+    <string name="interface_accent_mint" formatted="false">"Mint"</string>
+    <string name="interface_accent_yellow" formatted="false">"Acid yellow"</string>
+    <string name="interface_accent_sky" formatted="false">"Sky"</string>
+    <string name="interface_accent_lilac" formatted="false">"Lilac"</string>
+    <string name="interface_accent_peach" formatted="false">"Peach"</string>
+    <string name="interface_accent_forge" formatted="false">"Forge Orange"</string>
+    <string name="interface_accent_custom" formatted="false">"Custom · {0}"</string>
+    <string name="interface_prepare_model" formatted="false">"Preparing model download…"</string>
+    <string name="interface_text_in_images" formatted="false">"Text in images"</string>
+    <string name="interface_apk_invalid" formatted="false">"The APK is invalid."</string>
+    <string name="interface_update_mismatch" formatted="false">"The update does not match this installation."</string>
+    <string name="interface_doc_unavailable" formatted="false">"Document unavailable."</string>
+    <string name="interface_backup_too_large" formatted="false">"Backup too large."</string>
+    <string name="interface_weather_unavailable" formatted="false">"Weather unavailable"</string>
+    <string name="interface_cached_weather" formatted="false">", cached"</string>
+    <string name="interface_weather_clear" formatted="false">"Clear sky"</string>
+    <string name="interface_weather_mostly_clear" formatted="false">"Mostly clear"</string>
+    <string name="interface_weather_partly_cloudy" formatted="false">"Partly cloudy"</string>
+    <string name="interface_weather_overcast" formatted="false">"Overcast"</string>
+    <string name="interface_weather_fog" formatted="false">"Fog"</string>
+    <string name="interface_weather_drizzle" formatted="false">"Drizzle"</string>
+    <string name="interface_weather_freezing_drizzle" formatted="false">"Freezing drizzle"</string>
+    <string name="interface_weather_rain" formatted="false">"Rain"</string>
+    <string name="interface_weather_freezing_rain" formatted="false">"Freezing rain"</string>
+    <string name="interface_weather_snow" formatted="false">"Snow"</string>
+    <string name="interface_weather_rain_showers" formatted="false">"Rain showers"</string>
+    <string name="interface_weather_snow_showers" formatted="false">"Snow showers"</string>
+    <string name="interface_weather_thunder" formatted="false">"Thunderstorms"</string>
+    <string name="interface_weather_unknown" formatted="false">"Conditions unavailable"</string>
+    <string name="interface_news_intro" formatted="false">"Here are your latest {0} stories."</string>
+    <string name="interface_news_story" formatted="false">"Story {0}. {1}."</string>
+    <string name="interface_news_end" formatted="false">"That concludes your news briefing."</string>
+    <string name="interface_notification_from" formatted="false">"New notification from {0}."</string>
+    <string name="interface_message_from" formatted="false">"New message from {0}."</string>
+    <string name="interface_new_message" formatted="false">"You have a new message."</string>
+    <string name="interface_spoken_notification" formatted="false">"Notification. {0}."</string>
+    <string name="interface_new_notification" formatted="false">"You have a new notification."</string>
+    <string name="interface_timer_finished" formatted="false">"Hey... your timer has finished. Just a gentle reminder... it's time to come back."</string>
+    <string name="interface_private_search_hint" formatted="false">"Manage or unlock your private apps"</string>
+    <string name="interface_saved_story" formatted="false">"Saved story"</string>
+    <string name="interface_model_downloading" formatted="false">"Downloading model files…"</string>
+    <string name="interface_people_models" formatted="false">"People search models"</string>
+    <string name="interface_image_text_model" formatted="false">"Image text model"</string>
+    <string name="interface_allow_download_storage" formatted="false">"Allow storage access to save to Downloads."</string>
+    <string name="interface_download_start_error" formatted="false">"Could not start the download."</string>
+    <string name="interface_download_create_error" formatted="false">"Could not create a file in Downloads."</string>
+    <string name="interface_download_open_error" formatted="false">"Could not open the Downloads file."</string>
+    <string name="interface_download_publish_error" formatted="false">"Could not publish the Downloads file."</string>
+    <string name="interface_launcher_downloads" formatted="false">"Launcher downloads"</string>
+    <string name="interface_shared_storage" formatted="false">"Shared storage"</string>
+    <string name="interface_internal_shared_storage" formatted="false">"Internal shared storage"</string>
+    <string name="interface_article_untitled" formatted="false">"Untitled article"</string>
+    <string name="interface_battery_charging" formatted="false">"Charging"</string>
+    <string name="interface_battery_on" formatted="false">"On battery"</string>
+    <string name="interface_battery_not_charging" formatted="false">"Not charging"</string>
+    <string name="interface_battery_full" formatted="false">"Full"</string>
+    <string name="interface_display" formatted="false">"Display"</string>
+    <string name="interface_open_android_settings" formatted="false">"Open Android settings"</string>
+    <string name="interface_kokoro_already_installing" formatted="false">"A Kokoro model installation is already running."</string>
+    <string name="interface_kokoro_installed" formatted="false">"Kokoro is already installed."</string>
+    <string name="interface_model_verification" formatted="false">"Verifying downloaded archive..."</string>
+    <string name="interface_model_extraction" formatted="false">"Extracting model and voice files..."</string>
+    <string name="interface_kokoro_missing" formatted="false">"The archive does not contain all required Kokoro files."</string>
+    <string name="interface_model_installation" formatted="false">"Installing verified model files..."</string>
+    <string name="interface_model_complete" formatted="false">"Kokoro installation complete."</string>
+    <string name="interface_model_title" formatted="false">"Kokoro voice model"</string>
+    <string name="interface_model_connecting" formatted="false">"Connecting to the Kokoro model release..."</string>
+    <string name="interface_model_size" formatted="false">"Unexpected archive size: {0} bytes."</string>
+    <string name="interface_model_too_large" formatted="false">"The downloaded archive is too large."</string>
+    <string name="interface_kokoro_progress" formatted="false">"Downloading Kokoro: {0}%"</string>
+    <string name="interface_model_incomplete" formatted="false">"Incomplete download: {0} of {1} bytes."</string>
+    <string name="interface_model_checksum" formatted="false">"Kokoro archive checksum verification failed."</string>
+    <string name="interface_model_many_entries" formatted="false">"Too many archive entries."</string>
+    <string name="interface_model_links" formatted="false">"Archive links are not permitted: {0}"</string>
+    <string name="interface_model_unexpected" formatted="false">"Unexpected archive entry: {0}"</string>
+    <string name="interface_model_empty" formatted="false">"Empty archive entry path: {0}"</string>
+    <string name="interface_model_unsafe" formatted="false">"Unsafe archive path: {0}"</string>
+    <string name="interface_model_escapes" formatted="false">"Archive path escapes model directory: {0}"</string>
+    <string name="interface_model_directory" formatted="false">"Invalid directory entry: {0}"</string>
+    <string name="interface_model_file_size" formatted="false">"Unexpected model file size: {0}"</string>
+    <string name="interface_model_extracted_size" formatted="false">"Extracted archive exceeds safe size."</string>
+    <string name="interface_us_female_voice" formatted="false">"{0} - American female"</string>
+    <string name="interface_us_male_voice" formatted="false">"{0} - American male"</string>
+    <string name="interface_uk_female_voice" formatted="false">"{0} - British female"</string>
+    <string name="interface_uk_male_voice" formatted="false">"{0} - British male"</string>
+    <string name="interface_launcher_reader" formatted="false">"Launcher reader"</string>
+    <string name="interface_source_notification" formatted="false">"Notification: {0}"</string>
+    <string name="interface_notification_whisper" formatted="false">"Notification whisper"</string>
+</resources>

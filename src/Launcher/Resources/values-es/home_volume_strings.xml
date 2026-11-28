@@ -1,8 +1,14 @@
 <resources>
-    <string name="ui_home_volume_shared">Volumen del dispositivo. Estos controles afectan a todas las aplicaciones que usan el mismo canal de audio.</string>
+    <string name="ui_home_volume_output">El audio se reproducirá en</string>
+    <string name="ui_home_volume_phone">Este teléfono</string>
+    <string name="ui_home_volume_channels">Volumen del sistema</string>
+    <string name="ui_home_volume_media">Multimedia</string>
+    <string name="ui_home_volume_call">Llamadas</string>
+    <string name="ui_home_volume_ring">Tono</string>
+    <string name="ui_home_volume_alarm">Alarma</string>
+    <string name="ui_home_volume_apps">Aplicaciones activas</string>
+    <string name="ui_home_volume_captions">Subtítulos instantáneos</string>
     <string name="ui_home_volume_fixed">Este dispositivo no permite cambiar el volumen.</string>
-    <string name="ui_home_volume_alarm">Volumen de alarmas</string>
-    <string name="ui_home_volume_ring">Volumen del tono de llamada</string>
     <string name="ui_home_volume_per_app">Volumen por aplicación</string>
     <string name="ui_home_volume_system">Ajustes de volumen del sistema</string>
     <string name="ui_home_volume_restricted">Android bloqueó este cambio de volumen. Revisa los ajustes de sonido y de No molestar.</string>

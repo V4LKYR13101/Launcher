@@ -21,9 +21,7 @@ public static class TimerSpeechNotifier
         }
 
         string announcement = string.IsNullOrWhiteSpace(message)
-            ? "Hey... your timer has finished. " +
-              "Just a gentle reminder... " +
-              "it's time to come back."
+            ? Localize(Resource.String.interface_timer_finished)
             : message.Trim();
 
         var options = new SpeechOptions
@@ -43,7 +41,7 @@ public static class TimerSpeechNotifier
             speech.Enqueue(
                 announcement,
                 options,
-                "Timer");
+                Localize(Resource.String.ui_timer));
         }
         catch (Exception ex)
         {

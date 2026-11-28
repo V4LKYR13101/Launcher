@@ -139,8 +139,8 @@ internal sealed class ImageSearchService
             OperationCanceledException or OnnxRuntimeException or TypeInitializationException or Java.Lang.RuntimeException)
         {
             Android.Util.Log.Warn("ImageSearch", error.ToString());
-            string message = phase == Phase.Downloading ? "Model download failed. Check your connection and free storage, then retry."
-                : "Image indexing failed. Try indexing again.";
+            string message = phase == Phase.Downloading ? Localize(Resource.String.ui_download_failed_check_your_connection_and_free_storage_then)
+                : Localize(Resource.String.ui_image_indexing_failed_try_indexing_again);
             progress = progress with { Error = message };
         }
         finally

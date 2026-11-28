@@ -115,7 +115,7 @@ public partial class MainActivity
         void UpdateWhen()
         {
             dateControl!.Text = Localize(Resource.String.ui_date_2) + when.ToString("ddd, d MMM yyyy", UiCulture);
-            timeControl!.Text = Localize(Resource.String.ui_time_2) + when.ToString("t");
+            timeControl!.Text = Localize(Resource.String.ui_time_2) + when.ToString("t", UiCulture);
             if (error is not null)
                 error.Visibility = Android.Views.ViewStates.Gone;
         }

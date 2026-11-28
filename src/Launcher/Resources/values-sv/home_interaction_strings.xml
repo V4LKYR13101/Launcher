@@ -1,0 +1,18 @@
+<resources>
+    <string name="home_clock_open_actions">Öppna klockappen. Håll ned för att anpassa klockan.</string>
+    <string name="home_clock_unavailable">Det finns ingen klockapp som kan visa alarm.</string>
+    <string name="home_clock_choose">Välj klockapp</string>
+    <string name="home_clock_visible">Visa klockan på startskärmen</string>
+    <string name="home_clock_alignment">Klockans placering</string>
+    <string name="gesture_lock_service">Skärmlås för Launcher</string>
+    <string name="gesture_lock_disclosure">När du dubbeltrycker på en tom yta i Launcher eller väljer att testa skärmlåset ber den här tillgänglighetstjänsten Android att låsa enheten. Tjänsten läser inget skärminnehåll, följer inte din aktivitet i andra appar och samlar inte in eller delar personuppgifter. Du kan stänga av den i Androids tillgänglighetsinställningar.</string>
+    <string name="gesture_panel_disclosure">Tillgänglighetstjänsten för Launchers systempanel låser enheten när du dubbeltrycker på en tom yta eller testar skärmlåset. Om du även aktiverar den flytande panelen kontrollerar tjänsten vilken app som visas så att panelen kan döljas på känsliga skärmar. Den läser inte skärmtext och delar inga aktivitetsuppgifter. Du kan stänga av den i Androids tillgänglighetsinställningar.</string>
+    <string name="gesture_lock_open_settings">Fortsätt till Androids inställningar</string>
+    <string name="gesture_lock_enable_access">Aktivera tillgänglighetstjänsten under Skärmgester för att låsa med ett dubbeltryck.</string>
+    <string name="gesture_lock_enable_toggle">Aktivera först Dubbeltryck för att låsa skärmen.</string>
+    <string name="gesture_lock_requires_android">Dubbeltryck för att låsa kräver Android 9 eller senare.</string>
+    <string name="gesture_lock_consent_allow">Tillåt skärmlåsning</string>
+    <string name="gesture_lock_consent_settings">Godkänn och öppna Androids inställningar</string>
+    <string name="gesture_lock_consent_lock_now">Tillåt och lås nu</string>
+    <string name="gesture_lock_consent_required">Tjänsten är ansluten. Tryck här för att tillåta skärmlåsning.</string>
+</resources>

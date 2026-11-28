@@ -2,6 +2,7 @@ using Android.Content;
 using Android.Graphics;
 using Launcher.Core;
 using LauncherApp.UI;
+using System.Collections.Concurrent;
 namespace LauncherApp.Services;
 
 public static class BuiltinIcons
@@ -9,8 +10,8 @@ public static class BuiltinIcons
     public static readonly IconPack[] Libraries = [
         new("builtin:material-outlined","Google Material · Outlined"),new("builtin:material-rounded","Google Material · Rounded"),new("builtin:material-filled","Google Material · Filled"),new("builtin:material-sharp","Google Material · Sharp"),
         new("builtin:phosphor-light","Phosphor · Light"),new("builtin:phosphor-thin","Phosphor · Thin"),new("builtin:phosphor-regular","Phosphor · Regular"),new("builtin:phosphor-bold","Phosphor · Bold"),new("builtin:phosphor-fill","Phosphor · Fill"),new("builtin:bootstrap","Bootstrap")];
-    private static readonly Dictionary<string, Dictionary<string, string>> Catalogs = [];
-    private static readonly Dictionary<string, Typeface> Fonts = [];
+    private static readonly ConcurrentDictionary<string, Dictionary<string, string>> Catalogs = new();
+    private static readonly ConcurrentDictionary<string, Typeface> Fonts = new();
     public static bool IsBuiltin(string id) => Libraries.Any(l => l.Package == id);
     public static Dictionary<string, string> Map(Context context, string id)
     {

@@ -255,7 +255,7 @@ public partial class MainActivity
                 action();
             }
             var navigation = Stack(FontScale < 1.4f);
-            foreach (var (label, target) in new[] { ("Today", "Root"), ("Apps", "Tiles"), ("Notifications", "Conversations") })
+            foreach (var (label, target) in new[] { (Localize(Resource.String.ui_today), "Root"), (Localize(Resource.String.ui_apps), "Tiles"), (Localize(Resource.String.ui_notifications), "Conversations") })
             {
                 var lp = FontScale >= 1.4f ? Match() : new LinearLayout.LayoutParams(0, -1, 1);
                 lp.SetMargins(Dp(3), 0, Dp(3), 0);
@@ -335,8 +335,7 @@ public partial class MainActivity
 
     private void AddGestureSetting(LinearLayout parent)
     {
-        if (LauncherDistribution.IsPlay) return;
-        SettingRow(parent, Localize(Resource.String.ui_gestures), Localize(Resource.String.ui_double_tap_to_lock) + (state.DoubleTapToLock ? Localize(Resource.String.ui_on_2) : Localize(Resource.String.ui_off_2)),
+        SettingRow(parent, Localize(Resource.String.ui_screen_gestures), Localize(Resource.String.ui_double_tap_to_lock) + (state.DoubleTapToLock ? Localize(Resource.String.ui_on_2) : Localize(Resource.String.ui_off_2)),
             ShowGestureSetup, "phone", Localize(Resource.String.ui_screen_lock_tap_double_tap_accessibility));
     }
 
@@ -373,6 +372,7 @@ public partial class MainActivity
 
     private void AddAppOrganisationSettings(LinearLayout parent)
     {
+        AddDrawerLayoutSettings(parent);
         SettingRow(parent, Localize(Resource.String.ui_edit_home_layout), Localize(Resource.String.ui_arrange_tiles_and_cards_undo_changes), ShowLayoutEditor, "grid");
         SettingRow(parent, Localize(Resource.String.ui_manage_drawers), Counted(state.Drawers.Count, Resource.Plurals.drawer) + Localize(Resource.String.ui_create_rename_or_reorder),
             () => Navigate("Drawers"), "grid");
@@ -477,7 +477,7 @@ public partial class MainActivity
             () => go(() => Navigate("Permissions")), "settings");
         SettingRow(parent, Localize(Resource.String.ui_haptic_feedback), state.HapticFeedback == "Off"
                 ? Localize(Resource.String.ui_off)
-                : state.HapticFeedback + Localize(Resource.String.ui_follows_android_touch_vibration),
+                : HapticName(state.HapticFeedback) + Localize(Resource.String.ui_follows_android_touch_vibration),
             () => go(ShowHapticSettings), "phone");
         SettingRow(parent, Localize(Resource.String.ui_system_panel), state.SystemPanelEnabled
                 ? SystemPanelService.IsEnabled(this) ? Localize(Resource.String.ui_on_available_across_apps) : Localize(Resource.String.ui_on_enable_accessibility_access)
@@ -778,6 +778,22 @@ public partial class MainActivity
 
     private void AddHomeClockSettings(LinearLayout parent)
     {
+        ToggleRow(parent, Localize(Resource.String.home_clock_visible), state.ShowHomeClock, visible =>
+        {
+            state.HomeClockVisible = visible;
+            Save();
+            RefreshHomePreview();
+        });
+        string[] alignments = ["Left", "Center", "Right"];
+        string[] alignmentLabels = [Localize(Resource.String.ui_left), Localize(Resource.String.ui_center), Localize(Resource.String.ui_right)];
+        int currentAlignment = Array.IndexOf(alignments, state.HomeClockAlignment);
+        SettingRow(parent, Localize(Resource.String.home_clock_alignment), alignmentLabels[Math.Max(0, currentAlignment)], () =>
+            Choose(Resource.String.home_clock_alignment, alignmentLabels, i =>
+            {
+                state.HomeClockAlignment = alignments[i];
+                Save();
+                RenderBody();
+            }, currentAlignment), "clock");
         string[] fonts = ["Default", "Sans", "Serif", "Mono"];
         string[] fontLabels = [Localize(Resource.String.ui_system_default),
             Localize(Resource.String.ui_clock_sans_serif), Localize(Resource.String.ui_clock_serif),

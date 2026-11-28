@@ -25,7 +25,7 @@ public partial class MainActivity
     }
 
 
-    private string StatusClockText(DateTime now) => now.ToString(page == "Tiles" ? "HH:mm" : "HH:mm   ·   ddd, d MMM");
+    private string StatusClockText(DateTime now) => now.ToString(page == "Tiles" ? "HH:mm" : "HH:mm   ·   ddd, d MMM", UiCulture);
     private static string HomeStatusDateText(DateTime now) => now.ToString("dddd, dd MMMM", UiCulture);
 
     private Typeface? CreateHomeClockTypeface()
@@ -85,17 +85,20 @@ public partial class MainActivity
         }
         UpdateBatteryUi();
         UpdateStatusNotifications();
-        status.ContentDescription = Localize(centered ? Resource.String.ui_home_clock_actions : Resource.String.ui_open_quick_panel);
+        status.ContentDescription = Localize(centered ? Resource.String.home_clock_open_actions : Resource.String.ui_open_quick_panel);
         BindTapHaptics(status);
-        status.Click += (_, _) => Navigate("Quick panel");
+        status.Click += (_, _) => { if (centered) OpenHomeClock(); else Navigate("Quick panel"); };
         if (centered)
         {
             BindHoldHaptics(status);
             status.LongClick += (_, _) => Navigate(HomeSettingsPage);
             var cluster = new RelativeLayout(this);
             status.Id = View.GenerateViewId();
-            var timePosition = new RelativeLayout.LayoutParams(-2, -2);
-            timePosition.AddRule(LayoutRules.CenterInParent);
+            var timePosition = new RelativeLayout.LayoutParams(-2, state.ShowHomeClock ? -2 : 1);
+            timePosition.AddRule(LayoutRules.CenterVertical);
+            AlignHomeClock(timePosition);
+            if (!state.ShowHomeClock)
+                status.Visibility = ViewStates.Invisible;
             cluster.AddView(status, timePosition);
 
             var details = Stack();
@@ -109,7 +112,7 @@ public partial class MainActivity
             details.AddView(statusNotificationText, new LinearLayout.LayoutParams(-2, -2));
             var detailPosition = new RelativeLayout.LayoutParams(-2, -2) { TopMargin = -Dp(4) };
             detailPosition.AddRule(LayoutRules.Below, status.Id);
-            detailPosition.AddRule(LayoutRules.CenterHorizontal);
+            AlignHomeClock(detailPosition);
             cluster.AddView(details, detailPosition);
             details.LayoutChange += (_, _) =>
             {
@@ -120,7 +123,7 @@ public partial class MainActivity
             homeWeatherSlot = new FrameLayout(this);
             var weatherPosition = new RelativeLayout.LayoutParams(-2, -2);
             weatherPosition.AddRule(LayoutRules.Above, status.Id);
-            weatherPosition.AddRule(LayoutRules.CenterHorizontal);
+            AlignHomeClock(weatherPosition);
             cluster.AddView(homeWeatherSlot, weatherPosition);
 
             if (state.ShowHomeBattery)
@@ -136,6 +139,67 @@ public partial class MainActivity
         }
         else
             shell.AddView(status, Match(Dp(30)));
+    }
+
+    private void AlignHomeClock(RelativeLayout.LayoutParams position)
+    {
+        position.AddRule(state.HomeClockAlignment switch
+        {
+            "Left" => LayoutRules.AlignParentLeft,
+            "Right" => LayoutRules.AlignParentRight,
+            _ => LayoutRules.CenterHorizontal
+        });
+        if (state.HomeClockAlignment != "Center")
+            position.LeftMargin = position.RightMargin = Dp(16);
+    }
+
+    private void OpenHomeClock()
+    {
+        var intent = new Intent(Android.Provider.AlarmClock.ActionShowAlarms);
+        var pm = PackageManager!;
+        var activities = (pm.QueryIntentActivities(intent, PackageInfoFlags.MatchDefaultOnly) ?? [])
+            .Where(item => item.ActivityInfo?.Exported == true).ToArray();
+        var preferred = intent.ResolveActivity(pm);
+        var resolved = activities.FirstOrDefault(item => item.ActivityInfo!.PackageName == preferred?.PackageName &&
+            item.ActivityInfo.Name == preferred?.ClassName);
+        if (resolved is not null)
+        {
+            Open(resolved);
+            return;
+        }
+        var targets = activities.DistinctBy(item => item.ActivityInfo!.PackageName).ToArray();
+        if (targets.Length == 0)
+        {
+            Toast(Localize(Resource.String.home_clock_unavailable));
+            return;
+        }
+        if (targets.Length == 1)
+            Open(targets[0]);
+        else
+            Choose(Resource.String.home_clock_choose, targets.Select(item => item.LoadLabel(pm) ?? item.ActivityInfo!.PackageName!).ToArray(), index => Open(targets[index]));
+
+        void Open(ResolveInfo target)
+        {
+            var app = target.ActivityInfo!;
+            WithAppUnlock(app.PackageName!, () =>
+            {
+                // Samsung protects its SHOW_ALARMS activity with SET_ALARM.
+                // Opening the installed clock needs only its normal front door.
+                if (string.IsNullOrEmpty(app.Permission) || CheckSelfPermission(app.Permission) == Permission.Granted)
+                {
+                    try
+                    {
+                        StartActivity(new Intent(intent).SetClassName(app.PackageName!, app.Name!));
+                        return;
+                    }
+                    catch (Exception e) when (e is ActivityNotFoundException or Java.Lang.SecurityException) { }
+                }
+                if (pm.GetLaunchIntentForPackage(app.PackageName!) is { } launch)
+                    OpenIntent(launch);
+                else
+                    Toast(Localize(Resource.String.home_clock_unavailable));
+            });
+        }
     }
 
     private void PositionHomeBattery()
@@ -176,11 +240,7 @@ public partial class MainActivity
             return;
         }
 
-        // Count actionable notifications.
-        // Exclude persistent, non-dismissible notifications.
-        int count = ConversationService
-            .NotificationSnapshot()
-            .Count(n => n.Dismissible);
+        int count = ConversationService.QuickPanelCount(state);
 
         if (count == 0)
         {
@@ -268,8 +328,11 @@ public partial class MainActivity
             body.AddView(Button(Localize(Resource.String.ui_show_connected_names), RequestConnectionDetails), Match());
             Gap(body, 8);
         }
-        var heading = Text(Localize(Resource.String.ui_notifications), 20, true);
-        heading.SetPadding(0, Dp(8), 0, Dp(14));
+        var heading = Stack(true);
+        heading.SetGravity(GravityFlags.CenterVertical);
+        heading.AddView(Text(Localize(Resource.String.ui_notifications), 20, true), new LinearLayout.LayoutParams(0, -2, 1));
+        heading.AddView(IconButton("filter", Localize(Resource.String.quick_notification_filters), PickQuickPanelSources),
+            new LinearLayout.LayoutParams(Dp(48), Dp(48)));
         body.AddView(heading, Match());
         if (!ConversationService.Enabled(this))
         {
@@ -282,10 +345,10 @@ public partial class MainActivity
             Paragraph(Localize(Resource.String.ui_unlock_your_phone_to_see_notifications));
             return;
         }
-        var notifications = ConversationService.NotificationSnapshot();
+        var notifications = ConversationService.NotificationSnapshot(state);
         if (notifications.Count == 0)
             Paragraph(Localize(Resource.String.ui_no_current_notifications));
-        AddNotificationGroups(body, notifications, swipe: true);
+        AddNotificationGroups(body, notifications);
     }
 
     private void RequestConnectionDetails() => Confirm(Localize(Resource.String.ui_connection_details), Localize(Resource.String.ui_allow_nearby_device_access_to_display_connected_bluetooth_devices), Localize(Resource.String.ui_continue), () =>

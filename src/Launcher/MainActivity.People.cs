@@ -50,7 +50,7 @@ public partial class MainActivity
         }
         foreach (var person in people.Take(PeoplePageSize))
         {
-            string name = person.Name.Length == 0 ? "Name this person" : person.Name;
+            string name = person.Name.Length == 0 ? Localize(Resource.String.interface_name_person) : person.Name;
             var row = Stack(true);
             row.SetGravity(GravityFlags.CenterVertical);
             row.SetPadding(0, Dp(6), 0, Dp(6));

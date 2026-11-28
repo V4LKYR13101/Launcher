@@ -15,7 +15,7 @@ public static class PhoneResources
     {
         long total = 0, available = 0, storage = 0, free = 0;
         double? battery = null, temperature = null;
-        string status = "Unavailable";
+        string status = Localize(Resource.String.ui_unavailable);
         try
         {
             using var info = new ActivityManager.MemoryInfo();
@@ -43,16 +43,16 @@ public static class PhoneResources
                     temperature = intent.GetIntExtra(BatteryManager.ExtraTemperature, 0) / 10d;
                 status = intent.GetIntExtra(BatteryManager.ExtraStatus, 0) switch
                 {
-                    2 => "Charging",
-                    3 => "On battery",
-                    4 => "Not charging",
-                    5 => "Full",
-                    _ => "Unavailable"
+                    2 => Localize(Resource.String.interface_battery_charging),
+                    3 => Localize(Resource.String.interface_battery_on),
+                    4 => Localize(Resource.String.interface_battery_not_charging),
+                    5 => Localize(Resource.String.interface_battery_full),
+                    _ => Localize(Resource.String.ui_unavailable)
                 };
             }
         }
         catch (Java.Lang.RuntimeException) { }
         return new(DateTimeOffset.UtcNow.ToUnixTimeMilliseconds(), total, available, storage, free, battery, temperature, status);
     }
-    public static string Size(long bytes) => bytes >= 1_000_000_000 ? $"{bytes / 1_000_000_000d:0.#} GB" : $"{bytes / 1_000_000d:0} MB";
+    public static string Size(long bytes) => bytes >= 1_000_000_000 ? (bytes / 1_000_000_000d).ToString("0.#", UiCulture) + " GB" : (bytes / 1_000_000d).ToString("0", UiCulture) + " MB";
 }

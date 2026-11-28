@@ -44,9 +44,9 @@ public partial class MainActivity
             row.AddView(column, new LinearLayout.LayoutParams(0, -2, 1));
             return (donut, amount);
         }
-        (powerDonut, powerStatus) = Metric(Localize(Resource.String.ui_battery_2), Localize(Resource.String.ui_left_2), () => ResourceDetails(Localize(Resource.String.ui_battery_2)));
-        (memoryDonut, memoryAmount) = Metric(Localize(Resource.String.ui_memory), Localize(Resource.String.ui_used_2), () => ResourceDetails(Localize(Resource.String.ui_memory)));
-        (storageDonut, storageAmount) = Metric(Localize(Resource.String.ui_storage), Localize(Resource.String.ui_used_2), () => ResourceDetails(Localize(Resource.String.ui_storage)));
+        (powerDonut, powerStatus) = Metric(Localize(Resource.String.ui_battery_2), Localize(Resource.String.ui_left_2), () => ResourceDetails(Resource.String.ui_battery_2));
+        (memoryDonut, memoryAmount) = Metric(Localize(Resource.String.ui_memory), Localize(Resource.String.ui_used_2), () => ResourceDetails(Resource.String.ui_memory));
+        (storageDonut, storageAmount) = Metric(Localize(Resource.String.ui_storage), Localize(Resource.String.ui_used_2), () => ResourceDetails(Resource.String.ui_storage));
         panel.AddView(row, Match());
         resourcesFootnote = Text("", 10, color: palette.Muted);
         resourcesFootnote.SetLineSpacing(Dp(2), 1);
@@ -91,7 +91,7 @@ public partial class MainActivity
         if (resourcesFootnote is not null)
             resourcesFootnote.Text = (value.Temperature is { } temperature ? Localize(Resource.String.ui_battery_valuec, temperature) : "") + Localize(Resource.String.ui_updates_every_10s_while_open);
     }
-    private void ResourceDetails(string metric) => Sheet(metric, (panel, sheet) =>
+    private void ResourceDetails(int metric) => Sheet(Localize(metric), (panel, sheet) =>
     {
         if (resourceSnapshot is not { } value)
             return;
@@ -100,7 +100,7 @@ public partial class MainActivity
             SectionCaption(panel, label);
             Paragraph(text, panel);
         }
-        if (metric == "Memory")
+        if (metric == Resource.String.ui_memory)
         {
             if (value.MemoryTotal > 0)
             {
@@ -112,7 +112,7 @@ public partial class MainActivity
                 Paragraph(Localize(Resource.String.ui_memory_information_is_unavailable_on_this_device), panel);
             Paragraph(Localize(Resource.String.ui_android_can_reclaim_cached_memory_when_apps_need_it), panel);
         }
-        else if (metric == "Storage")
+        else if (metric == Resource.String.ui_storage)
         {
             if (value.StorageTotal > 0)
             {
@@ -126,10 +126,10 @@ public partial class MainActivity
         }
         else
         {
-            Detail(Localize(Resource.String.ui_remaining), value.Battery is { } battery ? $"{battery:0}%" : "Unavailable");
+            Detail(Localize(Resource.String.ui_remaining), value.Battery is { } battery ? $"{battery:0}%" : Localize(Resource.String.ui_unavailable));
             Detail(Localize(Resource.String.ui_state), value.BatteryState);
             if (value.Temperature is { } temperature)
-                Detail(Localize(Resource.String.ui_battery_temperature), $"{temperature:0.#}°C");
+                Detail(Localize(Resource.String.ui_battery_temperature), temperature.ToString("0.#", UiCulture) + "°C");
             Paragraph(Localize(Resource.String.ui_temperature_is_reported_by_the_battery_sensor_it_is), panel);
         }
     });

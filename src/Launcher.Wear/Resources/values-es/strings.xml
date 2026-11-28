@@ -12,4 +12,7 @@
     <string name="no_phone_activity" formatted="false">Sin descargas ni temporizadores activos en el teléfono</string>
     <string name="setup_install" formatted="false">En el teléfono, abre Launcher → Ajustes → Wear OS → Instalar Launcher Roll.</string>
     <string name="setup_requires_wear_six" formatted="false">Para instalar esferas desde Launcher necesitas Wear OS 6 o posterior.</string>
+    <string name="roll_settings_label">Ajustes de Launcher Roll</string>
+    <string name="activity_label">Actividad de Launcher</string>
+    <string name="accent_label">Acento de Launcher</string>
 </resources>

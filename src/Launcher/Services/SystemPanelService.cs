@@ -19,11 +19,14 @@ using Uri = Android.Net.Uri;
 namespace LauncherApp.Services;
 
 // A separate, opt-in service. It never reads view hierarchies or intercepts global gestures.
-#if !LAUNCHER_PLAY
+#if LAUNCHER_PLAY
+[Service(Name = "com.launcher.home.SystemPanelService", Label = "@string/gesture_lock_service", Permission = "android.permission.BIND_ACCESSIBILITY_SERVICE", Exported = true)]
+[MetaData("android.accessibilityservice", Resource = "@xml/screen_lock_service")]
+#else
 [Service(Name = "com.launcher.home.SystemPanelService", Label = "@string/ui_launcher_system_panel", Permission = "android.permission.BIND_ACCESSIBILITY_SERVICE", Exported = true)]
-[IntentFilter(["android.accessibilityservice.AccessibilityService"])]
 [MetaData("android.accessibilityservice", Resource = "@xml/system_panel_service")]
 #endif
+[IntentFilter(["android.accessibilityservice.AccessibilityService"])]
 public sealed class SystemPanelService : AccessibilityService
 {
     private static SystemPanelService? current;
@@ -36,7 +39,10 @@ public sealed class SystemPanelService : AccessibilityService
     private LinearLayout? panel, feed, mediaHost, controlHost;
     private LiquidGlass? liquidGlass;
     private TextView? panelClock, panelDate;
-    private bool replying;
+    private FrameLayout? replyOverlay;
+    private NotificationReplyCard? replyCard;
+    private IDisposable? replyMaterial;
+    private bool replying => replyOverlay is not null;
     private readonly HashSet<string> expanded = [];
     private readonly HashSet<string> expandedNotificationApps = [];
     private int notificationAppLimit = 20;
@@ -60,7 +66,9 @@ public sealed class SystemPanelService : AccessibilityService
     private Android.Window.IOnBackInvokedCallback? back;
     private Android.Window.IOnBackInvokedDispatcher? backDispatcher;
     private long lastPulse;
-    public static bool IsEnabled(Context context) => (Settings.Secure.GetString(context.ContentResolver, Settings.Secure.EnabledAccessibilityServices) ?? "").Split(':').Any(s => ComponentName.UnflattenFromString(s)?.ClassName == "com.launcher.home.SystemPanelService");
+    public static bool IsEnabled(Context context) => (Settings.Secure.GetString(context.ContentResolver, Settings.Secure.EnabledAccessibilityServices) ?? "")
+        .Split(':').Select(ComponentName.UnflattenFromString).Any(component =>
+            component is not null && component.PackageName == context.PackageName && component.ClassName == "com.launcher.home.SystemPanelService");
     public static void Refresh()
     {
         var service = current;
@@ -69,7 +77,7 @@ public sealed class SystemPanelService : AccessibilityService
     public static bool Open()
     {
         var service = current;
-        if (service is null || !new StateStore(service).Load().SystemPanelEnabled)
+        if (LauncherDistribution.IsPlay || service is null || !new StateStore(service).Load().SystemPanelEnabled)
             return false;
         service.handler.Post(service.Show);
         return true;
@@ -86,6 +94,8 @@ public sealed class SystemPanelService : AccessibilityService
     {
         base.OnServiceConnected();
         current = this;
+        if (LauncherDistribution.IsPlay)
+            return;
         windows = GetSystemService(WindowService)!.JavaCast<IWindowManager>()!;
         try
         {
@@ -98,6 +108,8 @@ public sealed class SystemPanelService : AccessibilityService
     }
     private void Apply()
     {
+        if (LauncherDistribution.IsPlay)
+            return;
         state = new StateStore(this).Load();
         Android.Util.Log.Debug("LauncherSystemPanel", $"apply enabled={state.SystemPanelEnabled} listening={listening} screen={screenOn}");
         // Imported layouts cannot introduce invalid window sizes, alpha or control lists.
@@ -244,7 +256,7 @@ public sealed class SystemPanelService : AccessibilityService
             flags |= WindowManagerFlags.NotFocusable;
         if (!touch)
             flags |= WindowManagerFlags.NotTouchable;
-        var p = new WindowManagerLayoutParams(width, height, WindowManagerTypes.AccessibilityOverlay, flags, Format.Translucent) { Gravity = GravityFlags.Top | GravityFlags.Left, Title = "Launcher system panel" };
+        var p = new WindowManagerLayoutParams(width, height, WindowManagerTypes.AccessibilityOverlay, flags, Format.Translucent) { Gravity = GravityFlags.Top | GravityFlags.Left, Title = Localize(Resource.String.ui_launcher_system_panel) };
         if (OperatingSystem.IsAndroidVersionAtLeast(28))
             p.LayoutInDisplayCutoutMode = LayoutInDisplayCutoutMode.ShortEdges;
         p.SoftInputMode = SoftInput.AdjustResize;
@@ -380,7 +392,10 @@ public sealed class SystemPanelService : AccessibilityService
         var panelBackground = Bg(surface, 0);
         if (OperatingSystem.IsAndroidVersionAtLeast(33) && state.LiquidGlassCards)
         {
-            liquidGlass = new LiquidGlass(panel, palette, panelBackground);
+            liquidGlass = new LiquidGlass(panel, palette);
+            // Android owns the windows behind this overlay. Preserve the panel's
+            // chosen opacity when composing the glass over them.
+            liquidGlass.SetWallpaper(null, 0, surface.A < 255);
             panel.Background = new LayerDrawable([panelBackground, liquidGlass]);
         }
         else
@@ -417,7 +432,8 @@ public sealed class SystemPanelService : AccessibilityService
         var heading = Row();
         heading.SetPadding(0, D(14), 0, D(8));
         heading.AddView(Text(Localize(Resource.String.ui_notifications_upper), 11, true, palette.Muted), new LinearLayout.LayoutParams(0, -2, 1));
-        heading.AddView(Action(Localize(Resource.String.ui_clear), () => { foreach (var n in ConversationService.NotificationSnapshot().Where(n => n.Dismissible)) ConversationService.Dismiss(n.Key); }, false));
+        heading.AddView(Action(Localize(Resource.String.quick_notification_filters), () => { Close(); Launch(new Intent(this, typeof(MainActivity)).PutExtra("quick_notification_filters", true)); }, false));
+        heading.AddView(Action(Localize(Resource.String.ui_clear), () => { foreach (var n in ConversationService.NotificationSnapshot(state).Where(n => n.Dismissible)) ConversationService.Dismiss(n.Key); }, false));
         contents.AddView(heading);
         feed = Column();
         contents.AddView(feed);
@@ -425,7 +441,7 @@ public sealed class SystemPanelService : AccessibilityService
         footer.AddView(Action(Localize(Resource.String.ui_panel_settings), () => { Close(); Launch(new Intent(this, typeof(MainActivity)).PutExtra("open_system_panel_settings", true)); }, false), new LinearLayout.LayoutParams(0, -2, 1));
         footer.AddView(Action(Localize(Resource.String.ui_disable), () => { var s = new StateStore(this).Load(); s.SystemPanelEnabled = false; new StateStore(this).Save(s); StateStore.NotifyWorkspaceChanged(); Apply(); }, false));
         panel.AddView(footer);
-        shade.KeyPress += (_, e) => { if (e.KeyCode == Keycode.Back) { if (e.Event?.Action == KeyEventActions.Up) Close(); e.Handled = true; } };
+        shade.KeyPress += (_, e) => { if (e.KeyCode == Keycode.Back) { if (e.Event?.Action == KeyEventActions.Up) BackFromPanel(); e.Handled = true; } };
         var window = WindowParams(-1, Math.Max(D(120), Resources!.DisplayMetrics!.HeightPixels - NativeTop), true, true);
         if (liquidGlass is not null)
             window.Flags |= WindowManagerFlags.HardwareAccelerated;
@@ -434,7 +450,7 @@ public sealed class SystemPanelService : AccessibilityService
         shade.RequestFocus();
         if (OperatingSystem.IsAndroidVersionAtLeast(33))
         {
-            back = new Back(Close);
+            back = new Back(BackFromPanel);
             backDispatcher = shade.FindOnBackInvokedDispatcher();
             backDispatcher?.RegisterOnBackInvokedCallback(0, back);
         }
@@ -451,6 +467,7 @@ public sealed class SystemPanelService : AccessibilityService
     private void Close() => ClosePanel(true);
     private void ClosePanel(bool restoreHandle)
     {
+        CloseReply(refresh: false);
         if (progressTick is not null)
             handler.RemoveCallbacks(progressTick);
         progressTick = null;
@@ -477,7 +494,6 @@ public sealed class SystemPanelService : AccessibilityService
         controlHost = null;
         panelClock = null;
         panelDate = null;
-        replying = false;
         notificationAppLimit = 20;
         expanded.Clear();
         expandedNotificationApps.Clear();
@@ -491,8 +507,8 @@ public sealed class SystemPanelService : AccessibilityService
     }
     private void Controls(LinearLayout parent)
     {
-        var wifi = connections?.Wifi() ?? (false, "Unavailable");
-        var bt = connections?.Bluetooth() ?? (false, "Unavailable");
+        var wifi = connections?.Wifi() ?? (false, Localize(Resource.String.ui_unavailable));
+        var bt = connections?.Bluetooth() ?? (false, Localize(Resource.String.ui_unavailable));
         var names = new[] { "Wi-Fi", "Bluetooth", "Sound", "Display", "Battery", "Settings" };
         var order = (state.SystemPanelControls ?? []).Where(names.Contains).Distinct().Concat(names).Distinct().ToArray();
         LinearLayout? row = null;
@@ -514,7 +530,7 @@ public sealed class SystemPanelService : AccessibilityService
                 _ => "settings"
             };
             bool active = name == "Wi-Fi" ? wifi.Item1 : name == "Bluetooth" ? bt.Item1 : false;
-            string detail = name == "Wi-Fi" ? wifi.Item2 : name == "Bluetooth" ? bt.Item2 : name == "Battery" ? percent + "%" + (charging ? " · charging" : "") : "Open Android settings";
+            string detail = name == "Wi-Fi" ? wifi.Item2 : name == "Bluetooth" ? bt.Item2 : name == "Battery" ? percent + "%" + (charging ? Localize(Resource.String.ui_charging_2) : "") : Localize(Resource.String.interface_open_android_settings);
             var tile = Column();
             tile.SetPadding(D(12), D(10), D(10), D(10));
             tile.SetMinimumHeight(D(64));
@@ -522,7 +538,15 @@ public sealed class SystemPanelService : AccessibilityService
             var line = Row();
             var ink = active ? palette.OnAccent : palette.Text;
             line.AddView(new GlyphView(this, glyph, ink), new LinearLayout.LayoutParams(D(24), D(24)));
-            var label = Text(name, 14, true, ink);
+            var label = Text(Localize(name switch
+            {
+                "Wi-Fi" => Resource.String.ui_wi_fi,
+                "Bluetooth" => Resource.String.ui_bluetooth,
+                "Sound" => Resource.String.ui_sound,
+                "Display" => Resource.String.interface_display,
+                "Battery" => Resource.String.ui_battery_2,
+                _ => Resource.String.ui_settings
+            }), 14, true, ink);
             label.SetPadding(D(9), 0, 0, 0);
             line.AddView(label);
             tile.AddView(line);
@@ -574,7 +598,7 @@ public sealed class SystemPanelService : AccessibilityService
             feed.AddView(Text(Localize(Resource.String.ui_enable_notification_access_in_launcher_settings_to_show_notifications), 14, false, palette.Muted));
             return;
         }
-        var notifications = ConversationService.NotificationSnapshot();
+        var notifications = ConversationService.NotificationSnapshot(state);
         if (notifications.Count == 0)
         {
             feed.AddView(Text(Localize(Resource.String.ui_all_caught_up), 16, true));
@@ -633,7 +657,8 @@ public sealed class SystemPanelService : AccessibilityService
     }
     private View NotificationRow(Conversation item, bool concealed)
     {
-        var card = Column();
+        var card = new NotificationSwipeRow(this, item.Dismissible, () => ConversationService.Dismiss(item.Key),
+            () => Notice(Localize(Resource.String.ui_this_notification_stays_until_its_app_clears_it)), (view, _) => Pulse(view));
         card.SetMinimumHeight(D(48));
         card.SetPaddingRelative(D(38), D(4), D(4), D(7));
         card.Foreground = Ripple(Color.Transparent, 12);
@@ -643,7 +668,7 @@ public sealed class SystemPanelService : AccessibilityService
         subject.Ellipsize = Android.Text.TextUtils.TruncateAt.End;
         title.AddView(subject, new LinearLayout.LayoutParams(0, -2, 1));
         var posted = DateTimeOffset.FromUnixTimeMilliseconds(item.Time).ToLocalTime();
-        var time = Text(posted.ToString(posted.Date == DateTime.Today ? "HH:mm" : "d MMM"), 11, false, palette.Muted);
+        var time = Text(posted.ToString(posted.Date == DateTime.Today ? "HH:mm" : "d MMM", UiCulture), 11, false, palette.Muted);
         time.SetPaddingRelative(D(8), 0, 0, 0);
         time.ContentDescription = posted.ToString("f", UiCulture);
         title.AddView(time);
@@ -659,37 +684,71 @@ public sealed class SystemPanelService : AccessibilityService
         if (!concealed && (item.Text.Length > 140 || item.Text.Contains('\n')))
             actions.AddView(Action(Localize(Resource.String.ui_expand_text), () => { expanded.Add(item.Key); text.SetMaxLines(30); }, false));
         if (ConversationService.CanReply(item.Key))
-            actions.AddView(Action(Localize(Resource.String.ui_reply), () => Reply(card, item), false));
+            actions.AddView(Action(Localize(Resource.String.ui_reply), () => Reply(item), false));
         if (item.Dismissible)
             actions.AddView(Action(Localize(Resource.String.ui_dismiss), () => ConversationService.Dismiss(item.Key), false));
         if (actions.ChildCount > 0)
             card.AddView(actions);
-        card.SetOnTouchListener(new NotificationSwipeListener(D(90), item.Dismissible, () => ConversationService.Dismiss(item.Key), () => Notice(Localize(Resource.String.ui_this_notification_stays_until_its_app_clears_it)), (v, _) => Pulse(v)));
         return card;
     }
     private bool PackageLocked(string package) => new StateStore(this).Load().Apps.Any(p => p.Key.StartsWith(package + "/", StringComparison.Ordinal) && p.Value.BiometricLocked);
-    private void Reply(LinearLayout card, Conversation item)
+    private void Reply(Conversation item)
     {
+        if (Locked || replying || shade is null || panel is null) return;
         if (PackageLocked(item.Package))
         {
             Close();
             Launch(new Intent(this, typeof(MainActivity)).PutExtra("system_panel_reply", item.Key));
             return;
         }
-        if (card.FindViewWithTag("reply") is not null)
-            return;
-        replying = true;
-        var row = Row();
-        row.Tag = "reply";
-        var input = new EditText(this) { Hint = Localize(Resource.String.ui_reply), TextSize = 14, Typeface = regular, ContentDescription = Localize(Resource.String.ui_reply_to) + item.Title };
-        input.SetTextColor(palette.Text);
-        input.SetHintTextColor(palette.Muted);
-        row.AddView(input, new LinearLayout.LayoutParams(0, -2, 1));
-        row.AddView(Action(Localize(Resource.String.ui_send), () => { if (Locked) return; string text = input.Text?.Trim() ?? ""; if (text.Length == 0) return; if (ConversationService.Reply(this, item, text)) { replying = false; card.RemoveView(row); ((Android.Views.InputMethods.InputMethodManager?)GetSystemService(InputMethodService))?.HideSoftInputFromWindow(input.WindowToken, 0); Notice(Localize(Resource.String.ui_reply_sent)); } else Notice(Localize(Resource.String.ui_reply_unavailable_open_the_app_to_continue)); }, false));
-        row.AddView(Action(Localize(Resource.String.ui_cancel), () => { replying = false; card.RemoveView(row); RenderNotifications(); }, false));
-        card.AddView(row);
-        input.RequestFocus();
-        ((Android.Views.InputMethods.InputMethodManager?)GetSystemService(InputMethodService))?.ShowSoftInput(input, Android.Views.InputMethods.ShowFlags.Implicit);
+
+        var overlay = new FrameLayout(this) { Clickable = true };
+        overlay.SetBackgroundColor(new Color(0, 0, 0, 42));
+        overlay.Click += (_, _) => CloseReply();
+        var card = new NotificationReplyCard(this, palette, regular, bold, AppName(item.Package), item.Title,
+            Action, value =>
+            {
+                if (Locked || !ConversationService.Reply(this, item, value)) return false;
+                Notice(Localize(Resource.String.ui_reply_passed_to_the_app));
+                return true;
+            }, () => CloseReply());
+        var width = Math.Min(D(374), shade.Width - D(32));
+        overlay.AddView(card, new FrameLayout.LayoutParams(width, -2, GravityFlags.Center)
+        {
+            TopMargin = D(8), BottomMargin = D(8)
+        });
+        replyOverlay = overlay;
+        replyCard = card;
+        panel.ImportantForAccessibility = ImportantForAccessibility.NoHideDescendants;
+        panel.DescendantFocusability = DescendantFocusability.BlockDescendants;
+        shade.AddView(overlay, new FrameLayout.LayoutParams(-1, -1));
+        if (OperatingSystem.IsAndroidVersionAtLeast(33) && liquidGlass is { } glass)
+        {
+            replyMaterial = glass.AddFloatingPanel(card, NotificationReplyCard.Radius, null);
+        }
+    }
+
+    private void CloseReply(bool refresh = true)
+    {
+        if (replyOverlay is not { } overlay) return;
+        replyCard?.HideKeyboard();
+        replyMaterial?.Dispose();
+        replyMaterial = null;
+        shade?.RemoveView(overlay);
+        replyCard = null;
+        replyOverlay = null;
+        if (panel is not null)
+        {
+            panel.ImportantForAccessibility = ImportantForAccessibility.Auto;
+            panel.DescendantFocusability = DescendantFocusability.BeforeDescendants;
+        }
+        if (refresh) RenderNotifications();
+    }
+
+    private void BackFromPanel()
+    {
+        if (replying) CloseReply();
+        else Close();
     }
     private void OpenNotification(Conversation item)
     {
@@ -765,7 +824,7 @@ public sealed class SystemPanelService : AccessibilityService
         card.AddView(progressLabel);
         var actions = Row();
         actions.SetGravity(GravityFlags.Center);
-        foreach (var entry in new[] { ("previous", "Previous track", 0), (media!.Playing ? "pause" : "play", media.Playing ? "Pause playback" : "Resume playback", 1), ("next", "Next track", 2) })
+        foreach (var entry in new[] { ("previous", Localize(Resource.String.ui_previous_track), 0), (media!.Playing ? "pause" : "play", media.Playing ? Localize(Resource.String.ui_pause_playback) : Localize(Resource.String.ui_resume_playback), 1), ("next", Localize(Resource.String.ui_next_track), 2) })
         {
             long required = entry.Item3 == 0 ? PlaybackState.ActionSkipToPrevious : entry.Item3 == 2 ? PlaybackState.ActionSkipToNext : media.Playing ? PlaybackState.ActionPause | PlaybackState.ActionPlayPause : PlaybackState.ActionPlay | PlaybackState.ActionPlayPause;
             bool available = ((controller.PlaybackState?.Actions ?? 0) & required) != 0;

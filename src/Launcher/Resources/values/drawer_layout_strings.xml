@@ -1,0 +1,22 @@
+<resources>
+    <string name="drawer_layout" formatted="false">"App drawer layout"</string>
+    <string name="drawer_last_used" formatted="false">"Last used drawer"</string>
+    <string name="drawer_vertical" formatted="false">"Vertical"</string>
+    <string name="drawer_horizontal" formatted="false">"Horizontal pages"</string>
+    <string name="drawer_category" formatted="false">"Categories"</string>
+    <string name="drawer_swipe_keyboard" formatted="false">"Open keyboard on swipe up"</string>
+    <string name="drawer_swipe_keyboard_detail" formatted="false">"Focus app search when you swipe up from Home."</string>
+    <string name="drawer_work_profile" formatted="false">"Work"</string>
+    <string name="drawer_app_info" formatted="false">"Info"</string>
+    <string name="drawer_accessibility" formatted="false">"Accessibility"</string>
+    <string name="drawer_audio" formatted="false">"Music and audio"</string>
+    <string name="drawer_video" formatted="false">"Video"</string>
+    <string name="drawer_games" formatted="false">"Games"</string>
+    <string name="drawer_images" formatted="false">"Photos and images"</string>
+    <string name="drawer_news" formatted="false">"News"</string>
+    <string name="drawer_maps" formatted="false">"Maps and navigation"</string>
+    <string name="drawer_uncategorised" formatted="false">"Uncategorised"</string>
+    <string name="drawer_previous" formatted="false">"Previous page"</string>
+    <string name="drawer_next" formatted="false">"Next page"</string>
+    <string name="drawer_page_count" formatted="false">"Page {0} of {1}"</string>
+</resources>

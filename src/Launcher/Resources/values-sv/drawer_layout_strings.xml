@@ -1,0 +1,22 @@
+<resources>
+    <string name="drawer_last_used" formatted="false">"Senast använda applåda"</string>
+    <string name="drawer_layout" formatted="false">"Applådans layout"</string>
+    <string name="drawer_vertical" formatted="false">"Vertikal"</string>
+    <string name="drawer_horizontal" formatted="false">"Horisontella sidor"</string>
+    <string name="drawer_category" formatted="false">"Kategorier"</string>
+    <string name="drawer_swipe_keyboard" formatted="false">"Öppna tangentbordet vid svep uppåt"</string>
+    <string name="drawer_swipe_keyboard_detail" formatted="false">"Sätt fokus i appsökningen när du sveper uppåt från startskärmen."</string>
+    <string name="drawer_work_profile" formatted="false">"Arbete"</string>
+    <string name="drawer_app_info" formatted="false">"Info"</string>
+    <string name="drawer_accessibility" formatted="false">"Tillgänglighet"</string>
+    <string name="drawer_audio" formatted="false">"Musik och ljud"</string>
+    <string name="drawer_video" formatted="false">"Video"</string>
+    <string name="drawer_games" formatted="false">"Spel"</string>
+    <string name="drawer_images" formatted="false">"Foton och bilder"</string>
+    <string name="drawer_news" formatted="false">"Nyheter"</string>
+    <string name="drawer_maps" formatted="false">"Kartor och navigering"</string>
+    <string name="drawer_uncategorised" formatted="false">"Utan kategori"</string>
+    <string name="drawer_previous" formatted="false">"Föregående sida"</string>
+    <string name="drawer_next" formatted="false">"Nästa sida"</string>
+    <string name="drawer_page_count" formatted="false">"Sida {0} av {1}"</string>
+</resources>

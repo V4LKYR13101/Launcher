@@ -35,6 +35,7 @@ public partial class MainActivity : Activity
     private Palette palette = null!;
     private List<AppEntry> apps = [];
     private Dictionary<string, long> usage = new();
+    private bool usageAccess;
     private FrameLayout root = null!, scene = null!;
     private LinearLayout shell = null!, body = null!;
     private ScrollView scroll = null!;
@@ -88,6 +89,9 @@ public partial class MainActivity : Activity
             pendingWidget = savedInstanceState.GetInt("pending-widget", -1);
             attachingTicket = savedInstanceState.GetString("attaching-ticket");
             page = savedInstanceState.GetString("page") ?? "Tiles";
+            drawerListPosition = savedInstanceState.GetInt("drawer-list-position", 0);
+            drawerListOffset = savedInstanceState.GetInt("drawer-list-offset", 0);
+            firstPagedRow = savedInstanceState.GetInt("drawer-page-row", 0);
             if (savedInstanceState.GetString("last-drawer-page") is { } drawerPage && IsDrawerPage(drawerPage))
                 lastDrawerPage = drawerPage;
             var scrollPages = savedInstanceState.GetStringArray("scroll-pages") ?? ["Root", "Tiles", "Conversations", GroupedDrawerPage, AllAppsDrawerPage];
@@ -106,6 +110,7 @@ public partial class MainActivity : Activity
         }
         catch (Java.Lang.RuntimeException) { }
         widgetHost = new AppWidgetHost(this, 2106);
+        pageTouchSlop = ViewConfiguration.Get(this)!.ScaledTouchSlop;
         connections = new ConnectionMonitor(this, () => RunOnUiThread(() => { if (resumed && page == "Quick panel") RenderBody(); }));
         InitializePermissionSetup();
         media = new MediaMonitor(this, MediaChanged);
@@ -121,6 +126,7 @@ public partial class MainActivity : Activity
         catalogWatcher = new(this, CatalogChanged);
         catalogWatcher.Start();
         ConversationService.Changed += ConversationsChanged;
+        badgeCounts = ConversationService.BadgeCounts();
         if (OperatingSystem.IsAndroidVersionAtLeast(33))
         {
             backCallback = new BackCallback(HandleBack);
@@ -165,6 +171,9 @@ public partial class MainActivity : Activity
         outState.PutString("attaching-ticket", attachingTicket);
         outState.PutString("page", pageSlide is { } slide && (pageSwipeActive || slide.ReturnToOrigin) ? slide.Origin : page);
         outState.PutString("last-drawer-page", lastDrawerPage);
+        outState.PutInt("drawer-list-position", drawerListPosition);
+        outState.PutInt("drawer-list-offset", drawerListOffset);
+        outState.PutInt("drawer-page-row", firstPagedRow);
         base.OnSaveInstanceState(outState);
     }
     protected override void OnStart()
@@ -194,6 +203,16 @@ public partial class MainActivity : Activity
         RefreshSystemPanelSettings();
         SystemPanelService.Refresh();
         resumed = true;
+        if (refreshPrivateSurface)
+        {
+            refreshPrivateSurface = false;
+            RenderBody();
+        }
+        if (returnToGestureSettings)
+        {
+            returnToGestureSettings = false;
+            handler.Post(ShowGestureSetup);
+        }
         if (page == PermissionSetupPage)
             RenderBody();
         _ = CheckWatchFaceUpdateAsync();
@@ -285,6 +304,7 @@ public partial class MainActivity : Activity
         StopRootFolds();
         StopAppLayer();
         resumed = false;
+        lastEmptyTapAt = 0;
         ambient.Stop();
         lightCandidate = null;
         WorkspaceEditing.NoteId = null;
@@ -382,6 +402,13 @@ public partial class MainActivity : Activity
     public override void OnBackPressed() => HandleBack();
     private void HandleBack()
     {
+        if (!searching && IsDrawerPage(page) && state.OpenKeyboardOnDrawerSwipe &&
+            OperatingSystem.IsAndroidVersionAtLeast(30) && root.RootWindowInsets?.IsVisible(WindowInsets.Type.Ime()) == true)
+        {
+            HideKeyboard();
+            searchInput?.ClearFocus();
+            return;
+        }
         if (page == PermissionSetupPage)
         {
             if (setupStep == SetupStep.Welcome)
@@ -425,10 +452,17 @@ public partial class MainActivity : Activity
     private void CatalogChanged()
     {
         // Remove private identities immediately; reload only after profile access is checked.
-        if (apps.RemoveAll(a => a.PrivateProfile) > 0 && resumed)
+        bool hadPrivateProfile = catalogHasPrivateProfile;
+        catalogHasPrivateProfile = false;
+        if (apps.RemoveAll(a => a.PrivateProfile) > 0 || hadPrivateProfile)
         {
-            EndPageSlideForInterruption();
-            RenderBody();
+            if (resumed)
+            {
+                EndPageSlideForInterruption();
+                RenderBody();
+            }
+            else
+                refreshPrivateSurface = true;
         }
         catalogDirty = true;
         catalogRevision++;
@@ -458,21 +492,31 @@ public partial class MainActivity : Activity
         loading = true;
         try
         {
-            var result = await Task.Run(() => (Catalog: reload ? AppCatalog.Load(this) : null, Usage: AppCatalog.UsageToday(this)));
+            var result = await Task.Run(() =>
+            {
+                var profiles = reload ? ProfileCatalog.Profiles(this) : null;
+                bool canReadUsage = AppCatalog.HasUsageAccess(this);
+                return (Catalog: reload ? AppCatalog.Load(this, profiles) : null,
+                    HasPrivateProfile: profiles?.Any(p => p.Private) == true, UsageAccess: canReadUsage,
+                    Usage: AppCatalog.UsageToday(this, canReadUsage));
+            });
             if (IsDestroyed || revision != catalogRevision)
                 return;
             if (result.Catalog is { } updated)
             {
                 apps = updated;
+                catalogHasPrivateProfile = result.HasPrivateProfile;
                 catalogLoaded = true;
                 packageLabels.Clear();
                 iconCache.Clear();
                 iconQualityCache.Clear();
                 iconGeometryCache.Clear();
+                int previousRuleCount = state.Apps.Count;
                 AppOrganization.Reconcile(state, apps);
-                Save();
+                if (state.Apps.Count != previousRuleCount) Save();
             }
             usage = result.Usage;
+            usageAccess = result.UsageAccess;
             successful = true;
             if (resumed)
             {
@@ -515,12 +559,13 @@ public partial class MainActivity : Activity
         if (!resumed)
             return;
 
-        if (page is "Conversations" or "Quick panel" && !searching)
+        if (page == "Conversations" || page == "Quick panel" && !searching)
         {
             RefreshBodyInPlace();
         }
         else
         {
+            foreach (var update in drawerBadgeUpdates) update();
             foreach (var (badge, package) in badgeViews)
             {
                 UpdateBadge(badge, package);
@@ -650,6 +695,7 @@ public partial class MainActivity : Activity
 
     private void Render(bool pageTransition)
     {
+        ClearDrawerDrag();
         if (pageSlide is { } slide && (pageSwipeActive || slide.ReturnToOrigin))
             page = slide.Origin;
         if (!SearchingFiles)
@@ -665,6 +711,7 @@ public partial class MainActivity : Activity
         statusTime = null;
         statusDate = null;
         launcherStatusRow = null;
+        drawerHeader = null;
         homeWeatherSlot = null;
         homeBattery = null;
         homeDrawerMarker = null;
@@ -691,7 +738,7 @@ public partial class MainActivity : Activity
         root.AddView(scene, new FrameLayout.LayoutParams(-1, -1));
         shell = Stack();
         scene.AddView(shell, new FrameLayout.LayoutParams(-1, -1));
-        if (IsHomePage && !IsDrawerPage(page) && state.MinimalStatusBar)
+        if (IsHomePage && !IsDrawerPage(page) && (state.MinimalStatusBar || IsWallpaperHome && state.ShowHomeClock))
             AddMinimalStatus();
         if (IsDrawerPage(page) && !searching)
             AddDrawerHeader();
@@ -718,9 +765,9 @@ public partial class MainActivity : Activity
         int side = Math.Max(16, (Resources!.Configuration!.ScreenWidthDp - 720) / 2);
         body.SetPadding(Dp(side), Dp(12), Dp(side), page == "Quick panel" ? 0 : Dp(12));
 
-        //screenlock gesture adding
-        AttachScreenLockGesture(body);
-        
+        if (page is "Tiles" or "Root")
+            AttachScreenLockGesture(body);
+
         body.HapticFeedbackEnabled = false;
         body.LongClick += (_, _) => { if (page == "Tiles" && !searching) { Haptic(body, HapticCue.Hold); QuickControls(); } };
         scroll = page == "Root" ? new TodayScrollView(this) : new ScrollView(this);
@@ -737,7 +784,7 @@ public partial class MainActivity : Activity
         scroll.SetBackgroundColor(Color.Transparent);
         scroll.SetClipToPadding(false);
         scroll.SetFadingEdgeLength(Dp(14));
-        if (searching && IsAppsSurface)
+        if ((searching && IsAppsSurface) || page == AllAppsDrawerPage)
             shell.AddView(body, new LinearLayout.LayoutParams(-1, 0, 1));
         else
         {
@@ -848,9 +895,13 @@ public partial class MainActivity : Activity
         appSearchList = null;
         appSearchTitle = null;
         appSearchCount = null;
+        groupedDrawerRows?.Stop();
+        groupedDrawerRows = null;
+        drawerList = null;
+        drawerPager = null;
         body.RemoveAllViews();
         badgeViews.Clear();
-        badgeCounts = ConversationService.Enabled(this) ? ConversationService.BadgeCounts() : new();
+        drawerBadgeUpdates.Clear();
         timerText = null;
         mediaProgress = null;
         mediaTime = null;
@@ -983,7 +1034,8 @@ public partial class MainActivity : Activity
             pill.Background = Background(palette.Card, 30);
         if (IsAppsSurface)
             AddSearchModeToggle(pill);
-        if (searching)
+        bool inlineDrawerSearch = IsDrawerPage(page) && !searching && state.OpenKeyboardOnDrawerSwipe;
+        if (searching || inlineDrawerSearch)
         {
             var close = IconButton(IsAppsSurface ? "close" : "back", Localize(Resource.String.ui_close_search), HandleBack);
             if (!IsAppsSurface)
@@ -1010,7 +1062,28 @@ public partial class MainActivity : Activity
             }
             searchInput.TextChanged += (_, _) =>
             {
+                if (!ReferenceEquals(input, searchInput)) return;
                 query = input.Text ?? "";
+                if (inlineDrawerSearch && !searching)
+                {
+                    if (query.Length == 0) return;
+                    // Leave the focused editor attached so the IME keeps its input connection,
+                    // including the composing text and caret maintained by third-party keyboards.
+                    searching = true;
+                    searchMode = AppSearchMode.Apps;
+                    searchOpening = false;
+                    if (drawerHeader is { } header) header.Visibility = ViewStates.Gone;
+                    if (ReferenceEquals(body.Parent, scroll))
+                    {
+                        int position = shell.IndexOfChild(scroll);
+                        scroll.RemoveView(body);
+                        shell.RemoveView(scroll);
+                        shell.AddView(body, position, new LinearLayout.LayoutParams(-1, 0, 1));
+                    }
+                    close.Visibility = ViewStates.Visible;
+                    RenderBody();
+                    return;
+                }
                 if (downloadButton is not null)
                 {
                     UpdateDownloadButton(downloadButton);
@@ -1037,7 +1110,10 @@ public partial class MainActivity : Activity
             if (downloadButton is not null)
                 pill.AddView(downloadButton, new LinearLayout.LayoutParams(Dp(44), Dp(barHeight)));
             if (IsAppsSurface)
+            {
+                close.Visibility = inlineDrawerSearch ? ViewStates.Gone : ViewStates.Visible;
                 pill.AddView(close, new LinearLayout.LayoutParams(Dp(44), Dp(barHeight)));
+            }
         }
         else
         {
@@ -1097,7 +1173,8 @@ public partial class MainActivity : Activity
         input?.RequestFocus();
         input?.Post(() =>
         {
-            if (!searching || !ReferenceEquals(searchInput, input) || IsDestroyed)
+            if ((!searching && !(IsDrawerPage(page) && state.OpenKeyboardOnDrawerSwipe)) ||
+                !ReferenceEquals(searchInput, input) || !input.IsAttachedToWindow || IsDestroyed)
                 return;
             ((InputMethodManager?)GetSystemService(InputMethodService))?.ShowSoftInput(input, ShowFlags.Implicit);
             searchOpening = false;
@@ -1118,7 +1195,10 @@ public partial class MainActivity : Activity
         else if (ev?.ActionMasked is MotionEventActions.Up or MotionEventActions.Cancel)
             depthTouchActive = false;
         if (ev?.ActionMasked == MotionEventActions.Down)
+        {
+            homeTouchSequence++;
             drawerTouchActive = false;
+        }
         if (appLayer is null && ev is not null && HandlePageSwipe(ev))
             return true;
         return base.DispatchTouchEvent(ev);

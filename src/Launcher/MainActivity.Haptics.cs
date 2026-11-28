@@ -88,10 +88,17 @@ public partial class MainActivity
         if (reference.TryGetTarget(out var view))
             view.HapticFeedbackEnabled = state.HapticFeedback != "Off";
     }
+    private static string HapticName(string value) => Localize(value switch
+    {
+        "Off" => Resource.String.ui_off,
+        "Crisp" => Resource.String.interface_haptic_crisp,
+        _ => Resource.String.interface_haptic_subtle
+    });
+
     private void ShowHapticSettings() => Sheet(Localize(Resource.String.ui_haptic_feedback), (panel, dialog) =>
     {
         Paragraph(Localize(Resource.String.ui_choose_how_launcher_feels_when_you_tap_controls_switch), panel);
-        foreach (var option in new[] { ("Off", "Disable Launcher interaction feedback"), ("Subtle", "Light ticks with a firmer touch-and-hold"), ("Crisp", "More distinct taps and gesture confirmations") })
+        foreach (var option in new[] { ("Off", Localize(Resource.String.interface_haptic_off_detail)), ("Subtle", Localize(Resource.String.interface_haptic_subtle_detail)), ("Crisp", Localize(Resource.String.interface_haptic_crisp_detail)) })
         {
             var row = Stack(true);
             row.SetGravity(GravityFlags.CenterVertical);
@@ -100,14 +107,14 @@ public partial class MainActivity
             bool selected = state.HapticFeedback == option.Item1;
             row.Background = Background(selected ? palette.Card : Android.Graphics.Color.Transparent, 12, selected ? palette.Action : palette.Divider);
             var labels = Stack();
-            labels.AddView(Text(option.Item1, 15, true), Match());
+            labels.AddView(Text(HapticName(option.Item1), 15, true), Match());
             var detail = Text(option.Item2, 12, color: palette.Muted);
             detail.SetPadding(0, Dp(4), Dp(8), 0);
             labels.AddView(detail, Match());
             row.AddView(labels, new LinearLayout.LayoutParams(0, -2, 1));
             if (selected)
                 row.AddView(new GlyphView(this, "check", palette.Action), new LinearLayout.LayoutParams(Dp(20), Dp(20)));
-            row.ContentDescription = option.Item1 + (selected ? Localize(Resource.String.ui_selected) : "");
+            row.ContentDescription = HapticName(option.Item1) + (selected ? Localize(Resource.String.ui_selected) : "");
             TouchFeedback(row, 12, HapticCue.None);
             row.Click += (_, _) => { state.HapticFeedback = option.Item1; Save(); SyncHapticPreferences(); Haptic(row, HapticCue.Selection); dialog.Dismiss(); RefreshBodyInPlace(); };
             var lp = Match();
@@ -117,7 +124,7 @@ public partial class MainActivity
         Paragraph(Localize(Resource.String.ui_try_the_current_setting_off_disables_launchers_own_tap), panel);
         var previews = Stack(true);
         previews.BaselineAligned = false;
-        foreach (var sample in new[] { ("Tap", HapticCue.Tap), ("Hold", HapticCue.Hold), ("Confirm", HapticCue.Commit) })
+        foreach (var sample in new[] { (Localize(Resource.String.interface_tap), HapticCue.Tap), (Localize(Resource.String.interface_hold), HapticCue.Hold), (Localize(Resource.String.interface_confirm), HapticCue.Commit) })
         {
             var control = Text(sample.Item1, 13, true);
             control.Gravity = GravityFlags.Center;

@@ -13,7 +13,7 @@ public partial class MainActivity
     private FrameLayout? appLayer;
     private LinearLayout? expandedApp;
     private View? selectedAppTile;
-    private ScrollView? recessedPage;
+    private View? recessedPage;
     private ValueAnimator? appLayerAnimation;
     private float appLayerFraction;
     private float appLayerStartX, appLayerStartY, appLayerScaleX, appLayerScaleY;
@@ -141,7 +141,8 @@ public partial class MainActivity
         root.GetLocationInWindow(rootLocation);
         int originX = location[0] - rootLocation[0] - root.PaddingLeft, originY = location[1] - rootLocation[1] - root.PaddingTop;
         int available = root.Width - root.PaddingLeft - root.PaddingRight, width = Math.Min(Dp(300), available - Dp(32));
-        int maxHeight = Math.Min(Dp(360), scroll.Height - Dp(24));
+        var pageViewport = ContentViewport;
+        int maxHeight = Math.Min(Dp(360), pageViewport.Height - Dp(24));
         if (width <= 0 || maxHeight < Dp(170))
         {
             EditAppUnlocked(app);
@@ -205,12 +206,12 @@ public partial class MainActivity
         card.Measure(View.MeasureSpec.MakeMeasureSpec(width, MeasureSpecMode.Exactly), View.MeasureSpec.MakeMeasureSpec(maxHeight, MeasureSpecMode.AtMost));
         int height = Math.Min(maxHeight, card.MeasuredHeight);
         int left = Math.Clamp(originX + source.Width / 2 < available / 2 ? originX : originX + source.Width - width, Dp(12), available - width - Dp(12));
-        int top = Math.Clamp(originY, scroll.Top + Dp(12), scroll.Top + scroll.Height - height - Dp(12));
+        int top = Math.Clamp(originY, pageViewport.Top + Dp(12), pageViewport.Top + pageViewport.Height - height - Dp(12));
         layer.AddView(card, new FrameLayout.LayoutParams(width, height) { LeftMargin = left, TopMargin = top });
         selectedAppTile = source;
         source.Alpha = 0;
-        recessedPage = scroll;
-        scroll.ImportantForAccessibility = ImportantForAccessibility.NoHideDescendants;
+        recessedPage = pageViewport;
+        pageViewport.ImportantForAccessibility = ImportantForAccessibility.NoHideDescendants;
         appLayer = layer;
         expandedApp = card;
         appLayerCounted = true;

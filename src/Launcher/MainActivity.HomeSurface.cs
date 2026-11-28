@@ -237,11 +237,8 @@ public partial class MainActivity
             info.ClassName = "android.widget.Button";
         }
     }
-    private void ApplyPressMotion(View view)
+    private static void InstallPressMotion(View view)
     {
-        view.SetAccessibilityDelegate(new ButtonSemantics());
-        if (!LayerMotionEnabled)
-            return;
         var press = new AnimatorSet();
         press.PlayTogether(ObjectAnimator.OfFloat(view, "scaleX", .985f)!, ObjectAnimator.OfFloat(view, "scaleY", .985f)!);
         press.SetDuration(90);

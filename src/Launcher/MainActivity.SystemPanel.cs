@@ -8,6 +8,11 @@ public partial class MainActivity
 {
     private void HandleSystemPanelIntent(Intent? intent)
     {
+        if (intent?.GetBooleanExtra("quick_notification_filters", false) == true)
+        {
+            intent.RemoveExtra("quick_notification_filters");
+            handler.Post(PickQuickPanelSources);
+        }
         string? key = intent?.GetStringExtra("system_panel_notification"), reply = intent?.GetStringExtra("system_panel_reply"), player = intent?.GetStringExtra("system_panel_player");
         intent?.RemoveExtra("system_panel_notification");
         intent?.RemoveExtra("system_panel_reply");
@@ -55,6 +60,7 @@ public partial class MainActivity
         SettingRow(panel, Localize(Resource.String.ui_accessibility_access), SystemPanelService.IsEnabled(this) ? Localize(Resource.String.ui_connected) : Localize(Resource.String.ui_required_enable_launcher_system_panel), () => OpenIntent(new Intent(Android.Provider.Settings.ActionAccessibilitySettings)), "settings");
         Paragraph(Localize(Resource.String.ui_if_android_blocks_access_for_an_apk_installed_through), panel);
         SettingRow(panel, Localize(Resource.String.ui_notification_access), ConversationService.Enabled(this) ? Localize(Resource.String.ui_connected) : Localize(Resource.String.ui_required_for_notifications_and_media), () => OpenIntent(new Intent("android.settings.ACTION_NOTIFICATION_LISTENER_SETTINGS")), "message");
+        SettingRow(panel, Localize(Resource.String.quick_notification_filters), Localize(Resource.String.quick_notification_filters_description), PickQuickPanelSources, "filter");
         SettingRow(panel, Localize(Resource.String.ui_brightness_access), Android.Provider.Settings.System.CanWrite(this) ? Localize(Resource.String.ui_allowed) : Localize(Resource.String.ui_optional_change_system_brightness), () => OpenIntent(new Intent(Android.Provider.Settings.ActionManageWriteSettings, Android.Net.Uri.Parse("package:" + PackageName))), "sun");
         SettingRow(panel, Localize(Resource.String.ui_connection_names), Localize(Resource.String.ui_optional_nearby_devices_and_wi_fi_name), RequestConnectionDetails, "wifi");
         Paragraph(Localize(Resource.String.ui_the_optional_status_strip_draws_over_other_apps_below), panel);

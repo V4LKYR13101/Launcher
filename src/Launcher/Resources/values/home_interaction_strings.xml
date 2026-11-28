@@ -1,0 +1,18 @@
+<resources>
+    <string name="home_clock_open_actions">Open clock app. Touch and hold to customise the clock.</string>
+    <string name="home_clock_unavailable">No clock app is available to show alarms.</string>
+    <string name="home_clock_choose">Choose a clock app</string>
+    <string name="home_clock_visible">Show home screen clock</string>
+    <string name="home_clock_alignment">Clock alignment</string>
+    <string name="gesture_lock_service">Launcher screen lock</string>
+    <string name="gesture_lock_disclosure">When you double-tap an empty area in Launcher or tap Test screen lock, this accessibility service asks Android to lock your device. It does not read screen content, observe activity in other apps, or collect or share personal data. You can turn it off in Android accessibility settings.</string>
+    <string name="gesture_panel_disclosure">The Launcher system panel accessibility service locks the device when you double-tap an empty area or test the lock. If you also enable the overlay panel, it checks which app is in front to hide the panel on sensitive screens. It does not read screen text or share activity data. You can turn it off in Android accessibility settings.</string>
+    <string name="gesture_lock_open_settings">Continue to Android settings</string>
+    <string name="gesture_lock_enable_access">Enable accessibility access under Screen gestures to use double-tap to lock.</string>
+    <string name="gesture_lock_enable_toggle">Turn on Double-tap to lock screen first.</string>
+    <string name="gesture_lock_requires_android">Double-tap to lock requires Android 9 or later.</string>
+    <string name="gesture_lock_consent_allow">Allow screen locking</string>
+    <string name="gesture_lock_consent_settings">Agree and open Android settings</string>
+    <string name="gesture_lock_consent_lock_now">Allow and lock now</string>
+    <string name="gesture_lock_consent_required">Service connected. Tap here to allow screen locking.</string>
+</resources>

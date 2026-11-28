@@ -57,7 +57,7 @@ public partial class MainActivity
         {
             state.MinimalStatusBar = value;
             Save();
-            RefreshHomePreview();
+            RenderBody();
         });
         AddHomeClockSettings(clock);
         var details = AddSettingsCard(Localize(Resource.String.ui_home_settings_details));
@@ -143,18 +143,19 @@ public partial class MainActivity
             weather.AddView(MiniText(summary, 10, palette.Text));
             center.AddView(weather);
         }
-        if (state.MinimalStatusBar)
+        if (state.MinimalStatusBar || state.ShowHomeClock)
         {
-            var clock = MiniText(now.ToString("HH:mm"), 30 * (state.HomeClockSize / 100f),
+            var clock = MiniText(now.ToString("HH:mm", UiCulture), 30 * (state.HomeClockSize / 100f),
                 AccentGlowDrawable.Blend(palette.Text, palette.Accent, palette.Light ? .17f : .3f));
             clock.Typeface = CreateHomeClockTypeface();
             clock.TextScaleX = FontScale >= 1.4f ? 1.07f : 1.16f;
-            center.AddView(clock);
+            if (state.ShowHomeClock)
+                center.AddView(clock, AlignedPreviewClock());
             var date = MiniText(HomeStatusDateText(now), 9, palette.Muted);
             float dateWidth = date.Paint!.MeasureText(date.Text ?? "");
             if (dateWidth > 0)
                 date.SetTextSize(Android.Util.ComplexUnitType.Px, date.TextSize * clock.Paint!.MeasureText(clock.Text ?? "") / dateWidth);
-            center.AddView(date);
+            center.AddView(date, AlignedPreviewClock());
             if (state.ShowHomeBattery)
             {
                 var battery = Stack(true);
@@ -168,6 +169,11 @@ public partial class MainActivity
             }
         }
         preview.AddView(center, new FrameLayout.LayoutParams(-1, -2, GravityFlags.Center));
+        LinearLayout.LayoutParams AlignedPreviewClock() => new(-2, -2)
+        {
+            Gravity = state.HomeClockAlignment switch { "Left" => GravityFlags.Left, "Right" => GravityFlags.Right, _ => GravityFlags.CenterHorizontal },
+            LeftMargin = Dp(10), RightMargin = Dp(10)
+        };
         var bottom = Stack();
         bottom.SetGravity(GravityFlags.Center);
         var dock = Stack(true);

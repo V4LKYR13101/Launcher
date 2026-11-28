@@ -22,7 +22,7 @@ public partial class MainActivity
         glow?.Track(touch, palette.Accent);
     }
 
-    private sealed class TouchGlowDialog(MainActivity host) : Dialog(host, Android.Resource.Style.ThemeMaterialNoActionBar)
+    private sealed class TouchGlowDialog(MainActivity host, int theme = Android.Resource.Style.ThemeMaterialNoActionBar) : Dialog(host, theme)
     {
         private TouchGlowDrawable? glow;
 

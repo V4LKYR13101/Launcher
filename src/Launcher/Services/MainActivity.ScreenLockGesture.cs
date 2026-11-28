@@ -1,5 +1,4 @@
 
-using Android.OS;
 using Android.Views;
 using Android.Widget;
 using LauncherApp.Services;
@@ -8,42 +7,59 @@ namespace LauncherApp;
 
 public partial class MainActivity
 {
-    private const long DoubleTapWindowMs = 350;
-
     private long lastEmptyTapAt;
     private float lastEmptyTapX;
     private float lastEmptyTapY;
 
-    private float currentEmptyTapX;
-    private float currentEmptyTapY;
+    private long homeTouchSequence, lastEmptyTapSequence;
 
     private void AttachScreenLockGesture(LinearLayout surface)
     {
+        bool tap = false;
+        float downX = 0, downY = 0;
+        var config = ViewConfiguration.Get(this)!;
+        int slop = config.ScaledTouchSlop, doubleTapSlop = config.ScaledDoubleTapSlop;
         // Observe the coordinates without consuming touch events.
         // Existing scrolling, swiping and long presses remain intact.
         surface.Touch += (_, args) =>
         {
-            if (args.Event?.ActionMasked == MotionEventActions.Up)
+            if (args.Event is { } touch)
             {
-                currentEmptyTapX = args.Event.RawX;
-                currentEmptyTapY = args.Event.RawY;
+                switch (touch.ActionMasked)
+                {
+                    case MotionEventActions.Down:
+                        tap = true;
+                        downX = touch.RawX;
+                        downY = touch.RawY;
+                        break;
+                    case MotionEventActions.PointerDown:
+                    case MotionEventActions.Cancel:
+                        tap = false;
+                        break;
+                    case MotionEventActions.Move:
+                    case MotionEventActions.Up:
+                        tap &= Math.Abs(touch.RawX - downX) <= slop && Math.Abs(touch.RawY - downY) <= slop;
+                        if (touch.ActionMasked == MotionEventActions.Up && tap &&
+                            touch.EventTime - touch.DownTime < ViewConfiguration.LongPressTimeout)
+                            HandleBackgroundTap(touch.RawX, touch.RawY, touch.EventTime, doubleTapSlop);
+                        break;
+                }
             }
 
             args.Handled = false;
         };
-
-        // Only taps handled by the background reach this listener.
-        surface.Click += (_, _) => HandleBackgroundTap();
     }
 
-    private void HandleBackgroundTap()
+    private void HandleBackgroundTap(float x, float y, long now, int doubleTapSlop)
     {
-        if (LauncherDistribution.IsPlay) return;
         if (!state.DoubleTapToLock ||
             searching ||
             openSheetCount > 0 ||
             appLayer is not null ||
-            page is not ("Root" or "Tiles"))
+            page is not ("Root" or "Tiles") ||
+            TouchWithin(statusTime, x, y) || TouchWithin(statusDate, x, y) ||
+            TouchWithin(statusNotificationText, x, y) || TouchWithin(homeBattery, x, y) ||
+            TouchWithin(homeWeatherSlot, x, y))
         {
             lastEmptyTapAt = 0;
             return;
@@ -55,31 +71,22 @@ public partial class MainActivity
         {
             var child = body.GetChildAt(i);
 
-            if (child is null ||
+            if (child is null or Space ||
                 child.Visibility != ViewStates.Visible)
                 continue;
 
-            using var bounds = new Android.Graphics.Rect();
-
-            if (child.GetGlobalVisibleRect(bounds) &&
-                bounds.Contains(
-                    (int)currentEmptyTapX,
-                    (int)currentEmptyTapY))
+            if (TouchWithin(child, x, y))
             {
                 lastEmptyTapAt = 0;
                 return;
             }
         }
 
-        long now = SystemClock.UptimeMillis();
-
         bool withinTime =
-            lastEmptyTapAt > 0 &&
-            now - lastEmptyTapAt <= DoubleTapWindowMs;
-
-        bool withinDistance =
-            Math.Abs(currentEmptyTapX - lastEmptyTapX) <= Dp(48) &&
-            Math.Abs(currentEmptyTapY - lastEmptyTapY) <= Dp(48);
+            lastEmptyTapAt > 0 && lastEmptyTapSequence + 1 == homeTouchSequence &&
+            now - lastEmptyTapAt <= ViewConfiguration.DoubleTapTimeout;
+        float dx = x - lastEmptyTapX, dy = y - lastEmptyTapY;
+        bool withinDistance = dx * dx + dy * dy <= doubleTapSlop * doubleTapSlop;
 
         if (withinTime && withinDistance)
         {
@@ -89,17 +96,29 @@ public partial class MainActivity
         }
 
         lastEmptyTapAt = now;
-        lastEmptyTapX = currentEmptyTapX;
-        lastEmptyTapY = currentEmptyTapY;
+        lastEmptyTapSequence = homeTouchSequence;
+        lastEmptyTapX = x;
+        lastEmptyTapY = y;
     }
 
     private void LockScreenFromGesture()
     {
+        if (!HasScreenLockConsent)
+        {
+            bool connected = SystemPanelService.IsEnabled(this);
+            ShowScreenLockConsent(connected ? Resource.String.gesture_lock_consent_lock_now : Resource.String.gesture_lock_consent_settings, () =>
+            {
+                if (!connected)
+                    OpenGestureAccessibilitySettings();
+                else if (state.DoubleTapToLock)
+                    LockScreenFromGesture();
+            });
+            return;
+        }
         if (!SystemPanelService.IsEnabled(this))
         {
             Toast(
-                Localize(Resource.String.ui_enable_launcher_system_panel_in_android) +
-                Localize(Resource.String.ui_accessibility_settings_to_lock_the_screen));
+                Localize(Resource.String.gesture_lock_enable_access));
             return;
         }
 

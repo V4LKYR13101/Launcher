@@ -57,7 +57,7 @@ public partial class MainActivity
 
         var parts = new List<string>
         {
-            $"Here are your latest {articles.Length} stories."
+            Localize(Resource.String.interface_news_intro, articles.Length)
         };
 
         for (int i = 0; i < articles.Length; i++)
@@ -65,7 +65,7 @@ public partial class MainActivity
             var article = articles[i];
 
             string heading =
-                $"Story {i + 1}. {article.Title}.";
+                Localize(Resource.String.interface_news_story, i + 1, article.Title);
 
             string detail = string.IsNullOrWhiteSpace(article.Detail)
                 ? ""
@@ -74,7 +74,7 @@ public partial class MainActivity
             parts.Add(heading + detail);
         }
 
-        parts.Add("That concludes your news briefing.");
+        parts.Add(Localize(Resource.String.interface_news_end));
 
         KokoroReaderDialog.Show(
             this,
@@ -132,7 +132,7 @@ public partial class MainActivity
 
                     if (selection == 0)
                     {
-                        text = $"New notification from {sender}.";
+                        text = Localize(Resource.String.interface_notification_from, sender);
                     }
                     else
                     {
@@ -148,7 +148,7 @@ public partial class MainActivity
                     LauncherSpeech.Instance.Enqueue(
                         text,
                         SpeechPreferences.Load(this),
-                        source: $"Notification: {sender}");
+                        source: Localize(Resource.String.interface_source_notification, sender));
 
                     Toast(Localize(Resource.String.ui_added_to_kokoro_speech_queue));
                 });

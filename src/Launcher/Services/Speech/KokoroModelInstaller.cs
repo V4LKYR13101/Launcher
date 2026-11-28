@@ -63,7 +63,7 @@ public static class KokoroModelInstaller
         if (!entered)
         {
             throw new InvalidOperationException(
-                "A Kokoro model installation is already running.");
+                Localize(Resource.String.interface_kokoro_already_installing));
         }
 
         string? stagingRoot = null;
@@ -73,7 +73,7 @@ public static class KokoroModelInstaller
             if (IsInstalled(context))
             {
                 progress?.Report(new(
-                    "Kokoro is already installed.", 100));
+                    Localize(Resource.String.interface_kokoro_installed), 100));
                 return;
             }
 
@@ -106,14 +106,14 @@ public static class KokoroModelInstaller
                 cancellationToken);
 
             progress?.Report(new(
-                "Verifying downloaded archive..."));
+                Localize(Resource.String.interface_model_verification)));
 
             await VerifyArchiveAsync(
                 archivePath,
                 cancellationToken);
 
             progress?.Report(new(
-                "Extracting model and voice files..."));
+                Localize(Resource.String.interface_model_extraction)));
 
             await ExtractArchiveAsync(
                 archivePath,
@@ -127,13 +127,13 @@ public static class KokoroModelInstaller
             if (!KokoroModelPaths.IsComplete(extractedModel))
             {
                 throw new InvalidDataException(
-                    "The archive does not contain all required Kokoro files.");
+                    Localize(Resource.String.interface_kokoro_missing));
             }
 
             cancellationToken.ThrowIfCancellationRequested();
 
             progress?.Report(new(
-                "Installing verified model files..."));
+                Localize(Resource.String.interface_model_installation)));
 
             string? backup = null;
 
@@ -182,7 +182,7 @@ public static class KokoroModelInstaller
             }
 
             progress?.Report(new(
-                "Kokoro installation complete.", 100));
+                Localize(Resource.String.interface_model_complete), 100));
         }
         finally
         {
@@ -214,9 +214,9 @@ public static class KokoroModelInstaller
         IProgress<ModelInstallProgress>? progress,
         CancellationToken ct)
     {
-        using var transfer = ActiveDownloads.Start("Kokoro voice model", ExpectedArchiveSize);
+        using var transfer = ActiveDownloads.Start(Localize(Resource.String.interface_model_title), ExpectedArchiveSize);
         progress?.Report(new(
-            "Connecting to the Kokoro model release...", 0));
+            Localize(Resource.String.interface_model_connecting), 0));
 
         using var response = await Http.GetAsync(
             ArchiveUrl,
@@ -229,7 +229,7 @@ public static class KokoroModelInstaller
             length != ExpectedArchiveSize)
         {
             throw new InvalidDataException(
-                $"Unexpected archive size: {length} bytes.");
+                Localize(Resource.String.interface_model_size, length));
         }
 
         await using var input =
@@ -260,7 +260,7 @@ public static class KokoroModelInstaller
             if (received > ExpectedArchiveSize)
             {
                 throw new InvalidDataException(
-                    "The downloaded archive is too large.");
+                    Localize(Resource.String.interface_model_too_large));
             }
 
             await output.WriteAsync(
@@ -275,7 +275,7 @@ public static class KokoroModelInstaller
                 lastPercentage = percentage;
 
                 progress?.Report(new(
-                    $"Downloading Kokoro: {percentage}%",
+                    Localize(Resource.String.interface_kokoro_progress, percentage),
                     percentage));
             }
         }
@@ -285,8 +285,7 @@ public static class KokoroModelInstaller
         if (received != ExpectedArchiveSize)
         {
             throw new InvalidDataException(
-                $"Incomplete download: {received} of " +
-                $"{ExpectedArchiveSize} bytes.");
+                Localize(Resource.String.interface_model_incomplete, received, ExpectedArchiveSize));
         }
     }
 
@@ -306,7 +305,7 @@ public static class KokoroModelInstaller
             StringComparison.OrdinalIgnoreCase))
         {
             throw new InvalidDataException(
-                "Kokoro archive checksum verification failed.");
+                Localize(Resource.String.interface_model_checksum));
         }
     }
 
@@ -337,7 +336,7 @@ public static class KokoroModelInstaller
             if (++entryCount > 10000)
             {
                 throw new InvalidDataException(
-                    "Too many archive entries.");
+                    Localize(Resource.String.interface_model_many_entries));
             }
 
             var entry = reader.Entry;
@@ -377,7 +376,7 @@ public static class KokoroModelInstaller
             if (!string.IsNullOrEmpty(entry.LinkTarget))
             {
                 throw new InvalidDataException(
-                    $"Archive links are not permitted: {key}");
+                    Localize(Resource.String.interface_model_links, key));
             }
 
             string prefix = FolderName + "/";
@@ -387,7 +386,7 @@ public static class KokoroModelInstaller
                 StringComparison.Ordinal))
             {
                 throw new InvalidDataException(
-                    $"Unexpected archive entry: {key}");
+                    Localize(Resource.String.interface_model_unexpected, key));
             }
 
             string relative = key[prefix.Length..];
@@ -395,7 +394,7 @@ public static class KokoroModelInstaller
             if (relative.Length == 0)
             {
                 throw new InvalidDataException(
-                    $"Empty archive entry path: {key}");
+                    Localize(Resource.String.interface_model_empty, key));
             }
 
             // Validate every path component.
@@ -410,7 +409,7 @@ public static class KokoroModelInstaller
                     segment.Contains(':')))
             {
                 throw new InvalidDataException(
-                    $"Unsafe archive path: {key}");
+                    Localize(Resource.String.interface_model_unsafe, key));
             }
 
             string target = Path.GetFullPath(
@@ -427,7 +426,7 @@ public static class KokoroModelInstaller
                 StringComparison.Ordinal))
             {
                 throw new InvalidDataException(
-                    $"Archive path escapes model directory: {key}");
+                    Localize(Resource.String.interface_model_escapes, key));
             }
 
             if (isDirectory)
@@ -435,7 +434,7 @@ public static class KokoroModelInstaller
                 if (entry.Size > 0 && !entry.IsDirectory)
                 {
                     throw new InvalidDataException(
-                        $"Invalid directory entry: {key}");
+                        Localize(Resource.String.interface_model_directory, key));
                 }
 
                 Directory.CreateDirectory(target);
@@ -446,7 +445,7 @@ public static class KokoroModelInstaller
                 entry.Size > 1_000_000_000L)
             {
                 throw new InvalidDataException(
-                    $"Unexpected model file size: {key}");
+                    Localize(Resource.String.interface_model_file_size, key));
             }
 
             extractedBytes += entry.Size;
@@ -454,7 +453,7 @@ public static class KokoroModelInstaller
             if (extractedBytes > 2_000_000_000L)
             {
                 throw new InvalidDataException(
-                    "Extracted archive exceeds safe size.");
+                    Localize(Resource.String.interface_model_extracted_size));
             }
 
             Directory.CreateDirectory(

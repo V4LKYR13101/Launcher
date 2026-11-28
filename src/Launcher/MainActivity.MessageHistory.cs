@@ -2,6 +2,7 @@ using Android.App;
 using Android.Widget;
 using Android.Views;
 using LauncherApp.Services;
+using LauncherApp.UI;
 namespace LauncherApp;
 
 public partial class MainActivity
@@ -47,7 +48,7 @@ public partial class MainActivity
             {
                 foreach (var message in messages.Reverse())
                 {
-                    var text = Text((message.Outgoing ? Localize(Resource.String.ui_you) : message.Sender) + " · " + DateTimeOffset.FromUnixTimeMilliseconds(message.Time).ToLocalTime().ToString("g"), 11, true, message.Outgoing ? palette.Accent : palette.Muted);
+                    var text = Text((message.Outgoing ? Localize(Resource.String.ui_you) : message.Sender) + " · " + DateTimeOffset.FromUnixTimeMilliseconds(message.Time).ToLocalTime().ToString("g", UiCulture), 11, true, message.Outgoing ? palette.Accent : palette.Muted);
                     panel.AddView(text, Match());
                     Paragraph(message.Text, panel);
                 }
@@ -59,30 +60,15 @@ public partial class MainActivity
     }
     private void ReplyTo(Conversation notification) => WithAppUnlock(notification.Package, () =>
     {
-        EditText? input = null;
-        var sheet = Sheet(Localize(Resource.String.ui_reply_to) + notification.Title, (panel, dialog) =>
-        {
-            input = FormField(panel, Localize(Resource.String.ui_message), "", Localize(Resource.String.ui_your_reply), multiline: true);
-            input.SetFilters([new Android.Text.InputFilterLengthFilter(4000)]);
-            Paragraph(Localize(Resource.String.ui_uses_this_apps_current_notification_reply_action_launcher_cannot), panel);
-        }, (footer, dialog) => DialogActions(footer, (Localize(Resource.String.ui_cancel), dialog.Dismiss), (Localize(Resource.String.ui_send_reply), () =>
-        {
-            string text = input?.Text?.Trim() ?? "";
-            if (text.Length == 0)
+        if (!ConversationService.CanReply(notification.Key)) { Toast(Localize(Resource.String.ui_this_reply_action_is_no_longer_available_open_the)); return; }
+        var dialog = new TouchGlowDialog(this, Resource.Style.VolumeGlassDialog);
+        var card = new NotificationReplyCard(this, palette, regular, bold, PackageLabel(notification.Package),
+            notification.Title, Button, value =>
             {
-                input?.RequestFocus();
-                return;
-            }
-            if (ConversationService.Reply(this, notification, text))
-            {
-                dialog.Dismiss();
+                if (!ConversationService.Reply(this, notification, value)) return false;
                 Toast(Localize(Resource.String.ui_reply_passed_to_the_app));
-            }
-            else
-                Toast(Localize(Resource.String.ui_this_reply_action_is_no_longer_available_open_the));
-        }
-        )));
-        input!.RequestFocus();
-        input.PostDelayed(() => { if (sheet.IsShowing) ((Android.Views.InputMethods.InputMethodManager?)GetSystemService(InputMethodService))?.ShowSoftInput(input, Android.Views.InputMethods.ShowFlags.Implicit); }, 180);
+                return true;
+            }, dialog.Dismiss);
+        ShowFloatingGlassDialog(dialog, card, NotificationReplyCard.Radius, editor: true);
     });
 }

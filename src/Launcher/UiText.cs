@@ -2,6 +2,7 @@ global using Resource = global::Launcher.Resource;
 global using static LauncherApp.UiText;
 
 using System.Globalization;
+using Launcher.Core;
 using Android.App;
 using Android.Content;
 using Android.Content.Res;
@@ -34,6 +35,7 @@ internal static class UiText
     private const string AndroidNamespace = "http://schemas.android.com/apk/res/android";
     private const string PreferenceKey = "language";
     private static Language[] languages = [];
+    private static string[] languageTags = [];
     private static volatile Translation? current;
 
     internal sealed record Language(string Tag, string Name);
@@ -58,13 +60,23 @@ internal static class UiText
         return string.Format(translation.Culture, translation.Context.Resources!.GetQuantityString(id, count), count);
     }
 
-    internal static string LanguageOverride(Context context) =>
-        LanguagePreferences(context).GetString(PreferenceKey, "") ?? "";
+    internal static string LanguageOverride(Context context)
+    {
+        if (OperatingSystem.IsAndroidVersionAtLeast(33) && context.GetSystemService(Context.LocaleService) is LocaleManager manager)
+            return FirstSupported(manager.ApplicationLocales) is { } tag ? LauncherLanguages.Match(tag, languageTags) ?? "" : "";
+        return LanguagePreferences(context).GetString(PreferenceKey, "") ?? "";
+    }
 
     internal static void SetLanguageOverride(Context context, string tag)
     {
         var editor = LanguagePreferences(context).Edit()!;
-        if (tag.Length == 0)
+        if (OperatingSystem.IsAndroidVersionAtLeast(33) && context.GetSystemService(Context.LocaleService) is LocaleManager manager)
+        {
+            using var locales = LocaleList.ForLanguageTags(tag);
+            manager.ApplicationLocales = locales!;
+            editor.Remove(PreferenceKey);
+        }
+        else if (tag.Length == 0)
             editor.Remove(PreferenceKey);
         else
             editor.PutString(PreferenceKey, tag);
@@ -76,17 +88,32 @@ internal static class UiText
     internal static void Refresh(Context context)
     {
         if (languages.Length == 0)
+        {
             languages = ReadLanguages(context.Resources!);
+            languageTags = languages.Select(language => language.Tag).ToArray();
+        }
 
-        var preferred = OperatingSystem.IsAndroidVersionAtLeast(33)
-            ? ((LocaleManager?)context.GetSystemService(Context.LocaleService))?.SystemLocales
-            : Resources.System?.Configuration?.Locales;
-        var selection = MatchLanguage(LanguageOverride(context));
-        for (int i = 0; selection is null && i < (preferred?.Size() ?? 0); i++)
-            selection = MatchLanguage(preferred!.Get(i)?.ToLanguageTag() ?? "");
+        string? selection;
+        if (OperatingSystem.IsAndroidVersionAtLeast(33) && context.GetSystemService(Context.LocaleService) is LocaleManager manager)
+        {
+            var preferences = LanguagePreferences(context);
+            if (preferences.Contains(PreferenceKey))
+            {
+                var legacy = LauncherLanguages.Match(preferences.GetString(PreferenceKey, "") ?? "", languageTags);
+                if (manager.ApplicationLocales.IsEmpty && legacy is not null)
+                {
+                    using var locales = LocaleList.ForLanguageTags(legacy);
+                    manager.ApplicationLocales = locales!;
+                }
+                preferences.Edit()!.Remove(PreferenceKey)!.Apply();
+            }
+            selection = FirstSupported(manager.ApplicationLocales) ?? FirstSupported(manager.SystemLocales);
+        }
+        else
+            selection = LauncherLanguages.Match(LanguageOverride(context), languageTags) ?? FirstSupported(Resources.System?.Configuration?.Locales);
         selection ??= DefaultLanguage;
 
-        // Scope the override to Launcher strings. The Activity and PackageManager keep the system locale.
+        // A single supported locale makes Android resource fallback and .NET formatting agree.
         using var configuration = new Configuration(context.Resources!.Configuration);
         configuration.Locales = LocaleList.ForLanguageTags(selection);
         bool languageChanged = current?.Culture.Name != selection;
@@ -95,21 +122,17 @@ internal static class UiText
             Services.WearRollPublisher.LanguageChanged();
     }
 
-    private static string? MatchLanguage(string tag)
-    {
-        // Try the full tag first and then successively less specific tags.
-        while (tag.Length > 0)
-        {
-            var match = languages.FirstOrDefault(language => language.Tag.Equals(tag, StringComparison.OrdinalIgnoreCase));
-            if (match is not null)
-                return match.Tag;
-            int separator = tag.LastIndexOf('-');
-            if (separator < 0)
-                break;
-            tag = tag[..separator];
-        }
+    private static string? FirstSupported(LocaleList? locales) =>
+        LauncherLanguages.FirstSupported(Tags(locales), languageTags);
 
-        return null;
+    private static IEnumerable<string> Tags(LocaleList? locales)
+    {
+        for (int i = 0; i < (locales?.Size() ?? 0); i++)
+        {
+            using var locale = locales!.Get(i);
+            if (locale?.ToLanguageTag() is { } tag)
+                yield return tag;
+        }
     }
 
     private static Language[] ReadLanguages(Resources resources)
