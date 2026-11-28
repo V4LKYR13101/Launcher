@@ -302,7 +302,7 @@ public partial class MainActivity
         var personal = AddSettingsCard(Localize(Resource.String.ui_make_it_yours));
         AddLanguageSetting(personal);
         SettingRow(personal, Localize(Resource.String.ui_appearance), (state.FollowSystemTheme ? Localize(Resource.String.ui_follow_android) : AppearanceValue(state.Theme)) +
-            Localize(Resource.String.ui_value_columns, state.Columns), () => Navigate("Appearance"), "sun");
+            " · " + PageLabel(HomeSettingsPage), () => Navigate("Appearance"), "sun");
         SettingRow(personal, Localize(Resource.String.ui_edit_home_layout), Localize(Resource.String.ui_arrange_tiles_and_cards_undo_changes), ShowLayoutEditor, "grid");
         SettingRow(personal, Localize(Resource.String.ui_apps_drawers), Localize(Resource.String.ui_value_value_hidden, Counted(state.Drawers.Count, Resource.Plurals.drawer), HiddenAppCount),
             () => Navigate("Apps & drawers"), "grid");
@@ -508,6 +508,7 @@ public partial class MainActivity
     private void RenderSettingsSearchResults()
     {
         Action<Action> open = action => action();
+        AddHomeSettingsLink(body);
         AddLanguageSetting(body);
         AddGestureSetting(body);
         SettingRow(body, Localize(Resource.String.ui_appearance_presets), Localize(Resource.String.ui_classic_and_studio_theme_and_layout),
@@ -541,6 +542,7 @@ public partial class MainActivity
 
     private void RenderAppearance()
     {
+        AddHomeSettingsLink(AddSettingsCard());
         var appearance = AddSettingsCard(Localize(Resource.String.ui_theme_effects));
         SettingRow(appearance, Localize(Resource.String.ui_theme), state.FollowSystemTheme ? Localize(Resource.String.ui_follow_android) : AppearanceValue(state.Theme), ShowThemeChoice, "sun");
         SettingRow(appearance, Localize(Resource.String.ui_accent), state.Accent, ShowAccentChoice, "photo");
@@ -554,7 +556,7 @@ public partial class MainActivity
             () => Navigate("Tiles & icons"), "grid");
         SettingRow(customisation, Localize(Resource.String.ui_motion_depth), state.LayeredInterface ? Localize(Resource.String.ui_layered_interface_on) : Localize(Resource.String.ui_layered_interface_off),
             () => Navigate("Motion & depth"), "focus");
-        SettingRow(customisation, Localize(Resource.String.ui_navigation_status), state.ShowHomeNavigation ? Localize(Resource.String.ui_page_tabs_on) : Localize(Resource.String.ui_page_tabs_off),
+        SettingRow(customisation, Localize(Resource.String.ui_navigation_status), Localize(Resource.String.ui_drawer_alignment) + " · " + Localize(Resource.String.ui_status_row_position),
             () => Navigate("Navigation & status"), "settings");
 
         var presetCard = AddSettingsCard(Localize(Resource.String.ui_presets));
@@ -635,12 +637,6 @@ public partial class MainActivity
             Save();
             Render();
         }, Localize(Resource.String.ui_other_screens_2));
-        ToggleRow(parent, Localize(Resource.String.ui_home_accent_glow), state.HomeAccentGlow, value =>
-        {
-            state.HomeAccentGlow = value;
-            Save();
-            Render();
-        });
     }
 
     private void AddAppearanceTileSettings(LinearLayout parent, Action<Action> go)
@@ -753,7 +749,7 @@ public partial class MainActivity
 
     private void AddAppearanceNavigationSettings(LinearLayout parent, Action<Action> go)
     {
-        AddHomeSwipeSetting(parent, go);
+        if (page == "Navigation & status") AddHomeSettingsLink(parent);
         ToggleRow(parent, Localize(Resource.String.ui_open_keyboard_in_all_apps), state.AutoKeyboardInAllApps, value =>
         {
             state.AutoKeyboardInAllApps = value;
@@ -771,26 +767,6 @@ public partial class MainActivity
             state.CenterHeadings = value;
             Save();
         }, Localize(Resource.String.ui_drawer_title_placement));
-        ToggleRow(parent, Localize(Resource.String.ui_show_page_tabs), state.ShowHomeNavigation, value =>
-        {
-            state.ShowHomeNavigation = value;
-            Save();
-        }, Localize(Resource.String.ui_home_navigation_buttons));
-        SettingRow(parent, Localize(Resource.String.ui_page_tab_buttons), state.HomeNavigationPages.Count == 0
-                ? Localize(Resource.String.ui_none_shown) : string.Join(" · ", state.HomeNavigationPages.Select(PageLabel)),
-            () => go(ShowPageTabChoices), "grid");
-        ToggleRow(parent, Localize(Resource.String.ui_minimal_status_bar), state.MinimalStatusBar, value =>
-        {
-            state.MinimalStatusBar = value;
-            Save();
-            Render();
-        }, Localize(Resource.String.ui_clock_battery_status));
-        AddHomeClockSettings(parent, go);
-        ToggleRow(parent, Localize(Resource.String.ui_show_battery_on_home), state.ShowHomeBattery, value =>
-        {
-            state.ShowHomeBattery = value;
-            Save();
-        }, Localize(Resource.String.ui_battery_percentage_indicator));
         SettingRow(parent, Localize(Resource.String.ui_status_row_position), state.StatusPlacement == "Top" ? Localize(Resource.String.ui_top_corners) : Localize(Resource.String.ui_below_camera_cutout),
             () => go(() => Choose(Resource.String.ui_status_row_position, [Localize(Resource.String.ui_top_corners), Localize(Resource.String.ui_below_camera_cutout)], index =>
             {
@@ -800,7 +776,7 @@ public partial class MainActivity
             })));
     }
 
-    private void AddHomeClockSettings(LinearLayout parent, Action<Action> go)
+    private void AddHomeClockSettings(LinearLayout parent)
     {
         string[] fonts = ["Default", "Sans", "Serif", "Mono"];
         string[] fontLabels = [Localize(Resource.String.ui_system_default),
@@ -813,11 +789,11 @@ public partial class MainActivity
             Localize(Resource.String.ui_clock_bold)];
 
         SettingRow(parent, Localize(Resource.String.ui_home_clock_font), fontLabels[Math.Max(0, Array.IndexOf(fonts, state.HomeClockFont))],
-            () => go(() => Choose(Resource.String.ui_home_clock_font, fontLabels, index => { state.HomeClockFont = fonts[index]; Save(); Render(); })));
+            () => Choose(Resource.String.ui_home_clock_font, fontLabels, index => { state.HomeClockFont = fonts[index]; Save(); RenderBody(); }, Array.IndexOf(fonts, state.HomeClockFont)), "typeface");
         SettingRow(parent, Localize(Resource.String.ui_home_clock_size), Percent(state.HomeClockSize),
-            () => go(() => Choose(Resource.String.ui_home_clock_size, sizeLabels, index => { state.HomeClockSize = sizes[index]; Save(); Render(); })));
+            () => Choose(Resource.String.ui_home_clock_size, sizeLabels, index => { state.HomeClockSize = sizes[index]; Save(); RenderBody(); }, Array.IndexOf(sizes, state.HomeClockSize)), "type-size");
         SettingRow(parent, Localize(Resource.String.ui_home_clock_weight), weightLabels[Math.Max(0, Array.IndexOf(weights, state.HomeClockWeight))],
-            () => go(() => Choose(Resource.String.ui_home_clock_weight, weightLabels, index => { state.HomeClockWeight = weights[index]; Save(); Render(); })));
+            () => Choose(Resource.String.ui_home_clock_weight, weightLabels, index => { state.HomeClockWeight = weights[index]; Save(); RenderBody(); }, Array.IndexOf(weights, state.HomeClockWeight)), "type-weight");
 
         static string Percent(int size) => (size / 100d).ToString("P0", UiCulture);
     }
@@ -828,7 +804,7 @@ public partial class MainActivity
             {
                 state.SwipeRightOpensDiscover = index == 1;
                 Save();
-                if (page is "Settings" or "Navigation & status")
+                if (page is "Settings" or HomeSettingsPage)
                     RenderBody();
             }, state.SwipeRightOpensDiscover ? 1 : 0)), "grid", Localize(Resource.String.ui_google_discover_feed_today_root_gestures));
 
@@ -952,6 +928,7 @@ public partial class MainActivity
     {
         Title(Localize(Resource.String.ui_youre_in_control));
         Paragraph(Localize(Resource.String.ui_launcher_works_without_optional_permissions_enable_only_the_features));
+        SettingRow(body, Localize(Resource.String.ui_setup_permissions), Localize(Resource.String.ui_setup_replay), StartPermissionSetup, "settings");
         SettingRow(body, Localize(Resource.String.ui_default_home_app), IsDefaultHome() ? Localize(Resource.String.ui_launcher_is_your_home) : Localize(Resource.String.ui_choose_launcher_in_androids_chooser), RequestHome, "grid");
         SettingRow(body, Localize(Resource.String.ui_usage_access), AppCatalog.HasUsageAccess(this) ? Localize(Resource.String.ui_enabled) : Localize(Resource.String.ui_optional_real_app_usage_and_daily_goals), () => OpenIntent(new Intent(Android.Provider.Settings.ActionUsageAccessSettings, Uri.Parse("package:" + PackageName))), "clock");
         AddNotificationAccessSetting(body);

@@ -70,7 +70,7 @@ public partial class MainActivity
         try
         {
             var reading = await WeatherClient.Fetch(latitude, longitude);
-            if (IsDestroyed || request != weatherRequest || state.Weather.Latitude != latitude || state.Weather.Longitude != longitude)
+            if (IsDestroyed || request != weatherRequest || !ReferenceEquals(w, state.Weather) || !w.Enabled || w.Latitude != latitude || w.Longitude != longitude)
                 return;
             state.Weather.Temperature = reading.Temperature;
             state.Weather.High = reading.High;
@@ -78,21 +78,22 @@ public partial class MainActivity
             state.Weather.Code = reading.Code;
             state.Weather.Day = reading.Day;
             state.Weather.UpdatedAt = Now;
-            Save();
             state.Weather.Hours = reading.Hours;
             state.Weather.Days = reading.Days;
             state.Weather.UtcOffsetSeconds = reading.UtcOffsetSeconds;
             Save();
         }
-        catch (Exception e) when (e is HttpRequestException or IOException or TaskCanceledException or System.Text.Json.JsonException or InvalidOperationException)
+        catch (Exception e) when (e is HttpRequestException or IOException or InvalidDataException or TaskCanceledException or System.Text.Json.JsonException or InvalidOperationException)
         {
-            if (request == weatherRequest)
-                weatherError = "Couldn’t update weather. Your last forecast is kept.";
+            if (!IsDestroyed && request == weatherRequest && ReferenceEquals(w, state.Weather))
+                weatherError = Localize(Resource.String.ui_weather_refresh_failed);
         }
         finally
         {
             if (request == weatherRequest)
                 weatherLoading = false;
+            if (!IsDestroyed && resumed && page == HomeSettingsPage)
+                RefreshHomePreview();
             if (!IsDestroyed && resumed && !searching && (page is "Tiles" or "Weather" or "Root") && WorkspaceEditing.NoteId is null)
                 RefreshBodyInPlace();
         }
@@ -112,7 +113,8 @@ public partial class MainActivity
             body.AddView(Text(WeatherCondition.Label(state.Weather.Code), 20, true, palette.Accent), Match());
             Gap(body, 8);
             Paragraph(Localize(Resource.String.ui_high_value_low_value, Degrees(state.Weather.High), Degrees(state.Weather.Low)));
-            Paragraph(Localize(Resource.String.ui_updated) + DateTimeOffset.FromUnixTimeMilliseconds(state.Weather.UpdatedAt).ToLocalTime().ToString("ddd, HH:mm", UiCulture));
+            if (state.Weather.UpdatedAt > 0)
+                Paragraph(Localize(Resource.String.ui_updated) + DateTimeOffset.FromUnixTimeMilliseconds(state.Weather.UpdatedAt).ToLocalTime().ToString("ddd, HH:mm", UiCulture));
         }
         if (weatherError is not null)
             Paragraph(weatherError);
@@ -159,7 +161,7 @@ public partial class MainActivity
                 RefreshWeather(true);
             });
         }
-        catch (Exception e) when (e is HttpRequestException or IOException or TaskCanceledException or System.Text.Json.JsonException or InvalidOperationException)
+        catch (Exception e) when (e is HttpRequestException or IOException or InvalidDataException or TaskCanceledException or System.Text.Json.JsonException or InvalidOperationException)
         {
             Toast(Localize(Resource.String.ui_couldnt_search_locations_check_your_connection_and_try_again));
         }

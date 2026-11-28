@@ -85,13 +85,13 @@ public partial class MainActivity
         }
         UpdateBatteryUi();
         UpdateStatusNotifications();
-        status.ContentDescription = Localize(Resource.String.ui_open_quick_panel);
+        status.ContentDescription = Localize(centered ? Resource.String.ui_home_clock_actions : Resource.String.ui_open_quick_panel);
         BindTapHaptics(status);
         status.Click += (_, _) => Navigate("Quick panel");
         if (centered)
         {
             BindHoldHaptics(status);
-            status.LongClick += (_, _) => QuickControls();
+            status.LongClick += (_, _) => Navigate(HomeSettingsPage);
             var cluster = new RelativeLayout(this);
             status.Id = View.GenerateViewId();
             var timePosition = new RelativeLayout.LayoutParams(-2, -2);
@@ -305,6 +305,8 @@ public partial class MainActivity
     public override void OnRequestPermissionsResult(int requestCode, string[] permissions, Permission[] grantResults)
     {
         base.OnRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (requestCode == SetupRuntimeRequest && page == PermissionSetupPage)
+            RenderBody();
         if (requestCode == FileSearchStoragePermission)
             UpdateFileSearchAccess();
         if (requestCode == DownloadRequest.PermissionRequest)

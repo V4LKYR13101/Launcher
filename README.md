@@ -54,6 +54,12 @@ Choose **Launcher → Settings → Permissions → Default home app** to make it
 home screen. Android's chooser requires the user's selection. Switch back through
 Android **Settings → Apps → Default apps → Home app**.
 
+On the first regular launch after installation or an upgrade, Launcher offers
+**Setup & permissions**. Each step explains a feature and opens its Android
+permission prompt or settings screen. You can skip individual steps or the
+whole guide. To run it again, tap **Run permission setup** at the top of
+Launcher Settings.
+
 ## Language
 
 Launcher follows the first supported language in Android’s preferred language
@@ -92,6 +98,11 @@ to expose it in the language picker. English supplies any missing strings.
 - **Settings → Appearance → Liquid glass cards** controls the glass appearance
   of Today cards, notification groups, app tiles, dock icons and search bars on
   Android 13 and later. It defaults to on when no preference has been saved.
+- **Settings → Appearance → Home screen** previews clock styles, glow, battery,
+  weather and dock changes over your wallpaper. Hold the clock on Home to open
+  this page directly. A tap still opens the quick panel. **Glass behind pinned
+  icons** controls the dock independently of the other liquid glass cards on
+  Android 13 and later.
 - Notifications are grouped by app and ordered by the newest item in each group.
   Groups with multiple items show a count and stack beneath the newest preview.
   Tap the app header to expand or collapse the stack, or tap a notification to

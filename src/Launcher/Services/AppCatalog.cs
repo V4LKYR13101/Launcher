@@ -23,7 +23,8 @@ public static class AppCatalog
                     r.LoadLabel(pm) ?? a.PackageName!, OperatingSystem.IsAndroidVersionAtLeast(26) ? (int)a.ApplicationInfo!.Category : -1);
             }).DistinctBy(a => a.Id).ToList();
         var launcher = context.GetSystemService(Context.LauncherAppsService) as LauncherApps;
-        foreach (var profile in ProfileCatalog.Profiles(context).Where(p => !p.User.Equals(Android.OS.Process.MyUserHandle()) && !p.Quiet && p.Unlocked))
+        var profiles = ProfileCatalog.Profiles(context);
+        foreach (var profile in profiles.Where(p => !p.User.Equals(Android.OS.Process.MyUserHandle()) && !p.Quiet && p.Unlocked))
         {
             try
             {
@@ -40,10 +41,10 @@ public static class AppCatalog
             }
             catch (Java.Lang.SecurityException) { }
         }
-        var installedPackages = entries.Select(a => a.PackageName).ToHashSet();
-        foreach (var shortcut in new StateStore(context).Load().Shortcuts.Where(s => installedPackages.Contains(s.Package)))
+        var installedPackages = entries.Select(a => (a.PackageName, a.ProfileSerial)).ToHashSet();
+        foreach (var shortcut in new StateStore(context).Load().Shortcuts.Where(s => installedPackages.Contains((s.Package, s.ProfileSerial))))
         {
-            var profile = ProfileCatalog.Profiles(context).FirstOrDefault(p => p.Serial == shortcut.ProfileSerial);
+            var profile = profiles.FirstOrDefault(p => p.Serial == shortcut.ProfileSerial);
             if (shortcut.ProfileSerial >= 0 && (profile is null || profile.Quiet || !profile.Unlocked))
                 continue;
             entries.Add(new(shortcut.Package + "/shortcut:" + shortcut.ShortcutId + "@" + shortcut.ProfileSerial, shortcut.Package, "", shortcut.Label, -1, shortcut.ProfileSerial, profile?.Private == true, shortcut.ShortcutId));

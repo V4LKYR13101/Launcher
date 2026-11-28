@@ -2,6 +2,7 @@
 
 public sealed class WorkspaceNote
 {
+    public const int MaximumTextLength = 20_000;
     public string Id { get; set; } = Guid.NewGuid().ToString("N");
     public string Title { get; set; } = "Note";
     public string Text { get; set; } = "";
@@ -79,8 +80,27 @@ public static class WorkspaceReconciliation
 }
 public static class Checklist
 {
-    public static (bool Done, string Text)[] Read(string text) => text.Split('\n').Where(s => !string.IsNullOrWhiteSpace(s)).Take(100).Select(s => (s.StartsWith("[x]", StringComparison.OrdinalIgnoreCase), (s.StartsWith("[ ]") || s.StartsWith("[x]", StringComparison.OrdinalIgnoreCase) ? s[3..] : s).Trim())).ToArray();
-    public static string Toggle(string text, int index, bool done) => string.Join('\n', Read(text).Select((item, i) => (i == index ? done : item.Done) ? "[x] " + item.Text : "[ ] " + item.Text));
+    private static bool HasMarker(string line) => line.StartsWith("[ ]", StringComparison.Ordinal) || line.StartsWith("[x]", StringComparison.OrdinalIgnoreCase);
+
+    public static (bool Done, string Text)[] Read(string text) => text.Split('\n')
+        .Where(line => !string.IsNullOrWhiteSpace(line))
+        .Select(line => (line.StartsWith("[x]", StringComparison.OrdinalIgnoreCase), (HasMarker(line) ? line[3..] : line).Trim()))
+        .ToArray();
+
+    public static string Toggle(string text, int index, bool done)
+    {
+        var lines = text.Split('\n');
+        for (int i = 0; i < lines.Length; i++)
+        {
+            string line = lines[i];
+            if (string.IsNullOrWhiteSpace(line) || index-- != 0)
+                continue;
+            string marker = done ? "[x]" : "[ ]";
+            lines[i] = HasMarker(line) ? marker + line[3..] : marker + " " + line;
+            return string.Join('\n', lines);
+        }
+        return text;
+    }
 }
 public sealed class WorkspaceCard
 {

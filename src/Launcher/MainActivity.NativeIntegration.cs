@@ -143,25 +143,24 @@ public partial class MainActivity
                     Toast(Localize(Resource.String.ui_the_widget_limit_is_20));
                     return;
                 }
-                Confirm(Localize(Resource.String.ui_add_android_widget), provider.LoadLabel(PackageManager) ?? Localize(Resource.String.ui_android_widget), Localize(Resource.String.ui_add_widget), () =>
+                Confirm(Localize(Resource.String.ui_add_android_widget), WidgetLabel(provider), Localize(Resource.String.ui_add_widget), () =>
                 {
-                    if (!OperatingSystem.IsAndroidVersionAtLeast(26))
+                    if (!OperatingSystem.IsAndroidVersionAtLeast(26) || pendingWidget > 0)
                         return;
-                    int id = widgetHost.AllocateAppWidgetId();
                     try
                     {
+                        int id = pendingWidget = widgetHost.AllocateAppWidgetId();
                         var options = new Bundle();
                         options.PutInt(AppWidgetManager.ExtraAppwidgetId, id);
                         if (!request.IsValid || !request.Accept(options))
                         {
-                            widgetHost.DeleteAppWidgetId(id);
+                            CancelPendingWidget();
                             Toast(Localize(Resource.String.ui_this_widget_request_expired));
                             return;
                         }
                         if (provider.Configure is not null)
                         {
-                            pendingWidget = id;
-                            StartActivityForResult(new Intent(AppWidgetManager.ActionAppwidgetConfigure).SetComponent(provider.Configure).PutExtra(AppWidgetManager.ExtraAppwidgetId, id), 802);
+                            ConfigurePendingWidget();
                         }
                         else
                         {
@@ -170,11 +169,12 @@ public partial class MainActivity
                                 Id = id,
                                 AutoHeight = true
                             });
+                            pendingWidget = -1;
                             Save();
                             Navigate("Root");
                         }
                     }
-                    catch (Java.Lang.RuntimeException) { widgetHost.DeleteAppWidgetId(id); pendingWidget = -1; Toast(Localize(Resource.String.ui_android_could_not_add_this_widget)); }
+                    catch (Java.Lang.RuntimeException) { CancelPendingWidget(); Toast(Localize(Resource.String.ui_android_could_not_add_this_widget)); }
                 });
             }
         });

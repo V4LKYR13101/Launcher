@@ -140,17 +140,15 @@ public partial class MainActivity
     }
     private void OpenFirstSearchResult()
     {
-        if (SearchingFiles)
+        // The IME can submit before the debounced text-change callback.
+        if (pendingSearch is not null)
         {
-            if (FileSearchMatches().FirstOrDefault() is { } file)
-                OpenSearchFile(file);
-            return;
+            handler.RemoveCallbacks(pendingSearch);
+            pendingSearch = null;
+            RefreshAppSearch();
         }
-        var app = AppSearchMatches().FirstOrDefault();
-        if (app is not null)
-            Launch(app);
-        else if (LocalSearch.Find(state, query).FirstOrDefault() is { } local)
-            OpenSearchHit(new(null, local));
+        if (appSearchAdapter is { Count: > 0 } adapter)
+            OpenSearchHit(adapter[0]);
     }
     private sealed class AppSearchAdapter(MainActivity host, bool fileResults) : BaseAdapter<SearchHit>
     {

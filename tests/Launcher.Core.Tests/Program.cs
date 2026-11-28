@@ -28,6 +28,10 @@ Check(!restoredHomeClock.AutoKeyboardInAllApps && restoredHomeClock.HomeClockFon
 var invalidClock = LauncherState.Deserialize("{\"HomeClockFont\":\"Invalid\",\"HomeClockSize\":900,\"HomeClockWeight\":123}");
 Check(invalidClock.HomeClockFont == "Default" && invalidClock.HomeClockSize == 130 && invalidClock.HomeClockWeight == 100, "invalid clock settings normalize");
 Check(!restoredHomePreferences.LiquidGlassCards && restoredHomePreferences.SwipeRightOpensDiscover, "restore preserves glass opt-out and Discover selection");
+Check(homeDefaults.ShowPinnedIconGlass && !restoredHomePreferences.ShowPinnedIconGlass, "pinned icons inherit glass for new and existing layouts");
+Check(LauncherState.Deserialize(new LauncherState { LiquidGlassCards = false, PinnedIconGlass = true }.Serialize()).ShowPinnedIconGlass &&
+    !LauncherState.Deserialize(new LauncherState { LiquidGlassCards = true, PinnedIconGlass = false }.Serialize()).ShowPinnedIconGlass,
+    "pinned icon glass can be saved independently in both directions");
 var iconState = new LauncherState { TileIconScale = 135 };
 Check(LauncherState.Deserialize(iconState.Serialize()).TileIconScale == 135, "icon size survives layout backup");
 Check(LauncherState.Deserialize("{\"TileIconScale\":900}").TileIconScale == 150 && LauncherState.Deserialize("{\"TileIconScale\":1}").TileIconScale == 60, "imported icon size is bounded");
@@ -147,6 +151,28 @@ Check(appearanceOnly.Theme == "Sun" && appearanceOnly.Notes.Single().Text == "Or
 Check(appearanceOnly.SystemPanelEnabled && appearanceOnly.KeepMessageHistory, "restore preserves local feature consent");
 var notesOnly = BackupRestore.Select(originalLayout, incomingLayout, false, false, true, false);
 Check(notesOnly.Theme == "Light" && notesOnly.Notes.Single().Text == "Backup", "notes-only restore keeps appearance");
+originalLayout.RootOrder = ["overview", "widget:17", "calendar"];
+originalLayout.RootPinned = ["widget:17"];
+incomingLayout.RootOrder = ["overview", "calculator", "widget:99"];
+incomingLayout.RootHidden = ["widget:17", "widget:99", "notes"];
+incomingLayout.CalendarVisible = false;
+incomingLayout.Reminders = [new() { Title = "Tomorrow" }];
+foreach (bool appearance in new[] { true, false })
+{
+    var cards = BackupRestore.Select(originalLayout, incomingLayout, appearance, false, false, true);
+    Check(!cards.CalendarVisible && cards.RootOrder.SequenceEqual(["overview", "widget:17", "calculator"])
+        && cards.RootPinned.SequenceEqual(["widget:17"]) && cards.RootHidden.SequenceEqual(["notes"]), "workspace restore retains local widget placement and imports native card preferences");
+    cards.Reminders[0].Title = "Edited";
+    Check(incomingLayout.Reminders[0].Title == "Tomorrow" && originalLayout.RootOrder.Contains("calendar"), "restore keeps source snapshots independent");
+}
+Check(BackupRestore.Select(originalLayout, incomingLayout, true, false, false, false).CalendarVisible, "appearance-only restore preserves card visibility");
+Check(LauncherState.Deserialize("""{"Weather":{"UpdatedAt":9223372036854775807,"Temperature":21}}""").Weather.UpdatedAt == 0,
+    "a bad cached weather timestamp can be refreshed and displayed safely");
+using (var document = System.Text.Json.JsonDocument.Parse("""{"current":{"temperature_2m":21,"weather_code":1,"is_day":1},"hourly":{"time":["12:00","13:00"],"temperature_2m":[20,21],"weather_code":[null,1]},"daily":{"time":["2026-11-15","2026-11-16"],"temperature_2m_max":[25,26],"temperature_2m_min":[15,16],"weather_code":[null,2]}}"""))
+{
+    var forecast = WeatherParser.Parse(document.RootElement);
+    Check(forecast.Hours.Single().Time == "13:00" && forecast.Days.Single().Code == 2, "missing weather codes skip only the affected forecast rows");
+}
 foreach (string invalid in new[] { "{}", "null", "{\"current\":{},\"daily\":{},\"hourly\":{}}", "{\"current\":0,\"daily\":[],\"hourly\":{}}" })
 {
     using var document = System.Text.Json.JsonDocument.Parse(invalid);
@@ -172,6 +198,10 @@ var migrationRelease = release with { Version = "1.5.1", Build = 27 };
 using (var http = new HttpClient(new FixtureHandler(_ => new(System.Net.HttpStatusCode.OK) { Content = new StringContent(System.Text.Json.JsonSerializer.Serialize(new { android = release, androidProduction = migrationRelease })) })))
     Check((await AppUpdates.CheckAsync(client: http)).Build == 27, "migration-aware updater selects production while retaining a legacy bridge manifest");
 var checklistText = "[ ] Pack passport\n[x] Charge phone\n書類";
+var longChecklist = "\r\nBuy milk  \r\n\r\n" + string.Join("\n", Enumerable.Range(1, 110).Select(i => "Task " + i));
+Check(Checklist.Toggle(longChecklist, 0, true) == longChecklist.Replace("Buy milk", "[x] Buy milk"), "toggling keeps every other line, whitespace and tasks beyond the first hundred");
+Check(Checklist.Read(longChecklist).Length == 111 && Checklist.Toggle(longChecklist, 110, true).EndsWith("[x] Task 110"), "long checklists retain accessible tasks at the end");
+Check(Checklist.Toggle(checklistText, 99, true) == checklistText, "a missing checklist item leaves the note untouched");
 Check(Checklist.Read(checklistText).Length == 3 && Checklist.Read(Checklist.Toggle(checklistText, 0, true))[0].Done, "checklists toggle one item and preserve Unicode items");
 Check(Checklist.Read(Checklist.Toggle(checklistText, 0, true))[1].Done, "checklist toggles preserve other completion states");
 var searchable = new LauncherState { Notes = [new() { Title = "Trip", Text = "Remember the airport shuttle" }], Tickets = [new() { Title = "Flight", Reference = "ABC123" }], SavedArticles = [new() { Title = "Garden ideas", Url = "https://example.com/garden" }], Reminders = [new() { Title = "Collect passport" }] };

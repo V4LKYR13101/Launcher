@@ -53,7 +53,7 @@ public partial class MainActivity
                     }
                 });
             }
-            catch (Exception e) when (e is IOException or UnauthorizedAccessException or System.Text.Json.JsonException)
+            catch (Exception e) when (e is IOException or InvalidDataException or UnauthorizedAccessException or System.Text.Json.JsonException)
             {
                 RunOnUiThread(() => { foreach (var note in batch) if (!pendingNotes.TryGetValue(note.Id, out var newer) || newer.UpdatedAt < note.UpdatedAt) pendingNotes[note.Id] = note; if (!IsDestroyed) Toast(Localize(Resource.String.ui_your_draft_is_kept_open_saving_failed_check_available)); });
             }
@@ -103,7 +103,7 @@ public partial class MainActivity
                     Navigate("Tiles");
                     Toast(Localize(Resource.String.ui_selected_content_restored));
                 }
-                catch (Exception e) when (e is IOException or UnauthorizedAccessException or Java.Lang.RuntimeException) { Toast(Localize(Resource.String.ui_could_not_restore_your_current_content_is_kept)); }
+                catch (Exception e) when (e is IOException or InvalidDataException or UnauthorizedAccessException or Java.Lang.RuntimeException) { Toast(Localize(Resource.String.ui_could_not_restore_your_current_content_is_kept)); }
             });
         }
         )));

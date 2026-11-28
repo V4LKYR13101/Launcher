@@ -41,6 +41,7 @@ public partial class MainActivity
         "Conversations" => Localize(Resource.String.ui_notifications),
         "Root settings" => Localize(Resource.String.ui_today_cards),
         "Settings" => Localize(Resource.String.ui_settings),
+        HomeSettingsPage => Localize(Resource.String.ui_home_settings_title),
         "Appearance" => Localize(Resource.String.ui_appearance),
         "Theme & wallpaper" => Localize(Resource.String.ui_theme_wallpaper),
         "Tiles & icons" => Localize(Resource.String.ui_tiles_icons),
@@ -149,7 +150,7 @@ public partial class MainActivity
         if (!state.SetupCompleted)
         {
             Gap(hero, 8);
-            hero.AddView(Button(Localize(Resource.String.ui_set_up_your_home), ShowFeatureHealth), Match());
+            hero.AddView(Button(Localize(Resource.String.ui_set_up_your_home), StartPermissionSetup), Match());
         }
     }
 

@@ -1519,4 +1519,52 @@
     <string name="ui_clock_thin" formatted="false">Thin</string>
     <string name="ui_clock_regular" formatted="false">Regular</string>
     <string name="ui_clock_bold" formatted="false">Bold</string>
+    <string name="ui_checklist_full">Shorten this checklist to make room for a check mark.</string>
+    <string name="ui_more_checklist_items">Show more items</string>
+    <string name="ui_weather_refresh_failed">Couldn’t update weather. Your last forecast is kept.</string>
+    <string name="ui_setup_intro">Choose how Launcher fits into your day. Set up your home screen, alerts and agenda, one permission at a time. Every step is optional.</string>
+    <string name="ui_setup_replay">Review permissions step by step</string>
+    <string name="ui_run_permission_setup">Run permission setup</string>
+    <string name="ui_setup_skip_all">Skip setup</string>
+    <string name="ui_setup_skip_step">Skip this step</string>
+    <string name="ui_setup_progress" formatted="false">Step {0} of {1}</string>
+    <string name="ui_setup_enabled">Access is enabled. Continue to the next step.</string>
+    <string name="ui_setup_declined">Access is still off. You can try again or skip this step.</string>
+    <string name="ui_setup_finished">Setup is complete. You can change these choices any time in Settings → Permissions.</string>
+    <string name="ui_setup_home_help">To see Launcher when you press Home, choose Launcher in the Android home app chooser and confirm.</string>
+    <string name="ui_setup_alerts_help">Allow Launcher to send notifications if you want alerts when timers finish or reminders are due.</string>
+    <string name="ui_setup_listener_help">To show notifications, message previews and media controls in Launcher, select Launcher under notification access and allow it. Return here when finished.</string>
+    <string name="ui_setup_usage_help">To see time spent in apps and use daily goals, select Launcher in Android usage access, turn on access, then return here.</string>
+    <string name="ui_setup_calendar_help">To see upcoming events in Today, allow calendar access in the Android prompt. You can choose which calendars appear in Today.</string>
+    <string name="ui_setup_exact_alarms">Exact alarms</string>
+    <string name="ui_setup_alarms_help">For timers and reminders to alert at the scheduled time, allow alarms and reminders for Launcher, then return here.</string>
+    <string name="ui_setup_bluetooth_help">Allow nearby devices to show the names of connected Bluetooth devices in the quick panel.</string>
+    <string name="ui_setup_wifi_help">Android requires precise location permission to show your Wi-Fi network name. Choose precise access while using Launcher if you want to see the name. Launcher does not request your coordinates.</string>
+    <string name="ui_setup_files_help">To search shared files by name, allow file access for Launcher in Android, then return here.</string>
+    <string name="ui_no_widget_providers">No widgets are available from your installed apps.</string>
+    <string name="ui_setup_welcome_title">Make yourself at home</string>
+    <string name="ui_setup_finish_title">Your home is ready</string>
+    <string name="ui_setup_review">Review permissions</string>
+    <string name="ui_setup_home_title">Start here when you press Home</string>
+    <string name="ui_setup_choose_home">Choose home app</string>
+    <string name="ui_setup_alerts_title">Hear when time is up</string>
+    <string name="ui_setup_allow_alerts">Set up alerts</string>
+    <string name="ui_setup_listener_title">See notifications in one place</string>
+    <string name="ui_setup_usage_title">See where your time goes</string>
+    <string name="ui_setup_calendar_title">See what’s coming up</string>
+    <string name="ui_setup_alarms_title">Keep timers on time</string>
+    <string name="ui_setup_bluetooth_title">See what’s connected</string>
+    <string name="ui_setup_wifi_title">Identify your Wi-Fi network</string>
+    <string name="ui_setup_location_action">Review location access</string>
+    <string name="ui_setup_files_title">Find files from Home</string>
+    <string name="ui_home_settings_title">Home screen</string>
+    <string name="ui_home_settings_summary">Clock style, glow, battery, weather and dock</string>
+    <string name="ui_home_settings_clock">Clock</string>
+    <string name="ui_home_settings_preview">Live preview</string>
+    <string name="ui_home_settings_details">Home details</string>
+    <string name="ui_home_settings_navigation">Dock and navigation</string>
+    <string name="ui_home_settings_weather_sample">Weather preview</string>
+    <string name="ui_home_clock_actions">Open quick panel; hold to customise the clock</string>
+    <string name="ui_home_settings_keywords">font size weight typeface wallpaper clock home screen shortcuts favourites favorites navigation tabs swipe preview glass behind pinned icons dock</string>
+    <string name="ui_home_pinned_glass">Glass behind pinned icons</string>
 </resources>

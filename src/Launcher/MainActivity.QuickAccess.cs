@@ -74,7 +74,7 @@ public partial class MainActivity
             RefreshChoices();
             dialog.DismissEvent += (_, _) =>
             {
-                if (page == "Tiles" && !searching && !IsDestroyed)
+                if ((page is "Tiles" or HomeSettingsPage) && !searching && !IsDestroyed)
                     RenderBody();
             };
         }, (footer, dialog) => footer.AddView(Button(Localize(Resource.String.ui_done), dialog.Dismiss, true), Match()),

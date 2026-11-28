@@ -12,16 +12,47 @@ public partial class MainActivity
         var progress = new ProgressBar(this, null, Android.Resource.Attribute.ProgressBarStyleHorizontal) { Max = Math.Max(1, items.Length), Progress = completed, ProgressTintList = Android.Content.Res.ColorStateList.ValueOf(palette.Accent) };
         panel.AddView(progress, Match(Dp(3)));
         Gap(panel, 8);
-        for (int i = 0; i < items.Length; i++)
+        progress.ContentDescription = completed + Localize(Resource.String.ui_of) + items.Length + Localize(Resource.String.ui_completed_2);
+        var rows = Stack();
+        panel.AddView(rows, Match());
+        int shown = 0;
+        void AddItem(int index)
         {
-            int index = i;
-            var item = items[i];
+            var item = items[index];
             var box = new CheckBox(this) { Text = item.Text, Checked = item.Done, TextSize = 15, Typeface = regular };
             box.SetTextColor(item.Done ? palette.Muted : palette.Text);
             box.ButtonTintList = AccentTint();
             box.SetMinimumHeight(Dp(48));
-            box.CheckedChange += (_, e) => { note.Text = Checklist.Toggle(note.Text, index, e.IsChecked); note.UpdatedAt = Now; progress.Progress = Checklist.Read(note.Text).Count(entry => entry.Done); progress.ContentDescription = progress.Progress + Localize(Resource.String.ui_of) + items.Length + Localize(Resource.String.ui_completed_2); box.SetTextColor(e.IsChecked ? palette.Muted : palette.Text); QueueNoteSave(note); };
-            panel.AddView(box, Match());
+            box.CheckedChange += (_, e) =>
+            {
+                string updated = Checklist.Toggle(note.Text, index, e.IsChecked);
+                if (updated.Length > WorkspaceNote.MaximumTextLength)
+                {
+                    box.Checked = !e.IsChecked;
+                    Toast(Localize(Resource.String.ui_checklist_full));
+                    return;
+                }
+                note.Text = updated;
+                note.UpdatedAt = Math.Max(Now, note.UpdatedAt + 1);
+                progress.Progress += e.IsChecked ? 1 : -1;
+                progress.ContentDescription = progress.Progress + Localize(Resource.String.ui_of) + items.Length + Localize(Resource.String.ui_completed_2);
+                box.SetTextColor(e.IsChecked ? palette.Muted : palette.Text);
+                QueueNoteSave(note);
+            };
+            rows.AddView(box, Match());
+        }
+        void AddBatch()
+        {
+            int end = Math.Min(shown + 100, items.Length);
+            while (shown < end)
+                AddItem(shown++);
+        }
+        AddBatch();
+        if (shown < items.Length)
+        {
+            var more = Button(Localize(Resource.String.ui_more_checklist_items), AddBatch);
+            more.Click += (_, _) => { if (shown >= items.Length) more.Visibility = Android.Views.ViewStates.Gone; };
+            panel.AddView(more, Match());
         }
         RootActions(panel, (Localize(Resource.String.ui_edit_checklist), () => EditChecklist(note)));
     }
@@ -32,7 +63,7 @@ public partial class MainActivity
         {
             title = FormField(panel, Localize(Resource.String.ui_title), note?.Title ?? "Checklist");
             items = FormField(panel, Localize(Resource.String.ui_items_one_per_line), note?.Text ?? "", multiline: true);
-            items.SetFilters([new Android.Text.InputFilterLengthFilter(19000)]);
+            items.SetFilters([new Android.Text.InputFilterLengthFilter(WorkspaceNote.MaximumTextLength)]);
         }, (footer, dialog) => DialogActions(footer, (Localize(Resource.String.ui_cancel), dialog.Dismiss), (Localize(Resource.String.ui_save_checklist), () =>
         {
             if (note is null && state.Notes.Count >= 200)
@@ -43,8 +74,8 @@ public partial class MainActivity
             var entry = note ?? new WorkspaceNote();
             entry.Title = LauncherState.CleanName(title?.Text, "Checklist");
             entry.Checklist = true;
-            entry.Text = string.Join('\n', Checklist.Read(items?.Text ?? "").Select(i => (i.Done ? "[x] " : "[ ] ") + i.Text));
-            entry.UpdatedAt = Now;
+            entry.Text = items?.Text ?? "";
+            entry.UpdatedAt = Math.Max(Now, entry.UpdatedAt + 1);
             if (note is null)
             {
                 state.Notes.Add(entry);

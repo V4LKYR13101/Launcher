@@ -10,24 +10,27 @@ public partial class MainActivity
 {
     private readonly Dictionary<string, string> packageLabels = [];
     private readonly HashSet<string> expandedNotificationApps = [];
-    private LiquidGlass? liquidGlass;
+    private LiquidGlass? liquidGlass, dockGlass;
     private Task<Bitmap?>? glassWallpaper;
 
     private void ConfigureLiquidGlass()
     {
-        liquidGlass = null;
-        if (!OperatingSystem.IsAndroidVersionAtLeast(33) || !state.LiquidGlassCards
+        liquidGlass = dockGlass = null;
+        bool drawDock = (IsWallpaperHome || page == HomeSettingsPage) && state.ShowPinnedIconGlass;
+        if (!OperatingSystem.IsAndroidVersionAtLeast(33) || (!state.LiquidGlassCards && !drawDock)
             || (!IsHomePage && page != "Quick panel" && !IsStyledSettingsPage(page)))
             return;
-        liquidGlass = new LiquidGlass(scene, palette, homeAccentGlow);
-        scene.Background = liquidGlass;
-        LoadGlassWallpaper(liquidGlass);
+        var glass = new LiquidGlass(scene, palette, homeAccentGlow);
+        if (state.LiquidGlassCards) liquidGlass = glass;
+        if (drawDock) dockGlass = glass;
+        scene.Background = glass;
+        LoadGlassWallpaper(glass);
     }
 
     private void RefreshLiquidGlassWallpaper()
     {
         glassWallpaper = null;
-        if (OperatingSystem.IsAndroidVersionAtLeast(33) && liquidGlass is { } glass)
+        if (OperatingSystem.IsAndroidVersionAtLeast(33) && (liquidGlass ?? dockGlass) is { } glass)
             LoadGlassWallpaper(glass);
     }
 
@@ -43,7 +46,7 @@ public partial class MainActivity
         }
         var task = glassWallpaper ??= Task.Run(ReadGlassWallpaper);
         var image = await task;
-        if (!IsDestroyed && ReferenceEquals(glass, liquidGlass) && ReferenceEquals(task, glassWallpaper))
+        if (!IsDestroyed && ReferenceEquals(glass, liquidGlass ?? dockGlass) && ReferenceEquals(task, glassWallpaper))
             glass.SetWallpaper(image, dim, visible);
     }
 

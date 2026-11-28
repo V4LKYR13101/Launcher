@@ -162,6 +162,9 @@ public sealed class LauncherState
     public bool TouchGlow { get; set; }
     [JsonPropertyName("LiquidGlassNotifications")]
     public bool LiquidGlassCards { get; set; } = true;
+    public bool? PinnedIconGlass { get; set; }
+    [JsonIgnore]
+    public bool ShowPinnedIconGlass => PinnedIconGlass ?? LiquidGlassCards;
     public int WallpaperDim { get; set; } = 65;
     public string Alignment { get; set; } = "Top";
     public string IconStyle { get; set; } = "Monochrome";
@@ -329,7 +332,7 @@ public sealed class LauncherState
         foreach (var n in Notes)
         {
             n.Title = CleanName(n.Title, "Note");
-            n.Text = (n.Text ?? "")[..Math.Min(n.Text?.Length ?? 0, 20000)];
+            n.Text = (n.Text ?? "")[..Math.Min(n.Text?.Length ?? 0, WorkspaceNote.MaximumTextLength)];
         }
         Timers = (Timers ?? []).Where(t => t is not null && !string.IsNullOrWhiteSpace(t.Id)).DistinctBy(t => t.Id).Take(20).ToList();
         Reminders = (Reminders ?? []).Where(r => r is not null && !string.IsNullOrWhiteSpace(r.Id)).DistinctBy(r => r.Id).Take(200).ToList();
@@ -366,8 +369,8 @@ public sealed class LauncherState
         RootOrder = (RootOrder ?? []).Where(s => !string.IsNullOrWhiteSpace(s) && s.Length <= 100).Distinct().Take(512).ToList();
         if (!RootOrder.Contains("overview"))
             RootOrder.Insert(0, "overview");
-        RootPinned = (RootPinned ?? []).Distinct().Take(512).ToList();
-        RootHidden = (RootHidden ?? []).Distinct().Take(512).ToList();
+        RootPinned = (RootPinned ?? []).Where(s => !string.IsNullOrWhiteSpace(s)).Distinct().Take(512).ToList();
+        RootHidden = (RootHidden ?? []).Where(s => !string.IsNullOrWhiteSpace(s)).Distinct().Take(512).ToList();
         if (RssSources is null)
         {
             var oldFeeds = ExtraCards.Where(c => c.Kind == "rss").ToArray();
@@ -412,6 +415,8 @@ public sealed class LauncherState
         Weather.Hours = (Weather.Hours ?? []).Where(h => h is not null).Take(168).ToList();
         Weather.Days = (Weather.Days ?? []).Where(d => d is not null).Take(7).ToList();
         Weather.City = CleanName(Weather.City, "");
+        if (Weather.UpdatedAt < 0 || Weather.UpdatedAt > DateTimeOffset.UtcNow.ToUnixTimeMilliseconds())
+            Weather.UpdatedAt = 0;
         if (Weather.RefreshMinutes is not (0 or 30 or 60 or 180 or 360))
             Weather.RefreshMinutes = 30;
         if (Weather.Latitude is < -90 or > 90 || Weather.Longitude is < -180 or > 180)

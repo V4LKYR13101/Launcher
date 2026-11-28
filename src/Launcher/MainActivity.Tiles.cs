@@ -249,8 +249,12 @@ public partial class MainActivity
                     Tag = "app-tile:" + app.Id
                 };
                 var tile = new FrameLayout(this);
-                if (ApplyGlassCard(tile, 12) && PackageLocked(app.PackageName))
-                    tile.Background = new FingerprintDrawable(Color.Transparent, palette.Accent, Dp(12));
+                if (OperatingSystem.IsAndroidVersionAtLeast(33) && dockGlass is { } glass)
+                {
+                    glass.AddPanel(tile, 12);
+                    if (PackageLocked(app.PackageName))
+                        tile.Background = new FingerprintDrawable(Color.Transparent, palette.Accent, Dp(12));
+                }
                 var art = AppIcon(app, ink);
                 if (state.IconStyle == "Monochrome" && art is ImageView image)
                     image.ImageTintList = Android.Content.Res.ColorStateList.ValueOf(ink);

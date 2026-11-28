@@ -154,22 +154,120 @@ public partial class MainActivity
             SettingRow(body, WidgetLabel(slot.Id), slot.Height + Localize(Resource.String.ui_dp), () => WidgetOptions(slot));
     }
 
-    private string WidgetLabel(int id) => AppWidgetManager.GetInstance(this)?.GetAppWidgetInfo(id)?.LoadLabel(PackageManager) ?? Localize(Resource.String.ui_android_widget);
+    private string WidgetLabel(int id) => WidgetLabel(AppWidgetManager.GetInstance(this)?.GetAppWidgetInfo(id));
+
+    private string WidgetLabel(AppWidgetProviderInfo? provider)
+    {
+        try
+        {
+            if (provider?.LoadLabel(PackageManager) is { Length: > 0 } label)
+                return label;
+        }
+        catch (Java.Lang.RuntimeException) { /* Provider label resources can be missing. */ }
+        return provider?.Provider?.PackageName ?? Localize(Resource.String.ui_android_widget);
+    }
     private void AddWidget()
     {
+        if (pendingWidget > 0)
+            return;
         if (state.Widgets.Count >= 20)
         {
             Toast(Localize(Resource.String.ui_you_can_add_up_to_20_widgets));
             return;
         }
-        pendingWidget = widgetHost.AllocateAppWidgetId();
         try
         {
-            var intent = new Intent(AppWidgetManager.ActionAppwidgetPick);
-            intent.PutExtra(AppWidgetManager.ExtraAppwidgetId, pendingWidget);
-            StartActivityForResult(intent, 801);
+            var manager = AppWidgetManager.GetInstance(this)!;
+            var choices = new List<(string Label, AppWidgetProviderInfo Info)>();
+            void AddProviders(IEnumerable<AppWidgetProviderInfo> providers, string suffix)
+            {
+                foreach (var provider in providers)
+                {
+                    if (provider.Provider is null)
+                        continue;
+                    choices.Add((WidgetLabel(provider) + suffix, provider));
+                }
+            }
+            AddProviders(manager.InstalledProviders ?? [], "");
+            foreach (var profile in ProfileCatalog.Profiles(this))
+            {
+                if (profile.User.Equals(Android.OS.Process.MyUserHandle()) || !profile.Unlocked || profile.Quiet || profile.Private && !state.ShowPrivateSpace)
+                    continue;
+                try
+                {
+                    AddProviders(manager.GetInstalledProvidersForProfile(profile.User) ?? [],
+                        " · " + Localize(profile.Private ? Resource.String.ui_private_space : Resource.String.ui_work_profile));
+                }
+                catch (Java.Lang.SecurityException) { /* Profile access can change while the picker opens. */ }
+            }
+            if (choices.Count == 0)
+            {
+                Toast(Localize(Resource.String.ui_no_widget_providers));
+                return;
+            }
+            var ordered = choices.OrderBy(p => p.Label, StringComparer.CurrentCultureIgnoreCase).ToArray();
+            Choose(Localize(Resource.String.ui_add_android_widget), ordered.Select(p => p.Label).ToArray(), index => BindWidget(ordered[index].Info));
         }
-        catch (ActivityNotFoundException) { widgetHost.DeleteAppWidgetId(pendingWidget); pendingWidget = -1; Toast(Localize(Resource.String.ui_widget_picker_is_unavailable_on_this_device)); }
+        catch (Java.Lang.RuntimeException) { Toast(Localize(Resource.String.ui_widget_picker_is_unavailable_on_this_device)); }
+    }
+    private void BindWidget(AppWidgetProviderInfo provider)
+    {
+        if (pendingWidget > 0)
+            return;
+        try
+        {
+            pendingWidget = widgetHost.AllocateAppWidgetId();
+            if (AppWidgetManager.GetInstance(this)!.BindAppWidgetIdIfAllowed(pendingWidget, provider.Profile, provider.Provider!, null))
+            {
+                FinishWidgetResult(801);
+                return;
+            }
+            using var bind = new Intent(AppWidgetManager.ActionAppwidgetBind);
+            bind.PutExtra(AppWidgetManager.ExtraAppwidgetId, pendingWidget);
+            bind.PutExtra(AppWidgetManager.ExtraAppwidgetProvider, provider.Provider);
+            bind.PutExtra(AppWidgetManager.ExtraAppwidgetProviderProfile, provider.Profile);
+            StartActivityForResult(bind, 801);
+        }
+        catch (Java.Lang.RuntimeException) { CancelPendingWidget(); Toast(Localize(Resource.String.ui_could_not_add_this_widget)); }
+    }
+    private void FinishWidgetResult(int requestCode)
+    {
+        var info = AppWidgetManager.GetInstance(this)?.GetAppWidgetInfo(pendingWidget);
+        if (info is null)
+        {
+            CancelPendingWidget();
+            Toast(Localize(Resource.String.ui_could_not_add_this_widget));
+            return;
+        }
+        if (requestCode == 801 && info.Configure is not null)
+        {
+            ConfigurePendingWidget();
+            return;
+        }
+        state.Widgets.Add(new()
+        {
+            Id = pendingWidget,
+            Height = Math.Clamp((int)Math.Ceiling(info.MinHeight / Resources!.DisplayMetrics!.Density), 64, 440),
+            AutoHeight = true
+        });
+        pendingWidget = -1;
+        Save();
+        Navigate("Root");
+    }
+    private void CancelPendingWidget()
+    {
+        if (pendingWidget <= 0)
+            return;
+        widgetHost.DeleteAppWidgetId(pendingWidget);
+        pendingWidget = -1;
+    }
+    private void ConfigurePendingWidget()
+    {
+        try
+        {
+            widgetHost.StartAppWidgetConfigureActivityForResult(this, pendingWidget, 0, 802, null);
+        }
+        catch (Java.Lang.RuntimeException) { CancelPendingWidget(); Toast(Localize(Resource.String.ui_widget_setup_is_unavailable)); }
     }
     private void RenderWidget(WidgetSlot slot)
     {
@@ -183,11 +281,12 @@ public partial class MainActivity
         card.SetPadding(inset, glass ? Dp(4) : 0, inset, Dp(slot.Collapsed ? glass ? 4 : 0 : 8));
         var header = Stack(true);
         header.SetGravity(GravityFlags.CenterVertical);
-        header.ContentDescription = WidgetLabel(slot.Id) + (slot.Collapsed ? Localize(Resource.String.ui_collapsed) : Localize(Resource.String.ui_expanded));
+        string name = WidgetLabel(info);
+        header.ContentDescription = name + (slot.Collapsed ? Localize(Resource.String.ui_collapsed) : Localize(Resource.String.ui_expanded));
         header.SetPadding(0, 0, 0, 0);
         var providerApp = apps.FirstOrDefault(a => a.PackageName == info.Provider?.PackageName);
         header.AddView(providerApp is not null ? AppIcon(providerApp, palette.Text) : new GlyphView(this, "grid", palette.Muted), new LinearLayout.LayoutParams(Dp(19), Dp(19)));
-        var label = Text(info.LoadLabel(PackageManager) ?? Localize(Resource.String.ui_widget), 15, true);
+        var label = Text(name, 15, true);
         label.Gravity = GravityFlags.CenterVertical;
         label.SetPadding(Dp(10), 0, Dp(8), 0);
         label.SetSingleLine(true);
@@ -204,18 +303,32 @@ public partial class MainActivity
             try
             {
                 var view = widgetHost.CreateView(this, slot.Id, info)!;
-                view.SetAppWidget(slot.Id, info);
                 view.SetPadding(0, 0, 0, 0);
-                int width = (int)(Resources!.DisplayMetrics!.WidthPixels / Resources.DisplayMetrics.Density) - 48;
-                int height = slot.AutoHeight ? Math.Clamp((int)Math.Ceiling(info.MinHeight / Resources.DisplayMetrics.Density), 64, 440) : slot.Height;
-                if (OperatingSystem.IsAndroidVersionAtLeast(31))
-                    view.UpdateAppWidgetSize(new Bundle(), new System.Collections.Generic.List<Android.Util.SizeF> { new(width, height) });
-                else
+                float density = Resources!.DisplayMetrics!.Density;
+                int height = slot.AutoHeight ? Math.Clamp((int)Math.Ceiling(info.MinHeight / density), 64, 440) : slot.Height;
+                view.LayoutChange += (_, e) =>
                 {
+                    int width = e.Right - e.Left;
+                    if (width <= 0 || width == e.OldRight - e.OldLeft && e.Bottom - e.Top == e.OldBottom - e.OldTop)
+                        return;
+                    try
+                    {
+                        if (OperatingSystem.IsAndroidVersionAtLeast(31))
+                        {
+                            using var options = new Bundle();
+                            using var size = new Android.Util.SizeF(width / density, (e.Bottom - e.Top) / density);
+                            view.UpdateAppWidgetSize(options, new List<Android.Util.SizeF> { size });
+                        }
+                        else
+                        {
+                            int widthDp = (int)Math.Round(width / density);
 #pragma warning disable CA1422 // Android 7–11 widget size API.
-                    view.UpdateAppWidgetSize(null, width, height, width, height);
+                            view.UpdateAppWidgetSize(null, widthDp, height, widthDp, height);
 #pragma warning restore CA1422
-                }
+                        }
+                    }
+                    catch (Java.Lang.RuntimeException) { /* The provider can disappear during layout. */ }
+                };
                 card.AddView(view, Match(Dp(height)));
             }
             catch (Java.Lang.RuntimeException) { Paragraph(Localize(Resource.String.ui_this_widget_is_unavailable_hold_its_header_to_remove), card); }
@@ -354,42 +467,18 @@ public partial class MainActivity
         {
             if (resultCode != Result.Ok)
             {
-                if (pendingWidget > 0)
-                    widgetHost.DeleteAppWidgetId(pendingWidget);
-                pendingWidget = -1;
+                CancelPendingWidget();
                 return;
             }
             int id = data?.GetIntExtra(AppWidgetManager.ExtraAppwidgetId, pendingWidget) ?? pendingWidget;
             if (id <= 0 || id != pendingWidget)
             {
+                CancelPendingWidget();
                 Toast(Localize(Resource.String.ui_could_not_add_this_widget));
                 return;
             }
-            var info = AppWidgetManager.GetInstance(this)?.GetAppWidgetInfo(id);
-            if (requestCode == 801 && info?.Configure is not null)
-            {
-                try
-                {
-                    var config = new Intent(AppWidgetManager.ActionAppwidgetConfigure);
-                    config.SetComponent(info.Configure);
-                    config.PutExtra(AppWidgetManager.ExtraAppwidgetId, id);
-                    StartActivityForResult(config, 802);
-                    return;
-                }
-                catch (ActivityNotFoundException) { widgetHost.DeleteAppWidgetId(id); pendingWidget = -1; Toast(Localize(Resource.String.ui_widget_setup_is_unavailable)); return; }
-            }
-            if (info is not null)
-                state.Widgets.Add(new()
-                {
-                    Id = id,
-                    Height = Math.Clamp((int)Math.Ceiling(info.MinHeight / Resources!.DisplayMetrics!.Density), 64, 440),
-                    AutoHeight = true
-                });
-            else
-                widgetHost.DeleteAppWidgetId(id);
-            pendingWidget = -1;
-            Save();
-            Navigate("Root");
+            FinishWidgetResult(requestCode);
+            return;
         }
         if (resultCode != Result.Ok || data?.Data is null)
             return;
@@ -397,14 +486,15 @@ public partial class MainActivity
         {
             if (requestCode == 701)
             {
-                using var stream = ContentResolver!.OpenOutputStream(data.Data)!;
-                using var writer = new StreamWriter(stream);
-                writer.Write(state.Serialize());
+                string json = state.Serialize();
+                using (var stream = ContentResolver!.OpenOutputStream(data.Data, "wt") ?? throw new IOException("Document unavailable."))
+                using (var writer = new StreamWriter(stream))
+                    writer.Write(json);
                 Toast(Localize(Resource.String.ui_layout_saved));
             }
             if (requestCode == 702)
             {
-                using var stream = ContentResolver!.OpenInputStream(data.Data)!;
+                using var stream = ContentResolver!.OpenInputStream(data.Data) ?? throw new IOException("Document unavailable.");
                 using var reader = new StreamReader(stream);
                 var text = new System.Text.StringBuilder();
                 var buffer = new char[16384];
