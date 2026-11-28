@@ -1,0 +1,25 @@
+<resources>
+    <string name="home_launcher_brightness">Brillo de Launcher</string>
+    <string name="home_manual_device_brightness">Usar brillo manual en el dispositivo</string>
+    <string name="home_brightness_follow">Usar el del sistema</string>
+    <string name="home_display_connections">Brillo y conexiones</string>
+    <string name="wallpaper_title">Fondo de pantalla</string>
+    <string name="wallpaper_system">Fondo de pantalla del sistema</string>
+    <string name="wallpaper_solid_colour">Color liso</string>
+    <string name="wallpaper_choose_gallery">Elegir de la galería</string>
+    <string name="wallpaper_adjust">Ajustar la posición y el zoom</string>
+    <string name="wallpaper_gallery_photo">Foto de la galería</string>
+    <string name="wallpaper_colour_value" formatted="false">Color liso · {0}</string>
+    <string name="wallpaper_system_home">Fondo del sistema · Solo en la pantalla de inicio</string>
+    <string name="wallpaper_system_all_pages">Fondo del sistema · En todas las pantallas</string>
+    <string name="wallpaper_system_on_other_pages">Mostrar el fondo del sistema en las demás pantallas</string>
+    <string name="wallpaper_colour_code">Código de color hexadecimal</string>
+    <string name="wallpaper_black">Negro</string>
+    <string name="wallpaper_charcoal">Gris carbón</string>
+    <string name="wallpaper_slate">Gris pizarra</string>
+    <string name="wallpaper_pearl">Gris perla</string>
+    <string name="wallpaper_white">Blanco</string>
+    <string name="wallpaper_apply">Aplicar</string>
+    <string name="wallpaper_picker_unavailable">No hay ninguna aplicación disponible para elegir una foto.</string>
+    <string name="wallpaper_photo_unreadable">No se ha podido abrir la foto. Elige otra imagen.</string>
+</resources>

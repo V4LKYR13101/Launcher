@@ -10,15 +10,19 @@ namespace LauncherApp;
 
 public partial class MainActivity
 {
-    private void RenderPrivateSpace()
+    private bool catalogHasPrivateProfile, refreshPrivateSurface;
+
+    private void RenderPrivateSpace(LinearLayout? parent = null)
     {
-        if (!OperatingSystem.IsAndroidVersionAtLeast(35))
+        // The normal single-profile path needs no binder calls during the opening gesture.
+        // Where private space exists, always check its current lock state before displaying it.
+        if (!OperatingSystem.IsAndroidVersionAtLeast(35) || !state.ShowPrivateSpace || !catalogHasPrivateProfile)
             return;
         var profile = ProfileCatalog.Profiles(this).FirstOrDefault(p => p.Private);
         if (profile is null)
             return;
         bool locked = profile.Quiet || !profile.Unlocked;
-        if (!state.ShowPrivateSpace || locked && (state.HidePrivateSpaceWhenLocked || profile.HideWhenLocked))
+        if (locked && (state.HidePrivateSpaceWhenLocked || profile.HideWhenLocked))
             return;
         RootCard("private-space", Localize(Resource.String.ui_private_space), "lock", panel =>
         {
@@ -30,7 +34,7 @@ public partial class MainActivity
                 Gap(panel, 8);
                 AddTileGrid(panel, AppOrganization.Visible(state, apps).Where(a => a.PrivateProfile));
             }
-        }, locked ? Localize(Resource.String.ui_locked_2) : Localize(Resource.String.ui_unlocked));
+        }, locked ? Localize(Resource.String.ui_locked_2) : Localize(Resource.String.ui_unlocked), parent: parent);
     }
     private void SetProfileQuiet(HomeProfile profile, bool quiet)
     {
@@ -143,25 +147,24 @@ public partial class MainActivity
                     Toast(Localize(Resource.String.ui_the_widget_limit_is_20));
                     return;
                 }
-                Confirm(Localize(Resource.String.ui_add_android_widget), provider.LoadLabel(PackageManager) ?? Localize(Resource.String.ui_android_widget), Localize(Resource.String.ui_add_widget), () =>
+                Confirm(Localize(Resource.String.ui_add_android_widget), WidgetLabel(provider), Localize(Resource.String.ui_add_widget), () =>
                 {
-                    if (!OperatingSystem.IsAndroidVersionAtLeast(26))
+                    if (!OperatingSystem.IsAndroidVersionAtLeast(26) || pendingWidget > 0)
                         return;
-                    int id = widgetHost.AllocateAppWidgetId();
                     try
                     {
+                        int id = pendingWidget = widgetHost.AllocateAppWidgetId();
                         var options = new Bundle();
                         options.PutInt(AppWidgetManager.ExtraAppwidgetId, id);
                         if (!request.IsValid || !request.Accept(options))
                         {
-                            widgetHost.DeleteAppWidgetId(id);
+                            CancelPendingWidget();
                             Toast(Localize(Resource.String.ui_this_widget_request_expired));
                             return;
                         }
                         if (provider.Configure is not null)
                         {
-                            pendingWidget = id;
-                            StartActivityForResult(new Intent(AppWidgetManager.ActionAppwidgetConfigure).SetComponent(provider.Configure).PutExtra(AppWidgetManager.ExtraAppwidgetId, id), 802);
+                            ConfigurePendingWidget();
                         }
                         else
                         {
@@ -170,11 +173,12 @@ public partial class MainActivity
                                 Id = id,
                                 AutoHeight = true
                             });
+                            pendingWidget = -1;
                             Save();
                             Navigate("Root");
                         }
                     }
-                    catch (Java.Lang.RuntimeException) { widgetHost.DeleteAppWidgetId(id); pendingWidget = -1; Toast(Localize(Resource.String.ui_android_could_not_add_this_widget)); }
+                    catch (Java.Lang.RuntimeException) { CancelPendingWidget(); Toast(Localize(Resource.String.ui_android_could_not_add_this_widget)); }
                 });
             }
         });

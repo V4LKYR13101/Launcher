@@ -27,6 +27,7 @@ public partial class MainActivity
     private void ShowPlayPrivacy() => Sheet(Localize(Resource.String.ui_play_privacy_policy), (panel, _) =>
     {
         Paragraph(Localize(Resource.String.ui_play_privacy_device), panel);
+        Paragraph(Localize(Resource.String.gesture_lock_disclosure), panel);
         Paragraph(Localize(Resource.String.ui_play_privacy_network), panel);
         Paragraph(Localize(Resource.String.ui_play_privacy_choices), panel);
     });

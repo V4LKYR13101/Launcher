@@ -10,7 +10,7 @@ public partial class MainActivity
     private void RenderUpdates()
     {
         Title(Localize(Resource.String.ui_app_updates));
-        Paragraph(Localize(Resource.String.ui_play_manages_updates));
+        Paragraph(Localize(Resource.String.ui_play_manages_updates), SettingsRowGroup(body));
     }
 
     private void ResumeUpdateInstall() { }

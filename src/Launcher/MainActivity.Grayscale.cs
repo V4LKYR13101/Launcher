@@ -9,7 +9,7 @@ public partial class MainActivity
     {
         if (LauncherDistribution.IsPlay)
         {
-            Paragraph(Localize(Resource.String.ui_play_optional_services_unavailable));
+            Paragraph(Localize(Resource.String.ui_play_optional_services_unavailable), SettingsRowGroup(body));
             return;
         }
         Title(Localize(Resource.String.ui_app_grayscale));
@@ -36,7 +36,7 @@ public partial class MainActivity
                 Paragraph(Localize(Resource.String.ui_then_return_here_android_does_not_offer_a_normal), panel);
                 panel.AddView(Button(Localize(Resource.String.ui_copy_command), () =>
                 {
-                    ((ClipboardManager)GetSystemService(ClipboardService)!).PrimaryClip = ClipData.NewPlainText("Launcher display permission", command.Text);
+                    ((ClipboardManager)GetSystemService(ClipboardService)!).PrimaryClip = ClipData.NewPlainText(Localize(Resource.String.ui_display_permission), command.Text);
                     Toast(Localize(Resource.String.ui_command_copied));
                 }), Match());
             }), "settings");

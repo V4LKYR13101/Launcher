@@ -127,7 +127,7 @@ public partial class MainActivity
 
     private void AddPhotoPackSettings(PhotoSearchPack pack, bool people)
     {
-        string feature = people ? "People" : "Text in images";
+        string feature = people ? Localize(Resource.String.ui_people) : Localize(Resource.String.interface_text_in_images);
         string model = people ? "YuNet and EdgeFace" : "PP-OCRv6 small";
         string explanation = people
             ? Localize(Resource.String.ui_group_similar_faces_on_this_device_name_a_group)

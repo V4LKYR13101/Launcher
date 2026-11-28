@@ -123,7 +123,7 @@ public partial class MainActivity
             return;
         using var download = new CancellationTokenSource();
         kokoroDownload = download;
-        kokoroProgress = new("Preparing model download…");
+        kokoroProgress = new(Localize(Resource.String.interface_prepare_model));
         kokoroMessage = null;
         RenderBody();
         var progress = new Progress<ModelInstallProgress>(update =>

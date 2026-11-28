@@ -1,0 +1,18 @@
+<resources>
+    <string name="home_clock_open_actions">Abrir la aplicación Reloj. Mantén pulsado para personalizar el reloj.</string>
+    <string name="home_clock_unavailable">No hay ninguna aplicación de reloj disponible para mostrar las alarmas.</string>
+    <string name="home_clock_choose">Elegir aplicación de reloj</string>
+    <string name="home_clock_visible">Mostrar el reloj en la pantalla de inicio</string>
+    <string name="home_clock_alignment">Alineación del reloj</string>
+    <string name="gesture_lock_service">Bloqueo de pantalla de Launcher</string>
+    <string name="gesture_lock_disclosure">Cuando tocas dos veces un espacio vacío de Launcher o pulsas Probar bloqueo, este servicio de accesibilidad solicita a Android que bloquee el dispositivo. No lee el contenido de la pantalla, no observa tu actividad en otras aplicaciones ni recopila o comparte datos personales. Puedes desactivarlo en los ajustes de accesibilidad de Android.</string>
+    <string name="gesture_panel_disclosure">El servicio de accesibilidad del panel del sistema de Launcher bloquea el dispositivo al tocar dos veces un espacio vacío o probar el bloqueo. Si activas el panel superpuesto, comprueba qué aplicación está en primer plano para ocultarse en pantallas sensibles. No lee el texto de la pantalla ni comparte datos de actividad. Puedes desactivarlo en los ajustes de accesibilidad de Android.</string>
+    <string name="gesture_lock_open_settings">Continuar a los ajustes de Android</string>
+    <string name="gesture_lock_enable_access">Activa el acceso de accesibilidad en Gestos de pantalla para bloquear con un doble toque.</string>
+    <string name="gesture_lock_enable_toggle">Primero activa Doble toque para bloquear la pantalla.</string>
+    <string name="gesture_lock_requires_android">El doble toque para bloquear requiere Android 9 o posterior.</string>
+    <string name="gesture_lock_consent_allow">Permitir el bloqueo de pantalla</string>
+    <string name="gesture_lock_consent_settings">Aceptar y abrir los ajustes de Android</string>
+    <string name="gesture_lock_consent_lock_now">Permitir y bloquear ahora</string>
+    <string name="gesture_lock_consent_required">Servicio conectado. Toca aquí para permitir el bloqueo de pantalla.</string>
+</resources>

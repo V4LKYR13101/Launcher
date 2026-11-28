@@ -104,7 +104,7 @@ public partial class MainActivity
         if (entries.Length == 0)
             Paragraph(Localize(Resource.String.ui_files_downloaded_with_launcher_will_appear_here), history);
         foreach (var entry in entries)
-            SettingRow(history, entry.Name, entry.CompletedAt.ToLocalTime().ToString("g"), () => OpenDownload(entry), "file");
+            SettingRow(history, entry.Name, entry.CompletedAt.ToLocalTime().ToString("g", UiCulture), () => OpenDownload(entry), "file");
     }
 
     private void RefreshDownloadHistory()

@@ -207,11 +207,11 @@ public static class NotificationWhispers
 
         string announcement = isMessage
             ? title.Length > 0
-                ? $"New message from {title}."
-                : "You have a new message."
+                ? Localize(Resource.String.interface_message_from, title)
+                : Localize(Resource.String.interface_new_message)
             : title.Length > 0
-                ? $"Notification. {title}."
-                : "You have a new notification.";
+                ? Localize(Resource.String.interface_spoken_notification, title)
+                : Localize(Resource.String.interface_new_notification);
 
         var options = new SpeechOptions
         {
@@ -225,7 +225,7 @@ public static class NotificationWhispers
         LauncherSpeech.Instance.Enqueue(
             announcement,
             options,
-            "Notification whisper");
+            Localize(Resource.String.interface_notification_whisper));
     }
 
     private static string CleanSpeech(string text)

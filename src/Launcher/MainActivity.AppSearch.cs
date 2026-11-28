@@ -58,10 +58,10 @@ public partial class MainActivity
             body.AddView(Button(Localize(Resource.String.ui_allow_file_access), RequestFileSearchAccess), Match());
         appSearchList = new ListView(this) { Divider = null, VerticalScrollBarEnabled = false, OverScrollMode = OverScrollMode.Never, CacheColorHint = Color.Transparent };
         appSearchList.Selector = new Android.Graphics.Drawables.ColorDrawable(Color.Transparent);
-        if (fileResults)
+        if (fileResults || liquidGlass is not null)
         {
             appSearchList.Divider = new Android.Graphics.Drawables.ColorDrawable(Color.Transparent);
-            appSearchList.DividerHeight = Dp(HomeCardSpacingDp);
+            appSearchList.DividerHeight = Dp(fileResults ? HomeCardSpacingDp : 6);
         }
         appSearchAdapter = new AppSearchAdapter(this, fileResults);
         appSearchList.Adapter = appSearchAdapter;
@@ -78,8 +78,9 @@ public partial class MainActivity
             return;
         }
         var matches = AppSearchMatches().Select(a => new SearchHit(a, null)).Concat(LocalSearch.Find(state, query).Select(hit => new SearchHit(null, hit))).ToArray();
-        if (query.Trim().Equals("private space", StringComparison.OrdinalIgnoreCase) && OperatingSystem.IsAndroidVersionAtLeast(35) && ProfileCatalog.Profiles(this).Any(p => p.Private))
-            matches = matches.Append(new SearchHit(null, new("Private space", "private-space", "Private space", "Manage or unlock your private apps"))).ToArray();
+        if ((query.Trim().Equals("private space", StringComparison.OrdinalIgnoreCase) ||
+            query.Trim().Equals(Localize(Resource.String.ui_private_space), StringComparison.OrdinalIgnoreCase)) && OperatingSystem.IsAndroidVersionAtLeast(35) && ProfileCatalog.Profiles(this).Any(p => p.Private))
+            matches = matches.Append(new SearchHit(null, new("Private space", "private-space", Localize(Resource.String.ui_private_space), Localize(Resource.String.interface_private_search_hint)))).ToArray();
         appSearchAdapter.Replace(matches);
         appSearchList?.SetSelection(0);
         if (appSearchTitle is not null)
@@ -140,17 +141,15 @@ public partial class MainActivity
     }
     private void OpenFirstSearchResult()
     {
-        if (SearchingFiles)
+        // The IME can submit before the debounced text-change callback.
+        if (pendingSearch is not null)
         {
-            if (FileSearchMatches().FirstOrDefault() is { } file)
-                OpenSearchFile(file);
-            return;
+            handler.RemoveCallbacks(pendingSearch);
+            pendingSearch = null;
+            RefreshAppSearch();
         }
-        var app = AppSearchMatches().FirstOrDefault();
-        if (app is not null)
-            Launch(app);
-        else if (LocalSearch.Find(state, query).FirstOrDefault() is { } local)
-            OpenSearchHit(new(null, local));
+        if (appSearchAdapter is { Count: > 0 } adapter)
+            OpenSearchHit(adapter[0]);
     }
     private sealed class AppSearchAdapter(MainActivity host, bool fileResults) : BaseAdapter<SearchHit>
     {
@@ -180,17 +179,13 @@ public partial class MainActivity
             {
                 row = host.Stack(true);
                 row.SetGravity(GravityFlags.CenterVertical);
-                if (fileResults)
-                {
-                    if (OperatingSystem.IsAndroidVersionAtLeast(33) && host.liquidGlass is { } glass)
-                        glass.AddRecycledPanel(row, FileCardRadius);
-                    else
-                        row.Background = host.Surface(host.palette.Card, FileCardRadius);
-                }
+                int corner = fileResults ? FileCardRadius : 12;
+                if (!host.ApplyGlassCard(row, corner, recycled: true) && fileResults)
+                    row.Background = host.Surface(host.palette.Card, corner);
                 int horizontalPadding = host.Dp(fileResults ? 16 : 10);
                 row.SetPadding(horizontalPadding, host.Dp(8), horizontalPadding, host.Dp(8));
                 row.SetMinimumHeight(host.Dp(62));
-                host.TouchFeedback(row, fileResults ? FileCardRadius : 12);
+                host.TouchFeedback(row, corner);
                 var iconFrame = new FrameLayout(host);
                 var art = new FrameLayout(host);
                 iconFrame.AddView(art, new FrameLayout.LayoutParams(-1, -1));
@@ -239,13 +234,21 @@ public partial class MainActivity
             }
             else
             {
-                holder.Label.Text = app is not null ? AppOrganization.DisplayName(host.state, app) : hit.Local!.Title + "\n" + hit.Local.Kind;
+                holder.Label.SetMaxLines(app is null ? 2 : 1);
+                holder.Label.Text = app is not null ? AppOrganization.DisplayName(host.state, app) : hit.Local!.Title + "\n" + Localize(hit.Local.Kind switch
+                {
+                    "Private space" => Resource.String.ui_private_space,
+                    "Journey" => Resource.String.ui_journey,
+                    "Saved story" => Resource.String.interface_saved_story,
+                    "Reminder" => Resource.String.ui_reminder,
+                    _ => Resource.String.ui_note
+                });
                 row.ContentDescription = holder.Label.Text;
             }
             holder.Art.RemoveAllViews();
             int binding = ++holder.ArtBinding;
             string glyph = hit.File is not null || hit.Local?.Kind == "Journey" ? "file" : hit.Local?.Kind == "Saved story" ? "rss" : "note";
-            holder.Art.AddView(app is not null ? host.AppIcon(app, host.palette.Text) : new GlyphView(host, glyph, host.palette.Accent), new FrameLayout.LayoutParams(host.Dp(28), host.Dp(28), GravityFlags.Center));
+            holder.Art.AddView(app is not null ? host.DrawerAppIcon(app, host.palette.Text) : new GlyphView(host, glyph, host.palette.Accent), new FrameLayout.LayoutParams(host.Dp(28), host.Dp(28), GravityFlags.Center));
             if (fileResults && holder.Art.Parent is View frame && frame.LayoutParameters is { } size)
             {
                 bool image = hit.File?.IsImage == true;

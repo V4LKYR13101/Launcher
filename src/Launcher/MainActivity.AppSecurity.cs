@@ -11,7 +11,11 @@ public partial class MainActivity
     private CancellationSignal? appAuthentication;
     private Action? credentialAction;
     private bool authenticationPending;
-    private bool PackageLocked(string package) => state.Apps.Any(p => p.Key.StartsWith(package + "/", StringComparison.Ordinal) && p.Value.BiometricLocked);
+    private bool PackageLocked(string package)
+    {
+        string prefix = package + "/";
+        return state.Apps.Any(p => p.Value.BiometricLocked && p.Key.StartsWith(prefix, StringComparison.Ordinal));
+    }
     private bool ConcealPreview(string package) => state.HideProtectedPreviews && PackageLocked(package);
     private void WithProtectedSettings(Action action)
     {

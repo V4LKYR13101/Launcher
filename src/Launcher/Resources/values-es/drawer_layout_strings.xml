@@ -1,0 +1,22 @@
+<resources>
+    <string name="drawer_last_used" formatted="false">"Último cajón utilizado"</string>
+    <string name="drawer_layout" formatted="false">"Diseño del cajón de aplicaciones"</string>
+    <string name="drawer_vertical" formatted="false">"Vertical"</string>
+    <string name="drawer_horizontal" formatted="false">"Páginas horizontales"</string>
+    <string name="drawer_category" formatted="false">"Categorías"</string>
+    <string name="drawer_swipe_keyboard" formatted="false">"Abrir el teclado al deslizar hacia arriba"</string>
+    <string name="drawer_swipe_keyboard_detail" formatted="false">"Activa la búsqueda de aplicaciones al deslizar hacia arriba desde el inicio."</string>
+    <string name="drawer_work_profile" formatted="false">"Trabajo"</string>
+    <string name="drawer_app_info" formatted="false">"Información"</string>
+    <string name="drawer_accessibility" formatted="false">"Accesibilidad"</string>
+    <string name="drawer_audio" formatted="false">"Música y audio"</string>
+    <string name="drawer_video" formatted="false">"Vídeo"</string>
+    <string name="drawer_games" formatted="false">"Juegos"</string>
+    <string name="drawer_images" formatted="false">"Fotos e imágenes"</string>
+    <string name="drawer_news" formatted="false">"Noticias"</string>
+    <string name="drawer_maps" formatted="false">"Mapas y navegación"</string>
+    <string name="drawer_uncategorised" formatted="false">"Sin categoría"</string>
+    <string name="drawer_previous" formatted="false">"Página anterior"</string>
+    <string name="drawer_next" formatted="false">"Página siguiente"</string>
+    <string name="drawer_page_count" formatted="false">"Página {0} de {1}"</string>
+</resources>

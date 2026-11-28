@@ -403,7 +403,7 @@ public partial class MainActivity
     {
         var date = DateTimeOffset.FromUnixTimeMilliseconds(published).ToLocalTime();
         var age = DateTimeOffset.Now - date;
-        return age.TotalMinutes < 1 ? "Just now" : age.TotalMinutes < 60 ? $"{(int)age.TotalMinutes}m ago" : age.TotalHours < 24 ? $"{(int)age.TotalHours}h ago" : date.ToString("d MMM · HH:mm", UiCulture);
+        return age.TotalMinutes < 1 ? Localize(Resource.String.interface_just_now) : age.TotalMinutes < 60 ? Localize(Resource.String.interface_minutes_ago, (int)age.TotalMinutes) : age.TotalHours < 24 ? Localize(Resource.String.interface_hours_ago, (int)age.TotalHours) : date.ToString("d MMM · HH:mm", UiCulture);
     }
     private Action? pendingFeedPaint;
     private void ScheduleFeedPaint(LinearLayout panel)
@@ -457,7 +457,7 @@ public partial class MainActivity
                 }
                 catch (Exception e) when (e is HttpRequestException or IOException or ArgumentException or OperationCanceledException or System.Xml.XmlException or System.Text.RegularExpressions.RegexMatchTimeoutException)
                 {
-                    return (source.Id, Links: Array.Empty<CardLink>(), Error: (string?)(e is FeedLoadException ? e.Message : "Could not update. Check the connection or edit this source."));
+                    return (source.Id, Links: Array.Empty<CardLink>(), Error: (string?)(e is FeedLoadException ? e.Message : Localize(Resource.String.interface_feed_refresh_error)));
                 }
                 finally { concurrency.Release(); }
             }));

@@ -150,7 +150,7 @@ public sealed class DirectDownloadService : Service
         using var pending = PendingIntent.GetService(this, download.Id, cancel, PendingIntentFlags.Immutable | PendingIntentFlags.UpdateCurrent);
         using var builder = Builder();
         using var icon = Android.Graphics.Drawables.Icon.CreateWithResource(this, Android.Resource.Drawable.IcMenuCloseClearCancel);
-        using var actionBuilder = new Notification.Action.Builder(icon, "Cancel", pending);
+        using var actionBuilder = new Notification.Action.Builder(icon, Localize(Resource.String.ui_cancel), pending);
         using var action = actionBuilder.Build();
         return builder.SetContentTitle(status.Name)!
             .SetContentText(status.Percent is { } percent ? $"{percent}%" : Localize(Resource.String.ui_downloading_to_downloads))!
@@ -182,11 +182,11 @@ public sealed class DirectDownloadService : Service
         values.Put("relative_path", StorageEnvironment.DirectoryDownloads);
         values.Put("is_pending", 1);
         using var uri = resolver.Insert(MediaStore.Downloads.ExternalContentUri!, values)
-            ?? throw new IOException("Could not create a file in Downloads.");
+            ?? throw new IOException(Localize(Resource.String.interface_download_create_error));
         bool published = false;
         try
         {
-            await using (var output = resolver.OpenOutputStream(uri) ?? throw new IOException("Could not open the Downloads file."))
+            await using (var output = resolver.OpenOutputStream(uri) ?? throw new IOException(Localize(Resource.String.interface_download_open_error)))
             await using (var input = File.OpenRead(path))
                 await input.CopyToAsync(output, token);
             token.ThrowIfCancellationRequested();
@@ -194,7 +194,7 @@ public sealed class DirectDownloadService : Service
             values.Put("is_pending", 0);
             published = resolver.Update(uri, values, null, null) == 1;
             if (!published)
-                throw new IOException("Could not publish the Downloads file.");
+                throw new IOException(Localize(Resource.String.interface_download_publish_error));
             using var cursor = resolver.Query(uri, ["_display_name"], null, null, null);
             string name = cursor?.MoveToFirst() == true ? cursor.GetString(0) ?? file.Name : file.Name;
             return new(name, file.MimeType, uri.ToString()!, false, DateTimeOffset.UtcNow);

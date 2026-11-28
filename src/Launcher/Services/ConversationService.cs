@@ -7,7 +7,8 @@ using LauncherApp.Services.Speech;
 
 namespace LauncherApp.Services;
 
-public sealed record Conversation(string Key, string Package, string Title, string Text, long Time, PendingIntent? Open, bool Dismissible = true);
+public sealed record Conversation(string Key, string Package, string Title, string Text, long Time, PendingIntent? Open,
+    bool Dismissible = true, bool Ongoing = false, bool Silent = false);
 
 [Service(Label = "@string/ui_launcher_notifications", Permission = "android.permission.BIND_NOTIFICATION_LISTENER_SERVICE", Exported = true)]
 [IntentFilter(["android.service.notification.NotificationListenerService"])]
@@ -27,11 +28,21 @@ public sealed class ConversationService : NotificationListenerService
         lock (Gate)
             return Messages.Values.OrderByDescending(m => m.Time).Take(100).ToArray();
     }
-    public static IReadOnlyList<Conversation> NotificationSnapshot()
+    public static IReadOnlyList<Conversation> NotificationSnapshot(LauncherState? quickPanel = null)
     {
         lock (Gate)
-            return Notifications.Values.OrderByDescending(m => m.Time).Take(100).ToArray();
+            return Notifications.Values.Where(n => quickPanel is null || VisibleInQuickPanel(quickPanel, n))
+                .OrderByDescending(m => m.Time).ToArray();
     }
+
+    public static int QuickPanelCount(LauncherState state)
+    {
+        lock (Gate)
+            return Notifications.Values.Count(n => VisibleInQuickPanel(state, n));
+    }
+
+    private static bool VisibleInQuickPanel(LauncherState state, Conversation item) =>
+        state.ShowsQuickPanelNotification(item.Package, item.Ongoing || !item.Dismissible, item.Silent);
     public static Dictionary<string, int> BadgeCounts()
     {
         lock (Gate)
@@ -79,8 +90,9 @@ public sealed class ConversationService : NotificationListenerService
             ReplyActions.Clear();
             Threads.Clear();
         }
+        var rankings = CurrentRanking;
         foreach (var notification in GetActiveNotifications() ?? [])
-            Capture(notification);
+            Capture(notification, rankings);
         Changed?.Invoke();
     }
 
@@ -89,8 +101,7 @@ public sealed class ConversationService : NotificationListenerService
         if (sbn is null)
             return;
 
-        // Existing notification processing.
-        Capture(sbn);
+        Capture(sbn, CurrentRanking);
         Changed?.Invoke();
 
         // Optional spoken announcement.
@@ -128,7 +139,38 @@ public sealed class ConversationService : NotificationListenerService
         base.OnListenerDisconnected();
     }
 
-    private static void Capture(StatusBarNotification sbn)
+    private static bool Silent(RankingMap? map, string key, bool fallback)
+    {
+        using var rank = new Ranking();
+        if (map?.GetRanking(key, rank) != true)
+            return fallback;
+        if (OperatingSystem.IsAndroidVersionAtLeast(26) && rank.Channel is { } channel &&
+            channel.Importance != NotificationImportance.Unspecified)
+            return rank.IsAmbient || channel.Importance <= NotificationImportance.Low;
+        return rank.IsAmbient || fallback;
+    }
+
+    public override void OnNotificationRankingUpdate(RankingMap? rankingMap)
+    {
+        bool changed = false;
+        lock (Gate)
+        {
+            foreach (var key in rankingMap?.GetOrderedKeys() ?? [])
+            {
+                if (!Notifications.TryGetValue(key, out var entry))
+                    continue;
+                bool silent = Silent(rankingMap, key, entry.Silent);
+                if (entry.Silent == silent)
+                    continue;
+                Notifications[key] = entry with { Silent = silent };
+                if (Messages.ContainsKey(key)) Messages[key] = Notifications[key];
+                changed = true;
+            }
+        }
+        if (changed) Changed?.Invoke();
+    }
+
+    private static void Capture(StatusBarNotification sbn, RankingMap? rankings)
     {
         var n = sbn.Notification;
         if (n is null)
@@ -141,11 +183,21 @@ public sealed class ConversationService : NotificationListenerService
                 BadgeSignals.Remove(BadgeSignals.Keys.First());
         }
         if ((n.Flags & NotificationFlags.GroupSummary) != 0)
+        {
+            lock (Gate)
+            {
+                Notifications.Remove(sbn.Key!);
+                Messages.Remove(sbn.Key!);
+                ReplyActions.Remove(sbn.Key!);
+                Threads.Remove(sbn.Key!);
+            }
             return;
+        }
         var extras = n.Extras;
         var title = extras?.GetCharSequence("android.conversationTitle")?.ToString()
-            ?? extras?.GetCharSequence(Notification.ExtraTitle)?.ToString() ?? "Message";
-        var body = extras?.GetCharSequence(Notification.ExtraText)?.ToString() ?? (n.Category == Notification.CategoryMessage ? "New message" : "");
+            ?? extras?.GetCharSequence(Notification.ExtraTitle)?.ToString() ?? Localize(Resource.String.ui_message);
+        var body = extras?.GetCharSequence(Notification.ExtraText)?.ToString()
+            ?? (n.Category == Notification.CategoryMessage ? Localize(Resource.String.notification_new_message) : "");
         title = title[..Math.Min(300, title.Length)];
         body = body[..Math.Min(4000, body.Length)];
         string thread = OperatingSystem.IsAndroidVersionAtLeast(26) ? n.ShortcutId ?? title : title;
@@ -185,26 +237,37 @@ public sealed class ConversationService : NotificationListenerService
         }
         lock (Gate)
         {
-            var entry = new Conversation(sbn.Key!, sbn.PackageName!, title, body, sbn.PostTime, n.ContentIntent, sbn.IsClearable);
+#pragma warning disable CA1422 // Before channels, Android delivered the posting app's priority.
+            bool lowPriority = !OperatingSystem.IsAndroidVersionAtLeast(26) && n.Priority < (int)NotificationPriority.Default;
+#pragma warning restore CA1422
+            var entry = new Conversation(sbn.Key!, sbn.PackageName!, title, body, sbn.PostTime, n.ContentIntent,
+                sbn.IsClearable, sbn.IsOngoing, Silent(rankings, sbn.Key!, lowPriority));
             Notifications[sbn.Key!] = entry;
             if (n.Category == Notification.CategoryMessage || extras?.ContainsKey("android.messages") == true)
                 Messages[sbn.Key!] = entry;
             else
                 Messages.Remove(sbn.Key!);
-            if (Notifications.Count > 100)
-                Notifications.Remove(Notifications.Values.MinBy(m => m.Time)!.Key);
             if (Messages.Count > 100)
                 Messages.Remove(Messages.Values.MinBy(m => m.Time)!.Key);
         }
     }
 
-    public static void Dismiss(string key)
+    public static bool Dismiss(string key)
     {
+        ConversationService? service;
+        lock (Gate)
+        {
+            if (!Notifications.TryGetValue(key, out var notification) || !notification.Dismissible)
+                return false;
+            service = current;
+        }
+        if (service is null) return false;
         try
         {
-            current?.CancelNotification(key);
+            service.CancelNotification(key);
+            return true;
         }
-        catch (Java.Lang.SecurityException) { }
+        catch (Java.Lang.RuntimeException) { return false; }
     }
     public static bool Snooze(string key, long milliseconds)
     {
@@ -229,8 +292,10 @@ public sealed class ConversationService : NotificationListenerService
     }
     public static void CaptureAvailableHistory()
     {
-        foreach (var item in current?.GetActiveNotifications() ?? [])
-            Capture(item);
+        var service = current;
+        var rankings = service?.CurrentRanking;
+        foreach (var item in service?.GetActiveNotifications() ?? [])
+            Capture(item, rankings);
     }
     public static bool Reply(Context context, Conversation notification, string text)
     {
@@ -245,11 +310,16 @@ public sealed class ConversationService : NotificationListenerService
         try
         {
             using var fill = new Intent();
-            var results = new Bundle();
+            using var results = new Bundle();
             foreach (var input in inputs)
                 results.PutCharSequence(input.ResultKey, text);
             RemoteInput.AddResultsToIntent(inputs, fill, results);
             action.ActionIntent.Send(context, 0, fill);
+        }
+        catch (Exception e) when (e is PendingIntent.CanceledException or Java.Lang.RuntimeException) { return false; }
+        // The PendingIntent has already been sent; a local history error must never invite a duplicate reply.
+        try
+        {
             var saved = new StateStore(context).Load();
             bool protectedSource = saved.HideProtectedPreviews && saved.Apps.Any(p => p.Key.StartsWith(notification.Package + "/", StringComparison.Ordinal) && p.Value.BiometricLocked);
             if (saved.KeepMessageHistory && !protectedSource)
@@ -257,8 +327,8 @@ public sealed class ConversationService : NotificationListenerService
                 using var history = new MessageHistory(context);
                 history.Add(new(notification.Package, Thread(notification), notification.Title, "You", text, DateTimeOffset.Now.ToUnixTimeMilliseconds(), true));
             }
-            return true;
         }
-        catch (Java.Lang.RuntimeException) { return false; }
+        catch (Exception e) when (e is IOException or Java.Lang.RuntimeException) { }
+        return true;
     }
 }

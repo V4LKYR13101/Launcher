@@ -16,7 +16,7 @@ public partial class MainActivity
         string value = text.Trim();
         if (value.Length == 0)
             return;
-        var note = new WorkspaceNote { Title = LauncherState.CleanName(value.Split('\n')[0], "Captured note"), Text = value[..Math.Min(value.Length, 20000)] };
+        var note = new WorkspaceNote { Title = LauncherState.CleanName(value.Split('\n')[0], Localize(Resource.String.interface_captured_note)), Text = value[..Math.Min(value.Length, 20000)] };
         state.Notes.Add(note);
         state.RootOrder.Add("note:" + note.Id);
         state.CollapsedCards["note:" + note.Id] = false;
@@ -43,7 +43,7 @@ public partial class MainActivity
             EditText? title = null, content = null;
             Sheet(Localize(Resource.String.ui_capture_in_launcher), (panel, dialog) =>
             {
-                title = FormField(panel, Localize(Resource.String.ui_title), LauncherState.CleanName(subject.Length > 0 ? subject : captured.Split('\n')[0], "Captured note"));
+                title = FormField(panel, Localize(Resource.String.ui_title), LauncherState.CleanName(subject.Length > 0 ? subject : captured.Split('\n')[0], Localize(Resource.String.interface_captured_note)));
                 content = FormField(panel, Localize(Resource.String.ui_content), captured, multiline: true);
                 content.SetFilters([new Android.Text.InputFilterLengthFilter(20000)]);
                 Paragraph(Localize(Resource.String.ui_saved_locally_as_a_note_nothing_is_uploaded), panel);
@@ -54,7 +54,7 @@ public partial class MainActivity
                     Toast(Localize(Resource.String.ui_the_note_limit_is_200));
                     return;
                 }
-                var note = new WorkspaceNote { Title = LauncherState.CleanName(title?.Text, "Captured note"), Text = content?.Text ?? "" };
+                var note = new WorkspaceNote { Title = LauncherState.CleanName(title?.Text, Localize(Resource.String.interface_captured_note)), Text = content?.Text ?? "" };
                 state.Notes.Add(note);
                 state.RootOrder.Add("note:" + note.Id);
                 Save();

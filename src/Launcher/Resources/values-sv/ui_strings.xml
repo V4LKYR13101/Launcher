@@ -1,0 +1,1570 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ui_10_seconds" formatted="false">"10 sekunder"</string>
+    <string name="ui_120_minutes" formatted="false">"120 minuter"</string>
+    <string name="ui_15_minutes" formatted="false">"15 minuter"</string>
+    <string name="ui_1_foreground_app_detection" formatted="false">"1. Identifiera appen i förgrunden"</string>
+    <string name="ui_1_hour" formatted="false">"1 timme"</string>
+    <string name="ui_20_seconds" formatted="false">"20 sekunder"</string>
+    <string name="ui_2_display_permission" formatted="false">"2. Behörighet för skärminställningar"</string>
+    <string name="ui_30_minutes" formatted="false">"30 minuter"</string>
+    <string name="ui_3_hours" formatted="false">"3 timmar"</string>
+    <string name="ui_3_seconds" formatted="false">"3 sekunder"</string>
+    <string name="ui_3d_perspective_card_reveal_parallax_animations" formatted="false">"3D perspektiv kort parallax animationer"</string>
+    <string name="ui_45_minutes" formatted="false">"45 minuter"</string>
+    <string name="ui_5_seconds" formatted="false">"5 sekunder"</string>
+    <string name="ui_60_minutes" formatted="false">"60 minuter"</string>
+    <string name="ui_64_bit_android_build_access_and_device_capabilities_are" formatted="false">" · 64-bitarsversion för Android. Behörigheter och enhetens funktioner kontrolleras igen när du återvänder till Launcher."</string>
+    <string name="ui_6_hours" formatted="false">"6 timmar"</string>
+    <string name="ui_90_minutes" formatted="false">"90 minuter"</string>
+    <string name="ui_a_matching_status_strip_and_quick_panel_across_your" formatted="false">"En statusrad och snabbpanel i Launchers stil ovanpå dina appar. Svep nedåt på det lilla handtaget vid kanten för att öppna panelen. Androids egen panel är också tillgänglig."</string>
+    <string name="ui_a_recovery_copy_is_retained_on_this_phone" formatted="false">"En återställningskopia sparas på telefonen"</string>
+    <string name="ui_a_recovery_point_is_created_after_saving" formatted="false">"En återställningspunkt skapas när du har sparat"</string>
+    <string name="ui_accent" formatted="false">"Accentfärg"</string>
+    <string name="ui_accent_color_colour_finger_tap_ripple" formatted="false">"accentfärg färg finger tryck ringar"</string>
+    <string name="ui_accent_color_colour_theme_columns_page_tabs_navigation_icons" formatted="false">"accent färg tema kolumner sidor flikar navigering ikoner bakgrund typografi hörn rörelse"</string>
+    <string name="ui_accent_rrggbb" formatted="false">"Accentfärg · #RRGGBB"</string>
+    <string name="ui_access_denied" formatted="false">"Åtkomst nekades."</string>
+    <string name="ui_access_is_optional_and_used_by_the_features_you" formatted="false">"Du väljer själv vilka funktioner som får åtkomst. Gråskala per app kräver en tillgänglighetstjänst och ett engångstillstånd för skärminställningar. Fildelning använder en mapp som du väljer. För att visa anslutningsnamn kan Launcher behöva åtkomst till enheter i närheten och plats. Vädret hämtas för den stad du anger. Arbetsprofiler och Privat utrymme i Android 15 och senare kräver att Launcher är förvald startapp. Android bestämmer vilka profiler som är tillgängliga."</string>
+    <string name="ui_accessibility_access" formatted="false">"Åtkomst till tillgänglighetsfunktioner"</string>
+    <string name="ui_accessibility_settings_to_lock_the_screen" formatted="false">"tillgänglighetsinställningarna för att låsa skärmen."</string>
+    <string name="ui_activity_recorded_by_android_hourly_bars_and_today_s" formatted="false">"Android registrerar aktiviteten. Timstaplarna och dagens totalsumma bygger på samma aktivitetshistorik. Android kan spara detaljerade händelser under kortare tid än den sammanlagda användningsstatistiken."</string>
+    <string name="ui_adaptive_settings" formatted="false">"Adaptivt · inställningar"</string>
+    <string name="ui_adb_shell_pm_grant_com_launcher_home_android_permission" formatted="false">"adb shell pm grant com.launcher.home android.permission.WRITE_SECURE_SETTINGS"</string>
+    <string name="ui_add_a_card" formatted="false">"Lägg till ett kort"</string>
+    <string name="ui_add_android_widget" formatted="false">"Lägg till Android-widget?"</string>
+    <string name="ui_add_android_widget_action" formatted="false">"+  Lägg till Android-widget"</string>
+    <string name="ui_add_card_action" formatted="false">"+ Lägg till kort"</string>
+    <string name="ui_add_drawer" formatted="false">"Lägg till applåda"</string>
+    <string name="ui_add_feed_action" formatted="false">"+ Lägg till flöde"</string>
+    <string name="ui_add_journey_action" formatted="false">"+ Lägg till resa"</string>
+    <string name="ui_add_rss_feed" formatted="false">"Lägg till RSS-flöde"</string>
+    <string name="ui_add_rss_feed_action" formatted="false">"+ Lägg till RSS-flöde"</string>
+    <string name="ui_add_shortcut" formatted="false">"Lägg till genväg"</string>
+    <string name="ui_add_to_your_home" formatted="false">"Lägg till på startskärmen?"</string>
+    <string name="ui_add_widget" formatted="false">"Lägg till widget"</string>
+    <string name="ui_add_widget_action" formatted="false">"+ Lägg till widget"</string>
+    <string name="ui_added_to_kokoro_speech_queue" formatted="false">"Lades till i uppläsningskön för Kokoro."</string>
+    <string name="ui_added_to_speech_queue" formatted="false">"Lades till i uppläsningskön"</string>
+    <string name="ui_address_upper" formatted="false">"ADRESS"</string>
+    <string name="ui_agenda" formatted="false">"Agenda"</string>
+    <string name="ui_ai_semantic_files_photos_ocr_faces_embedding_clip_model" formatted="false">"AI semantisk filer foton OCR ansikten vektorer CLIP modell hämtning lagring"</string>
+    <string name="ui_alerts" formatted="false">"Aviseringar"</string>
+    <string name="ui_alerts_are_ready" formatted="false">"Aviseringarna är klara att användas."</string>
+    <string name="ui_alerts_enabled_exact_timing_needs_access" formatted="false">"Aviseringar är aktiverade · exakt tid kräver behörighet"</string>
+    <string name="ui_all" formatted="false">"Alla"</string>
+    <string name="ui_all_apps" formatted="false">"Alla appar"</string>
+    <string name="ui_all_apps_grid" formatted="false">"Rutnät med alla appar"</string>
+    <string name="ui_all_caught_up" formatted="false">"Du är i kapp"</string>
+    <string name="ui_all_notification_types_choose_apps" formatted="false">"Alla aviseringstyper · välj appar"</string>
+    <string name="ui_allow" formatted="false">"Tillåt"</string>
+    <string name="ui_allow_access_to_search_your_devices_shared_storage" formatted="false">"Ge Launcher åtkomst för att söka i enhetens delade lagring."</string>
+    <string name="ui_allow_desktop_uploads" formatted="false">"Tillåt uppladdningar från datorn"</string>
+    <string name="ui_allow_file_access" formatted="false">"Tillåt filåtkomst"</string>
+    <string name="ui_allow_launcher_to_install_updates_then_return_here" formatted="false">"Ge Launcher tillstånd att installera uppdateringar och återvänd sedan hit."</string>
+    <string name="ui_allow_launcher_to_show_current_notifications_and_message_previews" formatted="false">"Ge Launcher åtkomst för att visa aktuella aviseringar och förhandsvisningar av meddelanden. Meddelandehistorik är valfri och sparas på telefonen."</string>
+    <string name="ui_allow_nearby_device_access_to_display_connected_bluetooth_devices" formatted="false">"Tillåt enheter i närheten för att visa anslutna Bluetooth-enheter och exakt plats för att visa wifi-nätverkets namn. Launcher söker inte efter din position och laddar inte upp uppgifterna."</string>
+    <string name="ui_allowed" formatted="false">"Tillåtet"</string>
+    <string name="ui_ambient_theme" formatted="false">"Tema efter omgivningsljus"</string>
+    <string name="ui_an_unreadable_state_copy_is_preserved_in_launcher_s" formatted="false">"En kopia av de oläsbara uppgifterna finns i Launchers privata lagring. Exportera det återställda innehållet innan du gör fler ändringar."</string>
+    <string name="ui_android" formatted="false">"Android"</string>
+    <string name="ui_android_2" formatted="false">"Android "</string>
+    <string name="ui_android_app_info" formatted="false">"Appinformation i Android"</string>
+    <string name="ui_android_app_information" formatted="false">"Appinformation i Android"</string>
+    <string name="ui_android_can_reclaim_cached_memory_when_apps_need_it" formatted="false">"Android kan frigöra cacheminne när appar behöver det. En hög andel använt minne betyder inte i sig att telefonen går långsamt. Minne som enheten reserverar ingår inte i totalsumman."</string>
+    <string name="ui_android_colour_correction" formatted="false">"Färgkorrigering i Android"</string>
+    <string name="ui_android_could_not_add_this_widget" formatted="false">"Android kunde inte lägga till widgeten."</string>
+    <string name="ui_android_could_not_change_this_profile_check_that_launcher" formatted="false">"Android kunde inte ändra profilen. Kontrollera att Launcher är förvald startapp."</string>
+    <string name="ui_android_could_not_list_calendars" formatted="false">"Android kunde inte hämta kalendrarna."</string>
+    <string name="ui_android_could_not_lock_the_screen" formatted="false">"Android kunde inte låsa skärmen. "</string>
+    <string name="ui_android_could_not_pin_this_shortcut" formatted="false">"Android kunde inte fästa genvägen."</string>
+    <string name="ui_android_could_not_remove_this_shortcut_try_again" formatted="false">"Android kunde inte ta bort genvägen. Försök igen."</string>
+    <string name="ui_android_could_not_snooze_this_notification" formatted="false">"Android kunde inte skjuta upp aviseringen."</string>
+    <string name="ui_android_has_restricted_this_control" formatted="false">"Android har begränsat den här funktionen"</string>
+    <string name="ui_android_is_set_to_hide_this_space_while_locked" formatted="false">"Android döljer utrymmet när det är låst. Du kan ändra detta i Androids inställningar för Privat utrymme."</string>
+    <string name="ui_android_keeps_this_notification_while_its_service_is_active" formatted="false">"Android behåller aviseringen medan tjänsten körs."</string>
+    <string name="ui_android_may_delay_this_alert_until_exact_alarm_access" formatted="false">"Android kan fördröja aviseringen tills behörigheten för exakta alarm har aktiverats."</string>
+    <string name="ui_android_notifications_and_exact_alarm_access" formatted="false">"Android-aviseringar och behörighet för exakta alarm"</string>
+    <string name="ui_android_requires_accessibility_access_to_lock_the_screen" formatted="false">"Android kräver åtkomst till tillgänglighetsfunktioner för att låsa skärmen. "</string>
+    <string name="ui_android_widget" formatted="false">"Android-widget"</string>
+    <string name="ui_android_widgets_permissions_message_history_consent_and_system_panel" formatted="false">"Android-widgetar, behörigheter, samtycke till meddelandehistorik och åtkomst till systempanelen gäller enbart på den här enheten."</string>
+    <string name="ui_animation_switching_pages" formatted="false">"animering sidbyte sidor"</string>
+    <string name="ui_announce_sender_only" formatted="false">"Läs bara upp avsändaren"</string>
+    <string name="ui_any_sender_or_title" formatted="false">"Valfri avsändare eller rubrik"</string>
+    <string name="ui_api_key_upper" formatted="false">"API-NYCKEL"</string>
+    <string name="ui_app" formatted="false">"App"</string>
+    <string name="ui_app_2" formatted="false">"app"</string>
+    <string name="ui_app_behaviour" formatted="false">"Appbeteende"</string>
+    <string name="ui_app_box" formatted="false">"Applådan"</string>
+    <string name="ui_app_controls" formatted="false">"Appkontroller"</string>
+    <string name="ui_app_dashboard" formatted="false">"Appöversikt"</string>
+    <string name="ui_app_display_colour" formatted="false">"Appens visningsfärg"</string>
+    <string name="ui_app_drawer" formatted="false">"Applåda"</string>
+    <string name="ui_app_grayscale" formatted="false">"Gråskala per app"</string>
+    <string name="ui_app_icon" formatted="false">"Appikon"</string>
+    <string name="ui_app_information_is_unavailable_open_android_app_information_instead" formatted="false">"Appinformationen är inte tillgänglig. Öppna appinformationen i Android i stället."</string>
+    <string name="ui_app_labels" formatted="false">"Appnamn"</string>
+    <string name="ui_app_lock_protects_launches_and_app_editing_through_launcher" formatted="false">"Applåset skyddar appar när de öppnas eller redigeras via Launcher. Android styr fortfarande aviseringar, Senaste appar och andra startappar."</string>
+    <string name="ui_app_name" formatted="false">"Appnamn"</string>
+    <string name="ui_app_name_or_package" formatted="false">"Appnamn eller paketnamn"</string>
+    <string name="ui_app_organisation" formatted="false">"Apporganisation"</string>
+    <string name="ui_app_protection" formatted="false">"Appskydd"</string>
+    <string name="ui_app_qr_code" formatted="false">"Appens QR-kod"</string>
+    <string name="ui_app_updates" formatted="false">"Appuppdateringar"</string>
+    <string name="ui_appearance" formatted="false">"Utseende"</string>
+    <string name="ui_appearance_presets" formatted="false">"Utseendeprofiler"</string>
+    <string name="ui_apply_filters" formatted="false">"Använd filter"</string>
+    <string name="ui_apply_preset" formatted="false">"Använd profil"</string>
+    <string name="ui_apply_value_preset" formatted="false">"Använd profilen {0}?"</string>
+    <string name="ui_apps" formatted="false">"Appar"</string>
+    <string name="ui_apps_drawers" formatted="false">"Appar och applådor"</string>
+    <string name="ui_apps_move_to_app_box" formatted="false">"Apparna flyttas till Applådan"</string>
+    <string name="ui_apps_own_icon" formatted="false">"Appens egen ikon"</string>
+    <string name="ui_apps_own_icons" formatted="false">"Apparnas egna ikoner"</string>
+    <string name="ui_arrange" formatted="false">"Ordna"</string>
+    <string name="ui_arrange_app_drawers" formatted="false">"Ordna applådor"</string>
+    <string name="ui_arrange_drawers" formatted="false">"Ordna applådor"</string>
+    <string name="ui_arrange_favorites" formatted="false">"Ordna favoriter"</string>
+    <string name="ui_arrange_tiles_and_cards_undo_changes" formatted="false">"Ordna paneler och kort · ångra ändringar"</string>
+    <string name="ui_arrange_today" formatted="false">"Ordna I dag"</string>
+    <string name="ui_arrange_today_cards" formatted="false">"Ordna korten i I dag"</string>
+    <string name="ui_article_image" formatted="false">"Artikelbild"</string>
+    <string name="ui_articles_to_display" formatted="false">"Antal artiklar som visas"</string>
+    <string name="ui_at_a_glance" formatted="false">"Översikt"</string>
+    <string name="ui_at_or_above_value_lux" formatted="false">"Minst {0:0.#} lux"</string>
+    <string name="ui_at_or_below_value_lux" formatted="false">"Högst {0:0.#} lux"</string>
+    <string name="ui_attach_boarding_pass" formatted="false">"Bifoga boardingkort"</string>
+    <string name="ui_authenticate_to_continue_in_launcher" formatted="false">"Verifiera din identitet för att fortsätta i Launcher."</string>
+    <string name="ui_automatic_light_dark" formatted="false">"Automatiskt ljust/mörkt tema"</string>
+    <string name="ui_automatic_refresh" formatted="false">"Automatisk uppdatering"</string>
+    <string name="ui_automatic_theme" formatted="false">"Automatiskt tema"</string>
+    <string name="ui_available" formatted="false">"Tillgänglig"</string>
+    <string name="ui_available_2" formatted="false">" tillgängligt"</string>
+    <string name="ui_available_tap_to_lock_or_pause" formatted="false">"Tillgänglig · tryck för att låsa eller pausa"</string>
+    <string name="ui_available_to_apps" formatted="false">"Tillgängligt för appar"</string>
+    <string name="ui_back" formatted="false">"Tillbaka"</string>
+    <string name="ui_back_up_layout" formatted="false">"Säkerhetskopiera layout"</string>
+    <string name="ui_backup" formatted="false">"säkerhetskopia"</string>
+    <string name="ui_backup_restore" formatted="false">"Säkerhetskopiering och återställning"</string>
+    <string name="ui_balanced_100" formatted="false">"Balanserad · 100"</string>
+    <string name="ui_balanced_50" formatted="false">"Balanserad · 50 %"</string>
+    <string name="ui_battery" formatted="false">"% batteri"</string>
+    <string name="ui_battery_2" formatted="false">"Batteri"</string>
+    <string name="ui_battery_memory_storage" formatted="false">"Batteri, minne och lagring"</string>
+    <string name="ui_battery_percentage_indicator" formatted="false">"batteriprocent indikator"</string>
+    <string name="ui_battery_remaining" formatted="false">"Batteri kvar: "</string>
+    <string name="ui_battery_temperature" formatted="false">"Batteritemperatur"</string>
+    <string name="ui_battery_value_percent" formatted="false">"Batteri {0} procent"</string>
+    <string name="ui_battery_valuec" formatted="false">"Batteri {0:0.#} °C · "</string>
+    <string name="ui_below_camera_cutout" formatted="false">"Under kamerautskärningen"</string>
+    <string name="ui_biometric_lock" formatted="false">"Biometriskt lås"</string>
+    <string name="ui_bluetooth" formatted="false">"Bluetooth"</string>
+    <string name="ui_booking_reference" formatted="false">"Bokningsreferens"</string>
+    <string name="ui_both_setup_steps_are_needed_before_a_saved_grayscale" formatted="false">"Genomför båda stegen innan den sparade inställningen för gråskala kan påverka skärmen."</string>
+    <string name="ui_bottom" formatted="false">"Nederkant"</string>
+    <string name="ui_brave_api_account" formatted="false">"Brave API-konto"</string>
+    <string name="ui_brave_search_api_key" formatted="false">"API-nyckel för Brave Search"</string>
+    <string name="ui_brightness_access" formatted="false">"Behörighet för ljusstyrka"</string>
+    <string name="ui_brightness_upper" formatted="false">"LJUSSTYRKA"</string>
+    <string name="ui_browse_and_name_detected_face_groups" formatted="false">"Visa identifierade ansiktsgrupper och ge dem namn"</string>
+    <string name="ui_browse_icon_libraries" formatted="false">"Bläddra bland ikonbibliotek"</string>
+    <string name="ui_build" formatted="false">" · bygge "</string>
+    <string name="ui_built_by_kevin" formatted="false">"\nSkapad av *Kevin*."</string>
+    <string name="ui_built_in_libraries" formatted="false">"Inbyggda bibliotek"</string>
+    <string name="ui_calculator" formatted="false">"Kalkylator"</string>
+    <string name="ui_calculator_card" formatted="false">"Kalkylatorkort"</string>
+    <string name="ui_calendar_card" formatted="false">"Kalenderkort"</string>
+    <string name="ui_calendar_is_unavailable_check_calendar_access_and_try_again" formatted="false">"Kalendern är inte tillgänglig. Kontrollera kalenderbehörigheten och försök igen."</string>
+    <string name="ui_calendars" formatted="false">"Kalendrar"</string>
+    <string name="ui_calendars_in_your_agenda" formatted="false">"Kalendrar i din agenda"</string>
+    <string name="ui_cancel" formatted="false">"Avbryt"</string>
+    <string name="ui_cancel_download" formatted="false">"Avbryt hämtning"</string>
+    <string name="ui_capture_action" formatted="false">"+ Anteckna"</string>
+    <string name="ui_capture_in_launcher" formatted="false">"Anteckna i Launcher"</string>
+    <string name="ui_capture_something" formatted="false">"Skriv ned något"</string>
+    <string name="ui_cards_feeds_weather" formatted="false">"Kort, flöden och väder"</string>
+    <string name="ui_cards_journeys_and_timers" formatted="false">"Kort, resor och timrar"</string>
+    <string name="ui_celsius_c" formatted="false">"Celsius · °C"</string>
+    <string name="ui_center" formatted="false">"Centrerat"</string>
+    <string name="ui_centered_drawer_headings" formatted="false">"Centrerade rubriker i applådor"</string>
+    <string name="ui_changes_are_kept_in_this_session_could_not_save" formatted="false">"Ändringarna finns kvar under den här sessionen men kunde inte sparas. Kontrollera ledigt lagringsutrymme."</string>
+    <string name="ui_charging" formatted="false">", laddas"</string>
+    <string name="ui_charging_2" formatted="false">" · laddas"</string>
+    <string name="ui_check_access_compatibility_and_recovery" formatted="false">"Kontrollera behörigheter, kompatibilitet och återställning"</string>
+    <string name="ui_check_available_storage_and_try_again" formatted="false">"Kontrollera ledigt lagringsutrymme och försök igen."</string>
+    <string name="ui_check_download_and_install_from_kevlog" formatted="false">"Sök efter, hämta och installera uppdateringar från Kevlog"</string>
+    <string name="ui_check_for_a_new_launcher_version" formatted="false">"Sök efter en ny version av Launcher"</string>
+    <string name="ui_check_for_updates" formatted="false">"Sök efter uppdateringar"</string>
+    <string name="ui_check_for_watch_face_updates" formatted="false">"Sök efter uppdateringar för urtavlan"</string>
+    <string name="ui_check_that_launcher_accessibility_is_connected" formatted="false">"Kontrollera att Launchers tillgänglighetstjänst är ansluten."</string>
+    <string name="ui_check_your_connection_and_the_link_then_try_again" formatted="false">"Kontrollera anslutningen och länken och försök igen."</string>
+    <string name="ui_checking_for_updates" formatted="false">"Söker efter uppdateringar …"</string>
+    <string name="ui_checking_kevlog_for_launcher_roll" formatted="false">"Söker efter Launcher Roll på Kevlog …"</string>
+    <string name="ui_checking_your_watch_try_again_in_a_moment" formatted="false">"Kontrollerar klockan. Försök igen om en stund."</string>
+    <string name="ui_checklist" formatted="false">"Checklista"</string>
+    <string name="ui_choose_a_card_or_type_a_command" formatted="false">"Välj ett kort eller skriv ett kommando."</string>
+    <string name="ui_choose_a_card_or_type_a_command_below" formatted="false">"Välj ett kort eller skriv ett kommando nedan."</string>
+    <string name="ui_choose_a_city" formatted="false">"Välj en stad"</string>
+    <string name="ui_choose_a_city_to_show_the_forecast" formatted="false">"Välj en stad för att visa prognosen."</string>
+    <string name="ui_choose_a_date_within_the_next_ten_years" formatted="false">"Välj ett datum inom de närmaste tio åren."</string>
+    <string name="ui_choose_a_future_time" formatted="false">"Välj en tid i framtiden."</string>
+    <string name="ui_choose_a_number_from_1_to_50" formatted="false">"Välj ett tal mellan 1 och 50."</string>
+    <string name="ui_choose_a_surface_for_this_app_focus_and_sun" formatted="false">"Välj utseende för appens panel. Fokus- och Sol-lägena kan visa den med kontur."</string>
+    <string name="ui_choose_a_symbol_for_this_drawer" formatted="false">"Välj en symbol för applådan."</string>
+    <string name="ui_choose_an_apps_display_colour_by_holding_its_tile" formatted="false">"Håll ned appens panel för att välja visningsfärg. Inställningen påverkar appen när den är öppen, oavsett ikonens färg."</string>
+    <string name="ui_choose_an_icon_from_any_library_or_installed_pack" formatted="false">"Välj en ikon från ett bibliotek eller ett installerat ikonpaket. Valet gäller bara den här appen."</string>
+    <string name="ui_choose_any_city_launcher_sends_the_city_search_and" formatted="false">"Välj en stad. Launcher skickar stadssökningen och de valda koordinaterna till Open-Meteo för att hämta vädret. GPS används inte och din plats spåras inte."</string>
+    <string name="ui_choose_any_glyph_for_this_drawer" formatted="false">"Välj en symbol för applådan."</string>
+    <string name="ui_choose_apps" formatted="false">"Välj appar"</string>
+    <string name="ui_choose_at_least_one_category" formatted="false">"Välj minst en kategori."</string>
+    <string name="ui_choose_city_and_units" formatted="false">"Välj stad och enheter"</string>
+    <string name="ui_choose_how_launcher_feels_when_you_tap_controls_switch" formatted="false">"Välj hur Launcher ska vibrera när du trycker, byter sida, fäller ihop applådor eller avfärdar objekt. Telefonen styr vibrationsstyrkan."</string>
+    <string name="ui_choose_how_many_stories_appear_initially_from_1_to" formatted="false">"Välj hur många artiklar som visas från början, från 1 till 50."</string>
+    <string name="ui_choose_launcher_in_android_settings" formatted="false">"Välj Launcher i Androids inställningar"</string>
+    <string name="ui_choose_launcher_in_androids_chooser" formatted="false">"Välj Launcher i Androids appväljare"</string>
+    <string name="ui_choose_media_player" formatted="false">"Välj mediespelare"</string>
+    <string name="ui_choose_one_folder_for_photos_and_files" formatted="false">"Välj en mapp för foton och filer"</string>
+    <string name="ui_choose_the_apps_for_this_drawer" formatted="false">"Välj vilka appar som ska ingå i applådan."</string>
+    <string name="ui_choose_the_apps_on_your_home_screen" formatted="false">"Välj appar till startskärmen"</string>
+    <string name="ui_choose_the_calendars_to_show_clearing_every_selection_returns" formatted="false">"Välj vilka kalendrar som ska visas. Om du avmarkerar alla visas alla synliga kalendrar igen."</string>
+    <string name="ui_choose_up_to_five_apps_for_the_home_dock" formatted="false">"Välj upp till fem appar till startskärmens docka"</string>
+    <string name="ui_choose_what_belongs_in_your_workspace" formatted="false">"Välj vad som ska finnas på arbetsytan."</string>
+    <string name="ui_choose_which_apps_appear_in_conversations_this_doesnt_change" formatted="false">"Välj vilka appar som visas i Konversationer. Androids aviseringsinställningar påverkas inte."</string>
+    <string name="ui_choose_which_buttons_appear_below_home_swipe_between_pages" formatted="false">"Välj vilka knappar som ska visas längst ned på startskärmen. Du kan nå en sida vars knapp är dold genom att svepa eller använda Launcher-menyn."</string>
+    <string name="ui_choose_your_sources_in_settings_news_feeds" formatted="false">"Välj källor under Inställningar → Nyheter och flöden."</string>
+    <string name="ui_city_upper" formatted="false">"STAD"</string>
+    <string name="ui_classic" formatted="false">"Klassisk"</string>
+    <string name="ui_classic_112" formatted="false">"Klassisk · 112"</string>
+    <string name="ui_classic_and_studio_theme_and_layout" formatted="false">"Klassisk och Studio · tema och layout"</string>
+    <string name="ui_clear" formatted="false">"Rensa"</string>
+    <string name="ui_clear_history" formatted="false">"Rensa historik"</string>
+    <string name="ui_clear_saved_history" formatted="false">"Rensa sparad historik"</string>
+    <string name="ui_clear_saved_history_2" formatted="false">"Rensa sparad historik?"</string>
+    <string name="ui_clock_battery_status" formatted="false">"klocka batteri status"</string>
+    <string name="ui_close" formatted="false">"Stäng"</string>
+    <string name="ui_close_2" formatted="false">"Stäng "</string>
+    <string name="ui_close_app_actions" formatted="false">"Stäng appåtgärder"</string>
+    <string name="ui_close_app_drawer" formatted="false">"Stäng applådan"</string>
+    <string name="ui_close_search" formatted="false">"Stäng sökningen"</string>
+    <string name="ui_collapsed" formatted="false">", hopfälld"</string>
+    <string name="ui_collecting_30_days_or_5_000_messages" formatted="false">"Sparar i upp till 30 dagar eller högst 5 000 meddelanden"</string>
+    <string name="ui_colour" formatted="false">"Färg"</string>
+    <string name="ui_colour_correction_applies_to_the_whole_display_while_the" formatted="false">"Färgkorrigeringen gäller hela skärmen medan den valda appen är i förgrunden, även i delat skärmläge. Launcher återställer föregående inställning när du lämnar appen. Testa hur färgkorrigeringen fungerar på din Samsung."</string>
+    <string name="ui_columns" formatted="false">"Kolumner"</string>
+    <string name="ui_command_copied" formatted="false">"Kommandot kopierades."</string>
+    <string name="ui_common_choices_first" formatted="false">" · vanliga val först"</string>
+    <string name="ui_compact_72_dp" formatted="false">"Kompakt · 72 dp"</string>
+    <string name="ui_compact_88" formatted="false">"Kompakt · 88"</string>
+    <string name="ui_compare_fingerprints" formatted="false">"Jämför fingeravtryck"</string>
+    <string name="ui_complete_both_setup_steps_first" formatted="false">"Slutför först båda stegen."</string>
+    <string name="ui_complete_the_android_unlock_screen_to_continue" formatted="false">"Lås upp enheten i Android för att fortsätta."</string>
+    <string name="ui_complete_the_update_in_androids_installer" formatted="false">"Slutför uppdateringen i Androids installationsprogram."</string>
+    <string name="ui_completed" formatted="false">"Slutförd"</string>
+    <string name="ui_completed_2" formatted="false">" slutförda"</string>
+    <string name="ui_computer_paired" formatted="false">"Datorn har parkopplats."</string>
+    <string name="ui_configure_how_launcher_responds_to_gestures_on_your_home" formatted="false">"Välj hur Launcher ska reagera på gester på startskärmen. "</string>
+    <string name="ui_configure_your_api_key_for_inline_results_or_open" formatted="false">"Ange din API-nyckel för att visa resultat direkt, eller öppna sökningen i webbläsaren."</string>
+    <string name="ui_configured" formatted="false">"Konfigurerad"</string>
+    <string name="ui_confirm_your_screen_lock_to_continue" formatted="false">"Verifiera skärmlåset för att fortsätta."</string>
+    <string name="ui_connect_calendar" formatted="false">"Anslut kalender"</string>
+    <string name="ui_connect_notification_access_to_show_your_current_notifications_here" formatted="false">"Ge Launcher aviseringsåtkomst för att visa dina aktuella aviseringar här."</string>
+    <string name="ui_connect_the_phone_to_your_computer_with_usb_debugging" formatted="false">"Anslut telefonen till datorn med USB-felsökning aktiverad. Kör följande kommando en gång:"</string>
+    <string name="ui_connected" formatted="false">"Ansluten"</string>
+    <string name="ui_connected_choose_calendars" formatted="false">"Ansluten · välj kalendrar"</string>
+    <string name="ui_connected_screen_locking_available" formatted="false">"Ansluten · skärmlås tillgängligt"</string>
+    <string name="ui_connected_while_launcher_is_open" formatted="false">"Ansluten medan Launcher är öppen"</string>
+    <string name="ui_connecting_to_your_watch" formatted="false">"Ansluter till klockan …"</string>
+    <string name="ui_connection" formatted="false">"Anslutning"</string>
+    <string name="ui_connection_details" formatted="false">"Anslutningsinformation"</string>
+    <string name="ui_connection_names" formatted="false">"Anslutningsnamn"</string>
+    <string name="ui_connection_stopped_check_the_desktop_address_and_reconnect" formatted="false">"Anslutningen bröts. Kontrollera datorns adress och anslut igen."</string>
+    <string name="ui_connection_timed_out_stop_and_connect_again" formatted="false">"Tidsgränsen för anslutningen överskreds. Stoppa anslutningen och anslut igen."</string>
+    <string name="ui_connections_first" formatted="false">"Anslutningar först"</string>
+    <string name="ui_content" formatted="false">"Innehåll"</string>
+    <string name="ui_continue" formatted="false">"Fortsätt"</string>
+    <string name="ui_continue_to_speech" formatted="false">"Fortsätt till uppläsning"</string>
+    <string name="ui_control_order" formatted="false">"Kontrollernas ordning"</string>
+    <string name="ui_conversation_history" formatted="false">"Konversationshistorik"</string>
+    <string name="ui_conversations_messages_filters" formatted="false">"konversationer meddelanden filter"</string>
+    <string name="ui_copy_command" formatted="false">"Kopiera kommando"</string>
+    <string name="ui_core_launching_works_without_optional_access_enable_only_the" formatted="false">"Du kan starta appar utan extra behörigheter. Aktivera bara de funktioner du vill använda. Djupeffekter stängs av automatiskt om maskinvaran inte stöds eller batterisparläget begränsar dem."</string>
+    <string name="ui_could_not_add_this_widget" formatted="false">"Det gick inte att lägga till widgeten."</string>
+    <string name="ui_could_not_check_for_updates_check_your_connection_and" formatted="false">"Det gick inte att söka efter uppdateringar. Kontrollera anslutningen och försök igen."</string>
+    <string name="ui_could_not_connect_check_the_address_wi_fi_and" formatted="false">"Det gick inte att ansluta. Kontrollera adressen, wifi-anslutningen och Windows-brandväggen."</string>
+    <string name="ui_could_not_connect_to_the_watch_or_check_kevlog" formatted="false">"Det gick inte att ansluta till klockan eller söka på Kevlog. Försök igen."</string>
+    <string name="ui_could_not_follow_this_feed_address" formatted="false">"Det gick inte att följa flödet på den här adressen."</string>
+    <string name="ui_could_not_install_the_update" formatted="false">"Det gick inte att installera uppdateringen. "</string>
+    <string name="ui_could_not_open_the_update" formatted="false">"Det gick inte att öppna uppdateringen. "</string>
+    <string name="ui_could_not_read_or_write_this_backup_choose_a" formatted="false">"Det gick inte att läsa eller skriva säkerhetskopian. Välj en giltig JSON-fil från Launcher."</string>
+    <string name="ui_could_not_refresh_apps_reopen_launcher_to_retry" formatted="false">"Det gick inte att uppdatera applistan. Öppna Launcher igen och försök på nytt."</string>
+    <string name="ui_could_not_restore_your_current_content_is_kept" formatted="false">"Återställningen misslyckades. Ditt nuvarande innehåll finns kvar."</string>
+    <string name="ui_couldn_t_load_face_groups_reopen_people_to_retry" formatted="false">"Det gick inte att läsa in ansiktsgrupper. Öppna Personer igen och försök på nytt."</string>
+    <string name="ui_couldn_t_remove_the_document_search_files_try_again" formatted="false">"Det gick inte att ta bort dokumentsökningens filer. Försök igen."</string>
+    <string name="ui_couldn_t_remove_the_image_search_data_try_again" formatted="false">"Det gick inte att ta bort bildsökningens data. Försök igen."</string>
+    <string name="ui_couldn_t_remove_the_model_files_try_again" formatted="false">"Det gick inte att ta bort modellfilerna. Försök igen."</string>
+    <string name="ui_couldn_t_save_this_name_try_again" formatted="false">"Det gick inte att spara namnet. Försök igen."</string>
+    <string name="ui_couldnt_read_shared_storage_try_reopening_file_search" formatted="false">"Det gick inte att läsa den delade lagringen. Prova att öppna filsökningen igen."</string>
+    <string name="ui_couldnt_search_locations_check_your_connection_and_try_again" formatted="false">"Det gick inte att söka efter orter. Kontrollera anslutningen och försök igen."</string>
+    <string name="ui_create_drawer" formatted="false">"Skapa applåda"</string>
+    <string name="ui_create_rename_or_reorder" formatted="false">" · skapa, byt namn eller ändra ordning"</string>
+    <string name="ui_creativity" formatted="false">"Kreativitet"</string>
+    <string name="ui_current_light_value_lux" formatted="false">"Aktuell ljusstyrka · {0:0.#} lux"</string>
+    <string name="ui_custom_hex_color" formatted="false">"Egen hex-färg"</string>
+    <string name="ui_customise" formatted="false">"Anpassa"</string>
+    <string name="ui_daily" formatted="false">"Dagligen"</string>
+    <string name="ui_daily_2" formatted="false">" · dagligen"</string>
+    <string name="ui_daily_goal" formatted="false">"Dagligt mål"</string>
+    <string name="ui_daily_goal_2" formatted="false">"Dagligt mål · "</string>
+    <string name="ui_daily_goal_value_minutes" formatted="false">"Dagligt mål · {0} minuter"</string>
+    <string name="ui_daily_usage_goal" formatted="false">"Dagligt användningsmål"</string>
+    <string name="ui_dark" formatted="false">"Mörkt"</string>
+    <string name="ui_dark_theme" formatted="false">"Mörkt tema"</string>
+    <string name="ui_dark_threshold_lux" formatted="false">"Tröskel för mörkt tema (lux)"</string>
+    <string name="ui_data_volume_total" formatted="false">"Datavolym totalt"</string>
+    <string name="ui_date" formatted="false">"Datum"</string>
+    <string name="ui_date_2" formatted="false">"Datum · "</string>
+    <string name="ui_date_departure" formatted="false">"Datum/avgång"</string>
+    <string name="ui_deep_65" formatted="false">"Mörk · 65 %"</string>
+    <string name="ui_default" formatted="false">" · förval"</string>
+    <string name="ui_default_100" formatted="false">"Standard · 100 %"</string>
+    <string name="ui_default_home" formatted="false">"Förvald startapp"</string>
+    <string name="ui_default_home_app" formatted="false">"Förvald startapp"</string>
+    <string name="ui_default_home_set_device_access" formatted="false">"Förvald startapp vald · enhetsåtkomst"</string>
+    <string name="ui_default_home_usage_and_notification_access" formatted="false">"Förvald startapp, användningsåtkomst och aviseringsåtkomst"</string>
+    <string name="ui_delete" formatted="false">"Radera"</string>
+    <string name="ui_delete_all_messages_saved_by_launcher_messages_in_the" formatted="false">"Radera alla meddelanden som Launcher har sparat? Meddelandena finns kvar i ursprungsapparna."</string>
+    <string name="ui_delete_reminder" formatted="false">"Radera påminnelse"</string>
+    <string name="ui_delete_reminder_2" formatted="false">"Radera påminnelsen?"</string>
+    <string name="ui_depth_motion" formatted="false">"Djup och rörelse"</string>
+    <string name="ui_desktop" formatted="false">"Dator"</string>
+    <string name="ui_desktop_can_read_files_inside_the_selected_folder_and" formatted="false">"Datorn kan läsa filer i den valda mappen och redigera anteckningar. Uppladdningar skapar nya filer. Datorn kan inte radera dina filer. Parkopplingen återställs när du startar om datorprogrammet."</string>
+    <string name="ui_desktop_companion" formatted="false">"Datoranslutning"</string>
+    <string name="ui_desktop_companion_address" formatted="false">"Adress till datorprogrammet"</string>
+    <string name="ui_destination_drawer" formatted="false">"Målapplåda"</string>
+    <string name="ui_details" formatted="false">"Detaljer"</string>
+    <string name="ui_device_data" formatted="false">"Enhet och data"</string>
+    <string name="ui_disable" formatted="false">"Inaktivera"</string>
+    <string name="ui_disable_accessibility_service" formatted="false">"Inaktivera tillgänglighetstjänsten"</string>
+    <string name="ui_disconnected" formatted="false">"Frånkopplad"</string>
+    <string name="ui_dismiss" formatted="false">"Avfärda"</string>
+    <string name="ui_dismiss_layout_confirmation" formatted="false">"Stäng layoutbekräftelsen"</string>
+    <string name="ui_display_first" formatted="false">"Skärm först"</string>
+    <string name="ui_display_permission" formatted="false">"Behörighet för skärminställningar"</string>
+    <string name="ui_display_permission_and_foreground_detection" formatted="false">"Behörighet för skärminställningar och identifiering av appen i förgrunden"</string>
+    <string name="ui_display_settings" formatted="false">"Skärminställningar"</string>
+    <string name="ui_document_indexing_failed_try_indexing_again" formatted="false">"Dokumenten kunde inte indexeras. Försök igen."</string>
+    <string name="ui_document_search" formatted="false">"Dokumentsökning"</string>
+    <string name="ui_documents" formatted="false">"Dokument"</string>
+    <string name="ui_documents_semantic_embeddings_embeddinggemma_files_pdf_docx_txt_model" formatted="false">"dokument semantisk sökning vektorer EmbeddingGemma filer PDF DOCX TXT modell"</string>
+    <string name="ui_done" formatted="false">"Klar"</string>
+    <string name="ui_double_tap_an_empty_area_on_the_today_or" formatted="false">"Dubbeltryck på en *tom yta* i I dag eller Appar för att låsa telefonen. "</string>
+    <string name="ui_double_tap_to_lock" formatted="false">"Dubbeltryck för att låsa "</string>
+    <string name="ui_double_tap_to_lock_screen" formatted="false">"Dubbeltryck för att låsa skärmen"</string>
+    <string name="ui_download" formatted="false">"Hämta"</string>
+    <string name="ui_download_and_install" formatted="false">"Hämta och installera"</string>
+    <string name="ui_download_and_update" formatted="false">"Hämta och uppdatera"</string>
+    <string name="ui_download_canceled" formatted="false">"Hämtningen avbröts"</string>
+    <string name="ui_download_cancelled" formatted="false">"Hämtningen avbröts."</string>
+    <string name="ui_download_enable" formatted="false">"Hämta och aktivera"</string>
+    <string name="ui_download_failed" formatted="false">"Hämtningen misslyckades"</string>
+    <string name="ui_download_failed_check_your_connection_and_available_storage_then" formatted="false">"Hämtningen misslyckades. Kontrollera anslutningen och tillgängligt lagringsutrymme och försök igen."</string>
+    <string name="ui_download_failed_check_your_connection_and_free_storage_then" formatted="false">"Hämtningen misslyckades. Kontrollera anslutningen och ledigt lagringsutrymme och försök igen."</string>
+    <string name="ui_download_file" formatted="false">"Hämta fil"</string>
+    <string name="ui_download_history" formatted="false">"Hämtningshistorik"</string>
+    <string name="ui_download_image_search_model" formatted="false">"Hämta modellen för bildsökning?"</string>
+    <string name="ui_download_it_again_to_use_kokoro_offline_speech" formatted="false">"Hämta den igen för att använda Kokoros uppläsning offline."</string>
+    <string name="ui_download_model" formatted="false">"Hämta modell"</string>
+    <string name="ui_download_model_files" formatted="false">"Hämta modellfiler"</string>
+    <string name="ui_download_started" formatted="false">"Hämtningen har startat."</string>
+    <string name="ui_download_the_document_search_model" formatted="false">"Hämta modellen för dokumentsökning?"</string>
+    <string name="ui_download_value_models" formatted="false">"Hämta {0} modeller?"</string>
+    <string name="ui_download_version_value_value_mb_your_layout_and_settings" formatted="false">"Hämta version {0} ({1:0.0} MB)? Din layout och dina inställningar sparas."</string>
+    <string name="ui_download_with_launcher" formatted="false">"Hämta med Launcher"</string>
+    <string name="ui_downloading_embeddinggemma_2_value" formatted="false">"Hämtar EmbeddingGemma 2 · {0} %"</string>
+    <string name="ui_downloading_launcher_roll" formatted="false">"Hämtar Launcher Roll …"</string>
+    <string name="ui_downloading_openclip_fast_value" formatted="false">"Hämtar OpenCLIP Fast · {0} %"</string>
+    <string name="ui_downloading_to_downloads" formatted="false">"Hämtar till Hämtade filer"</string>
+    <string name="ui_downloading_update_value" formatted="false">"Hämtar uppdatering … {0} %"</string>
+    <string name="ui_downloads" formatted="false">"Hämtningar"</string>
+    <string name="ui_downloads_are_off_in_launcher_settings" formatted="false">"Hämtningar är inaktiverade i Launchers inställningar."</string>
+    <string name="ui_dp" formatted="false">" dp"</string>
+    <string name="ui_dp_below_androids_status_bar" formatted="false">" dp under Androids statusfält"</string>
+    <string name="ui_drag" formatted="false">"Dra "</string>
+    <string name="ui_drag_down_to_close_sheet" formatted="false">"Dra nedåt för att stänga panelen"</string>
+    <string name="ui_drag_headings_to_fold" formatted="false">"Dra i rubriker för att fälla ihop"</string>
+    <string name="ui_drawer" formatted="false">"Applåda"</string>
+    <string name="ui_drawer_alignment" formatted="false">"Justering av applåda"</string>
+    <string name="ui_drawer_icon" formatted="false">"Applådans ikon"</string>
+    <string name="ui_drawer_name" formatted="false">"Applådans namn"</string>
+    <string name="ui_drawer_symbol" formatted="false">"Symbol för applåda "</string>
+    <string name="ui_drawer_title_placement" formatted="false">"applåda rubrik placering"</string>
+    <string name="ui_drawer_usage" formatted="false">"Applådans användning "</string>
+    <string name="ui_drawers" formatted="false">"Applådor"</string>
+    <string name="ui_duration_upper" formatted="false">"VARAKTIGHET"</string>
+    <string name="ui_e_g_18_nov_14_30" formatted="false">"t.ex. 18 nov, 14.30"</string>
+    <string name="ui_e_g_cape_town_south_africa" formatted="false">"t.ex. Kapstaden, Sydafrika"</string>
+    <string name="ui_e_g_collect_the_parcel" formatted="false">"t.ex. Hämta paketet"</string>
+    <string name="ui_e_g_daily_essentials" formatted="false">"t.ex. Vardagsappar"</string>
+    <string name="ui_e_g_danielle" formatted="false">"t.ex. Danielle"</string>
+    <string name="ui_e_g_flight_home" formatted="false">"t.ex. Flyg hem"</string>
+    <string name="ui_e_g_johannesburg_to_cape_town" formatted="false">"t.ex. Johannesburg till Kapstaden"</string>
+    <string name="ui_edit" formatted="false">"Redigera"</string>
+    <string name="ui_edit_2" formatted="false">"  ·  Redigera"</string>
+    <string name="ui_edit_3" formatted="false">"Redigera "</string>
+    <string name="ui_edit_checklist" formatted="false">"Redigera checklista"</string>
+    <string name="ui_edit_home_layout" formatted="false">"Redigera startskärmens layout"</string>
+    <string name="ui_edit_reminder" formatted="false">"Redigera påminnelse"</string>
+    <string name="ui_edit_rss_feed" formatted="false">"Redigera RSS-flöde"</string>
+    <string name="ui_edit_your_layout" formatted="false">"Redigera layouten"</string>
+    <string name="ui_embeddinggemma_2_about_165_mb" formatted="false">"EmbeddingGemma 2 · cirka 165 MB"</string>
+    <string name="ui_embeddinggemma_2_needs_about_165_mb_launcher_reads_and" formatted="false">"EmbeddingGemma 2 behöver cirka 165 MB. Launcher läser och indexerar textavsnitt på den här enheten."</string>
+    <string name="ui_enable" formatted="false">"Aktivera "</string>
+    <string name="ui_enable_downloads" formatted="false">"Aktivera hämtningar"</string>
+    <string name="ui_enable_launcher_accessibility_access_to_use_screen_locking" formatted="false">"Aktivera Launchers tillgänglighetstjänst för att kunna låsa skärmen."</string>
+    <string name="ui_enable_launcher_app_grayscale_in_android_accessibility_settings" formatted="false">"Aktivera Launchers gråskala per app i Androids tillgänglighetsinställningar"</string>
+    <string name="ui_enable_launcher_system_panel_in_android" formatted="false">"Aktivera Launchers systempanel i Androids "</string>
+    <string name="ui_enable_local_message_history" formatted="false">"Aktivera lokal meddelandehistorik"</string>
+    <string name="ui_enable_notification_access" formatted="false">"Aktivera aviseringsåtkomst"</string>
+    <string name="ui_enable_notification_access_in_launcher_settings_to_show_notifications" formatted="false">"Aktivera aviseringsåtkomst i Launchers inställningar för att visa aviseringar här."</string>
+    <string name="ui_enable_notification_whispers" formatted="false">"Aktivera uppläsning av aviseringar"</string>
+    <string name="ui_enable_system_panel" formatted="false">"Aktivera systempanelen"</string>
+    <string name="ui_enable_system_panel_and_its_accessibility_access_first" formatted="false">"Aktivera först systempanelen och ge den åtkomst till tillgänglighetsfunktioner"</string>
+    <string name="ui_enable_usage_access" formatted="false">"Aktivera användningsåtkomst"</string>
+    <string name="ui_enabled" formatted="false">"Aktiverad"</string>
+    <string name="ui_enabled_light_sensor" formatted="false">"Aktiverat · ljussensor"</string>
+    <string name="ui_enabled_sources_appear_together_in_one_root_card_newest" formatted="false">"Aktiverade källor visas tillsammans i ett kort i I dag, med de senaste först. Poster utan datum visas sist. Ingen API-nyckel behövs."</string>
+    <string name="ui_end_focus" formatted="false">"Avsluta fokus"</string>
+    <string name="ui_enter_a_city_or_town_name" formatted="false">"Ange en ort."</string>
+    <string name="ui_enter_a_full_http_or_https_link" formatted="false">"Ange en fullständig länk som börjar med http:// eller https://."</string>
+    <string name="ui_enter_a_light_level_from_0_to_200000_lux" formatted="false">"Ange en ljusnivå från 0 till 200 000 lux."</string>
+    <string name="ui_enter_a_name_below" formatted="false">"Ange ett namn nedan."</string>
+    <string name="ui_enter_a_reminder" formatted="false">"Ange en påminnelse."</string>
+    <string name="ui_enter_a_value_before_saving" formatted="false">"Ange ett värde innan du sparar."</string>
+    <string name="ui_enter_at_least_two_characters" formatted="false">"Ange minst två tecken."</string>
+    <string name="ui_enter_some_text_to_speak" formatted="false">"Ange en text att läsa upp."</string>
+    <string name="ui_enter_text_to_speak" formatted="false">"Ange text att läsa upp …"</string>
+    <string name="ui_enter_the_address_shown_by_launcher_companion" formatted="false">"Ange adressen som visas i Launcher Companion."</string>
+    <string name="ui_enter_the_eight_digit_code_shown_on_the_computer" formatted="false">"Ange den åttasiffriga kod som visas på datorn."</string>
+    <string name="ui_enter_the_eight_digit_code_shown_on_your_computer" formatted="false">"Ange den åttasiffriga kod som visas på din dator."</string>
+    <string name="ui_enter_the_search_or_value_for_this_card" formatted="false">"Ange en sökning eller ett värde för kortet."</string>
+    <string name="ui_enter_the_sensor_level_in_lux_the_light_threshold" formatted="false">"Ange sensorns ljusnivå i lux. Tröskeln för ljust tema måste vara högre än tröskeln för mörkt tema."</string>
+    <string name="ui_entertainment" formatted="false">"Underhållning"</string>
+    <string name="ui_essentials" formatted="false">"Vardagsappar"</string>
+    <string name="ui_every_value_minutes_while_launcher_is_open" formatted="false">"Med {0} minuters mellanrum medan Launcher är öppen"</string>
+    <string name="ui_expand_text" formatted="false">"Visa hela texten"</string>
+    <string name="ui_expanded" formatted="false">", utfälld"</string>
+    <string name="ui_expanded_2" formatted="false">"Utfälld"</string>
+    <string name="ui_expanded_tile" formatted="false">"Utfälld panel"</string>
+    <string name="ui_export_a_backup" formatted="false">"Exportera en säkerhetskopia"</string>
+    <string name="ui_export_or_restore_your_layout" formatted="false">"Exportera eller återställ din layout"</string>
+    <string name="ui_export_settings_as_a_json_file" formatted="false">"Exportera inställningar som en JSON-fil"</string>
+    <string name="ui_fahrenheit_f" formatted="false">"Fahrenheit · °F"</string>
+    <string name="ui_favorites_favourites_pinned_apps" formatted="false">"favoriter fästa appar"</string>
+    <string name="ui_feed_address_upper" formatted="false">"FLÖDESADRESS"</string>
+    <string name="ui_fetching_your_first_stories" formatted="false">"Hämtar de första artiklarna …"</string>
+    <string name="ui_file_downloads" formatted="false">"Filhämtningar"</string>
+    <string name="ui_files" formatted="false">"Filer"</string>
+    <string name="ui_files_downloaded_with_launcher_will_appear_here" formatted="false">"Filer som hämtats med Launcher visas här."</string>
+    <string name="ui_files_image_search_and_document_search" formatted="false">"Filer, bildsökning och dokumentsökning"</string>
+    <string name="ui_filter_apps" formatted="false">"Filtrera appar"</string>
+    <string name="ui_filter_notification_apps" formatted="false">"Filtrera aviserande appar"</string>
+    <string name="ui_filter_so_only_matching_notifications_are_whispered" formatted="false">"så att bara matchande aviseringar läses upp."</string>
+    <string name="ui_finance" formatted="false">"Ekonomi"</string>
+    <string name="ui_find_a_notification" formatted="false">"Sök efter en avisering."</string>
+    <string name="ui_find_an_app" formatted="false">"Hitta en app"</string>
+    <string name="ui_find_an_app_by_name" formatted="false">"Sök efter en app med namn."</string>
+    <string name="ui_find_apps" formatted="false">"Sök appar"</string>
+    <string name="ui_find_people_in_shared_photos" formatted="false">"Hitta personer i delade foton"</string>
+    <string name="ui_find_photos_by_description_text_or_people" formatted="false">"Sök foton efter beskrivning, text eller person"</string>
+    <string name="ui_find_something_online" formatted="false">"Sök på webben"</string>
+    <string name="ui_find_this_app_using_your_own_words" formatted="false">"Sök efter appen med egna ord"</string>
+    <string name="ui_find_words_in_screenshots_receipts_and_other_photos_from" formatted="false">"Hitta ord i skärmbilder, kvitton och andra foton via Filer. Sätt fraser inom citattecken."</string>
+    <string name="ui_finding_your_apps" formatted="false">"Söker efter dina appar …"</string>
+    <string name="ui_finished_value" formatted="false">"Klar: {0}"</string>
+    <string name="ui_fit_widget_automatically" formatted="false">"Anpassa widgeten automatiskt"</string>
+    <string name="ui_focus" formatted="false">"Fokus"</string>
+    <string name="ui_focus_card" formatted="false">"Fokuskort"</string>
+    <string name="ui_focus_gives_your_app_tiles_a_quieter_outlined_look" formatted="false">"Fokus ger apparnas paneler ett diskret utseende med konturer."</string>
+    <string name="ui_focus_mode" formatted="false">"Fokusläge"</string>
+    <string name="ui_folder_access_was_not_granted" formatted="false">"Åtkomst till mappen beviljades inte."</string>
+    <string name="ui_follow_android" formatted="false">"Följ Android"</string>
+    <string name="ui_follow_launcher" formatted="false">"Följ Launcher"</string>
+    <string name="ui_follow_the_global_selection" formatted="false">"Använd det gemensamma valet"</string>
+    <string name="ui_follow_the_light" formatted="false">"Följ ljuset."</string>
+    <string name="ui_follows_android_touch_vibration" formatted="false">" · följer Androids inställning för pekvibrationer"</string>
+    <string name="ui_forecast_and_location_data_attribution" formatted="false">"Prognos- och platsdata · källor"</string>
+    <string name="ui_foreground_app_detection" formatted="false">"Identifiering av appen i förgrunden"</string>
+    <string name="ui_forget_computer" formatted="false">"Glöm datorn"</string>
+    <string name="ui_free_document_search_storage" formatted="false">"Frigör lagringsutrymme för dokumentsökning"</string>
+    <string name="ui_free_model_and_index_storage" formatted="false">"Frigör lagringsutrymme för modell och index"</string>
+    <string name="ui_free_offline_speech_storage" formatted="false">"Frigör lagringsutrymme för uppläsning offline"</string>
+    <string name="ui_free_text_model_and_index_storage" formatted="false">"Frigör lagringsutrymme för textmodell och index"</string>
+    <string name="ui_from_your_sources" formatted="false">" från dina källor?"</string>
+    <string name="ui_generated_value_value" formatted="false">"Skapade {0}/{1}"</string>
+    <string name="ui_gestures" formatted="false">"Gester"</string>
+    <string name="ui_gestures_drawers_and_customisation" formatted="false">"Gester, applådor och anpassning"</string>
+    <string name="ui_gestures_drawers_tiles_and_privacy" formatted="false">"Gester, applådor, paneler och integritet"</string>
+    <string name="ui_gestures_only_work_within_launcher_and_do_not_interfere" formatted="false">"Gesterna fungerar bara i Launcher och påverkar inte Androids systemgester."</string>
+    <string name="ui_get_launcher_for_wear_os" formatted="false">"Hämta Launcher för Wear OS"</string>
+    <string name="ui_google_discover_feed_today_root_gestures" formatted="false">"Google Discover flöde I dag huvudvy gester"</string>
+    <string name="ui_google_news_south_africa_is_enabled_initially_the_other" formatted="false">"Google News Sydafrika är aktiverat från början. Övriga förval är valfria. Du kan redigera, ta bort och lägga till källor."</string>
+    <string name="ui_got_it" formatted="false">"Jag förstår"</string>
+    <string name="ui_granted" formatted="false">"Beviljad"</string>
+    <string name="ui_grayscale" formatted="false">"Gråskala"</string>
+    <string name="ui_grayscale_setup" formatted="false">"Ställ in gråskala"</string>
+    <string name="ui_grayscale_whole_display" formatted="false">"Gråskala på hela skärmen"</string>
+    <string name="ui_group_similar_faces_on_this_device_name_a_group" formatted="false">"Gruppera liknande ansikten på enheten. Ge en grupp ett namn för att hitta dess foton i Filer."</string>
+    <string name="ui_grouped_apps" formatted="false">"Grupperade appar"</string>
+    <string name="ui_gyroscope_rotation_sensor_motion" formatted="false">"gyroskop rotationssensor rörelse"</string>
+    <string name="ui_handle_distance" formatted="false">"Handtagets avstånd"</string>
+    <string name="ui_handle_position" formatted="false">"Handtagets placering"</string>
+    <string name="ui_haptic_feedback" formatted="false">"Vibrationsåterkoppling"</string>
+    <string name="ui_help" formatted="false">"Hjälp"</string>
+    <string name="ui_hex_colour_upper" formatted="false">"HEX-FÄRG"</string>
+    <string name="ui_hidden" formatted="false">"Dold"</string>
+    <string name="ui_hidden_2" formatted="false">" (dold)"</string>
+    <string name="ui_hidden_apps" formatted="false">"Dolda appar"</string>
+    <string name="ui_hidden_apps_are_removed_from_launcher_tiles_and_search" formatted="false">"Dolda appar visas inte på Launchers paneler eller i sökningen. De skyddas eller inaktiveras inte."</string>
+    <string name="ui_hidden_restore_visibility" formatted="false">" dolda · visa igen"</string>
+    <string name="ui_hidden_spaces_can_be_opened_here_through_setup_feature" formatted="false">"Dolda utrymmen kan öppnas här via Konfiguration och funktionsstatus. Privata appar visas inte i gemensamma applådor eller i sökningen."</string>
+    <string name="ui_hide_card" formatted="false">"Dölj kort"</string>
+    <string name="ui_hide_from_launcher" formatted="false">"Dölj i Launcher"</string>
+    <string name="ui_hide_private_space_when_locked" formatted="false">"Dölj Privat utrymme när det är låst"</string>
+    <string name="ui_hide_protected_app_previews" formatted="false">"Dölj förhandsvisningar av skyddade appar"</string>
+    <string name="ui_high" formatted="false">"Högst "</string>
+    <string name="ui_high_contrast_outdoors" formatted="false">"Hög kontrast, utomhus"</string>
+    <string name="ui_high_value_low_value" formatted="false">"Högst {0}  ·  Lägst {1}"</string>
+    <string name="ui_history" formatted="false">"Historik"</string>
+    <string name="ui_hold_a_drawer_heading_on_the_home_screen_to" formatted="false">"Håll ned en applådas rubrik på startskärmen för att redigera den. Om du tar bort en applåda flyttas apparna tillbaka till Applådan."</string>
+    <string name="ui_hold_a_grip_and_drag_a_row_into_place" formatted="false">"Håll ned handtaget och dra raden på plats, eller använd pilknapparna. Ändringarna träder i kraft när du sparar."</string>
+    <string name="ui_hold_a_grip_to_drag_a_card_or_use" formatted="false">"Håll ned handtaget för att dra ett kort, eller använd pilarna. Fästa kort ligger kvar överst."</string>
+    <string name="ui_hold_a_story_in_news_feeds_and_choose_save" formatted="false">"Håll ned en artikel i Nyheter och flöden och välj Spara till senare. Sparade rubriker och länkar finns kvar på enheten."</string>
+    <string name="ui_hold_an_app_and_choose_pin_to_favorites_to" formatted="false">"Håll ned en app och välj Fäst i favoriter för att lägga till den här."</string>
+    <string name="ui_hold_any_card_header_to_pin_move_hide_or" formatted="false">"Håll ned ett korts rubrik för att fästa, flytta, dölja eller ta bort kortet. Dolda kort kan återställas nedan."</string>
+    <string name="ui_hold_for_app_actions" formatted="false">", håll ned för appåtgärder"</string>
+    <string name="ui_hold_the_grip_to_drag_or_use_the_arrows" formatted="false">"Håll ned handtaget för att dra, eller använd pilarna."</string>
+    <string name="ui_hold_the_grip_to_drag_this_card" formatted="false">"Håll ned handtaget för att dra kortet."</string>
+    <string name="ui_hold_the_search_icon_or_tap_the_three_dots" formatted="false">"Håll ned sökikonen eller tryck på de tre punkterna för tema- och fokuskontroller. Fokus ger apparnas paneler diskreta konturer."</string>
+    <string name="ui_hold_to_customize" formatted="false">", håll ned för att anpassa"</string>
+    <string name="ui_hold_to_drag" formatted="false">"Håll ned för att dra "</string>
+    <string name="ui_home_accent_glow" formatted="false">"Accentglöd på startskärmen"</string>
+    <string name="ui_home_cards_widgets" formatted="false">"Kort och widgetar på startskärmen"</string>
+    <string name="ui_home_navigation_buttons" formatted="false">"navigeringsknappar på startskärmen"</string>
+    <string name="ui_how_to_use_launcher" formatted="false">"Så använder du Launcher"</string>
+    <string name="ui_icon_pack" formatted="false">"Ikonpaket"</string>
+    <string name="ui_icon_style" formatted="false">"Ikonstil"</string>
+    <string name="ui_icons" formatted="false">" ikoner"</string>
+    <string name="ui_icons_common_choices_first" formatted="false">" ikoner · vanliga val först"</string>
+    <string name="ui_if_android_blocks_access_for_an_apk_installed_through" formatted="false">"Om Android blockerar åtkomst för en APK-fil som installerats via webbläsaren öppnar du Launchers appinformation och tillåter begränsade inställningar. Återvänd sedan hit."</string>
+    <string name="ui_if_you_feel_nothing_check_android_s_touch_vibration" formatted="false">"Om du inte känner något kontrollerar du inställningen för pekvibrationer i Android. Vissa enheter stöder bara begränsad återkoppling. Launcher följer systeminställningen."</string>
+    <string name="ui_ii_focus_is_on" formatted="false">"Ⅱ  Fokus är på"</string>
+    <string name="ui_image_indexing_failed_try_indexing_again" formatted="false">"Bilderna kunde inte indexeras. Försök igen."</string>
+    <string name="ui_image_search" formatted="false">"Bildsökning"</string>
+    <string name="ui_images" formatted="false">"Bilder"</string>
+    <string name="ui_images_appear_when_supplied_by_the_publisher_stories_without" formatted="false">"Bilder visas när utgivaren tillhandahåller dem. Artiklar utan bild använder hela bredden. Om du stänger av bilder hämtas inga miniatyrer."</string>
+    <string name="ui_import_a_previously_saved_layout" formatted="false">"Importera en tidigare sparad layout"</string>
+    <string name="ui_includes_notes_and_journeys_as_readable_json_keep_it" formatted="false">"Innehåller anteckningar och resor som läsbar JSON. Förvara filen på en privat plats."</string>
+    <string name="ui_index_documents_now" formatted="false">"Indexera dokument nu"</string>
+    <string name="ui_index_images_now" formatted="false">"Indexera bilder nu"</string>
+    <string name="ui_indexing_documents_value_of_value" formatted="false">"Indexerar dokument · {0:N0} av {1:N0}"</string>
+    <string name="ui_indexing_images_value_of_value_processed" formatted="false">"Indexerar bilder · {0:N0} av {1:N0} bearbetade"</string>
+    <string name="ui_install_launcher_roll" formatted="false">"Installera Launcher Roll"</string>
+    <string name="ui_installation_failed" formatted="false">"Installationen misslyckades. "</string>
+    <string name="ui_installation_permission_was_not_granted_check_for_updates_to" formatted="false">"Installationsbehörighet saknas. Sök efter uppdateringar för att försöka igen."</string>
+    <string name="ui_installed_adw_nova_or_go_compatible_packs_appear_here" formatted="false">"Installerade paket som är kompatibla med ADW, Nova eller Go visas här. Öppna väljaren igen när du har installerat ett paket."</string>
+    <string name="ui_installed_apps_will_appear_here" formatted="false">"Installerade appar visas här."</string>
+    <string name="ui_installed_icon_packs" formatted="false">"Installerade ikonpaket"</string>
+    <string name="ui_installing_from_launcher_requires_wear_os_6_or_later" formatted="false">"Installation från Launcher kräver Wear OS 6 eller senare."</string>
+    <string name="ui_integrations" formatted="false">"Integrationer"</string>
+    <string name="ui_is_available" formatted="false">" är tillgänglig."</string>
+    <string name="ui_is_up_to_date" formatted="false">" är uppdaterad."</string>
+    <string name="ui_items_one_per_line" formatted="false">"Poster · en per rad"</string>
+    <string name="ui_its_apps_will_move_to_app_box" formatted="false">"Apparna flyttas till Applådan."</string>
+    <string name="ui_journey" formatted="false">"Resa"</string>
+    <string name="ui_keep_a_journey_and_its_boarding_pass_together_tickets" formatted="false">"Samla resan och boardingkortet på ett ställe. Du lägger själv in biljetterna här. Launcher läser inte din e-post eller dina bokningskonton."</string>
+    <string name="ui_keep_a_ticket_handy" formatted="false">"Ha biljetten nära till hands"</string>
+    <string name="ui_keep_completed_model_files" formatted="false">"Behåll färdighämtade modellfiler"</string>
+    <string name="ui_keep_launcher_visible_while_using_the_companion_the_connection" formatted="false">"Låt Launcher vara synlig när du använder datoranslutningen. Anslutningen pausas om du lämnar Launcher. Högst 16 MB kan överföras per fil."</string>
+    <string name="ui_keep_messages_made_available_by_notifications_on_this_phone" formatted="false">"Spara meddelanden från telefonens aviseringar. Historiken är privat i Launcher och begränsas till 30 dagar eller 5 000 meddelanden. Den ingår inte i layoutsäkerhetskopior. Tidigare privata konversationer kan inte importeras från andra appar."</string>
+    <string name="ui_keep_track_of_small_tasks" formatted="false">"Håll reda på små uppgifter"</string>
+    <string name="ui_keys_enable_inline_search_results_rss_feeds_do_not" formatted="false">"Nycklar aktiverar sökresultat direkt i Launcher. RSS-flöden kräver ingen nyckel. Nycklarna sparas bara på telefonen och ingår inte i layoutsäkerhetskopior."</string>
+    <string name="ui_kokoro_model_files" formatted="false">"Modellfiler för Kokoro"</string>
+    <string name="ui_kokoro_model_files_voice_speech_download_storage" formatted="false">"Kokoro modellfiler röst tal hämtning lagring"</string>
+    <string name="ui_kokoro_multilingual_about_350_mb" formatted="false">"Flerspråkiga Kokoro · cirka 350 MB"</string>
+    <string name="ui_kokoro_reads_articles_notifications_and_other_text_aloud_on" formatted="false">"Kokoro läser upp artiklar, aviseringar och annan text på enheten."</string>
+    <string name="ui_kokoro_ready_value_voices" formatted="false">"Kokoro är klart: {0} röster"</string>
+    <string name="ui_kokoro_speech" formatted="false">"Kokoro-uppläsning"</string>
+    <string name="ui_kokoro_speech_2" formatted="false">"Kokoro-uppläsning"</string>
+    <string name="ui_language" formatted="false">"Språk"</string>
+    <string name="ui_language_search_terms" formatted="false">"språk översättning språkinställningar"</string>
+    <string name="ui_large_152" formatted="false">"Stor · 152"</string>
+    <string name="ui_large_320_dp" formatted="false">"Stor · 320 dp"</string>
+    <string name="ui_last_7_days" formatted="false">"Senaste 7 dagarna"</string>
+    <string name="ui_last_seven_days_upper" formatted="false">"SENASTE SJU DAGARNA"</string>
+    <string name="ui_launcher" formatted="false">"Launcher"</string>
+    <string name="ui_launcher_2" formatted="false">"Launcher "</string>
+    <string name="ui_launcher_3" formatted="false">"Launcher · "</string>
+    <string name="ui_launcher_accessibility" formatted="false">"Launchers tillgänglighetstjänst"</string>
+    <string name="ui_launcher_can_request_android_to_lock_the_screen_using" formatted="false">"Launcher kan be Android att låsa skärmen med hjälp av sin befintliga tillgänglighetstjänst."</string>
+    <string name="ui_launcher_couldn_t_reach_its_watch_companion_install_or" formatted="false">"Launcher fick inte kontakt med klockappen. Installera eller uppdatera Launcher för Wear OS, öppna appen på klockan och försök igen."</string>
+    <string name="ui_launcher_couldn_t_send_the_watch_face_reconnect_your" formatted="false">"Launcher kunde inte skicka urtavlan. Anslut klockan igen och försök på nytt."</string>
+    <string name="ui_launcher_displays_current_notifications_optional_local_history_can_save" formatted="false">"Launcher visar aktuella aviseringar. Om du aktiverar lokal historik kan nya meddelandeaviseringar sparas."</string>
+    <string name="ui_launcher_features" formatted="false">"Funktioner i Launcher"</string>
+    <string name="ui_launcher_is_your_home" formatted="false">"Launcher är din startapp"</string>
+    <string name="ui_launcher_roll_installed_select_it_in_your_watch_face" formatted="false">"Launcher Roll har installerats. Välj den i klockans urtavleväljare."</string>
+    <string name="ui_launcher_roll_is_already_installed_select_it_in_your" formatted="false">"Launcher Roll är redan installerad. Välj den i klockans urtavleväljare."</string>
+    <string name="ui_launcher_roll_is_already_up_to_date" formatted="false">"Du har redan den senaste versionen av Launcher Roll."</string>
+    <string name="ui_launcher_roll_is_available_for_first_time_setup_tap" formatted="false">"Launcher Roll är redo att installeras. Tryck på Installera Launcher Roll."</string>
+    <string name="ui_launcher_roll_is_up_to_date" formatted="false">"Du har den senaste versionen av Launcher Roll."</string>
+    <string name="ui_launcher_roll_updated_on_your_watch" formatted="false">"Launcher Roll har uppdaterats på klockan."</string>
+    <string name="ui_launcher_roll_value_is_available_for_value" formatted="false">"Launcher Roll {0} är tillgänglig för {1}."</string>
+    <string name="ui_launcher_settings" formatted="false">"Launchers inställningar"</string>
+    <string name="ui_launcher_system_panel" formatted="false">"Launchers systempanel"</string>
+    <string name="ui_launcher_update" formatted="false">"Uppdatering av Launcher"</string>
+    <string name="ui_launcher_uses_window_change_events_to_identify_the_app" formatted="false">"Launcher använder händelser för fönsterbyten för att avgöra vilken app som är i förgrunden. Skärmens innehåll läses inte, din aktivitet registreras inte och uppgifterna laddas inte upp."</string>
+    <string name="ui_launcher_works_without_optional_permissions_enable_only_the_features" formatted="false">"Launcher fungerar utan de valfria behörigheterna. Aktivera bara de funktioner du vill använda."</string>
+    <string name="ui_layered_interface" formatted="false">"Gränssnitt med djup"</string>
+    <string name="ui_layered_interface_off" formatted="false">"Gränssnitt med djup är av"</string>
+    <string name="ui_layered_interface_on" formatted="false">"Gränssnitt med djup är på"</string>
+    <string name="ui_layout" formatted="false">"Layout"</string>
+    <string name="ui_layout_change_undone" formatted="false">"Layoutändringen ångrades."</string>
+    <string name="ui_layout_restore" formatted="false">"återställ layout"</string>
+    <string name="ui_layout_saved" formatted="false">"Layouten sparades."</string>
+    <string name="ui_layout_saved_undo_is_available_in_edit_layout" formatted="false">"Layouten sparades. Du kan ångra ändringen under Redigera layout."</string>
+    <string name="ui_leave_blank_to_allow_all_notifications_from_this_app" formatted="false">"Lämna tomt för att tillåta alla aviseringar från den här appen."</string>
+    <string name="ui_left" formatted="false">"Vänster"</string>
+    <string name="ui_left_2" formatted="false">"vänster"</string>
+    <string name="ui_libraries_use_recognised_app_matches_unmatched_apps_keep_their" formatted="false">"Biblioteken använder kända appikoner. Appar som inte känns igen behåller sin egen ikon. Håll ned en panel för att välja en annan ikon."</string>
+    <string name="ui_lifestyle" formatted="false">"Livsstil"</string>
+    <string name="ui_light" formatted="false">"Ljust"</string>
+    <string name="ui_light_level_lux_upper" formatted="false">"LJUSNIVÅ (LUX)"</string>
+    <string name="ui_light_sensor_available" formatted="false">"Ljussensor tillgänglig"</string>
+    <string name="ui_light_thin_regular_bold_fill" formatted="false">"Lätt, tunn, normal, fet och fylld"</string>
+    <string name="ui_light_threshold_lux" formatted="false">"Tröskel för ljust tema (lux)"</string>
+    <string name="ui_link" formatted="false">"Länk"</string>
+    <string name="ui_liquid_glass_cards" formatted="false">"Liquid Glass-kort"</string>
+    <string name="ui_listen_to_latest_news" formatted="false">"Lyssna på de senaste nyheterna"</string>
+    <string name="ui_live" formatted="false">"Direkt"</string>
+    <string name="ui_loading" formatted="false">"Läser in …"</string>
+    <string name="ui_loading_faces" formatted="false">"Läser in ansikten …"</string>
+    <string name="ui_loading_kokoro_model" formatted="false">"Läser in Kokoro-modellen …"</string>
+    <string name="ui_location" formatted="false">"Plats"</string>
+    <string name="ui_lock_private_space" formatted="false">"Lås privat utrymme"</string>
+    <string name="ui_locked" formatted="false">", låst"</string>
+    <string name="ui_locked_2" formatted="false">"Låst"</string>
+    <string name="ui_locked_or_paused_tap_to_unlock" formatted="false">"Låst eller pausad · tryck för att låsa upp"</string>
+    <string name="ui_locked_private_apps_stay_out_of_drawers_and_search" formatted="false">"Låst. Privata appar döljs i applådor och sökningar."</string>
+    <string name="ui_looking_for_new_and_changed_documents" formatted="false">"Söker efter nya och ändrade dokument …"</string>
+    <string name="ui_looking_for_new_and_changed_images" formatted="false">"Söker efter nya och ändrade bilder …"</string>
+    <string name="ui_low" formatted="false">"  /  Lägst "</string>
+    <string name="ui_lower_80_dp" formatted="false">"Lägre · 80 dp"</string>
+    <string name="ui_make_it_yours" formatted="false">"Anpassa efter din smak"</string>
+    <string name="ui_make_launcher_your_own" formatted="false">"Gör Launcher personlig"</string>
+    <string name="ui_manage_cards" formatted="false">"Hantera kort"</string>
+    <string name="ui_manage_drawers" formatted="false">"Hantera applådor"</string>
+    <string name="ui_manage_this_profile_in_android_settings" formatted="false">"Hantera profilen i Androids inställningar."</string>
+    <string name="ui_manual_only" formatted="false">"Endast manuellt"</string>
+    <string name="ui_mark_read" formatted="false">"Markera som läst"</string>
+    <string name="ui_mark_unread" formatted="false">"Markera som oläst"</string>
+    <string name="ui_master_switch_for_app_expansion_page_and_drawer_transitions" formatted="false">"Huvudreglage för appöppning, sid- och applådeövergångar, rullningseffekter och lutningsstyrning."</string>
+    <string name="ui_matches" formatted="false">"Träffar"</string>
+    <string name="ui_matching_your_search" formatted="false">" · matchar din sökning"</string>
+    <string name="ui_media_playback_card" formatted="false">"Mediespelarkort"</string>
+    <string name="ui_media_player" formatted="false">"Mediespelare"</string>
+    <string name="ui_media_volume" formatted="false">"Medievolym"</string>
+    <string name="ui_media_volume_upper" formatted="false">"MEDIEVOLYM"</string>
+    <string name="ui_medium_220_dp" formatted="false">"Medel · 220 dp"</string>
+    <string name="ui_memory" formatted="false">"Minne"</string>
+    <string name="ui_memory_information_is_unavailable_on_this_device" formatted="false">"Minnesinformation är inte tillgänglig på den här enheten."</string>
+    <string name="ui_memory_used" formatted="false">"Använt minne: "</string>
+    <string name="ui_message" formatted="false">"Meddelande"</string>
+    <string name="ui_message_history" formatted="false">"Meddelandehistorik"</string>
+    <string name="ui_messages_only" formatted="false">"Endast meddelanden"</string>
+    <string name="ui_messages_only_choose_apps" formatted="false">"Endast meddelanden · välj appar"</string>
+    <string name="ui_messaging" formatted="false">"Meddelanden"</string>
+    <string name="ui_middle_48_dp" formatted="false">"Mitten · 48 dp"</string>
+    <string name="ui_min" formatted="false">" min"</string>
+    <string name="ui_minimal_status_bar" formatted="false">"Minimal statusrad"</string>
+    <string name="ui_model_and_index" formatted="false">"Modell och index"</string>
+    <string name="ui_model_download_required_about_165_mb" formatted="false">"Modellen behöver hämtas · cirka 165 MB"</string>
+    <string name="ui_model_download_required_about_238_mb" formatted="false">"Modellen behöver hämtas · cirka 238 MB"</string>
+    <string name="ui_model_download_required_about_350_mb" formatted="false">"Modellen behöver hämtas · cirka 350 MB"</string>
+    <string name="ui_model_download_required_value" formatted="false">"Modellen behöver hämtas · {0}"</string>
+    <string name="ui_model_ready_offline_speech_available" formatted="false">"Modellen är klar · uppläsning offline tillgänglig"</string>
+    <string name="ui_model_ready_waiting_to_index_documents" formatted="false">"Modellen är klar · väntar på att indexera dokument"</string>
+    <string name="ui_model_ready_waiting_to_index_images" formatted="false">"Modellen är klar · väntar på att indexera bilder"</string>
+    <string name="ui_monochrome" formatted="false">"Monokrom"</string>
+    <string name="ui_monochrome_uses_themed_app_icons_where_supported_other_app" formatted="false">"Appar som stöder temaikoner använder dem i monokromt läge. Övriga appar behåller sina ikoner i gråskala."</string>
+    <string name="ui_more_faces" formatted="false">"Fler ansikten"</string>
+    <string name="ui_motion_depth" formatted="false">"Rörelse och djup"</string>
+    <string name="ui_move_apps_in_bulk" formatted="false">"Flytta flera appar"</string>
+    <string name="ui_move_apps_together" formatted="false">"Flytta appar tillsammans"</string>
+    <string name="ui_move_down" formatted="false">"Flytta nedåt"</string>
+    <string name="ui_move_earlier" formatted="false">"Flytta tidigare"</string>
+    <string name="ui_move_earlier_2" formatted="false">"Flytta tidigare: "</string>
+    <string name="ui_move_later" formatted="false">"Flytta senare"</string>
+    <string name="ui_move_later_2" formatted="false">"Flytta senare: "</string>
+    <string name="ui_move_selected" formatted="false">"Flytta markerade"</string>
+    <string name="ui_move_to_drawer" formatted="false">"Flytta till applåda"</string>
+    <string name="ui_move_up" formatted="false">"Flytta uppåt"</string>
+    <string name="ui_moved" formatted="false">" flyttade."</string>
+    <string name="ui_music_now_playing" formatted="false">"musik spelas nu"</string>
+    <string name="ui_mute_notification_badge" formatted="false">"Dölj aviseringsmärket"</string>
+    <string name="ui_name_people" formatted="false">"Namnge personer"</string>
+    <string name="ui_name_person" formatted="false">"Namnge person"</string>
+    <string name="ui_name_upper" formatted="false">"NAMN"</string>
+    <string name="ui_navigation_status" formatted="false">"Navigering och status"</string>
+    <string name="ui_near_32_dp" formatted="false">"Nära · 32 dp"</string>
+    <string name="ui_new_and_changed_images_only_automatic_indexing_while_charging" formatted="false">"Endast nya och ändrade bilder · automatisk indexering under laddning"</string>
+    <string name="ui_new_checklist" formatted="false">"Ny checklista"</string>
+    <string name="ui_new_drawer" formatted="false">"Ny applåda"</string>
+    <string name="ui_new_drawer_action" formatted="false">"+  Ny applåda"</string>
+    <string name="ui_new_journey" formatted="false">"Ny resa"</string>
+    <string name="ui_new_note_action" formatted="false">"+ Ny anteckning"</string>
+    <string name="ui_new_reminder" formatted="false">"Ny påminnelse"</string>
+    <string name="ui_new_timer_action" formatted="false">"+ Ny timer"</string>
+    <string name="ui_newest_first" formatted="false">" · senaste först"</string>
+    <string name="ui_news_feeds" formatted="false">"Nyheter och flöden"</string>
+    <string name="ui_next_track" formatted="false">"Nästa spår"</string>
+    <string name="ui_no_active_player" formatted="false">"Ingen aktiv spelare"</string>
+    <string name="ui_no_additional_accessible_profiles_android_exposes_work_profiles_and" formatted="false">"Inga fler profiler är tillgängliga. Android ger åtkomst till arbetsprofiler och Privat utrymme på enheter som stöder det när Launcher är förvald startapp."</string>
+    <string name="ui_no_ambient_light_sensor_is_available_on_this_phone" formatted="false">"Den här telefonen saknar sensor för omgivningsljus."</string>
+    <string name="ui_no_app_is_available_for_this_action" formatted="false">"Ingen app kan utföra åtgärden."</string>
+    <string name="ui_no_apps_are_available" formatted="false">"Inga appar är tillgängliga."</string>
+    <string name="ui_no_apps_are_visible_restore_hidden_apps_in_settings" formatted="false">"Inga appar visas. Återställ dolda appar i Inställningar."</string>
+    <string name="ui_no_connected_watch_found_pair_your_watch_with_this" formatted="false">"Ingen ansluten klocka hittades. Parkoppla klockan med telefonen och kontrollera anslutningen."</string>
+    <string name="ui_no_current_notifications" formatted="false">"Inga aktuella aviseringar."</string>
+    <string name="ui_no_extension" formatted="false">"Inget filtillägg"</string>
+    <string name="ui_no_face_groups_on_this_page_yet_index_images" formatted="false">"Inga ansiktsgrupper på den här sidan än. Indexera bilder i Bildsökning för att hitta personer."</string>
+    <string name="ui_no_files_found_in_shared_storage" formatted="false">"Inga filer hittades i den delade lagringen."</string>
+    <string name="ui_no_hidden_apps_hold_an_app_tile_to_hide" formatted="false">"Inga dolda appar. Håll ned en appanel för att dölja den."</string>
+    <string name="ui_no_icons_match_try_a_shorter_name" formatted="false">"Inga ikoner matchar. Prova ett kortare namn."</string>
+    <string name="ui_no_launcher_roll_release_is_available_yet" formatted="false">"Det finns ingen utgåva av Launcher Roll ännu."</string>
+    <string name="ui_no_matches_hidden_apps_can_be_restored_in_settings" formatted="false">"Inga träffar. Dolda appar kan återställas i Inställningar."</string>
+    <string name="ui_no_matches_yet_checking_for_changes" formatted="false">"Inga träffar än · söker efter ändringar …"</string>
+    <string name="ui_no_matching_apps" formatted="false">"Inga matchande appar."</string>
+    <string name="ui_no_matching_filenames_image_index_pending" formatted="false">"Inga matchande filnamn · bildindexet är inte klart."</string>
+    <string name="ui_no_matching_files" formatted="false">"Inga matchande filer."</string>
+    <string name="ui_no_matching_locations_try_adding_a_country" formatted="false">"Inga matchande orter. Prova att lägga till ett land."</string>
+    <string name="ui_no_notifications_from_the_selected_apps_use_the_filter" formatted="false">"Inga aviseringar från de valda apparna. Tryck på filterikonen för att välja vilka appar som visas här."</string>
+    <string name="ui_no_notifications_match_your_search" formatted="false">"Inga aviseringar matchar sökningen."</string>
+    <string name="ui_no_results_returned" formatted="false">"Sökningen gav inga resultat."</string>
+    <string name="ui_no_rss_or_atom_feed_was_found_on_this" formatted="false">"Inget RSS- eller Atom-flöde hittades på sidan. Ange webbplatsens flödesadress."</string>
+    <string name="ui_no_rss_stories_are_available_refresh_your_feeds_first" formatted="false">"Det finns inga RSS-artiklar. Uppdatera flödena först."</string>
+    <string name="ui_no_saved_content_matches_search_apps_to_include_installed" formatted="false">"Inget sparat innehåll matchar. Sök under Appar för att även söka bland installerade appar."</string>
+    <string name="ui_no_saved_messages_yet_enable_history_then_allow_new" formatted="false">"Inga sparade meddelanden än. Aktivera historiken så sparas nya meddelandeaviseringar när de kommer."</string>
+    <string name="ui_no_settings_match_value_try_theme_icon_voice_permissions" formatted="false">"Inga inställningar matchar ”{0}”. Prova tema, ikon, röst, behörigheter eller integritet."</string>
+    <string name="ui_no_stories_saved_yet_refresh_to_check_your_sources" formatted="false">"Inga sparade artiklar än. Uppdatera för att kontrollera källorna."</string>
+    <string name="ui_no_upcoming_events_in_the_next_seven_days" formatted="false">"Inga händelser under de närmaste sju dagarna."</string>
+    <string name="ui_none_shown" formatted="false">"Inga visas"</string>
+    <string name="ui_not_collecting" formatted="false">"Sparar inget"</string>
+    <string name="ui_not_configured" formatted="false">"Inte konfigurerad"</string>
+    <string name="ui_not_connected_required_for_screen_locking" formatted="false">"Inte ansluten · krävs för skärmlås"</string>
+    <string name="ui_not_paired" formatted="false">"Inte parkopplad"</string>
+    <string name="ui_note" formatted="false">"Anteckning"</string>
+    <string name="ui_note_title" formatted="false">"Anteckningens rubrik"</string>
+    <string name="ui_notes" formatted="false">"Anteckningar"</string>
+    <string name="ui_notes_card" formatted="false">"Anteckningskort"</string>
+    <string name="ui_notes_cards_and_android_widgets" formatted="false">"Anteckningar, kort och Android-widgetar"</string>
+    <string name="ui_notification_access" formatted="false">"Aviseringsåtkomst"</string>
+    <string name="ui_notification_access_is_off_enable_timer_alerts_in_setup" formatted="false">"Aviseringsåtkomst är avstängd. Aktivera Timeraviseringar under Konfiguration och funktionsstatus för att få aviseringar."</string>
+    <string name="ui_notification_access_off" formatted="false">"Aviseringsåtkomst av"</string>
+    <string name="ui_notification_access_on" formatted="false">"Aviseringsåtkomst på"</string>
+    <string name="ui_notification_count_badges" formatted="false">"Märken med antal aviseringar"</string>
+    <string name="ui_notification_permission_required" formatted="false">"Behörighet för aviseringar krävs"</string>
+    <string name="ui_notification_sources" formatted="false">"Aviseringskällor"</string>
+    <string name="ui_notification_title_contains_this_text" formatted="false">"aviseringens rubrik innehåller den här texten. "</string>
+    <string name="ui_notification_whispers" formatted="false">"Uppläsning av aviseringar"</string>
+    <string name="ui_notifications" formatted="false">"Aviseringar"</string>
+    <string name="ui_notifications_and_exact_alarms_ready" formatted="false">"Aviseringar och exakta alarm är klara"</string>
+    <string name="ui_notifications_media" formatted="false">"Aviseringar och medier"</string>
+    <string name="ui_notifications_panels" formatted="false">"Aviseringar och paneler"</string>
+    <string name="ui_notifications_today_root_app_tiles_search_translucent_refraction_wallpaper" formatted="false">"aviseringar I dag huvudvy appaneler sökning genomskinlig ljusbrytning bakgrund"</string>
+    <string name="ui_notifications_upper" formatted="false">"AVISERINGAR"</string>
+    <string name="ui_now_playing" formatted="false">"Spelas nu"</string>
+    <string name="ui_now_playing_open" formatted="false">"Spelas nu · öppna "</string>
+    <string name="ui_of" formatted="false">" av "</string>
+    <string name="ui_off" formatted="false">"Av"</string>
+    <string name="ui_off_2" formatted="false">"av"</string>
+    <string name="ui_off_choose_apps_and_senders" formatted="false">"Av · välj appar och avsändare"</string>
+    <string name="ui_off_controls_across_apps" formatted="false">"Av · kontroller ovanpå andra appar"</string>
+    <string name="ui_off_enable_to_show_notifications_in_launcher" formatted="false">"Av · aktivera för att visa aviseringar i Launcher"</string>
+    <string name="ui_off_find_files_by_what_they_say" formatted="false">"Av · sök filer efter innehåll"</string>
+    <string name="ui_off_in_appearance" formatted="false">"Av under Utseende"</string>
+    <string name="ui_off_keep_app_colours" formatted="false">"Av · behåll apparnas färger"</string>
+    <string name="ui_off_low_memory_device" formatted="false">"Av · enhet med begränsat minne"</string>
+    <string name="ui_off_manual_or_system_theme" formatted="false">"Av · manuellt tema eller systemtema"</string>
+    <string name="ui_off_optional_local_history" formatted="false">"Av · valfri lokal historik"</string>
+    <string name="ui_off_view_download_history" formatted="false">"Av · visa hämtningshistorik"</string>
+    <string name="ui_off_while_battery_saver_is_active" formatted="false">"Av medan batterisparläget är aktivt"</string>
+    <string name="ui_offline_voice_ready_playback_and_news" formatted="false">"Offlineröst klar · uppspelning och nyheter"</string>
+    <string name="ui_on" formatted="false">"På"</string>
+    <string name="ui_on_2" formatted="false">"på"</string>
+    <string name="ui_on_3" formatted="false">" på"</string>
+    <string name="ui_on_app_display_not_icon_colour" formatted="false">"På · appens visningsfärg, inte ikonens"</string>
+    <string name="ui_on_authenticate_to_open" formatted="false">"På · verifiera identiteten för att öppna"</string>
+    <string name="ui_on_available_across_apps" formatted="false">"På · tillgänglig ovanpå andra appar"</string>
+    <string name="ui_on_download_files_and_view_history" formatted="false">"På · hämta filer och visa historik"</string>
+    <string name="ui_on_enable_accessibility_access" formatted="false">"På · aktivera tillgänglighetsåtkomst"</string>
+    <string name="ui_on_manage_in_android_settings" formatted="false">"På · hantera i Androids inställningar"</string>
+    <string name="ui_on_model_indexing_and_storage" formatted="false">"På · modell, indexering och lagring"</string>
+    <string name="ui_on_now" formatted="false">"På nu"</string>
+    <string name="ui_on_outlined_tiles" formatted="false">"På · paneler med kontur"</string>
+    <string name="ui_on_quiet_spoken_announcements" formatted="false">"På · diskret uppläsning"</string>
+    <string name="ui_on_saving_new_messages" formatted="false">"På · sparar nya meddelanden"</string>
+    <string name="ui_on_tap_to_turn_off" formatted="false">"På · tryck för att stänga av"</string>
+    <string name="ui_on_your_agenda" formatted="false">"På din agenda"</string>
+    <string name="ui_once" formatted="false">"En gång"</string>
+    <string name="ui_one_time_permission_from_your_computer" formatted="false">"Engångsbehörighet från datorn"</string>
+    <string name="ui_online_card_settings" formatted="false">"Inställningar för onlinekort"</string>
+    <string name="ui_online_cards" formatted="false">"Onlinekort"</string>
+    <string name="ui_only_continue_if_this_matches_the_fingerprint_shown_on" formatted="false">"\n\nFortsätt bara om fingeravtrycket stämmer överens med det som visas på din egen dator."</string>
+    <string name="ui_only_whisper_notifications_when_the_sender_or" formatted="false">"Läs bara upp aviseringar när avsändaren eller "</string>
+    <string name="ui_open" formatted="false">"Öppna"</string>
+    <string name="ui_open_accessibility_settings_and_enable_launcher_system_panel" formatted="false">"Öppna tillgänglighetsinställningarna och aktivera *Launchers systempanel*. "</string>
+    <string name="ui_open_android_settings" formatted="false">"Öppna Androids inställningar"</string>
+    <string name="ui_open_app" formatted="false">"Öppna app"</string>
+    <string name="ui_open_app_drawer" formatted="false">"Öppna applådan"</string>
+    <string name="ui_open_app_in_grayscale" formatted="false">"Öppna appen i gråskala"</string>
+    <string name="ui_open_attachment" formatted="false">"Öppna bilaga"</string>
+    <string name="ui_open_in_calendar" formatted="false">"Öppna i Kalender"</string>
+    <string name="ui_open_launcher_companion_on_a_windows_computer_on_the" formatted="false">"Öppna Launcher Companion på en Windows-dator på samma wifi-nätverk. Parkoppla med datorns adress och kod och jämför sedan certifikatets fingeravtryck. Anteckningar och delade filer stannar i ditt nätverk."</string>
+    <string name="ui_open_launcher_controls_and_current_notifications" formatted="false">"Öppna Launchers kontroller och aktuella aviseringar"</string>
+    <string name="ui_open_launcher_system_panel" formatted="false">"Öppna Launchers systempanel"</string>
+    <string name="ui_open_panel" formatted="false">"Öppna panel"</string>
+    <string name="ui_open_quick_panel" formatted="false">"Öppna snabbpanelen"</string>
+    <string name="ui_open_saved_conversations" formatted="false">"Öppna sparade konversationer"</string>
+    <string name="ui_open_search" formatted="false">"Öppna sökning"</string>
+    <string name="ui_open_story" formatted="false">"Öppna artikel"</string>
+    <string name="ui_openclip_fast_about_238_mb" formatted="false">"OpenCLIP Fast · cirka 238 MB"</string>
+    <string name="ui_openclip_fast_needs_about_238_mb_photos_are_processed" formatted="false">"OpenCLIP Fast behöver cirka 238 MB. Foton bearbetas på enheten. Använd wifi för att undvika mobildatakostnader."</string>
+    <string name="ui_optional_access_not_connected" formatted="false">"Valfritt · åtkomst saknas"</string>
+    <string name="ui_optional_calendar_access_not_connected" formatted="false">"Valfritt · kalenderåtkomst saknas"</string>
+    <string name="ui_optional_change_system_brightness" formatted="false">"Valfritt · ändra systemets ljusstyrka"</string>
+    <string name="ui_optional_feed_name" formatted="false">"Valfritt namn på flödet"</string>
+    <string name="ui_optional_nearby_devices_and_wi_fi_name" formatted="false">"Valfritt · enheter i närheten och wifi-namn"</string>
+    <string name="ui_optional_real_app_usage_and_daily_goals" formatted="false">"Valfritt · faktisk appanvändning och dagliga mål"</string>
+    <string name="ui_optional_vertical_drag_on_drawer_headings_leave_off_for" formatted="false">"Du kan välja att dra lodrätt på applådornas rubriker. Låt funktionen vara av för normal sidrullning. Tryck på en rubrik för att öppna eller stänga applådan."</string>
+    <string name="ui_optional_wi_fi_and_connected_bluetooth_names" formatted="false">"Valfritt · namn på wifi och anslutna Bluetooth-enheter"</string>
+    <string name="ui_organise_apps" formatted="false">"Ordna appar"</string>
+    <string name="ui_original" formatted="false">"Original"</string>
+    <string name="ui_other_screens" formatted="false">"% · övriga skärmar"</string>
+    <string name="ui_other_screens_2" formatted="false">"övriga skärmar"</string>
+    <string name="ui_outline_filled_brand_icons" formatted="false">"Konturikoner, fyllda ikoner och varumärkesikoner"</string>
+    <string name="ui_outlined_rounded_filled_sharp" formatted="false">"Med kontur, rundade, fyllda och kantiga"</string>
+    <string name="ui_page_tab_buttons" formatted="false">"Flikknappar"</string>
+    <string name="ui_page_tabs_off" formatted="false">"Sidflikar av"</string>
+    <string name="ui_page_tabs_on" formatted="false">"Sidflikar på"</string>
+    <string name="ui_page_transitions" formatted="false">"Sidövergångar"</string>
+    <string name="ui_pair_a_wear_os_6_or_later_watch_with" formatted="false">"Parkoppla en klocka med Wear OS 6 eller senare med telefonen. Installera och öppna Launcher för Wear OS på klockan och skicka sedan urtavlan härifrån."</string>
+    <string name="ui_pairing_code" formatted="false">"Parkopplingskod"</string>
+    <string name="ui_pairing_code_upper" formatted="false">"PARKOPPLINGSKOD"</string>
+    <string name="ui_pairing_failed_check_the_code_and_desktop_connection" formatted="false">"Parkopplingen misslyckades. Kontrollera koden och anslutningen till datorn."</string>
+    <string name="ui_panel_animations" formatted="false">"Panelanimationer"</string>
+    <string name="ui_panel_settings" formatted="false">"Panelinställningar"</string>
+    <string name="ui_panel_theme" formatted="false">"Paneltema"</string>
+    <string name="ui_paste_a_download_url" formatted="false">"Klistra in en hämtningsadress"</string>
+    <string name="ui_paste_an_rss_or_atom_feed_address_you_can" formatted="false">"Klistra in adressen till ett RSS- eller Atom-flöde. Du kan också ange webbplatsens adress om webbplatsen länkar till sitt flöde."</string>
+    <string name="ui_paste_your_provider_key_leave_this_blank_to_remove" formatted="false">"Klistra in nyckeln från din leverantör. Lämna fältet tomt för att ta bort nyckeln."</string>
+    <string name="ui_pause" formatted="false">"Pausa"</string>
+    <string name="ui_pause_playback" formatted="false">"Pausa uppspelning"</string>
+    <string name="ui_pause_timer" formatted="false">"Pausa timer"</string>
+    <string name="ui_people" formatted="false">"Personer"</string>
+    <string name="ui_permissions" formatted="false">"Behörigheter"</string>
+    <string name="ui_permissions_notification_listener_quick_panel_conversations" formatted="false">"behörigheter aviseringsåtkomst snabbpanel konversationer"</string>
+    <string name="ui_phone_resources" formatted="false">"Telefonresurser"</string>
+    <string name="ui_phone_resources_card" formatted="false">"Kort för telefonresurser"</string>
+    <string name="ui_photo_descriptions" formatted="false">"Fotobeskrivningar"</string>
+    <string name="ui_pill_28" formatted="false">"Kapselform · 28"</string>
+    <string name="ui_pin_to_favorites" formatted="false">"Fäst i favoriter"</string>
+    <string name="ui_pin_to_top" formatted="false">"Fäst överst"</string>
+    <string name="ui_pinned" formatted="false">", fäst"</string>
+    <string name="ui_place_below_android_status_bar" formatted="false">"Placera under Androids statusfält"</string>
+    <string name="ui_play" formatted="false">"Spela upp"</string>
+    <string name="ui_playback" formatted="false">"Uppspelning"</string>
+    <string name="ui_playback_control_is_unavailable" formatted="false">"Uppspelningskontrollen är inte tillgänglig."</string>
+    <string name="ui_playback_control_unavailable" formatted="false">"Uppspelningskontroll saknas"</string>
+    <string name="ui_playback_controls" formatted="false">"Uppspelningskontroller"</string>
+    <string name="ui_playback_position" formatted="false">"Uppspelningsposition"</string>
+    <string name="ui_preparing_file_catalog" formatted="false">"Förbereder filkatalogen …"</string>
+    <string name="ui_presets" formatted="false">"Förval"</string>
+    <string name="ui_preview_after_enabling_the_switch_and_accessibility_access" formatted="false">"Förhandsvisa när reglaget och tillgänglighetsåtkomsten har aktiverats"</string>
+    <string name="ui_preview_and_choose_what_to_restore" formatted="false">"Förhandsvisa och välj vad som ska återställas"</string>
+    <string name="ui_previous_faces" formatted="false">"Föregående ansikten"</string>
+    <string name="ui_previous_saved_state_available" formatted="false">"Tidigare sparat läge tillgängligt"</string>
+    <string name="ui_previous_track" formatted="false">"Föregående spår"</string>
+    <string name="ui_privacy" formatted="false">"Integritet"</string>
+    <string name="ui_privacy_recovery" formatted="false">"Integritet och återställning"</string>
+    <string name="ui_private_space" formatted="false">"Privat utrymme"</string>
+    <string name="ui_process_new_and_changed_files_automatic_indexing_while_charging" formatted="false">"Bearbeta nya och ändrade filer · automatisk indexering under laddning"</string>
+    <string name="ui_process_new_and_changed_images" formatted="false">"Bearbeta nya och ändrade bilder"</string>
+    <string name="ui_productivity" formatted="false">"Produktivitet"</string>
+    <string name="ui_profiles_private_space" formatted="false">"Profiler och privat utrymme"</string>
+    <string name="ui_protected_conversation_unlock_to_read" formatted="false">"Skyddad konversation · lås upp för att läsa"</string>
+    <string name="ui_protected_notification" formatted="false">"Skyddad avisering"</string>
+    <string name="ui_protected_notification_titles_and_text_are_hidden_across_launcher" formatted="false">"Skyddade aviseringsrubriker och texter döljs i hela Launcher och systempanelen. När funktionen är på sparas inga nya meddelanden från skyddade appar i historiken. Befintlig historik kräver identifiering."</string>
+    <string name="ui_protected_previews_and_message_history" formatted="false">"Skyddade förhandsvisningar och meddelandehistorik"</string>
+    <string name="ui_protected_previews_backups_and_data" formatted="false">"Skyddade förhandsvisningar, säkerhetskopior och data"</string>
+    <string name="ui_protected_settings" formatted="false">"skyddade inställningar"</string>
+    <string name="ui_pull_down_within_the_top_of_the_tiles_screen" formatted="false">"Dra nedåt längst upp i panelvyn för att öppna Launchers snabbpanel. Du kan också trycka på den minimala statusraden. Androids aviseringspanel öppnas från skärmkanten."</string>
+    <string name="ui_qr_code_for_this_app_s_play_store_page" formatted="false">"QR-kod till appens sida i Play Butik"</string>
+    <string name="ui_queue_speech" formatted="false">"Köa för uppläsning"</string>
+    <string name="ui_queued_value" formatted="false">"Lades i kön: {0}"</string>
+    <string name="ui_quick_access" formatted="false">"Snabbåtkomst"</string>
+    <string name="ui_quick_arithmetic" formatted="false">"Snabb uträkning"</string>
+    <string name="ui_quick_panel" formatted="false">"Snabbpanel"</string>
+    <string name="ui_quiet_dark_surfaces" formatted="false">"Diskreta, mörka ytor"</string>
+    <string name="ui_quiet_outlined_tiles" formatted="false">"Diskreta paneler med kontur"</string>
+    <string name="ui_quiet_outlined_tiles_distraction" formatted="false">"diskreta paneler konturer distraktion"</string>
+    <string name="ui_read" formatted="false">", läst"</string>
+    <string name="ui_read_aloud" formatted="false">"Läs upp"</string>
+    <string name="ui_read_message_content" formatted="false">"Läs upp meddelandeinnehåll"</string>
+    <string name="ui_read_notification" formatted="false">"Läs upp avisering"</string>
+    <string name="ui_read_rss_headlines_and_summaries_aloud" formatted="false">"Läs upp RSS-rubriker och sammanfattningar"</string>
+    <string name="ui_reading_cancelled" formatted="false">"Uppläsningen avbröts"</string>
+    <string name="ui_reading_preferences" formatted="false">"Uppläsningsinställningar"</string>
+    <string name="ui_reading_value_value_chunks" formatted="false">"Läser upp {0}: {1} delar"</string>
+    <string name="ui_reading_your_calendar" formatted="false">"Läser kalendern …"</string>
+    <string name="ui_ready" formatted="false">"Klar"</string>
+    <string name="ui_ready_follows_android_animation_settings" formatted="false">"Klar · följer Androids animationsinställningar"</string>
+    <string name="ui_ready_to_use" formatted="false">"Klar att använda"</string>
+    <string name="ui_recover_previous_saved_state" formatted="false">"Återställ tidigare sparat läge"</string>
+    <string name="ui_recovery" formatted="false">"Återställning"</string>
+    <string name="ui_recovery_permissions_support_battery_sensor" formatted="false">"återställning behörigheter support batteri sensor"</string>
+    <string name="ui_refresh" formatted="false">"Uppdatera"</string>
+    <string name="ui_refresh_feeds" formatted="false">"Uppdatera flöden"</string>
+    <string name="ui_refresh_weather" formatted="false">"Uppdatera väder"</string>
+    <string name="ui_refreshing" formatted="false">"Uppdaterar …"</string>
+    <string name="ui_refreshing_feeds" formatted="false">"Uppdaterar flöden"</string>
+    <string name="ui_refreshing_showing_saved_stories" formatted="false">"Uppdaterar · visar sparade artiklar"</string>
+    <string name="ui_remaining" formatted="false">"Återstår"</string>
+    <string name="ui_reminder" formatted="false">"Påminnelse"</string>
+    <string name="ui_reminder_action" formatted="false">"+ Påminnelse"</string>
+    <string name="ui_reminders" formatted="false">"Påminnelser"</string>
+    <string name="ui_remove" formatted="false">"Ta bort"</string>
+    <string name="ui_remove_2" formatted="false">"Ta bort "</string>
+    <string name="ui_remove_a_card_before_adding_another" formatted="false">"Ta bort ett kort innan du lägger till ett nytt."</string>
+    <string name="ui_remove_an_app_before_adding_another" formatted="false">"Ta bort en app innan du lägger till en ny."</string>
+    <string name="ui_remove_card" formatted="false">"Ta bort kort"</string>
+    <string name="ui_remove_data" formatted="false">"Ta bort data"</string>
+    <string name="ui_remove_document_search_data" formatted="false">"Ta bort dokumentsökningens data?"</string>
+    <string name="ui_remove_drawer" formatted="false">"Ta bort applåda"</string>
+    <string name="ui_remove_face_groups_and_names_from_launcher" formatted="false">"Ta bort ansiktsgrupper och namn från Launcher"</string>
+    <string name="ui_remove_feed" formatted="false">"Ta bort flöde"</string>
+    <string name="ui_remove_feed_2" formatted="false">"Ta bort flödet?"</string>
+    <string name="ui_remove_from_saved" formatted="false">"Ta bort från sparade"</string>
+    <string name="ui_remove_image_search_data" formatted="false">"Ta bort bildsökningens data"</string>
+    <string name="ui_remove_image_search_data_2" formatted="false">"Ta bort bildsökningens data?"</string>
+    <string name="ui_remove_journey" formatted="false">"Ta bort resa"</string>
+    <string name="ui_remove_journey_2" formatted="false">"Ta bort resan?"</string>
+    <string name="ui_remove_kokoro_model" formatted="false">"Ta bort Kokoro-modellen?"</string>
+    <string name="ui_remove_model" formatted="false">"Ta bort modell"</string>
+    <string name="ui_remove_model_and_index" formatted="false">"Ta bort modell och index"</string>
+    <string name="ui_remove_model_files" formatted="false">"Ta bort modellfiler"</string>
+    <string name="ui_remove_shortcut" formatted="false">"Ta bort genväg"</string>
+    <string name="ui_remove_shortcut_2" formatted="false">"Ta bort genvägen?"</string>
+    <string name="ui_remove_the_panel_and_disconnect_its_service" formatted="false">"Ta bort panelen och koppla från tjänsten"</string>
+    <string name="ui_remove_this_card_and_its_content" formatted="false">"Ta bort kortet och dess innehåll?"</string>
+    <string name="ui_remove_this_card_the_original_attachment_stays_where_it" formatted="false">"Ta bort kortet? Originalbilagan ligger kvar på sin plats."</string>
+    <string name="ui_remove_this_shortcut_from_launcher_the_app_stays_installed" formatted="false">"Ta bort genvägen från Launcher? Appen finns kvar på enheten."</string>
+    <string name="ui_remove_value_data" formatted="false">"Ta bort data för {0}?"</string>
+    <string name="ui_remove_widget" formatted="false">"Ta bort widget"</string>
+    <string name="ui_removing_model_and_image_index" formatted="false">"Tar bort modell och bildindex …"</string>
+    <string name="ui_removing_model_and_index" formatted="false">"Tar bort modell och index …"</string>
+    <string name="ui_removing_model_files" formatted="false">"Tar bort modellfiler …"</string>
+    <string name="ui_rename" formatted="false">"Byt namn"</string>
+    <string name="ui_repeat" formatted="false">"Upprepa"</string>
+    <string name="ui_repeat_2" formatted="false">"Upprepa · "</string>
+    <string name="ui_repeat_reminder" formatted="false">"Upprepa påminnelse"</string>
+    <string name="ui_reply" formatted="false">"Svara"</string>
+    <string name="ui_reply_passed_to_the_app" formatted="false">"Svaret skickades vidare till appen."</string>
+    <string name="ui_reply_sent" formatted="false">"Svar skickat"</string>
+    <string name="ui_reply_to" formatted="false">"Svara till "</string>
+    <string name="ui_reply_unavailable_open_the_app_to_continue" formatted="false">"Det går inte att svara här. Öppna appen för att fortsätta."</string>
+    <string name="ui_required_access" formatted="false">"Behörighet som krävs"</string>
+    <string name="ui_required_enable_launcher_system_panel" formatted="false">"Krävs · aktivera Launchers systempanel"</string>
+    <string name="ui_required_for_notifications_and_media" formatted="false">"Krävs för aviseringar och medier"</string>
+    <string name="ui_reset" formatted="false">"Återställ"</string>
+    <string name="ui_reset_to_default" formatted="false">"Återställ till standard"</string>
+    <string name="ui_resize_app_icons_inside_standard_and_expanded_tiles_icons" formatted="false">"Ändra storlek på appikoner i vanliga och utfällda paneler. Ikonerna anpassas till utrymmet utan att panelernas mått eller avståndet mellan dem ändras."</string>
+    <string name="ui_restore" formatted="false">"Återställ "</string>
+    <string name="ui_restore_a_backup" formatted="false">"Återställ en säkerhetskopia"</string>
+    <string name="ui_restore_hidden_cards" formatted="false">"Återställ dolda kort"</string>
+    <string name="ui_restore_layout" formatted="false">"Återställ layout"</string>
+    <string name="ui_restore_original_icon" formatted="false">"Återställ originalikon"</string>
+    <string name="ui_restore_selected" formatted="false">"Återställ markerade"</string>
+    <string name="ui_restore_selected_content" formatted="false">"Återställ markerat innehåll"</string>
+    <string name="ui_results" formatted="false">"Resultat"</string>
+    <string name="ui_resume" formatted="false">"Återuppta"</string>
+    <string name="ui_resume_playback" formatted="false">"Återuppta uppspelning"</string>
+    <string name="ui_review_before_restoring" formatted="false">"Granska före återställning"</string>
+    <string name="ui_right" formatted="false">"Höger"</string>
+    <string name="ui_root" formatted="false">"I dag"</string>
+    <string name="ui_root_cards" formatted="false">"Kort i I dag"</string>
+    <string name="ui_root_has_editable_notes_calendar_calculator_a_focus_timer" formatted="false">"I dag har redigerbara anteckningar, kalender, kalkylator, fokustimer och stöd för installerade Android-widgetar."</string>
+    <string name="ui_rotation_sensor_available" formatted="false">"Rotationssensor tillgänglig"</string>
+    <string name="ui_round_20" formatted="false">"Rund · 20"</string>
+    <string name="ui_route" formatted="false">"Rutt"</string>
+    <string name="ui_rss_feeds" formatted="false">"RSS-flöden"</string>
+    <string name="ui_rss_sources_in_one_card" formatted="false">"RSS-källor på ett kort"</string>
+    <string name="ui_rss_web_search_and_youtube" formatted="false">"RSS, webbsökning och YouTube"</string>
+    <string name="ui_run" formatted="false">"Kör: "</string>
+    <string name="ui_running_timer" formatted="false">"Timer som körs"</string>
+    <string name="ui_save" formatted="false">"Spara"</string>
+    <string name="ui_save_a_file_from_a_direct_link_to_downloads" formatted="false">"Spara en fil från en direktlänk i Hämtade filer."</string>
+    <string name="ui_save_a_link" formatted="false">"Spara en länk"</string>
+    <string name="ui_save_calendars" formatted="false">"Spara kalendrar"</string>
+    <string name="ui_save_changes" formatted="false">"Spara ändringar"</string>
+    <string name="ui_save_checklist" formatted="false">"Spara checklista"</string>
+    <string name="ui_save_feed" formatted="false">"Spara flöde"</string>
+    <string name="ui_save_for_later" formatted="false">"Spara till senare"</string>
+    <string name="ui_save_journey" formatted="false">"Spara resa"</string>
+    <string name="ui_save_layout" formatted="false">"Spara layout"</string>
+    <string name="ui_save_note" formatted="false">"Spara anteckning"</string>
+    <string name="ui_save_reminder" formatted="false">"Spara påminnelse"</string>
+    <string name="ui_saved_conversations" formatted="false">"Sparade konversationer"</string>
+    <string name="ui_saved_history_cleared" formatted="false">"Sparad historik har rensats."</string>
+    <string name="ui_saved_locally_as_a_note_nothing_is_uploaded" formatted="false">"Sparades lokalt som en anteckning. Ingenting laddas upp."</string>
+    <string name="ui_saved_stories" formatted="false">"Sparade artiklar"</string>
+    <string name="ui_saved_to_downloads" formatted="false">"Sparades i Hämtade filer"</string>
+    <string name="ui_saves_replace_the_state_file_atomically_and_keep_a" formatted="false">"Vid sparning ersätts tillståndsfilen i ett enda steg. En tidigare giltig kopia behålls. API-nycklar, parkopplingsuppgifter och meddelandehistorik ingår inte i layoutsäkerhetskopior."</string>
+    <string name="ui_scan_to_open_the_app_on_google_play_apps" formatted="false">"Skanna för att öppna appen i Google Play. Appar från andra källor kanske saknar en sida där."</string>
+    <string name="ui_screen_brightness" formatted="false">"Skärmens ljusstyrka"</string>
+    <string name="ui_screen_gestures" formatted="false">"Skärmgester"</string>
+    <string name="ui_screen_lock_authentication_available" formatted="false">"Identifiering med skärmlås är tillgänglig"</string>
+    <string name="ui_screen_lock_authentication_is_unavailable" formatted="false">"Identifiering med skärmlås är inte tillgänglig."</string>
+    <string name="ui_screen_lock_tap_double_tap_accessibility" formatted="false">"skärmlås tryck dubbeltryck tillgänglighet"</string>
+    <string name="ui_screen_locking" formatted="false">"Skärmlås"</string>
+    <string name="ui_screen_time" formatted="false">"skärmtid"</string>
+    <string name="ui_search" formatted="false">"Sök"</string>
+    <string name="ui_search_aliases" formatted="false">"Sökalias"</string>
+    <string name="ui_search_apps" formatted="false">"Sök appar"</string>
+    <string name="ui_search_by_person" formatted="false">"Sök efter person"</string>
+    <string name="ui_search_document_filenames_or_indexed_passages" formatted="false">"Sök bland dokumentnamn eller indexerade textavsnitt."</string>
+    <string name="ui_search_documents_by_meaning" formatted="false">"Sök dokument efter betydelse"</string>
+    <string name="ui_search_filenames_or_indexed_content" formatted="false">"Sök bland filnamn eller indexerat innehåll."</string>
+    <string name="ui_search_files" formatted="false">"Sök filer"</string>
+    <string name="ui_search_for_a_city_or_town" formatted="false">"Sök efter en ort"</string>
+    <string name="ui_search_for_a_city_or_town_2" formatted="false">"Sök efter en ort."</string>
+    <string name="ui_search_hold_for_launcher_controls" formatted="false">"Sök. Håll ned för Launchers kontroller"</string>
+    <string name="ui_search_icons_by_name" formatted="false">"Sök ikoner efter namn"</string>
+    <string name="ui_search_image_filenames_or_indexed_photos" formatted="false">"Sök bland bildfilnamn eller indexerade foton."</string>
+    <string name="ui_search_in_files_using_a_description_such_as_dog" formatted="false">"Sök i Filer med en beskrivning, till exempel ”hund på en soffa”. Modellfiler och bildindex sparas på enheten."</string>
+    <string name="ui_search_in_files_using_a_description_such_as_the" formatted="false">"Sök i Filer med en beskrivning, till exempel ”vad hyresavtalet säger om husdjur”. Stöder PDF med markerbar text samt DOCX, TXT, Markdown och CSV."</string>
+    <string name="ui_search_notifications" formatted="false">"Sök aviseringar"</string>
+    <string name="ui_search_photos_by_description" formatted="false">"Sök foton efter beskrivning"</string>
+    <string name="ui_search_providers_upper" formatted="false">"SÖKLEVERANTÖRER"</string>
+    <string name="ui_search_settings" formatted="false">"Sök i inställningarna"</string>
+    <string name="ui_search_shared_storage_on_this_device" formatted="false">"Sök i enhetens delade lagring"</string>
+    <string name="ui_search_text_inside_images" formatted="false">"Sök efter text i bilder"</string>
+    <string name="ui_search_today_or_enter_a_command" formatted="false">"Sök i I dag eller ange ett kommando"</string>
+    <string name="ui_search_your_installed_apps" formatted="false">"Sök bland installerade appar"</string>
+    <string name="ui_search_your_workspace" formatted="false">"Sök på arbetsytan"</string>
+    <string name="ui_searching_locations" formatted="false">"Söker efter orter …"</string>
+    <string name="ui_seconds" formatted="false">" sekunder"</string>
+    <string name="ui_see_upcoming_events_from_calendars_you_choose_calendar_data" formatted="false">"Visa kommande händelser från de kalendrar du väljer. Kalenderuppgifterna stannar på enheten."</string>
+    <string name="ui_select_all" formatted="false">"Markera alla"</string>
+    <string name="ui_select_apps_below_optionally_add_a_sender_or_title" formatted="false">"Välj appar nedan. Du kan även lägga till ett avsändar- eller rubrikfilter "</string>
+    <string name="ui_select_at_least_one_app" formatted="false">"Välj minst en app."</string>
+    <string name="ui_select_location" formatted="false">"Välj plats"</string>
+    <string name="ui_select_the_apps_in_this_drawer" formatted="false">"Välj appar till den här applådan"</string>
+    <string name="ui_selected" formatted="false">", vald"</string>
+    <string name="ui_selected_apps_message_contents_are_never_read_aloud" formatted="false">"*valda appar*. Meddelandenas innehåll läses aldrig upp."</string>
+    <string name="ui_selected_content_restored" formatted="false">"Det markerade innehållet har återställts."</string>
+    <string name="ui_selected_tap_to_change" formatted="false">"Valt · tryck för att ändra"</string>
+    <string name="ui_send" formatted="false">"Skicka"</string>
+    <string name="ui_send_reply" formatted="false">"Skicka svar"</string>
+    <string name="ui_sending_launcher_roll_to_your_watch" formatted="false">"Skickar Launcher Roll till klockan …"</string>
+    <string name="ui_sensor_available_enable_automatic_switching" formatted="false">"Sensor tillgänglig · aktivera automatiskt byte"</string>
+    <string name="ui_set_a_daily_goal_below_for_a_mindful_launch" formatted="false">"Ange ett dagligt mål nedan för att få en påminnelse när du öppnar appen."</string>
+    <string name="ui_set_a_date_and_time" formatted="false">"Ange datum och tid"</string>
+    <string name="ui_set_a_duration" formatted="false">"Ange en varaktighet"</string>
+    <string name="ui_set_default_home_device_access" formatted="false">"Välj förvald startapp · enhetsåtkomst"</string>
+    <string name="ui_set_location" formatted="false">"Ange plats"</string>
+    <string name="ui_set_up_a_screen_lock_and_biometrics_in_android" formatted="false">"Ställ först in skärmlås och biometri i Androids inställningar."</string>
+    <string name="ui_set_up_and_install_launcher_roll_on_your_watch" formatted="false">"Ställ in och installera Launcher Roll på klockan"</string>
+    <string name="ui_set_up_your_home" formatted="false">"Ställ in startskärmen"</string>
+    <string name="ui_settings" formatted="false">"Inställningar"</string>
+    <string name="ui_setup_complete_per_app_grayscale_choices_are_ready_for" formatted="false">"Konfigurationen är klar. Nu kan du prova gråskala per app."</string>
+    <string name="ui_setup_feature_health" formatted="false">"Konfiguration och funktionsstatus"</string>
+    <string name="ui_setup_permissions" formatted="false">"Konfiguration och behörigheter"</string>
+    <string name="ui_share_an_http_or_https_file_link" formatted="false">"Dela en fillänk som börjar med HTTP eller HTTPS."</string>
+    <string name="ui_share_app" formatted="false">"Dela app"</string>
+    <string name="ui_share_link" formatted="false">"Dela länk"</string>
+    <string name="ui_share_links_transfer_file_history" formatted="false">"dela länkar överföra fil historik"</string>
+    <string name="ui_share_text_or_a_link_to_capture_it_in" formatted="false">"Dela text eller en länk för att spara den i Launcher."</string>
+    <string name="ui_shared_folder" formatted="false">"Delad mapp"</string>
+    <string name="ui_shortcut" formatted="false">"Genväg"</string>
+    <string name="ui_show_app" formatted="false">"Visa app"</string>
+    <string name="ui_show_article_images" formatted="false">"Visa artikelbilder"</string>
+    <string name="ui_show_battery_on_home" formatted="false">"Visa batteriet på startskärmen"</string>
+    <string name="ui_show_connected_names" formatted="false">"Visa namn på anslutna enheter"</string>
+    <string name="ui_show_more" formatted="false">"Visa fler"</string>
+    <string name="ui_show_more_icons" formatted="false">"Visa fler ikoner"</string>
+    <string name="ui_show_page_tabs" formatted="false">"Visa sidflikar"</string>
+    <string name="ui_show_private_space_in_apps" formatted="false">"Visa Privat utrymme i Appar"</string>
+    <string name="ui_show_status_strip" formatted="false">"Visa statusrad"</string>
+    <string name="ui_show_usage_time" formatted="false">"Visa användningstid"</string>
+    <string name="ui_showing_saved_stories" formatted="false">" Visar sparade artiklar."</string>
+    <string name="ui_skip_chunk" formatted="false">"Hoppa över avsnitt"</string>
+    <string name="ui_skipping_current_chunk" formatted="false">"Hoppar över aktuellt avsnitt"</string>
+    <string name="ui_small_140_dp" formatted="false">"Liten · 140 dp"</string>
+    <string name="ui_social" formatted="false">"Socialt"</string>
+    <string name="ui_soft_12" formatted="false">"Mjuka · 12"</string>
+    <string name="ui_soft_light_theme" formatted="false">"Mjukt ljust tema"</string>
+    <string name="ui_sound" formatted="false">"Ljud"</string>
+    <string name="ui_sound_first" formatted="false">"Ljud först"</string>
+    <string name="ui_sources" formatted="false">"Källor"</string>
+    <string name="ui_sources_panels" formatted="false">"Källor och paneler"</string>
+    <string name="ui_spacious_132" formatted="false">"Rymlig · 132"</string>
+    <string name="ui_speaking_speed_0_5x_to_2_0x" formatted="false">"Talhastighet: 0,5× till 2,0×"</string>
+    <string name="ui_speech_audio" formatted="false">"Tal och ljud"</string>
+    <string name="ui_speech_error_value" formatted="false">"Uppläsningsfel: {0}"</string>
+    <string name="ui_speech_paused" formatted="false">"Uppläsningen pausades"</string>
+    <string name="ui_speech_resumed" formatted="false">"Uppläsningen återupptogs"</string>
+    <string name="ui_speech_stopped" formatted="false">"Uppläsningen stoppades"</string>
+    <string name="ui_speech_voice_spoken_alerts" formatted="false">"tal röst upplästa aviseringar"</string>
+    <string name="ui_square" formatted="false">"Fyrkantiga"</string>
+    <string name="ui_start" formatted="false">"Starta"</string>
+    <string name="ui_start_playback_in_a_media_app_to_show_its" formatted="false">"Starta uppspelning i en medieapp för att visa kontrollerna."</string>
+    <string name="ui_start_timer" formatted="false">"Starta timer"</string>
+    <string name="ui_state" formatted="false">"Status"</string>
+    <string name="ui_status_row_position" formatted="false">"Statusradens placering"</string>
+    <string name="ui_stop_and_clear_queue" formatted="false">"Stoppa och töm kön"</string>
+    <string name="ui_stop_collecting_messages" formatted="false">"Sluta spara meddelanden"</string>
+    <string name="ui_stop_downloading_the_model" formatted="false">"Avbryt modellhämtningen"</string>
+    <string name="ui_stop_sharing_folder" formatted="false">"Sluta dela mappen"</string>
+    <string name="ui_stop_this_installation" formatted="false">"Avbryt installationen"</string>
+    <string name="ui_storage" formatted="false">"Lagring"</string>
+    <string name="ui_storage_information_is_unavailable_on_this_device" formatted="false">"Lagringsinformation är inte tillgänglig på enheten."</string>
+    <string name="ui_storage_used" formatted="false">"Använt lagringsutrymme: "</string>
+    <string name="ui_story_count_upper" formatted="false">"ANTAL ARTIKLAR"</string>
+    <string name="ui_strong_80" formatted="false">"Stark · 80 %"</string>
+    <string name="ui_studio" formatted="false">"Studio"</string>
+    <string name="ui_style" formatted="false">" stil"</string>
+    <string name="ui_subtle_35" formatted="false">"Diskret · 35 %"</string>
+    <string name="ui_subtle_6" formatted="false">"Diskreta · 6"</string>
+    <string name="ui_subtle_movement_from_the_phone_rotation_sensor_it_pauses" formatted="false">"Små rörelser följer telefonens rotationssensor. Effekten pausas när du rör vid skärmen."</string>
+    <string name="ui_sun" formatted="false">"Sol"</string>
+    <string name="ui_surface_opacity" formatted="false">"Ytans opacitet"</string>
+    <string name="ui_swipe_right_for_root_swipe_left_for_conversations_the" formatted="false">"Svep åt höger för I dag och åt vänster för Konversationer. Menyn i sökfältet öppnar också I dag, Appar och Aviseringar."</string>
+    <string name="ui_swipe_right_on_home" formatted="false">"Svep åt höger på startskärmen"</string>
+    <string name="ui_swipe_up_to_close_system_panel" formatted="false">"Svep uppåt för att stänga systempanelen"</string>
+    <string name="ui_switch_to_app_search" formatted="false">"Växla till appsökning"</string>
+    <string name="ui_switch_to_dark" formatted="false">"Växla till mörkt tema"</string>
+    <string name="ui_switch_to_download" formatted="false">"Växla till hämtning"</string>
+    <string name="ui_switch_to_file_search" formatted="false">"Växla till filsökning"</string>
+    <string name="ui_switch_to_light" formatted="false">"Växla till ljust tema"</string>
+    <string name="ui_switching_delay" formatted="false">"Fördröjning före byte"</string>
+    <string name="ui_symbols_libraries_installed_packs" formatted="false">"Symboler, bibliotek och installerade paket"</string>
+    <string name="ui_system_default" formatted="false">"Följ systemet"</string>
+    <string name="ui_system_panel" formatted="false">"Systempanel"</string>
+    <string name="ui_system_total" formatted="false">"Systemets totalsumma"</string>
+    <string name="ui_tall_440_dp" formatted="false">"Hög · 440 dp"</string>
+    <string name="ui_tap_a_drawer_heading_to_expand_it_hold_it" formatted="false">"Tryck på en applådas rubrik för att fälla ut den. Håll ned för att byta namn, flytta lådan eller välja appar."</string>
+    <string name="ui_tap_a_face_to_name_the_person_then_use" formatted="false">"Tryck på ett ansikte för att namnge personen. Använd sedan namnet i Filer."</string>
+    <string name="ui_tap_an_app_to_open_it_hold_an_app" formatted="false">"Tryck på en app för att öppna den. Håll ned för att flytta, byta namn, fästa, framhäva, förstora, dölja eller ange ett dagligt användningsmål."</string>
+    <string name="ui_tap_to_show" formatted="false">"Tryck för att visa"</string>
+    <string name="ui_tapping_app_icons_widgets_and_other_controls_will_continue" formatted="false">"Du kan fortfarande trycka på appikoner, widgetar och andra kontroller som vanligt."</string>
+    <string name="ui_temperature_is_reported_by_the_battery_sensor_it_is" formatted="false">"Temperaturen kommer från batteriets sensor och anger inte processorns temperatur."</string>
+    <string name="ui_temperature_units" formatted="false">"Temperaturenheter"</string>
+    <string name="ui_test_screen_lock" formatted="false">"Testa skärmlås"</string>
+    <string name="ui_the_feed_returned_invalid_xml_check_its_address_or" formatted="false">"Flödet innehåller ogiltig XML. Kontrollera adressen eller försök igen senare."</string>
+    <string name="ui_the_feed_server_returned_value_try_again_later_or" formatted="false">"Flödesservern svarade med {0}. Försök igen senare eller redigera adressen."</string>
+    <string name="ui_the_first_five_visible_favorites_appear_in_the_dock" formatted="false">"De fem första synliga favoriterna visas i dockan. Fästa appar hamnar också högst upp i sin applåda."</string>
+    <string name="ui_the_google_app_is_unavailable_opening_today" formatted="false">"Google-appen är inte tillgänglig. Öppnar I dag."</string>
+    <string name="ui_the_handle_uses_only_its_small_visible_area_the" formatted="false">"Handtaget reagerar bara på sin lilla synliga yta. Statusraden tar inte emot tryck. Androids navigering förblir tillgänglig. Panelen döljs när telefonen låses, skärmen släcks eller Android öppnar skyddade systemkontroller. Funktionen på Samsung behöver fortfarande verifieras på enheten."</string>
+    <string name="ui_the_light_level_must_stay_beyond_a_threshold_for" formatted="false">"Ljusnivån måste ligga över eller under en tröskel under hela fördröjningen. Separata trösklar för ljust och mörkt tema förhindrar täta byten. Om du väljer ett tema manuellt stängs automatiskt byte av."</string>
+    <string name="ui_the_light_threshold_must_be_higher_than_the_dark" formatted="false">"Tröskeln för ljust tema måste vara högre än tröskeln för mörkt tema."</string>
+    <string name="ui_the_note_limit_is_200" formatted="false">"Du kan ha högst 200 anteckningar."</string>
+    <string name="ui_the_note_limit_is_200_export_or_remove_a" formatted="false">"Du kan ha högst 200 anteckningar. Exportera eller ta bort en anteckning först."</string>
+    <string name="ui_the_optional_status_strip_draws_over_other_apps_below" formatted="false">"Den valfria statusraden visas ovanpå andra appar. Placering under statusfältet kan täcka apprubriker. Stäng av raden om den är i vägen. Placering högst upp lämnar Androids indikatorer till höger synliga."</string>
+    <string name="ui_the_reminder_limit_is_200" formatted="false">"Du kan ha högst 200 påminnelser."</string>
+    <string name="ui_the_saved_story_limit_is_200" formatted="false">"Du kan spara högst 200 artiklar."</string>
+    <string name="ui_the_sensor_could_not_start_toggle_automatic_switching_off" formatted="false">"Sensorn kunde inte startas. Stäng av automatiskt byte och slå på det igen."</string>
+    <string name="ui_the_sensor_is_used_only_while_launcher_is_visible" formatted="false">"Sensorn används bara när Launcher är synlig. Ingen kamera, inga foton, ingen platsåtkomst och ingen bakgrundsavläsning används. Ljusstyrkan anger ljusnivån men visar inte säkert om du är inne eller ute."</string>
+    <string name="ui_the_server_returned_http_value" formatted="false">"Servern svarade med HTTP {0}."</string>
+    <string name="ui_the_shortcut_limit_is_200" formatted="false">"Du kan ha högst 200 genvägar."</string>
+    <string name="ui_the_timer_limit_is_20" formatted="false">"Du kan ha högst 20 timrar."</string>
+    <string name="ui_the_widget_limit_is_20" formatted="false">"Du kan ha högst 20 widgetar."</string>
+    <string name="ui_theme" formatted="false">"Tema"</string>
+    <string name="ui_theme_effects" formatted="false">"Tema och effekter"</string>
+    <string name="ui_theme_wallpaper" formatted="false">"Tema och bakgrund"</string>
+    <string name="ui_then_return_here_android_does_not_offer_a_normal" formatted="false">"Återvänd sedan hit. Android har ingen vanlig behörighetsdialog för ändring av skärmens färger."</string>
+    <string name="ui_there_are_no_layout_changes_to_undo_in_this" formatted="false">"Det finns inga layoutändringar att ångra i den här sessionen."</string>
+    <string name="ui_this_address_does_not_return_a_recognised_rss_or" formatted="false">"Adressen leder inte till ett känt RSS- eller Atom-flöde."</string>
+    <string name="ui_this_address_returns_a_web_page_not_an_rss" formatted="false">"Adressen leder till en webbsida. Ange adressen till själva RSS- eller Atom-flödet."</string>
+    <string name="ui_this_app_cannot_be_opened" formatted="false">"Appen kan inte öppnas"</string>
+    <string name="ui_this_app_is_no_longer_available" formatted="false">"Appen är inte längre tillgänglig."</string>
+    <string name="ui_this_changes_multiple_appearance_settings" formatted="false">"Detta ändrar flera utseendeinställningar."</string>
+    <string name="ui_this_control_is_unavailable_on_this_device" formatted="false">"Kontrollen är inte tillgänglig på enheten"</string>
+    <string name="ui_this_downloaded_file_is_no_longer_available" formatted="false">"Den hämtade filen är inte längre tillgänglig."</string>
+    <string name="ui_this_feed_exceeds_the_4_mb_size_limit" formatted="false">"Flödet överskrider storleksgränsen på 4 MB."</string>
+    <string name="ui_this_feed_redirects_to_an_unencrypted_address_use_its" formatted="false">"Flödet omdirigerar till en okrypterad adress. Ange flödets HTTPS-adress."</string>
+    <string name="ui_this_feed_redirects_too_many_times_edit_its_address" formatted="false">"Flödet omdirigerar för många gånger. Redigera adressen."</string>
+    <string name="ui_this_file_is_no_longer_available" formatted="false">"Filen är inte längre tillgänglig."</string>
+    <string name="ui_this_is_the_internal_data_volume_used_by_apps" formatted="false">"Det här är den interna datavolym som används av appar. Den kan skilja sig från enhetens angivna kapacitet. Utrymme som reserverats av Android räknas som otillgängligt."</string>
+    <string name="ui_this_notification_has_no_readable_message" formatted="false">"Aviseringen saknar läsbar meddelandetext."</string>
+    <string name="ui_this_notification_no_longer_has_an_available_app_screen" formatted="false">"Aviseringen kan inte längre öppnas i appen."</string>
+    <string name="ui_this_notification_stays_until_its_app_clears_it" formatted="false">"Aviseringen ligger kvar tills appen tar bort den"</string>
+    <string name="ui_this_pack_does_not_expose_a_readable_icon_list" formatted="false">"Paketets ikonlista går inte att läsa."</string>
+    <string name="ui_this_pack_has_no_browsable_icons_choose_another_library" formatted="false">"Paketet har inga ikoner att bläddra bland. Välj ett annat bibliotek eller paket."</string>
+    <string name="ui_this_phone_does_not_provide_a_rotation_sensor" formatted="false">"Telefonen saknar rotationssensor."</string>
+    <string name="ui_this_phone_does_not_report_an_ambient_light_sensor" formatted="false">"Telefonen rapporterar ingen sensor för omgivningsljus."</string>
+    <string name="ui_this_pin_request_expired_request_it_again_from_the" formatted="false">"Begäran om att fästa objektet har löpt ut. Försök igen från ursprungsappen."</string>
+    <string name="ui_this_player_does_not_expose_an_app_screen" formatted="false">"Spelaren har ingen appvy som går att öppna."</string>
+    <string name="ui_this_profile_is_no_longer_available" formatted="false">"Profilen är inte längre tillgänglig."</string>
+    <string name="ui_this_recovery_point_could_not_be_read" formatted="false">"Det gick inte att läsa återställningspunkten."</string>
+    <string name="ui_this_removes_the_face_model_face_groups_and_saved" formatted="false">"Detta tar bort ansiktsmodellen, ansiktsgrupperna och de sparade namnen från Launcher."</string>
+    <string name="ui_this_removes_the_text_model_and_recognized_text_index" formatted="false">"Detta tar bort textmodellen och indexet med identifierad text från Launcher."</string>
+    <string name="ui_this_reply_action_is_no_longer_available_open_the" formatted="false">"Den här svarsåtgärden är inte längre tillgänglig. Öppna appen för att svara."</string>
+    <string name="ui_this_shortcut_is_no_longer_available" formatted="false">"Genvägen är inte längre tillgänglig."</string>
+    <string name="ui_this_story_has_no_readable_text" formatted="false">"Artikeln saknar läsbar text."</string>
+    <string name="ui_this_time_is_skipped_by_daylight_saving_choose_another" formatted="false">"Klockslaget finns inte på grund av övergången till sommartid. Välj en annan tid."</string>
+    <string name="ui_this_turns_off_document_search_and_removes_its_downloaded" formatted="false">"Detta stänger av dokumentsökningen och tar bort den hämtade modellen och indexet med textavsnitt."</string>
+    <string name="ui_this_turns_off_image_search_and_removes_the_downloaded" formatted="false">"Detta stänger av bildsökningen och tar bort den hämtade modellen och indexet från Launcher."</string>
+    <string name="ui_this_widget_is_unavailable_hold_its_header_to_remove" formatted="false">"Widgeten är inte tillgänglig. Håll ned rubriken för att ta bort den."</string>
+    <string name="ui_this_widget_request_expired" formatted="false">"Begäran om widgeten har löpt ut."</string>
+    <string name="ui_tickets" formatted="false">"Biljetter"</string>
+    <string name="ui_tile_appearance" formatted="false">"Panelernas utseende"</string>
+    <string name="ui_tile_corners" formatted="false">"Panelernas hörn"</string>
+    <string name="ui_tile_height" formatted="false">"Panelhöjd"</string>
+    <string name="ui_tile_icon_size" formatted="false">"Ikonstorlek i paneler"</string>
+    <string name="ui_tile_names_text" formatted="false">"panelnamn text"</string>
+    <string name="ui_tiles_icons" formatted="false">"Paneler och ikoner"</string>
+    <string name="ui_tilt_depth" formatted="false">"Djupeffekt vid lutning"</string>
+    <string name="ui_tilt_depth_is_unavailable_on_this_device_other_effects" formatted="false">"Djupeffekt vid lutning är inte tillgänglig på enheten. Övriga effekter fungerar fortfarande."</string>
+    <string name="ui_time" formatted="false">"Tid"</string>
+    <string name="ui_time_2" formatted="false">"Tid · "</string>
+    <string name="ui_timer" formatted="false">"Timer"</string>
+    <string name="ui_timer_alerts" formatted="false">"Timeraviseringar"</string>
+    <string name="ui_timer_alerts_are_available_check_android_notification_settings_if" formatted="false">"Timeraviseringar är tillgängliga. Kontrollera Androids aviseringsinställningar om de är tysta."</string>
+    <string name="ui_timer_duration" formatted="false">"Timerns längd"</string>
+    <string name="ui_timer_finished" formatted="false">"Timern är klar"</string>
+    <string name="ui_timers" formatted="false">"Timrar"</string>
+    <string name="ui_title" formatted="false">"Rubrik"</string>
+    <string name="ui_title_contains" formatted="false">"Rubriken innehåller: "</string>
+    <string name="ui_today" formatted="false">"I dag"</string>
+    <string name="ui_today_2" formatted="false">"I dag · "</string>
+    <string name="ui_today_agenda_calendar_checklists_reminders_cards_widgets" formatted="false">"i dag agenda kalender checklistor påminnelser kort widgetar"</string>
+    <string name="ui_today_cards" formatted="false">"Kort i I dag"</string>
+    <string name="ui_today_cards_settings" formatted="false">"Inställningar för kort i I dag"</string>
+    <string name="ui_today_layout_saved" formatted="false">"Layouten för I dag sparades"</string>
+    <string name="ui_today_upper" formatted="false">"I DAG"</string>
+    <string name="ui_top" formatted="false">"Överkant"</string>
+    <string name="ui_top_corners" formatted="false">"Övre hörn"</string>
+    <string name="ui_touch_glow" formatted="false">"Ljus vid beröring"</string>
+    <string name="ui_try_the_current_setting_off_disables_launchers_own_tap" formatted="false">"Prova den aktuella inställningen. Av stänger av Launchers egen återkoppling vid tryck, långtryck och val. Tangentbordet, widgetarnas appar och Android har egna inställningar för återkoppling."</string>
+    <string name="ui_turn_off_service_and_restore_colours" formatted="false">"Stäng av tjänsten och återställ färgerna"</string>
+    <string name="ui_type_a_command" formatted="false">"Skriv ett kommando"</string>
+    <string name="ui_type_a_document_filename_to_search" formatted="false">"Skriv ett dokumentnamn för att söka."</string>
+    <string name="ui_type_a_filename_to_search" formatted="false">"Skriv ett filnamn för att söka."</string>
+    <string name="ui_type_an_image_filename_to_search" formatted="false">"Skriv ett bildfilnamn för att söka."</string>
+    <string name="ui_unable_to_lock_the_screen_check_launcher_accessibility_access" formatted="false">"Det gick inte att låsa skärmen. Kontrollera Launchers tillgänglighetsåtkomst."</string>
+    <string name="ui_unavailable" formatted="false">"Inte tillgänglig"</string>
+    <string name="ui_unavailable_2" formatted="false">"inte tillgänglig"</string>
+    <string name="ui_unavailable_app" formatted="false">"Appen är inte tillgänglig"</string>
+    <string name="ui_unavailable_for_this_player" formatted="false">" är inte tillgängligt för den här spelaren"</string>
+    <string name="ui_unavailable_no_light_sensor" formatted="false">"Inte tillgängligt · ljussensor saknas"</string>
+    <string name="ui_unavailable_no_rotation_sensor" formatted="false">"Inte tillgängligt · rotationssensor saknas"</string>
+    <string name="ui_unavailable_set_an_android_screen_lock" formatted="false">"Inte tillgängligt · ställ in ett skärmlås i Android"</string>
+    <string name="ui_undo" formatted="false">"Ångra"</string>
+    <string name="ui_undo_last_layout_change" formatted="false">"Ångra senaste layoutändring"</string>
+    <string name="ui_unlock" formatted="false">"Lås upp "</string>
+    <string name="ui_unlock_in_launcher_to_open" formatted="false">"Lås upp i Launcher för att öppna."</string>
+    <string name="ui_unlock_private_space" formatted="false">"Lås upp privat utrymme"</string>
+    <string name="ui_unlock_to_open_this_notification" formatted="false">"Lås upp för att öppna aviseringen."</string>
+    <string name="ui_unlock_your_phone_before_reading_messages" formatted="false">"Lås upp telefonen innan du läser meddelanden."</string>
+    <string name="ui_unlock_your_phone_first" formatted="false">"Lås upp telefonen först."</string>
+    <string name="ui_unlock_your_phone_to_see_notifications" formatted="false">"Lås upp telefonen för att se aviseringar."</string>
+    <string name="ui_unlock_your_phone_to_view_message_previews" formatted="false">"Lås upp telefonen för att se förhandsvisningar av meddelanden."</string>
+    <string name="ui_unlocked" formatted="false">"Upplåst"</string>
+    <string name="ui_unpin" formatted="false">"Lossa"</string>
+    <string name="ui_unread_counts_tile_dots" formatted="false">"antal olästa aviseringspunkter"</string>
+    <string name="ui_unread_stories_only" formatted="false">"Endast olästa artiklar"</string>
+    <string name="ui_update_check_cancelled" formatted="false">"Sökningen efter uppdateringar avbröts."</string>
+    <string name="ui_update_download_cancelled" formatted="false">"Hämtningen av uppdateringen avbröts."</string>
+    <string name="ui_update_launcher_roll" formatted="false">"Uppdatera Launcher Roll"</string>
+    <string name="ui_updated" formatted="false">"Uppdaterad "</string>
+    <string name="ui_updates" formatted="false">"Uppdateringar"</string>
+    <string name="ui_updates_every_10s_while_open" formatted="false">"Uppdateras var tionde sekund när vyn är öppen."</string>
+    <string name="ui_updates_keep_your_drawers_settings_and_widgets_android_asks" formatted="false">"Vid uppdatering behålls applådor, inställningar och widgetar. Android ber dig godkänna installationen."</string>
+    <string name="ui_updating" formatted="false">"Uppdaterar …"</string>
+    <string name="ui_usage_access" formatted="false">"Användningsåtkomst"</string>
+    <string name="ui_usage_charts_version_storage_data" formatted="false">"Användningsdiagram, version, lagring och data"</string>
+    <string name="ui_use_a_direct_file_link_instead_of_a_web" formatted="false">"Använd en direktlänk till filen i stället för en webbsida."</string>
+    <string name="ui_use_a_duration_such_as_10_min_30s_or" formatted="false">"Ange en varaktighet, till exempel 10 min, 30s eller 1h."</string>
+    <string name="ui_use_a_quiet_kokoro_voice_for_notifications_from" formatted="false">"Använd en lågmäld Kokoro-röst för aviseringar från "</string>
+    <string name="ui_use_a_six_digit_hex_colour_such_as_e4ff00" formatted="false">"Ange en sexsiffrig hex-färg, till exempel #E4FF00."</string>
+    <string name="ui_use_apps_own_icons" formatted="false">"Använd apparnas egna ikoner"</string>
+    <string name="ui_use_geometric_symbol" formatted="false">"Använd geometrisk symbol"</string>
+    <string name="ui_use_global_selection" formatted="false">"Använd gemensamt val"</string>
+    <string name="ui_use_screen_lock" formatted="false">"Använd skärmlås"</string>
+    <string name="ui_use_six_hex_digits_such_as_e4ff00" formatted="false">"Ange sex hexsiffror, till exempel #E4FF00."</string>
+    <string name="ui_use_system_wallpaper" formatted="false">"Använd systemets bakgrundsbild"</string>
+    <string name="ui_use_the_existing_file_search_permission" formatted="false">"Använd samma behörighet som för filsökning"</string>
+    <string name="ui_use_the_existing_files_permission" formatted="false">"Använd den befintliga filbehörigheten"</string>
+    <string name="ui_use_the_installed_voice_model" formatted="false">"Använd den installerade röstmodellen"</string>
+    <string name="ui_use_the_phone_s_ambient_light_sensor_to_switch" formatted="false">"Använd telefonens ljussensor för att växla mellan ljust och mörkt tema i Launcher. Mätvärdet anges i lux. Bara Launcher påverkas."</string>
+    <string name="ui_used" formatted="false">"Använt"</string>
+    <string name="ui_used_2" formatted="false">"använt"</string>
+    <string name="ui_used_3" formatted="false">" använt"</string>
+    <string name="ui_uses_this_apps_current_notification_reply_action_launcher_cannot" formatted="false">"Använder appens aktuella svarsfunktion i aviseringen. Launcher kan inte bekräfta att svaret har nått mottagaren."</string>
+    <string name="ui_using_launcher" formatted="false">"Använda Launcher"</string>
+    <string name="ui_value_active_notifications" formatted="false">"{0} aktiva aviseringar"</string>
+    <string name="ui_value_columns" formatted="false">" · {0} kolumner"</string>
+    <string name="ui_value_columns_value" formatted="false">"{0} kolumner · {1}"</string>
+    <string name="ui_value_document_search_unavailable" formatted="false">"{0} · dokumentsökning otillgänglig"</string>
+    <string name="ui_value_downloading_value" formatted="false">"{0}, hämtar, {1}"</string>
+    <string name="ui_value_drawers_value_notes_value_timers_choose_what_to" formatted="false">"{0} applådor · {1} anteckningar · {2} timrar. Välj vad du vill återställa. Den nuvarande layouten sparas som föregående läge."</string>
+    <string name="ui_value_enabled_sources_one_news_card" formatted="false">"{0} aktiverade källor · ett nyhetskort"</string>
+    <string name="ui_value_image_search_unavailable" formatted="false">"{0} · bildsökning otillgänglig"</string>
+    <string name="ui_value_images_indexed" formatted="false">"{0:N0} bilder indexerade"</string>
+    <string name="ui_value_images_processed" formatted="false">"{0:N0} bilder bearbetade"</string>
+    <string name="ui_value_indexed_value" formatted="false">"{0} indexerade · {1}"</string>
+    <string name="ui_value_initially_show_more_when_you_want" formatted="false">"{0} från början · visa fler vid behov"</string>
+    <string name="ui_value_kb_upper" formatted="false">"{0:0.#} kB"</string>
+    <string name="ui_value_mb_upper" formatted="false">"{0:0.#} MB"</string>
+    <string name="ui_value_needs_value_processing_runs_on_this_device" formatted="false">"{0} behöver {1}. Bearbetningen sker på enheten."</string>
+    <string name="ui_value_news_sources_today_cards_and_widgets" formatted="false">"{0} nyhetskällor · kort och widgetar i I dag"</string>
+    <string name="ui_value_of_5_selected" formatted="false">"{0} av 5 valda"</string>
+    <string name="ui_value_of_value_processed_indexing_resumes_while_charging" formatted="false">"{0:N0} av {1:N0} bearbetade · indexeringen fortsätter under laddning"</string>
+    <string name="ui_value_running_value_timers" formatted="false">"{0} pågår · {1} timrar"</string>
+    <string name="ui_value_saved_journeys" formatted="false">"{0} sparade resor"</string>
+    <string name="ui_value_searching_documents" formatted="false">"{0} · söker i dokument …"</string>
+    <string name="ui_value_searching_images" formatted="false">"{0} · söker i bilder …"</string>
+    <string name="ui_value_unread_notifications" formatted="false">"{0} olästa aviseringar"</string>
+    <string name="ui_value_value_downloaded" formatted="false">"{0}, {1} % hämtat"</string>
+    <string name="ui_value_value_hidden" formatted="false">"{0} · {1} dolda"</string>
+    <string name="ui_value_value_notifications_value" formatted="false">"{0}, {1} aviseringar{2}"</string>
+    <string name="ui_value_version_value_on_value" formatted="false">"{0} version {1} på {2}?"</string>
+    <string name="ui_value_without_readable_text" formatted="false">" · {0:N0} utan läsbar text"</string>
+    <string name="ui_version" formatted="false">"Version "</string>
+    <string name="ui_videos_channels" formatted="false">"Videor och kanaler"</string>
+    <string name="ui_voice" formatted="false">"Röst"</string>
+    <string name="ui_voice_model_not_installed_download_and_playback" formatted="false">"Röstmodell saknas · hämtning och uppspelning"</string>
+    <string name="ui_voice_selection_speed_and_offline_playback" formatted="false">"Röstval, hastighet och uppspelning offline"</string>
+    <string name="ui_volume" formatted="false">"Volym"</string>
+    <string name="ui_waiting_for_a_light_reading" formatted="false">"Väntar på ett ljusvärde …"</string>
+    <string name="ui_wallpaper_dimming" formatted="false">"Nedtoning av bakgrundsbild"</string>
+    <string name="ui_wallpaper_off_automatic_theme_and_dimming" formatted="false">"Bakgrundsbild av · automatiskt tema och nedtoning"</string>
+    <string name="ui_wallpaper_on_value_dimming" formatted="false">"Bakgrundsbild på · {0} % nedtoning"</string>
+    <string name="ui_watch_watchface_watch_face_companion_install" formatted="false">"klocka urtavla klockapp installation"</string>
+    <string name="ui_wear_os" formatted="false">"Wear OS"</string>
+    <string name="ui_weather" formatted="false">"Väder"</string>
+    <string name="ui_weather_by_open_meteo" formatted="false">"Väder från Open-Meteo"</string>
+    <string name="ui_weather_contacts_open_meteo_enabled_feeds_contact_their_publishers" formatted="false">"Vädret hämtas från Open-Meteo. Aktiverade flöden kontaktar sina utgivare och bildvärdar. Webbsökning kontaktar den söktjänst som du har valt. Den valfria datoranslutningen delar anteckningar och den valda mappen med din parkopplade dator."</string>
+    <string name="ui_weather_location" formatted="false">"Väderort"</string>
+    <string name="ui_weather_refresh" formatted="false">"Uppdatera väder"</string>
+    <string name="ui_weather_settings_value_value_valuevalue" formatted="false">"Väderinställningar, {0}, {1} {2}{3}"</string>
+    <string name="ui_weather_strip_on_home" formatted="false">"Väderrad på startskärmen"</string>
+    <string name="ui_web_query" formatted="false">"Webbsökning"</string>
+    <string name="ui_web_search" formatted="false">"Sök på webben"</string>
+    <string name="ui_weekly" formatted="false">"Varje vecka"</string>
+    <string name="ui_weekly_2" formatted="false">" · varje vecka"</string>
+    <string name="ui_what" formatted="false">"Vad"</string>
+    <string name="ui_whisper_filter" formatted="false">"Uppläsningsfilter · "</string>
+    <string name="ui_whole_display" formatted="false">"Hela skärmen"</string>
+    <string name="ui_wi_fi" formatted="false">"Wifi"</string>
+    <string name="ui_widget" formatted="false">"Widget"</string>
+    <string name="ui_widget_picker_is_unavailable_on_this_device" formatted="false">"Widgetväljaren är inte tillgänglig på enheten."</string>
+    <string name="ui_widget_setup_is_unavailable" formatted="false">"Widgetinställningarna är inte tillgängliga."</string>
+    <string name="ui_work_apps_and_supported_private_profiles" formatted="false">"Arbetsappar och privata profiler som stöds"</string>
+    <string name="ui_work_profile" formatted="false">"Arbetsprofil"</string>
+    <string name="ui_working" formatted="false">"Arbetar …"</string>
+    <string name="ui_write_a_note" formatted="false">"Skriv en anteckning …"</string>
+    <string name="ui_write_something_down" formatted="false">"Anteckna något"</string>
+    <string name="ui_you" formatted="false">"Du"</string>
+    <string name="ui_you_can_add_up_to_20_widgets" formatted="false">"Du kan lägga till högst 20 widgetar."</string>
+    <string name="ui_you_can_create_up_to_40_drawers" formatted="false">"Du kan skapa högst 40 applådor."</string>
+    <string name="ui_you_can_keep_up_to_20_feed_sources" formatted="false">"Du kan ha högst 20 flödeskällor."</string>
+    <string name="ui_you_do_not_need_to_enable_the_system_panel" formatted="false">"Du behöver inte aktivera systempanelens överlagring."</string>
+    <string name="ui_you_have_used_value_for_value_today" formatted="false">"Du har använt {0} i {1} i dag."</string>
+    <string name="ui_you_have_used_value_for_value_today_open_it" formatted="false">"Du har använt {0} i {1} i dag. Vill du öppna appen?"</string>
+    <string name="ui_your_city_forecast" formatted="false">"Din ort och prognos"</string>
+    <string name="ui_your_daily_goal" formatted="false">"Ditt dagliga mål"</string>
+    <string name="ui_your_date_and_active_items" formatted="false">"Dagens datum och aktuella aktiviteter"</string>
+    <string name="ui_your_draft_is_kept_open_saving_failed_check_available" formatted="false">"Utkastet är fortfarande öppet. Det gick inte att spara. Kontrollera ledigt lagringsutrymme och försök igen."</string>
+    <string name="ui_your_home_ready" formatted="false">"Din startskärm är klar"</string>
+    <string name="ui_your_installed_apps_provide_android_widgets_tap_a_widget" formatted="false">"Dina installerade appar tillhandahåller Android-widgetar. Tryck på en widgets rubrik för att fälla ihop den. Håll ned rubriken för att ändra storlek eller ta bort widgeten. Appens egna inställningar kan öppnas i en separat vy."</string>
+    <string name="ui_your_launcher_reminder" formatted="false">"Din påminnelse från Launcher"</string>
+    <string name="ui_your_messages_in_one_quiet_place_connect_android_notifications" formatted="false">"Dina meddelanden samlade på ett ställe. Ge Launcher åtkomst till Android-aviseringar för att se aktuella konversationer från dina meddelandeappar."</string>
+    <string name="ui_your_reply" formatted="false">"Ditt svar"</string>
+    <string name="ui_your_selected_calendars" formatted="false">"Dina valda kalendrar"</string>
+    <string name="ui_your_upcoming_events" formatted="false">"Dina kommande händelser"</string>
+    <string name="ui_your_watch_could_not_install_launcher_roll" formatted="false">"Klockan kunde inte installera Launcher Roll."</string>
+    <string name="ui_your_watch_has_no_available_launcher_watch_face_slot" formatted="false">"Det finns ingen ledig plats för en Launcher-urtavla på klockan."</string>
+    <string name="ui_youre_in_control" formatted="false">"Du bestämmer."</string>
+    <string name="ui_youtube" formatted="false">"YouTube"</string>
+    <string name="ui_youtube_api_setup" formatted="false">"Inställningar för YouTube-API"</string>
+    <string name="ui_youtube_data_api_key" formatted="false">"API-nyckel för YouTube Data"</string>
+    <string name="ui_youtube_query" formatted="false">"Sökning på YouTube"</string>
+    <plurals name="app">
+        <item quantity="one">"{0} app"</item>
+        <item quantity="other">"{0} appar"</item>
+    </plurals>
+    <plurals name="drawer">
+        <item quantity="one">"{0} applåda"</item>
+        <item quantity="other">"{0} applådor"</item>
+    </plurals>
+    <plurals name="document">
+        <item quantity="one">"{0} dokument"</item>
+        <item quantity="other">"{0} dokument"</item>
+    </plurals>
+    <plurals name="enabled_source">
+        <item quantity="one">"{0} aktiverad källa"</item>
+        <item quantity="other">"{0} aktiverade källor"</item>
+    </plurals>
+    <plurals name="file">
+        <item quantity="one">"{0} fil"</item>
+        <item quantity="other">"{0} filer"</item>
+    </plurals>
+    <plurals name="passage">
+        <item quantity="one">"{0} textavsnitt"</item>
+        <item quantity="other">"{0} textavsnitt"</item>
+    </plurals>
+    <plurals name="photo">
+        <item quantity="one">"{0} foto"</item>
+        <item quantity="other">"{0} foton"</item>
+    </plurals>
+    <plurals name="saved_note">
+        <item quantity="one">"{0} sparad anteckning"</item>
+        <item quantity="other">"{0} sparade anteckningar"</item>
+    </plurals>
+    <plurals name="saved_story">
+        <item quantity="one">"{0} sparad artikel"</item>
+        <item quantity="other">"{0} sparade artiklar"</item>
+    </plurals>
+    <plurals name="source">
+        <item quantity="one">"{0} källa"</item>
+        <item quantity="other">"{0} källor"</item>
+    </plurals>
+    <plurals name="story">
+        <item quantity="one">"{0} artikel"</item>
+        <item quantity="other">"{0} artiklar"</item>
+    </plurals>
+    <plurals name="task">
+        <item quantity="one">"{0} uppgift"</item>
+        <item quantity="other">"{0} uppgifter"</item>
+    </plurals>
+    <plurals name="upcoming_reminder">
+        <item quantity="one">"{0} kommande påminnelse"</item>
+        <item quantity="other">"{0} kommande påminnelser"</item>
+    </plurals>
+    <string name="ui_remove_named_drawer" formatted="false">"Ta bort {0}?"</string>
+    <string name="ui_date_all_day" formatted="false">"{0} · hela dagen"</string>
+    <string name="ui_connected_show_names" formatted="false">"Ansluten · visa namn"</string>
+    <string name="ui_on_not_connected" formatted="false">"På · inte ansluten"</string>
+    <string name="ui_show_connection_details" formatted="false">"Visa anslutningsinformation"</string>
+    <string name="ui_allow_nearby_devices" formatted="false">"Tillåt enheter i närheten"</string>
+    <string name="ui_ringer_silent" formatted="false">"Tyst"</string>
+    <string name="ui_ringer_vibrate" formatted="false">"Vibration"</string>
+    <string name="ui_ringer_normal" formatted="false">"Normal"</string>
+    <string name="ui_use_desktop_address" formatted="false">"Använd adressen till datorprogrammet, till exempel https://192.168.1.10:17842."</string>
+    <string name="ui_use_private_network_address" formatted="false">"Ange en adress på ett privat wifi-nätverk."</string>
+    <string name="ui_launcher_notifications" formatted="false">"Aviseringar från Launcher"</string>
+    <string name="ui_launcher_app_grayscale" formatted="false">"Launchers gråskala per app"</string>
+    <string name="ui_search_settings_title" formatted="false">"Sök"</string>
+    <string name="ui_app_search_app_count" formatted="false">"{0} appar · appar och sparat innehåll"</string>
+    <string name="ui_app_search_result_count" formatted="false">"{0} träffar · appar och sparat innehåll"</string>
+    <string name="ui_feed_images_on" formatted="false">" · bilder på"</string>
+    <string name="ui_feed_images_off" formatted="false">" · bilder av"</string>
+    <string name="ui_watch_install" formatted="false">"Installera"</string>
+    <string name="ui_watch_update_to" formatted="false">"Uppdatera till"</string>
+    <string name="ui_roll_settings" formatted="false">"Inställningar för urtavlan"</string>
+    <string name="ui_roll_sync_description" formatted="false">"Dina val synkroniseras med Launcher Roll på en parkopplad klocka som har den senaste versionen av Launcher för Wear OS. Om du väljer Följ klockan används klockans egen inställning."</string>
+    <string name="ui_roll_selected" formatted="false">"Vald"</string>
+    <string name="ui_roll_time_format" formatted="false">"Tidsformat"</string>
+    <string name="ui_roll_follow_watch" formatted="false">"Följ klockan"</string>
+    <string name="ui_roll_12_hour" formatted="false">"12 timmar"</string>
+    <string name="ui_roll_24_hour" formatted="false">"24 timmar"</string>
+    <string name="ui_roll_daily_layout" formatted="false">"Daglig"</string>
+    <string name="ui_roll_pure_layout" formatted="false">"Ren"</string>
+    <string name="ui_roll_show_date" formatted="false">"Visa datum"</string>
+    <string name="ui_roll_show_ambient_date" formatted="false">"Visa datum på alltid aktiv skärm"</string>
+    <string name="ui_roll_match_accent" formatted="false">"Matcha Launchers accentfärg"</string>
+    <string name="ui_roll_show_phone_activity" formatted="false">"Visa telefonens hämtningar och timrar"</string>
+    <string name="ui_roll_sync_settings" formatted="false">"Synkronisera urtavlans inställningar"</string>
+    <string name="ui_roll_sync_queued" formatted="false">"Urtavlans inställningar ligger i kö för synkronisering."</string>
+    <string name="ui_roll_complication_help" formatted="false">"Om klockan har behållit ett tidigare val väljer du Launcher Activity bland klockans komplikationer. Även väder och andra komplikationer väljs på klockan."</string>
+    <string name="ui_check_kevlog_for_new_version" formatted="false">"Sök efter en ny version på kevlog.co.za."</string>
+    <string name="ui_release_notes" formatted="false">"Versionsinformation"</string>
+    <string name="ui_roll_release_notes" formatted="false">"Versionsinformation för Launcher Roll"</string>
+    <string name="ui_companion_release_notes" formatted="false">"Versionsinformation för klockappen"</string>
+    <string name="ui_release_notes_unavailable" formatted="false">"Ingen versionsinformation är tillgänglig."</string>
+    <string name="ui_feed_provider">Flödesleverantör</string>
+    <string name="ui_google_discover_from_today">Google Discover · svep åt höger från I dag</string>
+    <string name="ui_extra_feed_disabled">Extra flöde avstängt</string>
+    <string name="ui_rss_reader">RSS-läsare</string>
+    <string name="ui_discover_rss_still_available">Svep åt höger från I dag för att öppna Google Discover. Dina RSS-källor finns också kvar.</string>
+    <string name="ui_google_discover_rss_available">Google Discover · RSS-källor tillgängliga</string>
+    <string name="ui_play_manages_updates">Google Play hanterar uppdateringar för den här utgåvan.</string>
+    <string name="ui_play_storage_scope">Sök bland Launchers hämtningar eller öppna en annan fil med Androids filväljare. Den här utgåvan söker inte igenom alla filer på enheten.</string>
+    <string name="ui_play_browse_files">Bläddra bland enhetens filer</string>
+    <string name="ui_play_wear_unavailable">Launcher Roll ingår inte i den här Play-utgåvan för telefoner.</string>
+    <string name="ui_play_optional_services_unavailable">Funktionen kräver en valfri tjänst som inte ingår i Play-utgåvan.</string>
+    <string name="ui_play_privacy_policy">Integritetspolicy</string>
+    <string name="ui_play_privacy_summary">Så används dina uppgifter och behörigheter i Launcher</string>
+    <string name="ui_play_privacy_device">Launcher använder listan över installerade appar för att bygga startskärmen och applådorna. Layout, anteckningar och inställningar sparas i appen på enheten. Om du ger Launcher aviseringsåtkomst kan du visa och hantera valda aviseringar i appen.</string>
+    <string name="ui_play_privacy_network">Om du använder väder, nyheter, hämtningar eller valfria modellpaket ansluter Launcher till den valda tjänsten eller hämtningskällan. Den externa tjänsten får de uppgifter som behövs för begäran, till exempel en väderort, en flödesadress eller en hämtningsadress. Google Discover öppnas med Google-appen.</string>
+    <string name="ui_play_privacy_choices">Du kan återkalla valfria behörigheter i Androids inställningar. Du väljer var exporterade layouter och filer sparas. Om du rensar Launchers lagring tas appens lokala data bort. Exporterade kopior och filer som sparats någon annanstans finns kvar. Använd utvecklarens kontaktuppgifter i Google Play om du har frågor.</string>
+    <string name="ui_open_keyboard_in_all_apps" formatted="false">Öppna tangentbordet i Alla appar</string>
+    <string name="ui_open_keyboard_in_all_apps_description" formatted="false">När du går från den grupperade applådan till Alla appar</string>
+    <string name="ui_home_clock_font" formatted="false">Startskärmsklockans typsnitt</string>
+    <string name="ui_home_clock_size" formatted="false">Startskärmsklockans storlek</string>
+    <string name="ui_home_clock_weight" formatted="false">Startskärmsklockans teckenvikt</string>
+    <string name="ui_clock_sans_serif" formatted="false">Sans-serif</string>
+    <string name="ui_clock_serif" formatted="false">Seriff</string>
+    <string name="ui_clock_monospace" formatted="false">Fast teckenbredd</string>
+    <string name="ui_clock_thin" formatted="false">Tunn</string>
+    <string name="ui_clock_regular" formatted="false">Normal</string>
+    <string name="ui_clock_bold" formatted="false">Fet</string>
+    <string name="ui_checklist_full">Korta checklistan så att en bock får plats.</string>
+    <string name="ui_more_checklist_items">Visa fler poster</string>
+    <string name="ui_weather_refresh_failed">Vädret kunde inte uppdateras. Den senaste prognosen finns kvar.</string>
+    <string name="ui_setup_intro">Välj hur Launcher ska passa in i din vardag. Ställ in startskärmen, aviseringarna och agendan, en behörighet i taget. Alla steg är valfria.</string>
+    <string name="ui_setup_replay">Gå igenom behörigheterna steg för steg</string>
+    <string name="ui_run_permission_setup">Starta behörighetsguiden</string>
+    <string name="ui_setup_skip_all">Hoppa över guiden</string>
+    <string name="ui_setup_skip_step">Hoppa över steget</string>
+    <string name="ui_setup_progress" formatted="false">Steg {0} av {1}</string>
+    <string name="ui_setup_enabled">Behörigheten är aktiverad. Fortsätt till nästa steg.</string>
+    <string name="ui_setup_declined">Behörigheten är fortfarande av. Försök igen eller hoppa över steget.</string>
+    <string name="ui_setup_finished">Konfigurationen är klar. Du kan när som helst ändra dina val under Inställningar → Behörigheter.</string>
+    <string name="ui_setup_home_help">Om du vill komma till Launcher när du trycker på Hem väljer du Launcher som startapp i Android och bekräftar valet.</string>
+    <string name="ui_setup_alerts_help">Tillåt aviseringar från Launcher om du vill få besked när en timer är klar eller en påminnelse förfaller.</string>
+    <string name="ui_setup_listener_help">För att se aviseringar, förhandsvisningar av meddelanden och mediekontroller i Launcher väljer du Launcher under Aviseringsåtkomst och tillåter åtkomst. Återvänd sedan hit.</string>
+    <string name="ui_setup_usage_help">För att visa tiden du använder i appar och använda dagliga mål väljer du Launcher under Användningsåtkomst i Android och tillåter åtkomst. Återvänd sedan hit.</string>
+    <string name="ui_setup_calendar_help">Tillåt kalenderåtkomst i Androids dialogruta för att se kommande händelser i I dag. Du väljer själv vilka kalendrar som ska visas.</string>
+    <string name="ui_setup_exact_alarms">Exakta alarm</string>
+    <string name="ui_setup_alarms_help">Tillåt alarm och påminnelser för Launcher så att timrar och påminnelser kan aviseras vid rätt tid. Återvänd sedan hit.</string>
+    <string name="ui_setup_bluetooth_help">Ge åtkomst till enheter i närheten för att visa namnen på anslutna Bluetooth-enheter i snabbpanelen.</string>
+    <string name="ui_setup_wifi_help">Android kräver behörighet för exakt plats för att visa wifi-nätverkets namn. Välj exakt plats medan du använder Launcher om du vill se namnet. Launcher begär inte dina koordinater.</string>
+    <string name="ui_setup_files_help">För att söka efter delade filer efter namn ger du Launcher filåtkomst i Android. Återvänd sedan hit.</string>
+    <string name="ui_no_widget_providers">Dina installerade appar har inga tillgängliga widgetar.</string>
+    <string name="ui_setup_welcome_title">Känn dig som hemma</string>
+    <string name="ui_setup_finish_title">Din startskärm är klar</string>
+    <string name="ui_setup_review">Granska behörigheter</string>
+    <string name="ui_setup_home_title">Börja här när du trycker på Hem</string>
+    <string name="ui_setup_choose_home">Välj startapp</string>
+    <string name="ui_setup_alerts_title">Få besked när tiden är ute</string>
+    <string name="ui_setup_allow_alerts">Ställ in aviseringar</string>
+    <string name="ui_setup_listener_title">Se aviseringarna på ett ställe</string>
+    <string name="ui_setup_usage_title">Se hur du använder din tid</string>
+    <string name="ui_setup_calendar_title">Se vad som är på gång</string>
+    <string name="ui_setup_alarms_title">Låt timrar avisera i tid</string>
+    <string name="ui_setup_bluetooth_title">Se vad som är anslutet</string>
+    <string name="ui_setup_wifi_title">Identifiera ditt wifi-nätverk</string>
+    <string name="ui_setup_location_action">Granska platsåtkomst</string>
+    <string name="ui_setup_files_title">Hitta filer från startskärmen</string>
+    <string name="ui_home_settings_title">Startskärm</string>
+    <string name="ui_home_settings_summary">Klockans utseende, ljuseffekter, batteri, väder och docka</string>
+    <string name="ui_home_settings_clock">Klocka</string>
+    <string name="ui_home_settings_preview">Förhandsvisning i realtid</string>
+    <string name="ui_home_settings_details">Detaljer på startskärmen</string>
+    <string name="ui_home_settings_navigation">Docka och navigering</string>
+    <string name="ui_home_settings_weather_sample">Förhandsvisning av väder</string>
+    <string name="ui_home_clock_actions">Öppna snabbpanelen. Håll ned för att anpassa klockan</string>
+    <string name="ui_home_settings_keywords">typsnitt storlek vikt bakgrund klocka startskärm genvägar favoriter navigering flikar svep förhandsvisning Liquid Glass ikoner fäst docka</string>
+    <string name="ui_home_pinned_glass">Liquid Glass-ikoner</string>
+</resources>

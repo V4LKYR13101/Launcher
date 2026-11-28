@@ -158,22 +158,48 @@ public sealed class LauncherState
     {
         get; set;
     }
+    public string BackgroundSource { get; set; } = "System";
+    public string BackgroundColour { get; set; } = "#242424";
+    public string BackgroundPhoto { get; set; } = "";
+    public float BackgroundZoom { get; set; } = 1;
+    public float BackgroundPositionX { get; set; } = .5f;
+    public float BackgroundPositionY { get; set; } = .5f;
     public bool HomeAccentGlow { get; set; }
     public bool TouchGlow { get; set; }
     [JsonPropertyName("LiquidGlassNotifications")]
     public bool LiquidGlassCards { get; set; } = true;
+    public bool? PinnedIconGlass { get; set; }
+    [JsonIgnore]
+    public bool ShowPinnedIconGlass => PinnedIconGlass ?? LiquidGlassCards;
     public int WallpaperDim { get; set; } = 65;
     public string Alignment { get; set; } = "Top";
     public string IconStyle { get; set; } = "Monochrome";
     public bool MinimalStatusBar { get; set; } = true;
     public bool ShowHomeBattery { get; set; } = true;
     public string StatusPlacement { get; set; } = "Top";
+    public bool AutoKeyboardInAllApps { get; set; } = true;
+    public bool OpenKeyboardOnDrawerSwipe { get; set; }
+    // Existing installations open the last manually selected drawer surface.
+    public string? DrawerLayout { get; set; }
+    public string HomeClockFont { get; set; } = "Default";
+    public bool? HomeClockVisible { get; set; }
+    [JsonIgnore]
+    public bool ShowHomeClock => HomeClockVisible ?? MinimalStatusBar;
+    public string HomeClockAlignment { get; set; } = "Center";
+    public int HomeClockSize { get; set; } = 100;
+    public int HomeClockWeight { get; set; } = 100;
     public bool ShowMediaCard { get; set; } = true;
     public bool ConversationMessagesOnly
     {
         get; set;
     }
     public List<string> ConversationExcludedApps { get; set; } = new();
+    public bool QuickPanelHidePersistent { get; set; }
+    public bool QuickPanelHideSilent { get; set; }
+    public HashSet<string> QuickPanelExcludedApps { get; set; } = [];
+
+    public bool ShowsQuickPanelNotification(string package, bool persistent, bool silent) =>
+        !(QuickPanelHidePersistent && persistent || QuickPanelHideSilent && silent || QuickPanelExcludedApps.Contains(package));
     public bool ShowLabels { get; set; } = true;
     public bool ShowUsage { get; set; } = true;
     public bool ShowNotificationBadges { get; set; } = true;
@@ -278,6 +304,17 @@ public sealed class LauncherState
         TileIconScale = Math.Clamp(TileIconScale, 60, 150);
         CornerRadius = Math.Clamp(CornerRadius, 0, 28);
         WallpaperDim = Math.Clamp(WallpaperDim, 20, 90);
+        if (BackgroundSource is not ("Photo" or "Colour" or "System")) BackgroundSource = "System";
+        if (BackgroundColour is not { Length: 7 } || BackgroundColour[0] != '#' || !BackgroundColour.Skip(1).All(Uri.IsHexDigit))
+            BackgroundColour = "#242424";
+        if (!Guid.TryParseExact(BackgroundPhoto, "N", out _))
+        {
+            BackgroundPhoto = "";
+            if (BackgroundSource == "Photo") BackgroundSource = "System";
+        }
+        BackgroundZoom = float.IsFinite(BackgroundZoom) ? Math.Clamp(BackgroundZoom, 1, 5) : 1;
+        BackgroundPositionX = float.IsFinite(BackgroundPositionX) ? Math.Clamp(BackgroundPositionX, 0, 1) : .5f;
+        BackgroundPositionY = float.IsFinite(BackgroundPositionY) ? Math.Clamp(BackgroundPositionY, 0, 1) : .5f;
         if (Theme is not ("Dark" or "Light" or "Sun"))
             Theme = "Dark";
         SystemPanelOffset = Math.Clamp(SystemPanelOffset, 16, 160);
@@ -297,9 +334,19 @@ public sealed class LauncherState
         QuickAccessApps = QuickAccessApps?.Where(id => !string.IsNullOrWhiteSpace(id)).Distinct().Take(5).ToList();
         if (Alignment is not ("Top" or "Center" or "Bottom"))
             Alignment = "Top";
+        if (DrawerLayout is not ("Vertical" or "Horizontal" or "Category"))
+            DrawerLayout = null;
         if (StatusPlacement is not ("Top" or "Safe"))
             StatusPlacement = "Top";
+        if (HomeClockAlignment is not ("Left" or "Center" or "Right"))
+            HomeClockAlignment = "Center";
+        if (HomeClockFont is not ("Default" or "Sans" or "Serif" or "Mono"))
+            HomeClockFont = "Default";
+        HomeClockSize = Math.Clamp(HomeClockSize, 70, 130);
+        if (HomeClockWeight is not (100 or 400 or 700))
+            HomeClockWeight = 100;
         ConversationExcludedApps = (ConversationExcludedApps ?? []).Where(p => !string.IsNullOrWhiteSpace(p)).Distinct().Take(3000).ToList();
+        QuickPanelExcludedApps = (QuickPanelExcludedApps ?? []).Where(p => !string.IsNullOrWhiteSpace(p)).ToHashSet(StringComparer.Ordinal);
         if (IconStyle is not ("Monochrome" or "Grayscale" or "Original"))
             IconStyle = "Monochrome";
         if (Accent is null || !System.Text.RegularExpressions.Regex.IsMatch(Accent, "^#[0-9a-fA-F]{6}$"))
@@ -320,7 +367,7 @@ public sealed class LauncherState
         foreach (var n in Notes)
         {
             n.Title = CleanName(n.Title, "Note");
-            n.Text = (n.Text ?? "")[..Math.Min(n.Text?.Length ?? 0, 20000)];
+            n.Text = (n.Text ?? "")[..Math.Min(n.Text?.Length ?? 0, WorkspaceNote.MaximumTextLength)];
         }
         Timers = (Timers ?? []).Where(t => t is not null && !string.IsNullOrWhiteSpace(t.Id)).DistinctBy(t => t.Id).Take(20).ToList();
         Reminders = (Reminders ?? []).Where(r => r is not null && !string.IsNullOrWhiteSpace(r.Id)).DistinctBy(r => r.Id).Take(200).ToList();
@@ -357,8 +404,8 @@ public sealed class LauncherState
         RootOrder = (RootOrder ?? []).Where(s => !string.IsNullOrWhiteSpace(s) && s.Length <= 100).Distinct().Take(512).ToList();
         if (!RootOrder.Contains("overview"))
             RootOrder.Insert(0, "overview");
-        RootPinned = (RootPinned ?? []).Distinct().Take(512).ToList();
-        RootHidden = (RootHidden ?? []).Distinct().Take(512).ToList();
+        RootPinned = (RootPinned ?? []).Where(s => !string.IsNullOrWhiteSpace(s)).Distinct().Take(512).ToList();
+        RootHidden = (RootHidden ?? []).Where(s => !string.IsNullOrWhiteSpace(s)).Distinct().Take(512).ToList();
         if (RssSources is null)
         {
             var oldFeeds = ExtraCards.Where(c => c.Kind == "rss").ToArray();
@@ -403,6 +450,8 @@ public sealed class LauncherState
         Weather.Hours = (Weather.Hours ?? []).Where(h => h is not null).Take(168).ToList();
         Weather.Days = (Weather.Days ?? []).Where(d => d is not null).Take(7).ToList();
         Weather.City = CleanName(Weather.City, "");
+        if (Weather.UpdatedAt < 0 || Weather.UpdatedAt > DateTimeOffset.UtcNow.ToUnixTimeMilliseconds())
+            Weather.UpdatedAt = 0;
         if (Weather.RefreshMinutes is not (0 or 30 or 60 or 180 or 360))
             Weather.RefreshMinutes = 30;
         if (Weather.Latitude is < -90 or > 90 || Weather.Longitude is < -180 or > 180)
@@ -492,11 +541,46 @@ public sealed record AppEntry(string Id, string PackageName, string ActivityName
 
 public static class AppOrganization
 {
+    public static IEnumerable<AppEntry[]> TileRows(LauncherState state, IEnumerable<AppEntry> apps, int columns)
+    {
+        var row = new List<AppEntry>(columns);
+        int used = 0;
+        foreach (var app in apps)
+        {
+            int span = state.Apps[app.Id].Wide ? 2 : 1;
+            if (row.Count > 0 && used + span > columns)
+            {
+                yield return row.ToArray();
+                row.Clear();
+                used = 0;
+            }
+            row.Add(app);
+            used += span;
+        }
+        if (row.Count > 0)
+            yield return row.ToArray();
+    }
+
+    public static string Category(AppEntry app) => app.Category switch
+    {
+        0 => "games",
+        1 => "audio",
+        2 => "video",
+        3 => "images",
+        4 => "social",
+        5 => "news",
+        6 => "maps",
+        7 => "productivity",
+        8 => "accessibility",
+        _ => GuessDrawer(app)
+    };
+
     public static string GuessDrawer(AppEntry app)
     {
         var s = (app.PackageName + " " + app.Label).ToLowerInvariant();
-        bool Has(params string[] terms) => terms.Any(t => System.Text.RegularExpressions.Regex.IsMatch(s,
-            @"(?<![a-z])" + System.Text.RegularExpressions.Regex.Escape(t) + @"(?![a-z])"));
+        var words = System.Text.RegularExpressions.Regex.Matches(s, @"(?<![a-z])(?:w4b|[a-z]+)(?![a-z])")
+            .Select(m => m.Value).ToHashSet(StringComparer.Ordinal);
+        bool Has(params string[] terms) => words.Overlaps(terms);
         if (Has("dialer", "contacts", "camera", "chrome", "browser", "settings", "phone"))
             return "essentials";
         if (Has("whatsapp", "telegram", "signal", "message", "messages", "messaging", "gmail", "outlook", "mail", "skype", "w4b"))

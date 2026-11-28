@@ -11,7 +11,8 @@ public sealed class HistoryChart(Context context, float[] values, string[] label
         if (values.Length == 0)
             return;
         canvas.Save();
-        canvas.Scale(Width / 400f, Height / 180f);
+        float scaleX = Width / 400f;
+        canvas.Scale(scaleX, Height / 180f);
         using var p = new Paint(PaintFlags.AntiAlias) { Color = foreground, TextSize = 11 };
         float min = bars ? 0 : values.Min(), max = values.Max();
         if (max - min < .01f)
@@ -26,8 +27,10 @@ public sealed class HistoryChart(Context context, float[] values, string[] label
         canvas.DrawLine(42, 145, 380, 145, p);
         canvas.DrawLine(42, 25, 380, 25, p);
         p.Alpha = 165;
-        canvas.DrawText(max.ToString("0.#") + unit, 2, 29, p);
-        canvas.DrawText(min.ToString("0.#") + unit, 2, 147, p);
+        Com.Kevlog.Launcher.Glass.GlassInk.StylePaint(p, this, scaleX);
+        canvas.DrawText(max.ToString("0.#", UiCulture) + unit, 2, 29, p);
+        canvas.DrawText(min.ToString("0.#", UiCulture) + unit, 2, 147, p);
+        p.ClearShadowLayer();
         p.Alpha = 255;
         using var path = new Android.Graphics.Path();
         for (int i = 0; i < values.Length; i++)
@@ -61,6 +64,7 @@ public sealed class HistoryChart(Context context, float[] values, string[] label
         p.Color = foreground;
         p.Alpha = 180;
         p.TextAlign = Paint.Align.Center;
+        Com.Kevlog.Launcher.Glass.GlassInk.StylePaint(p, this, scaleX);
         foreach (int i in new[] { 0, values.Length / 2, values.Length - 1 }.Distinct())
         if (i < labels.Length)
             canvas.DrawText(labels[i], X(i), 171, p);

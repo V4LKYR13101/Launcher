@@ -42,57 +42,116 @@ public sealed class SheetDragListener(View sheet, Dialog dialog, float threshold
     }
 }
 
-public sealed class NotificationSwipeListener(float threshold, bool dismissible, Action dismiss, Action persistent, Action<View, bool>? feedback = null) : Java.Lang.Object, View.IOnTouchListener
+/// <summary>Arbitrates swipes before child action buttons while leaving vertical motion to the scroll view.</summary>
+internal sealed class NotificationSwipeRow : Android.Widget.LinearLayout
 {
+    private static readonly Android.OS.Handler Main = new(Android.OS.Looper.MainLooper!);
+    private readonly bool dismissible;
+    private readonly Func<bool> dismiss;
+    private readonly Action persistent;
+    private readonly Action<View, bool> feedback;
+    private readonly Action? touchStarted;
+    private readonly float density;
+    private readonly int slop;
     private float startX, startY;
-    private bool swiping;
-    public bool OnTouch(View? view, MotionEvent? e)
+    private long startTime;
+    private bool dragging, vertical, settling;
+
+    public NotificationSwipeRow(Android.Content.Context context, bool dismissible, Func<bool> dismiss, Action persistent,
+        Action<View, bool> feedback, Action? touchStarted = null) : base(context)
     {
-        if (view is null || e is null)
-            return false;
+        this.dismissible = dismissible;
+        this.dismiss = dismiss;
+        this.persistent = persistent;
+        this.feedback = feedback;
+        this.touchStarted = touchStarted;
+        density = Resources!.DisplayMetrics!.Density;
+        slop = ViewConfiguration.Get(context)!.ScaledTouchSlop;
+        Orientation = Android.Widget.Orientation.Vertical;
+    }
+
+    public override bool DispatchTouchEvent(MotionEvent? e)
+    {
+        if (e is null) return false;
+        if (settling) return true;
+        float dx = e.RawX - startX, dy = e.RawY - startY;
         switch (e.ActionMasked)
         {
             case MotionEventActions.Down:
+                touchStarted?.Invoke();
+                Animate()!.Cancel();
+                TranslationX = 0;
+                Alpha = 1;
                 startX = e.RawX;
                 startY = e.RawY;
-                swiping = false;
-                return false;
+                startTime = e.EventTime;
+                dragging = vertical = false;
+                break;
             case MotionEventActions.Move:
-                float dx = e.RawX - startX, dy = e.RawY - startY;
-                if (Math.Abs(dx) > threshold * .15f && Math.Abs(dx) > Math.Abs(dy) * 1.5f)
+                if (!dragging && !vertical)
                 {
-                    swiping = true;
-                    view.CancelLongPress();
-                    view.Pressed = false;
-                    view.Parent?.RequestDisallowInterceptTouchEvent(true);
-                    view.TranslationX = dx;
-                    view.Alpha = Math.Max(.3f, 1 - Math.Abs(dx) / view.Width);
+                    if (Math.Abs(dy) > slop && Math.Abs(dy) >= Math.Abs(dx)) vertical = true;
+                    if (!vertical && Math.Abs(dx) > slop && Math.Abs(dx) > Math.Abs(dy) * 1.3f)
+                    {
+                        using var cancel = MotionEvent.Obtain(e)!;
+                        cancel.Action = MotionEventActions.Cancel;
+                        base.DispatchTouchEvent(cancel);
+                        CancelLongPress();
+                        Parent?.RequestDisallowInterceptTouchEvent(true);
+                        dragging = true;
+                    }
+                }
+                if (dragging)
+                {
+                    TranslationX = dismissible ? dx : Math.Clamp(dx * .22f, -24 * density, 24 * density);
+                    Alpha = dismissible ? 1 - Math.Min(.65f, Math.Abs(dx) / Math.Max(1, Width)) : 1;
                     return true;
                 }
-                return swiping;
-            case MotionEventActions.Up:
-                if (!swiping)
-                    return false;
-                if (Math.Abs(e.RawX - startX) > threshold && dismissible)
+                break;
+            case MotionEventActions.Up when dragging:
+                dragging = false;
+                Parent?.RequestDisallowInterceptTouchEvent(false);
+                float travel = Math.Abs(dx);
+                float speed = travel / Math.Max(1, e.EventTime - startTime) * 1000;
+                bool committed = travel >= Width * .35f || travel >= 32 * density && speed >= 850 * density;
+                if (committed && dismissible)
                 {
-                    feedback?.Invoke(view, true);
-                    view.Animate()!.TranslationX((e.RawX > startX ? 1 : -1) * view.Width).Alpha(0).SetDuration(150)
-                        .WithEndAction(new Java.Lang.Runnable(dismiss)).Start();
+                    feedback(this, true);
+                    settling = true;
+                    Animate()!.TranslationX(Math.Sign(dx) * Width).Alpha(0).SetDuration(150).Start();
+                    // A listener update may detach this view while it animates. Still deliver
+                    // the user's dismissal once and let Android's removal callback update the feed.
+                    Main.PostDelayed(() =>
+                    {
+                        bool requested = dismiss();
+                        if (IsAttachedToWindow) PostDelayed(Restore, requested ? 400 : 0);
+                    }, 150);
                 }
                 else
                 {
-                    view.Animate()!.TranslationX(0).Alpha(1).SetDuration(160).Start();
-                    if (!dismissible)
-                    {
-                        feedback?.Invoke(view, false);
-                        persistent();
-                    }
+                    if (committed && !dismissible) { feedback(this, false); persistent(); }
+                    Restore();
                 }
                 return true;
             case MotionEventActions.Cancel:
-                view.Animate()!.TranslationX(0).Alpha(1).SetDuration(160).Start();
-                return swiping;
+            case MotionEventActions.PointerDown:
+                if (dragging)
+                {
+                    dragging = false;
+                    vertical = true;
+                    Parent?.RequestDisallowInterceptTouchEvent(false);
+                    Restore();
+                    return true;
+                }
+                vertical = true;
+                break;
         }
-        return false;
+        return base.DispatchTouchEvent(e);
+    }
+
+    private void Restore()
+    {
+        settling = false;
+        Animate()!.TranslationX(0).Alpha(1).SetDuration(170).SetInterpolator(new DecelerateInterpolator())!.Start();
     }
 }

@@ -26,6 +26,7 @@ public partial class MainActivity
         if (ReferenceEquals(parent, body))
             matchingSettings++;
 
+        parent = SettingsRowGroup(parent);
         var row = Stack(true);
         row.SetGravity(GravityFlags.CenterVertical);
         row.SetMinimumHeight(Dp(64));
@@ -83,6 +84,7 @@ public partial class MainActivity
             return;
         if (ReferenceEquals(parent, body))
             matchingSettings++;
+        parent = SettingsRowGroup(parent);
         var toggle = new Switch(this) { Text = title, Checked = value, TextSize = 14, Typeface = regular };
         toggle.ThumbTintList = AccentTint();
         toggle.TrackTintList = SwitchTrackTint();
@@ -109,10 +111,10 @@ public partial class MainActivity
         Resource.String.ui_switching_delay => Array.IndexOf(new[] { 3, 5, 10, 20 }, state.LightThemeDelaySeconds),
         _ => -1
     };
-    private void Choose(int title, string[] options, Action<int> action, int selected = -1) =>
-        Choose(Localize(title), options, action, selected >= 0 ? selected : SelectedChoice(title));
+    private void Choose(int title, string[] options, Action<int> action, int selected = -1, bool floating = false) =>
+        Choose(Localize(title), options, action, selected >= 0 ? selected : SelectedChoice(title), floating);
 
-    private void Choose(string title, string[] options, Action<int> action, int selected = -1) => Sheet(title, (panel, dialog) =>
+    private void Choose(string title, string[] options, Action<int> action, int selected = -1, bool floating = false) => Sheet(title, (panel, dialog) =>
     {
         for (int i = 0; i < options.Length; i++)
         {
@@ -132,7 +134,7 @@ public partial class MainActivity
             if (i < options.Length - 1)
                 panel.AddView(new View(this) { Background = new ColorDrawable(palette.Divider) }, Match(Dp(1)));
         }
-    });
+    }, floating: floating);
 
     private void Prompt(int title, string initial, Action<string> action)
     {
@@ -167,7 +169,10 @@ public partial class MainActivity
             if (weather)
                 StyleSearchEntry(input, 12, inSheet: true);
             else
+            {
                 StyleEntry(input);
+                StyleSheetPlate(input, 12);
+            }
             input.SetSelection(initial.Length);
             panel.AddView(input, Match(Math.Max(Dp(56), Dp(18 * FontScale * 1.3f + 24))));
             Gap(panel, 6);
@@ -254,34 +259,34 @@ public partial class MainActivity
                 dialog.Dismiss();
                 action();
             }
-            var navigation = Stack(FontScale < 1.4f);
-            foreach (var (label, target) in new[] { ("Today", "Root"), ("Apps", "Tiles"), ("Notifications", "Conversations") })
-            {
-                var lp = FontScale >= 1.4f ? Match() : new LinearLayout.LayoutParams(0, -1, 1);
-                lp.SetMargins(Dp(3), 0, Dp(3), 0);
-                navigation.AddView(Button(label, () => Go(() => Navigate(target))), lp);
-            }
-            panel.AddView(navigation, Match());
-            Gap(panel, 8);
-            SettingRow(panel, Localize(Resource.String.ui_light), state.Theme == "Light" ? Localize(Resource.String.ui_on) : Localize(Resource.String.ui_soft_light_theme), () => Go(() => { ManualTheme("Light"); }), "sun");
-            SettingRow(panel, Localize(Resource.String.ui_sun), state.Theme == "Sun" ? Localize(Resource.String.ui_on) : Localize(Resource.String.ui_high_contrast_outdoors), () => Go(() => { ManualTheme("Sun"); }), "sun");
-            SettingRow(panel, Localize(Resource.String.ui_dark), state.Theme == "Dark" ? Localize(Resource.String.ui_on) : Localize(Resource.String.ui_quiet_dark_surfaces), () => Go(() => { ManualTheme("Dark"); }), "focus");
+            SettingRow(panel, Localize(Resource.String.wallpaper_title), WallpaperSummary(), () => Go(ShowWallpaperChoice), "photo");
             SettingRow(panel, Localize(Resource.String.ui_accent), state.Accent, () => Go(ShowAccentChoice), "photo");
             SettingRow(panel, Localize(Resource.String.ui_quick_access), Localize(Resource.String.ui_choose_the_apps_on_your_home_screen), () => Go(ShowQuickAccess), "pin");
-            SettingRow(panel, Localize(Resource.String.ui_focus), state.Focus ? Localize(Resource.String.ui_on_tap_to_turn_off) : Localize(Resource.String.ui_quiet_outlined_tiles), () => Go(() => { state.Focus = !state.Focus; state.FocusEndsAt = 0; Save(); Render(); }), "focus");
             SettingRow(panel, page == "Root" ? Localize(Resource.String.ui_add_widget) : Localize(Resource.String.ui_add_drawer), "", () => Go(() => { if (page == "Root") AddWidget(); else NewDrawer(); }), "plus");
-            SettingRow(panel, Localize(Resource.String.ui_all_apps), Localize(Resource.String.ui_search_your_installed_apps), () => Go(() => { page = "Tiles"; StartSearch(); }), "grid");
             SettingRow(panel, Localize(Resource.String.ui_settings), Localize(Resource.String.ui_make_launcher_your_own), () => Go(() => Navigate("Settings")), "settings");
-        });
+        }, floating: true);
     }
 
-    private sealed class SettingsCard(Context context) : LinearLayout(context) { }
+    private sealed class SettingsCard(Context context, bool collectRows) : LinearLayout(context)
+    {
+        public bool CollectRows { get; } = collectRows;
+    }
 
-    private LinearLayout AddSettingsCard(string? title = null)
+    private LinearLayout SettingsRowGroup(LinearLayout parent)
+    {
+        if (!ReferenceEquals(parent, body) || liquidGlass is null || !IsSettingsPage(page))
+            return parent;
+        // Direct rows between two headings or pieces of explanatory text form one card.
+        // Leave explicitly composed settings cards and dialogs under their owner's control.
+        return parent.ChildCount > 0 && parent.GetChildAt(parent.ChildCount - 1) is SettingsCard { CollectRows: true } rows
+            ? rows : AddSettingsCard(collectRows: true);
+    }
+
+    private LinearLayout AddSettingsCard(string? title = null, bool collectRows = false)
     {
         if (title is not null)
             SectionCaption(body, title);
-        var card = new SettingsCard(this) { Orientation = Orientation.Vertical };
+        var card = new SettingsCard(this, collectRows) { Orientation = Orientation.Vertical };
         card.SetPaddingRelative(Dp(14), Dp(4), Dp(14), Dp(4));
         if (!ApplyGlassCard(card))
             card.Background = Surface(palette.Card, 22);
@@ -302,7 +307,7 @@ public partial class MainActivity
         var personal = AddSettingsCard(Localize(Resource.String.ui_make_it_yours));
         AddLanguageSetting(personal);
         SettingRow(personal, Localize(Resource.String.ui_appearance), (state.FollowSystemTheme ? Localize(Resource.String.ui_follow_android) : AppearanceValue(state.Theme)) +
-            Localize(Resource.String.ui_value_columns, state.Columns), () => Navigate("Appearance"), "sun");
+            " · " + PageLabel(HomeSettingsPage), () => Navigate("Appearance"), "sun");
         SettingRow(personal, Localize(Resource.String.ui_edit_home_layout), Localize(Resource.String.ui_arrange_tiles_and_cards_undo_changes), ShowLayoutEditor, "grid");
         SettingRow(personal, Localize(Resource.String.ui_apps_drawers), Localize(Resource.String.ui_value_value_hidden, Counted(state.Drawers.Count, Resource.Plurals.drawer), HiddenAppCount),
             () => Navigate("Apps & drawers"), "grid");
@@ -335,8 +340,7 @@ public partial class MainActivity
 
     private void AddGestureSetting(LinearLayout parent)
     {
-        if (LauncherDistribution.IsPlay) return;
-        SettingRow(parent, Localize(Resource.String.ui_gestures), Localize(Resource.String.ui_double_tap_to_lock) + (state.DoubleTapToLock ? Localize(Resource.String.ui_on_2) : Localize(Resource.String.ui_off_2)),
+        SettingRow(parent, Localize(Resource.String.ui_screen_gestures), Localize(Resource.String.ui_double_tap_to_lock) + (state.DoubleTapToLock ? Localize(Resource.String.ui_on_2) : Localize(Resource.String.ui_off_2)),
             ShowGestureSetup, "phone", Localize(Resource.String.ui_screen_lock_tap_double_tap_accessibility));
     }
 
@@ -373,6 +377,7 @@ public partial class MainActivity
 
     private void AddAppOrganisationSettings(LinearLayout parent)
     {
+        AddDrawerLayoutSettings(parent);
         SettingRow(parent, Localize(Resource.String.ui_edit_home_layout), Localize(Resource.String.ui_arrange_tiles_and_cards_undo_changes), ShowLayoutEditor, "grid");
         SettingRow(parent, Localize(Resource.String.ui_manage_drawers), Counted(state.Drawers.Count, Resource.Plurals.drawer) + Localize(Resource.String.ui_create_rename_or_reorder),
             () => Navigate("Drawers"), "grid");
@@ -477,7 +482,7 @@ public partial class MainActivity
             () => go(() => Navigate("Permissions")), "settings");
         SettingRow(parent, Localize(Resource.String.ui_haptic_feedback), state.HapticFeedback == "Off"
                 ? Localize(Resource.String.ui_off)
-                : state.HapticFeedback + Localize(Resource.String.ui_follows_android_touch_vibration),
+                : HapticName(state.HapticFeedback) + Localize(Resource.String.ui_follows_android_touch_vibration),
             () => go(ShowHapticSettings), "phone");
         SettingRow(parent, Localize(Resource.String.ui_system_panel), state.SystemPanelEnabled
                 ? SystemPanelService.IsEnabled(this) ? Localize(Resource.String.ui_on_available_across_apps) : Localize(Resource.String.ui_on_enable_accessibility_access)
@@ -508,6 +513,7 @@ public partial class MainActivity
     private void RenderSettingsSearchResults()
     {
         Action<Action> open = action => action();
+        AddHomeSettingsLink(body);
         AddLanguageSetting(body);
         AddGestureSetting(body);
         SettingRow(body, Localize(Resource.String.ui_appearance_presets), Localize(Resource.String.ui_classic_and_studio_theme_and_layout),
@@ -541,6 +547,7 @@ public partial class MainActivity
 
     private void RenderAppearance()
     {
+        AddHomeSettingsLink(AddSettingsCard());
         var appearance = AddSettingsCard(Localize(Resource.String.ui_theme_effects));
         SettingRow(appearance, Localize(Resource.String.ui_theme), state.FollowSystemTheme ? Localize(Resource.String.ui_follow_android) : AppearanceValue(state.Theme), ShowThemeChoice, "sun");
         SettingRow(appearance, Localize(Resource.String.ui_accent), state.Accent, ShowAccentChoice, "photo");
@@ -548,13 +555,13 @@ public partial class MainActivity
         AddTouchGlowSetting(appearance);
 
         var customisation = AddSettingsCard(Localize(Resource.String.ui_customise));
-        SettingRow(customisation, Localize(Resource.String.ui_theme_wallpaper), state.UseWallpaper ? Localize(Resource.String.ui_wallpaper_on_value_dimming, state.WallpaperDim) : Localize(Resource.String.ui_wallpaper_off_automatic_theme_and_dimming),
+        SettingRow(customisation, Localize(Resource.String.ui_theme_wallpaper), WallpaperSummary(),
             () => Navigate("Theme & wallpaper"), "photo");
         SettingRow(customisation, Localize(Resource.String.ui_tiles_icons), Localize(Resource.String.ui_value_columns_value, state.Columns, AppearanceValue(state.IconStyle)),
             () => Navigate("Tiles & icons"), "grid");
         SettingRow(customisation, Localize(Resource.String.ui_motion_depth), state.LayeredInterface ? Localize(Resource.String.ui_layered_interface_on) : Localize(Resource.String.ui_layered_interface_off),
             () => Navigate("Motion & depth"), "focus");
-        SettingRow(customisation, Localize(Resource.String.ui_navigation_status), state.ShowHomeNavigation ? Localize(Resource.String.ui_page_tabs_on) : Localize(Resource.String.ui_page_tabs_off),
+        SettingRow(customisation, Localize(Resource.String.ui_navigation_status), Localize(Resource.String.ui_drawer_alignment) + " · " + Localize(Resource.String.ui_status_row_position),
             () => Navigate("Navigation & status"), "settings");
 
         var presetCard = AddSettingsCard(Localize(Resource.String.ui_presets));
@@ -610,13 +617,17 @@ public partial class MainActivity
                 {
                     state.LiquidGlassCards = value;
                     Save();
-                    if (IsStyledSettingsPage(page))
+                    if (IsSettingsPage(page))
                         Render();
                 }, Localize(Resource.String.ui_notifications_today_root_app_tiles_search_translucent_refraction_wallpaper));
     }
 
     private void AddAppearanceThemeSettings(LinearLayout parent, Action<Action> go)
     {
+        SettingRow(parent, Localize(Resource.String.wallpaper_title), WallpaperSummary(), () => go(ShowWallpaperChoice), "photo");
+        if (state.BackgroundSource == "Photo")
+            SettingRow(parent, Localize(Resource.String.wallpaper_adjust), Localize(Resource.String.wallpaper_gallery_photo),
+                () => go(EditBackgroundPhoto), "photo");
         SettingRow(parent, Localize(Resource.String.ui_automatic_theme), state.AutomaticLightTheme ? Localize(Resource.String.ui_enabled_light_sensor) : Localize(Resource.String.ui_off_manual_or_system_theme),
             () => go(() => Navigate("Automatic theme")), "sun");
         SettingRow(parent, Localize(Resource.String.ui_theme), state.FollowSystemTheme ? Localize(Resource.String.ui_follow_android) : AppearanceValue(state.Theme),
@@ -629,18 +640,13 @@ public partial class MainActivity
                 Save();
                 Render();
             })), "photo");
-        ToggleRow(parent, Localize(Resource.String.ui_use_system_wallpaper), state.UseWallpaper, value =>
-        {
-            state.UseWallpaper = value;
-            Save();
-            Render();
-        }, Localize(Resource.String.ui_other_screens_2));
-        ToggleRow(parent, Localize(Resource.String.ui_home_accent_glow), state.HomeAccentGlow, value =>
-        {
-            state.HomeAccentGlow = value;
-            Save();
-            Render();
-        });
+        if (state.BackgroundSource == "System")
+            ToggleRow(parent, Localize(Resource.String.wallpaper_system_on_other_pages), state.UseWallpaper, value =>
+            {
+                state.UseWallpaper = value;
+                Save();
+                Render();
+            });
     }
 
     private void AddAppearanceTileSettings(LinearLayout parent, Action<Action> go)
@@ -753,7 +759,12 @@ public partial class MainActivity
 
     private void AddAppearanceNavigationSettings(LinearLayout parent, Action<Action> go)
     {
-        AddHomeSwipeSetting(parent, go);
+        if (page == "Navigation & status") AddHomeSettingsLink(parent);
+        ToggleRow(parent, Localize(Resource.String.ui_open_keyboard_in_all_apps), state.AutoKeyboardInAllApps, value =>
+        {
+            state.AutoKeyboardInAllApps = value;
+            Save();
+        }, Localize(Resource.String.ui_open_keyboard_in_all_apps_description));
         SettingRow(parent, Localize(Resource.String.ui_drawer_alignment), AppearanceValue(state.Alignment),
             () => go(() => Choose(Resource.String.ui_drawer_alignment, [Localize(Resource.String.ui_top), Localize(Resource.String.ui_center), Localize(Resource.String.ui_bottom)], index =>
             {
@@ -766,25 +777,6 @@ public partial class MainActivity
             state.CenterHeadings = value;
             Save();
         }, Localize(Resource.String.ui_drawer_title_placement));
-        ToggleRow(parent, Localize(Resource.String.ui_show_page_tabs), state.ShowHomeNavigation, value =>
-        {
-            state.ShowHomeNavigation = value;
-            Save();
-        }, Localize(Resource.String.ui_home_navigation_buttons));
-        SettingRow(parent, Localize(Resource.String.ui_page_tab_buttons), state.HomeNavigationPages.Count == 0
-                ? Localize(Resource.String.ui_none_shown) : string.Join(" · ", state.HomeNavigationPages.Select(PageLabel)),
-            () => go(ShowPageTabChoices), "grid");
-        ToggleRow(parent, Localize(Resource.String.ui_minimal_status_bar), state.MinimalStatusBar, value =>
-        {
-            state.MinimalStatusBar = value;
-            Save();
-            Render();
-        }, Localize(Resource.String.ui_clock_battery_status));
-        ToggleRow(parent, Localize(Resource.String.ui_show_battery_on_home), state.ShowHomeBattery, value =>
-        {
-            state.ShowHomeBattery = value;
-            Save();
-        }, Localize(Resource.String.ui_battery_percentage_indicator));
         SettingRow(parent, Localize(Resource.String.ui_status_row_position), state.StatusPlacement == "Top" ? Localize(Resource.String.ui_top_corners) : Localize(Resource.String.ui_below_camera_cutout),
             () => go(() => Choose(Resource.String.ui_status_row_position, [Localize(Resource.String.ui_top_corners), Localize(Resource.String.ui_below_camera_cutout)], index =>
             {
@@ -794,13 +786,51 @@ public partial class MainActivity
             })));
     }
 
+    private void AddHomeClockSettings(LinearLayout parent)
+    {
+        ToggleRow(parent, Localize(Resource.String.home_clock_visible), state.ShowHomeClock, visible =>
+        {
+            state.HomeClockVisible = visible;
+            Save();
+            RefreshHomePreview();
+        });
+        string[] alignments = ["Left", "Center", "Right"];
+        string[] alignmentLabels = [Localize(Resource.String.ui_left), Localize(Resource.String.ui_center), Localize(Resource.String.ui_right)];
+        int currentAlignment = Array.IndexOf(alignments, state.HomeClockAlignment);
+        SettingRow(parent, Localize(Resource.String.home_clock_alignment), alignmentLabels[Math.Max(0, currentAlignment)], () =>
+            Choose(Resource.String.home_clock_alignment, alignmentLabels, i =>
+            {
+                state.HomeClockAlignment = alignments[i];
+                Save();
+                RenderBody();
+            }, currentAlignment), "clock");
+        string[] fonts = ["Default", "Sans", "Serif", "Mono"];
+        string[] fontLabels = [Localize(Resource.String.ui_system_default),
+            Localize(Resource.String.ui_clock_sans_serif), Localize(Resource.String.ui_clock_serif),
+            Localize(Resource.String.ui_clock_monospace)];
+        int[] sizes = [70, 85, 100, 115, 130];
+        string[] sizeLabels = sizes.Select(Percent).ToArray();
+        int[] weights = [100, 400, 700];
+        string[] weightLabels = [Localize(Resource.String.ui_clock_thin), Localize(Resource.String.ui_clock_regular),
+            Localize(Resource.String.ui_clock_bold)];
+
+        SettingRow(parent, Localize(Resource.String.ui_home_clock_font), fontLabels[Math.Max(0, Array.IndexOf(fonts, state.HomeClockFont))],
+            () => Choose(Resource.String.ui_home_clock_font, fontLabels, index => { state.HomeClockFont = fonts[index]; Save(); RenderBody(); }, Array.IndexOf(fonts, state.HomeClockFont)), "typeface");
+        SettingRow(parent, Localize(Resource.String.ui_home_clock_size), Percent(state.HomeClockSize),
+            () => Choose(Resource.String.ui_home_clock_size, sizeLabels, index => { state.HomeClockSize = sizes[index]; Save(); RenderBody(); }, Array.IndexOf(sizes, state.HomeClockSize)), "type-size");
+        SettingRow(parent, Localize(Resource.String.ui_home_clock_weight), weightLabels[Math.Max(0, Array.IndexOf(weights, state.HomeClockWeight))],
+            () => Choose(Resource.String.ui_home_clock_weight, weightLabels, index => { state.HomeClockWeight = weights[index]; Save(); RenderBody(); }, Array.IndexOf(weights, state.HomeClockWeight)), "type-weight");
+
+        static string Percent(int size) => (size / 100d).ToString("P0", UiCulture);
+    }
+
     private void AddHomeSwipeSetting(LinearLayout parent, Action<Action> go) =>
         SettingRow(parent, Localize(Resource.String.ui_swipe_right_on_home), state.SwipeRightOpensDiscover ? GoogleDiscover : Localize(Resource.String.ui_today),
             () => go(() => Choose(Resource.String.ui_swipe_right_on_home, [Localize(Resource.String.ui_today), GoogleDiscover], index =>
             {
                 state.SwipeRightOpensDiscover = index == 1;
                 Save();
-                if (page is "Settings" or "Navigation & status")
+                if (page is "Settings" or HomeSettingsPage)
                     RenderBody();
             }, state.SwipeRightOpensDiscover ? 1 : 0)), "grid", Localize(Resource.String.ui_google_discover_feed_today_root_gestures));
 
@@ -916,7 +946,7 @@ public partial class MainActivity
         Paragraph(Localize(Resource.String.ui_hidden_apps_are_removed_from_launcher_tiles_and_search));
         var hidden = apps.Where(a => !a.PrivateProfile && state.Apps[a.Id].Hidden).ToArray();
         if (hidden.Length == 0)
-            Paragraph(Localize(Resource.String.ui_no_hidden_apps_hold_an_app_tile_to_hide));
+            Paragraph(Localize(Resource.String.ui_no_hidden_apps_hold_an_app_tile_to_hide), SettingsRowGroup(body));
         foreach (var app in hidden)
             SettingRow(body, app.Label, Localize(Resource.String.ui_tap_to_show), () => { state.Apps[app.Id].Hidden = false; Save(); Render(); }, "plus");
     }
@@ -924,6 +954,7 @@ public partial class MainActivity
     {
         Title(Localize(Resource.String.ui_youre_in_control));
         Paragraph(Localize(Resource.String.ui_launcher_works_without_optional_permissions_enable_only_the_features));
+        SettingRow(body, Localize(Resource.String.ui_setup_permissions), Localize(Resource.String.ui_setup_replay), StartPermissionSetup, "settings");
         SettingRow(body, Localize(Resource.String.ui_default_home_app), IsDefaultHome() ? Localize(Resource.String.ui_launcher_is_your_home) : Localize(Resource.String.ui_choose_launcher_in_androids_chooser), RequestHome, "grid");
         SettingRow(body, Localize(Resource.String.ui_usage_access), AppCatalog.HasUsageAccess(this) ? Localize(Resource.String.ui_enabled) : Localize(Resource.String.ui_optional_real_app_usage_and_daily_goals), () => OpenIntent(new Intent(Android.Provider.Settings.ActionUsageAccessSettings, Uri.Parse("package:" + PackageName))), "clock");
         AddNotificationAccessSetting(body);

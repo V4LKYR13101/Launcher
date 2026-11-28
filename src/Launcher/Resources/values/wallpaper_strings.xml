@@ -1,0 +1,25 @@
+<resources>
+    <string name="home_launcher_brightness">Launcher brightness</string>
+    <string name="home_manual_device_brightness">Use manual device brightness</string>
+    <string name="home_brightness_follow">Follow system</string>
+    <string name="home_display_connections">Brightness and connections</string>
+    <string name="wallpaper_title">Wallpaper</string>
+    <string name="wallpaper_system">System wallpaper</string>
+    <string name="wallpaper_solid_colour">Solid colour</string>
+    <string name="wallpaper_choose_gallery">Choose from gallery</string>
+    <string name="wallpaper_adjust">Adjust position and zoom</string>
+    <string name="wallpaper_gallery_photo">Gallery photo</string>
+    <string name="wallpaper_colour_value" formatted="false">Solid colour · {0}</string>
+    <string name="wallpaper_system_home">System wallpaper · Home screen only</string>
+    <string name="wallpaper_system_all_pages">System wallpaper · All screens</string>
+    <string name="wallpaper_system_on_other_pages">Show system wallpaper on other screens</string>
+    <string name="wallpaper_colour_code">Hex colour code</string>
+    <string name="wallpaper_black">Black</string>
+    <string name="wallpaper_charcoal">Charcoal</string>
+    <string name="wallpaper_slate">Slate</string>
+    <string name="wallpaper_pearl">Pearl</string>
+    <string name="wallpaper_white">White</string>
+    <string name="wallpaper_apply">Apply</string>
+    <string name="wallpaper_picker_unavailable">No app is available to choose a photo.</string>
+    <string name="wallpaper_photo_unreadable">Couldn’t open this photo. Choose another image.</string>
+</resources>

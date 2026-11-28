@@ -1,0 +1,120 @@
+<resources>
+    <string name="interface_dashboard_unavailable" formatted="false">"No disponible en este dispositivo"</string>
+    <string name="interface_network_week" formatted="false">"RED · 7 DÍAS"</string>
+    <string name="interface_no_recorded_time" formatted="false">"Sin tiempo registrado"</string>
+    <string name="interface_under_one_second" formatted="false">"Menos de un segundo"</string>
+    <string name="interface_size_mb" formatted="false">"{0:0.0} MB"</string>
+    <string name="interface_duration_hours" formatted="false">"{0} h {1:00} min {2:00} s"</string>
+    <string name="interface_duration_minutes" formatted="false">"{0} min {1:00} s"</string>
+    <string name="interface_duration_seconds" formatted="false">"{0} s"</string>
+    <string name="interface_install_unknown" formatted="false">"Origen de instalación desconocido"</string>
+    <string name="interface_installed_directly" formatted="false">"Instalación directa"</string>
+    <string name="interface_installed_from" formatted="false">"Instalada desde {0}"</string>
+    <string name="interface_unknown" formatted="false">"Desconocido"</string>
+    <string name="interface_just_now" formatted="false">"Ahora mismo"</string>
+    <string name="interface_minutes_ago" formatted="false">"Hace {0} min"</string>
+    <string name="interface_hours_ago" formatted="false">"Hace {0} h"</string>
+    <string name="interface_feed_refresh_error" formatted="false">"No se pudo actualizar. Comprueba la conexión o edita esta fuente."</string>
+    <string name="interface_results_load_error" formatted="false">"No se pudieron cargar los resultados. Comprueba la dirección, la clave o la cuota del proveedor y actualiza la búsqueda."</string>
+    <string name="interface_name_person" formatted="false">"Ponle nombre a esta persona"</string>
+    <string name="interface_in_focus" formatted="false">"Modo de concentración"</string>
+    <string name="interface_empty_note" formatted="false">"Nota vacía"</string>
+    <string name="interface_captured_note" formatted="false">"Nota capturada"</string>
+    <string name="interface_haptic_subtle" formatted="false">"Suave"</string>
+    <string name="interface_haptic_crisp" formatted="false">"Marcada"</string>
+    <string name="interface_haptic_off_detail" formatted="false">"Desactiva la vibración al interactuar con Launcher."</string>
+    <string name="interface_haptic_subtle_detail" formatted="false">"Toques suaves con una vibración más firme al mantener pulsado."</string>
+    <string name="interface_haptic_crisp_detail" formatted="false">"Vibraciones más marcadas al tocar o hacer gestos."</string>
+    <string name="interface_tap" formatted="false">"Tocar"</string>
+    <string name="interface_hold" formatted="false">"Mantener pulsado"</string>
+    <string name="interface_confirm" formatted="false">"Confirmar"</string>
+    <string name="interface_accent_warm_white" formatted="false">"Blanco cálido"</string>
+    <string name="interface_accent_mint" formatted="false">"Menta"</string>
+    <string name="interface_accent_yellow" formatted="false">"Amarillo ácido"</string>
+    <string name="interface_accent_sky" formatted="false">"Azul cielo"</string>
+    <string name="interface_accent_lilac" formatted="false">"Lila"</string>
+    <string name="interface_accent_peach" formatted="false">"Melocotón"</string>
+    <string name="interface_accent_forge" formatted="false">"Naranja Forge"</string>
+    <string name="interface_accent_custom" formatted="false">"Personalizado · {0}"</string>
+    <string name="interface_prepare_model" formatted="false">"Preparando la descarga del modelo…"</string>
+    <string name="interface_text_in_images" formatted="false">"Texto en imágenes"</string>
+    <string name="interface_apk_invalid" formatted="false">"El APK no es válido."</string>
+    <string name="interface_update_mismatch" formatted="false">"La actualización no coincide con esta instalación."</string>
+    <string name="interface_doc_unavailable" formatted="false">"Documento no disponible."</string>
+    <string name="interface_backup_too_large" formatted="false">"La copia de seguridad es demasiado grande."</string>
+    <string name="interface_weather_unavailable" formatted="false">"Tiempo no disponible"</string>
+    <string name="interface_cached_weather" formatted="false">", en caché"</string>
+    <string name="interface_weather_clear" formatted="false">"Despejado"</string>
+    <string name="interface_weather_mostly_clear" formatted="false">"Mayormente despejado"</string>
+    <string name="interface_weather_partly_cloudy" formatted="false">"Parcialmente nublado"</string>
+    <string name="interface_weather_overcast" formatted="false">"Cubierto"</string>
+    <string name="interface_weather_fog" formatted="false">"Niebla"</string>
+    <string name="interface_weather_drizzle" formatted="false">"Llovizna"</string>
+    <string name="interface_weather_freezing_drizzle" formatted="false">"Llovizna helada"</string>
+    <string name="interface_weather_rain" formatted="false">"Lluvia"</string>
+    <string name="interface_weather_freezing_rain" formatted="false">"Lluvia helada"</string>
+    <string name="interface_weather_snow" formatted="false">"Nieve"</string>
+    <string name="interface_weather_rain_showers" formatted="false">"Chubascos"</string>
+    <string name="interface_weather_snow_showers" formatted="false">"Chubascos de nieve"</string>
+    <string name="interface_weather_thunder" formatted="false">"Tormentas"</string>
+    <string name="interface_weather_unknown" formatted="false">"Sin datos meteorológicos"</string>
+    <string name="interface_news_intro" formatted="false">"Estas son tus últimas noticias ({0})."</string>
+    <string name="interface_news_story" formatted="false">"Noticia {0}. {1}."</string>
+    <string name="interface_news_end" formatted="false">"Hasta aquí, el resumen de noticias."</string>
+    <string name="interface_notification_from" formatted="false">"Nueva notificación de {0}."</string>
+    <string name="interface_message_from" formatted="false">"Nuevo mensaje de {0}."</string>
+    <string name="interface_new_message" formatted="false">"Tienes un mensaje nuevo."</string>
+    <string name="interface_spoken_notification" formatted="false">"Notificación. {0}."</string>
+    <string name="interface_new_notification" formatted="false">"Tienes una notificación nueva."</string>
+    <string name="interface_timer_finished" formatted="false">"Ya ha terminado el temporizador. Es hora de volver."</string>
+    <string name="interface_private_search_hint" formatted="false">"Gestiona o desbloquea tus aplicaciones privadas"</string>
+    <string name="interface_saved_story" formatted="false">"Noticia guardada"</string>
+    <string name="interface_model_downloading" formatted="false">"Descargando archivos del modelo…"</string>
+    <string name="interface_people_models" formatted="false">"Modelos de búsqueda de personas"</string>
+    <string name="interface_image_text_model" formatted="false">"Modelo de texto en imágenes"</string>
+    <string name="interface_allow_download_storage" formatted="false">"Permite el acceso al almacenamiento para guardar archivos en Descargas."</string>
+    <string name="interface_download_start_error" formatted="false">"No se pudo iniciar la descarga."</string>
+    <string name="interface_download_create_error" formatted="false">"No se pudo crear un archivo en Descargas."</string>
+    <string name="interface_download_open_error" formatted="false">"No se pudo abrir el archivo en Descargas."</string>
+    <string name="interface_download_publish_error" formatted="false">"No se pudo guardar la descarga en su destino final."</string>
+    <string name="interface_launcher_downloads" formatted="false">"Descargas de Launcher"</string>
+    <string name="interface_shared_storage" formatted="false">"Almacenamiento compartido"</string>
+    <string name="interface_internal_shared_storage" formatted="false">"Almacenamiento interno compartido"</string>
+    <string name="interface_article_untitled" formatted="false">"Artículo sin título"</string>
+    <string name="interface_battery_charging" formatted="false">"Cargando"</string>
+    <string name="interface_battery_on" formatted="false">"Con batería"</string>
+    <string name="interface_battery_not_charging" formatted="false">"Sin cargar"</string>
+    <string name="interface_battery_full" formatted="false">"Completa"</string>
+    <string name="interface_display" formatted="false">"Pantalla"</string>
+    <string name="interface_open_android_settings" formatted="false">"Abrir los ajustes de Android"</string>
+    <string name="interface_kokoro_already_installing" formatted="false">"Ya hay una instalación del modelo Kokoro en curso."</string>
+    <string name="interface_kokoro_installed" formatted="false">"Kokoro ya está instalado."</string>
+    <string name="interface_model_verification" formatted="false">"Verificando el archivo descargado…"</string>
+    <string name="interface_model_extraction" formatted="false">"Extrayendo los archivos del modelo y de voces…"</string>
+    <string name="interface_kokoro_missing" formatted="false">"El archivo no contiene todos los ficheros que necesita Kokoro."</string>
+    <string name="interface_model_installation" formatted="false">"Instalando los archivos del modelo verificados…"</string>
+    <string name="interface_model_complete" formatted="false">"Kokoro se ha instalado."</string>
+    <string name="interface_model_title" formatted="false">"Modelo de voz Kokoro"</string>
+    <string name="interface_model_connecting" formatted="false">"Conectando con la fuente del modelo Kokoro…"</string>
+    <string name="interface_model_size" formatted="false">"Tamaño de archivo inesperado: {0} bytes."</string>
+    <string name="interface_model_too_large" formatted="false">"El archivo descargado es demasiado grande."</string>
+    <string name="interface_kokoro_progress" formatted="false">"Descargando Kokoro: {0} %"</string>
+    <string name="interface_model_incomplete" formatted="false">"Descarga incompleta: {0} de {1} bytes."</string>
+    <string name="interface_model_checksum" formatted="false">"La suma de verificación del archivo Kokoro no coincide."</string>
+    <string name="interface_model_many_entries" formatted="false">"El archivo contiene demasiadas entradas."</string>
+    <string name="interface_model_links" formatted="false">"No se permiten enlaces en el archivo: {0}"</string>
+    <string name="interface_model_unexpected" formatted="false">"Entrada inesperada en el archivo: {0}"</string>
+    <string name="interface_model_empty" formatted="false">"Ruta de entrada vacía en el archivo: {0}"</string>
+    <string name="interface_model_unsafe" formatted="false">"Ruta no segura en el archivo: {0}"</string>
+    <string name="interface_model_escapes" formatted="false">"La ruta del archivo queda fuera de la carpeta del modelo: {0}"</string>
+    <string name="interface_model_directory" formatted="false">"Entrada de directorio no válida: {0}"</string>
+    <string name="interface_model_file_size" formatted="false">"Tamaño inesperado del archivo del modelo: {0}"</string>
+    <string name="interface_model_extracted_size" formatted="false">"El archivo extraído supera el tamaño permitido."</string>
+    <string name="interface_us_female_voice" formatted="false">"{0}, voz femenina estadounidense"</string>
+    <string name="interface_us_male_voice" formatted="false">"{0}, voz masculina estadounidense"</string>
+    <string name="interface_uk_female_voice" formatted="false">"{0}, voz femenina británica"</string>
+    <string name="interface_uk_male_voice" formatted="false">"{0}, voz masculina británica"</string>
+    <string name="interface_launcher_reader" formatted="false">"Lector de Launcher"</string>
+    <string name="interface_source_notification" formatted="false">"Notificación: {0}"</string>
+    <string name="interface_notification_whisper" formatted="false">"Aviso de notificación en voz baja"</string>
+</resources>

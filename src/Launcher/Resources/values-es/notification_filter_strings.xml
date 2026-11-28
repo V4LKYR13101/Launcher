@@ -1,0 +1,12 @@
+<resources>
+    <string name="notification_new_message">Nuevo mensaje</string>
+    <string name="quick_notification_filters">Filtros de notificaciones</string>
+    <string name="quick_notification_filters_description">Elige qué notificaciones muestra y cuenta el panel rápido. Las que ocultes seguirán en Android.</string>
+    <string name="quick_hide_persistent">Ocultar notificaciones permanentes y en curso</string>
+    <string name="quick_hide_silent">Ocultar notificaciones silenciosas</string>
+    <string name="quick_show_all_notifications">Mostrar todas las notificaciones</string>
+    <string name="notification_open">Abrir notificación</string>
+    <string name="notification_dismiss">Descartar notificación</string>
+    <string name="notification_persistent">Notificación permanente</string>
+    <string name="notification_snooze">Posponer una hora</string>
+</resources>

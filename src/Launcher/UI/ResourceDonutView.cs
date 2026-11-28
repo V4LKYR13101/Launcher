@@ -5,6 +5,7 @@ namespace LauncherApp.UI;
 
 public sealed class ResourceDonutView(Context context, Color accent, Color track, Color text, Color muted, Typeface face, string unit) : View(context)
 {
+    private readonly string unavailable = Localize(Resource.String.ui_unavailable_2);
     private double? value;
     public void Update(double? percent)
     {
@@ -29,10 +30,12 @@ public sealed class ResourceDonutView(Context context, Color accent, Color track
         paint.TextAlign = Paint.Align.Center;
         paint.Color = text;
         paint.TextSize = size * .215f;
-        string label = value is { } number ? $"{number:0}%" : "n/a";
+        string label = value is { } number ? (number / 100).ToString("P0", UiCulture) : "—";
+        Com.Kevlog.Launcher.Glass.GlassInk.StylePaint(paint, this, 1f);
         canvas.DrawText(label, cx, cy - (paint.Ascent() + paint.Descent()) / 2 - size * .045f, paint);
         paint.Color = muted;
         paint.TextSize = size * .10f;
-        canvas.DrawText(value is null ? "unavailable" : unit, cx, cy + size * .185f, paint);
+        Com.Kevlog.Launcher.Glass.GlassInk.StylePaint(paint, this, 1f);
+        canvas.DrawText(value is null ? unavailable : unit, cx, cy + size * .185f, paint);
     }
 }

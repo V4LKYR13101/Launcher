@@ -45,9 +45,9 @@ internal static class DownloadRequest
     internal static string? Start(Activity activity, Uri url)
     {
         if (!Enabled(activity))
-            return "Downloads are off in Launcher settings.";
+            return Localize(Resource.String.ui_downloads_are_off_in_launcher_settings);
         if (!HasStorageAccess(activity))
-            return "Allow storage access to save to Downloads.";
+            return Localize(Resource.String.interface_allow_download_storage);
 
         using var intent = new Intent(activity, typeof(DirectDownloadService));
         intent.PutExtra(DirectDownloadService.UrlExtra, url.AbsoluteUri);
@@ -59,6 +59,6 @@ internal static class DownloadRequest
                 activity.StartService(intent);
             return null;
         }
-        catch (Java.Lang.IllegalStateException) { return "Could not start the download."; }
+        catch (Java.Lang.IllegalStateException) { return Localize(Resource.String.interface_download_start_error); }
     }
 }

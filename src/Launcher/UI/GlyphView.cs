@@ -18,6 +18,9 @@ public sealed class GlyphView(Context context, string glyph, Color color) : View
             "filter" => "funnel-simple",
             "search" => "magnifying-glass",
             "close" => "x",
+            "typeface" => "text-aa",
+            "type-size" => "text-t",
+            "type-weight" => "text-b",
             _ => null
         };
         if (name is null || BuiltinIcons.Get(context, "builtin:phosphor-light", name) is not { } icon)

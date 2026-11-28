@@ -51,6 +51,9 @@ public partial class MainActivity
                         bool active = icon == selected;
                         var cell = new FrameLayout(this) { ContentDescription = Localize(Resource.String.ui_drawer_symbol) + icon };
                         cell.Background = Background(palette.Panel, 12, active ? palette.Accent : null);
+                        StyleSheetPlate(cell, 12);
+                        if (active)
+                            cell.Foreground = Background(Color.Transparent, 12, palette.Accent);
                         cell.AddView(new GlyphView(this, icon, active ? palette.Accent : palette.Text), new FrameLayout.LayoutParams(Dp(25), Dp(25), GravityFlags.Center));
                         cell.Click += (_, _) => { selected = icon; Rebuild(); };
                         var lp = new LinearLayout.LayoutParams(0, Dp(66), 1);

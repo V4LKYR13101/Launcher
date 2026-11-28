@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="wallpaper_preview_hint">Drag to move. Pinch to zoom.</string>
+  <string name="wallpaper_preview_photo">Photo framing</string>
+  <string name="wallpaper_preview_position" formatted="false">Zoom {0}%, horizontal position {1}%, vertical position {2}%</string>
+  <string name="wallpaper_preview_zoom_in">Zoom in</string>
+  <string name="wallpaper_preview_zoom_out">Zoom out</string>
+  <string name="wallpaper_preview_left">Move photo left</string>
+  <string name="wallpaper_preview_right">Move photo right</string>
+  <string name="wallpaper_preview_up">Move photo up</string>
+  <string name="wallpaper_preview_down">Move photo down</string>
+  <string name="wallpaper_preview_zoom_value" formatted="false">{0}%</string>
+</resources>

@@ -1,0 +1,16 @@
+<resources>
+    <string name="app_name">Launcher Roll</string>
+    <string name="accent_slot">Acento de Launcher</string>
+    <string name="weather_slot">Tiempo</string>
+    <string name="weather_select">Elige el tiempo en el editor</string>
+    <string name="layout_label">Diseño</string>
+    <string name="daily_label">Diario</string>
+    <string name="pure_label">Minimalista</string>
+    <string name="date_label">Mostrar la fecha</string>
+    <string name="ambient_date_label">Mostrar la fecha en la pantalla siempre activa</string>
+    <string name="utility_slot">Utilidad</string>
+    <string name="clock_label">Formato de hora</string>
+    <string name="clock_watch">Usar el formato del reloj</string>
+    <string name="clock_12">12 horas</string>
+    <string name="clock_24">24 horas</string>
+</resources>

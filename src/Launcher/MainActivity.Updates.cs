@@ -25,9 +25,10 @@ public partial class MainActivity
     {
         Title(Localize(Resource.String.ui_app_updates));
         Paragraph(Localize(Resource.String.ui_launcher_2) + InstalledPackage().VersionName + Localize(Resource.String.ui_build) + InstalledBuild);
+        var update = SettingsRowGroup(body);
         updateStatusView = Text(updateStatus ?? Localize(Resource.String.ui_check_kevlog_for_new_version), 15);
         updateStatusView.SetPadding(0, Dp(12), 0, Dp(20));
-        body.AddView(updateStatusView, Match());
+        update.AddView(updateStatusView, Match());
         updateProgressView = new ProgressBar(this, null, Android.Resource.Attribute.ProgressBarStyleHorizontal)
         {
             Max = 100,
@@ -35,18 +36,18 @@ public partial class MainActivity
             Visibility = updateBusy ? ViewStates.Visible : ViewStates.Gone,
             ProgressTintList = Android.Content.Res.ColorStateList.ValueOf(palette.Accent)
         };
-        body.AddView(updateProgressView, Match(Dp(5)));
-        Gap(body, 16);
+        update.AddView(updateProgressView, Match(Dp(5)));
+        Gap(update, 16);
         updateActionView = Button(updateBusy ? Localize(Resource.String.ui_working) : Localize(Resource.String.ui_check_for_updates), () => _ = CheckForUpdatesAsync(), true);
         updateActionView.Enabled = !updateBusy;
-        body.AddView(updateActionView, Match());
+        update.AddView(updateActionView, Match());
         updateNotesView = Button(Localize(Resource.String.ui_release_notes), () =>
         {
             if (AppUpdates.NotesUri(availableUpdate) is { } notes)
                 OpenUrl(notes.AbsoluteUri);
         });
         UpdateNotesVisibility();
-        body.AddView(updateNotesView, Match());
+        update.AddView(updateNotesView, Match());
         Gap(body, 14);
         Paragraph(Localize(Resource.String.ui_updates_keep_your_drawers_settings_and_widgets_android_asks));
     }
@@ -145,7 +146,7 @@ public partial class MainActivity
     {
         var flags = OperatingSystem.IsAndroidVersionAtLeast(28) ? PackageInfoFlags.SigningCertificates : PackageInfoFlags.Signatures;
         var installed = PackageManager!.GetPackageInfo(PackageName!, flags)!;
-        var archive = PackageManager.GetPackageArchiveInfo(UpdatePath, flags) ?? throw new IOException("The APK is invalid.");
+        var archive = PackageManager.GetPackageArchiveInfo(UpdatePath, flags) ?? throw new IOException(Localize(Resource.String.interface_apk_invalid));
         var left = OperatingSystem.IsAndroidVersionAtLeast(28) ? installed.SigningInfo?.GetApkContentsSigners() : installed.Signatures;
         var right = OperatingSystem.IsAndroidVersionAtLeast(28) ? archive.SigningInfo?.GetApkContentsSigners() : archive.Signatures;
         var history = OperatingSystem.IsAndroidVersionAtLeast(28) && archive.SigningInfo?.HasMultipleSigners == false ? archive.SigningInfo.GetSigningCertificateHistory() : null;
@@ -153,7 +154,7 @@ public partial class MainActivity
         if (archive.PackageName != PackageName || build != release.Build || archive.VersionName != release.Version ||
             left is not { Count: > 0 } || right is not { Count: > 0 } ||
             !SigningTrust.Accepts(left.Select(s => Convert.ToHexString(SHA256.HashData(s.ToByteArray()!))), right.Select(s => Convert.ToHexString(SHA256.HashData(s.ToByteArray()!))), history?.Select(s => Convert.ToHexString(SHA256.HashData(s.ToByteArray()!))) ?? []))
-            throw new IOException("The update does not match this installation.");
+            throw new IOException(Localize(Resource.String.interface_update_mismatch));
     }
     private void ResumeUpdateInstall()
     {

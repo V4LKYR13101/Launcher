@@ -1,10 +1,29 @@
-﻿using Launcher.Core;
+using Launcher.Core;
 
 int checks = 0;
 void Check(bool result, string name) { checks++; if (!result) throw new Exception("FAIL: " + name); }
 void Reject(Action action, string name) { bool rejected = false; try { action(); } catch (Exception e) when (e is InvalidDataException or System.Text.Json.JsonException) { rejected = true; } Check(rejected, name); }
 
+string[] languages = ["en", "es", "sv"];
+Check(LauncherLanguages.FirstSupported(["sv-SE", "en"], languages) == "sv-SE", "Swedish in Sweden keeps regional formatting");
+Check(LauncherLanguages.FirstSupported(["sv-FI"], languages) == "sv-FI", "Swedish in Finland resolves through sv resources");
+Check(LauncherLanguages.FirstSupported(["fi-FI", "es-MX", "en"], languages) == "es-MX", "first supported Android preference wins");
+Check(LauncherLanguages.FirstSupported(["fi-FI", "de-DE"], languages) is null, "unsupported list uses the caller's English fallback");
+Check(LauncherLanguages.Match("SV-Fi", languages) == "sv", "language selector matches regional Android overrides case-insensitively");
 Check(LauncherState.Deserialize("{}").HapticFeedback == "Subtle", "older layouts receive subtle haptics");
+var oldBackdrop = LauncherState.Deserialize("{\"UseWallpaper\":true}");
+Check(oldBackdrop.BackgroundSource == "System" && oldBackdrop.UseWallpaper, "existing system wallpaper preference survives migration");
+var framed = new LauncherState { BackgroundSource = "Photo", BackgroundPhoto = Guid.NewGuid().ToString("N"),
+    BackgroundZoom = 2.25f, BackgroundPositionX = .22f, BackgroundPositionY = .79f };
+var savedFrame = LauncherState.Deserialize(framed.Serialize());
+Check(savedFrame.BackgroundPhoto == framed.BackgroundPhoto && savedFrame.BackgroundSource == "Photo" &&
+    savedFrame.BackgroundZoom == 2.25f && savedFrame.BackgroundPositionX == .22f && savedFrame.BackgroundPositionY == .79f,
+    "photo and exact framing survive serialization");
+var invalidFrame = LauncherState.Deserialize("{\"BackgroundSource\":\"Photo\",\"BackgroundPhoto\":\"../file\",\"BackgroundZoom\":12,\"BackgroundPositionX\":-1,\"BackgroundPositionY\":6}");
+Check(invalidFrame.BackgroundSource == "System" && invalidFrame.BackgroundPhoto == "" && invalidFrame.BackgroundZoom == 5 &&
+    invalidFrame.BackgroundPositionX == 0 && invalidFrame.BackgroundPositionY == 1, "invalid gallery keys and framing are bounded on import");
+var colour = LauncherState.Deserialize("{\"BackgroundSource\":\"Colour\",\"BackgroundColour\":\"#3F5278\"}");
+Check(colour.BackgroundSource == "Colour" && colour.BackgroundColour == "#3F5278", "custom background colour is preserved independently of accent");
 foreach (string mode in new[] { "Off", "Subtle", "Crisp" })
 {
     var hapticState = new LauncherState { HapticFeedback = mode };
@@ -16,17 +35,69 @@ var panelState = LauncherState.Deserialize("{\"SystemPanelEnabled\":true,\"Syste
 Check(panelState.SystemPanelOpacity == 90 && panelState.SystemPanelOffset == 16 && panelState.SystemPanelSide == "Right" && panelState.SystemPanelTheme == "Follow Launcher", "imported panel appearance is bounded");
 Check(panelState.SystemPanelControls.Count == 6 && panelState.SystemPanelControls[0] == "Sound", "panel controls retain order while repairing duplicates and missing controls");
 Check(LauncherState.Deserialize(panelState.Serialize()).SystemPanelEnabled, "panel preference survives backup");
+var notificationFilters = LauncherState.Deserialize("{}");
+Check(notificationFilters.ShowsQuickPanelNotification("fixture", true, true), "existing layouts show every quick panel notification");
+notificationFilters.QuickPanelHideSilent = true;
+Check(!notificationFilters.ShowsQuickPanelNotification("fixture", false, true) &&
+    notificationFilters.ShowsQuickPanelNotification("fixture", true, false), "silent filtering is independent of persistence");
+notificationFilters.QuickPanelHidePersistent = true;
+notificationFilters.QuickPanelExcludedApps.Add("fixture.hidden");
+var restoredFilters = LauncherState.Deserialize(notificationFilters.Serialize());
+Check(!restoredFilters.ShowsQuickPanelNotification("fixture", true, false) &&
+    !restoredFilters.ShowsQuickPanelNotification("fixture", false, true) &&
+    !restoredFilters.ShowsQuickPanelNotification("fixture.hidden", false, false) &&
+    restoredFilters.ShowsQuickPanelNotification("fixture", false, false), "every quick panel filter survives backup");
+Check(!restoredFilters.ConversationExcludedApps.Contains("fixture.hidden"), "panel filters keep Notification Centre preferences independent");
+Check(LauncherState.Deserialize("{\"QuickPanelExcludedApps\":null}").ShowsQuickPanelNotification("fixture", false, false),
+    "null imported notification filter repairs to show all");
 Check(LauncherState.Deserialize("{}").TileIconScale == 100, "existing layouts keep their default icon size");
 var homeDefaults = LauncherState.Deserialize("{}");
+Check(homeDefaults.ShowHomeClock == homeDefaults.MinimalStatusBar && homeDefaults.HomeClockAlignment == "Center", "existing clock follows the original home layout");
+var legacyClock = LauncherState.Deserialize("""{"MinimalStatusBar":false}""");
+Check(!legacyClock.ShowHomeClock, "legacy system status bar keeps its original clock appearance");
+legacyClock.HomeClockVisible = true;
+legacyClock.HomeClockAlignment = "Right";
+var restoredClock = LauncherState.Deserialize(legacyClock.Serialize());
+Check(restoredClock.ShowHomeClock && restoredClock.HomeClockAlignment == "Right", "clock visibility and alignment survive a layout restore");
+Check(LauncherState.Deserialize("""{"HomeClockAlignment":"invalid","HomeClockVisible":false}""").HomeClockAlignment == "Center", "unknown clock alignment uses the original centered layout");
 Check(homeDefaults.LiquidGlassCards && !homeDefaults.SwipeRightOpensDiscover, "glass defaults on and Today remains the default Home swipe");
 var homePreferences = LauncherState.Deserialize("{\"LiquidGlassNotifications\":false,\"SwipeRightOpensDiscover\":true}");
 var restoredHomePreferences = LauncherState.Deserialize(homePreferences.Serialize());
+Check(homeDefaults.AutoKeyboardInAllApps && homeDefaults.HomeClockFont == "Default" && homeDefaults.HomeClockSize == 100 && homeDefaults.HomeClockWeight == 100, "older layouts get keyboard on and retain the original home clock");
+var homeClock = new LauncherState { AutoKeyboardInAllApps = false, HomeClockFont = "Mono", HomeClockSize = 115, HomeClockWeight = 700 };
+var restoredHomeClock = LauncherState.Deserialize(homeClock.Serialize());
+Check(!restoredHomeClock.AutoKeyboardInAllApps && restoredHomeClock.HomeClockFont == "Mono" && restoredHomeClock.HomeClockSize == 115 && restoredHomeClock.HomeClockWeight == 700, "drawer keyboard and clock customisation survive backup");
+var invalidClock = LauncherState.Deserialize("{\"HomeClockFont\":\"Invalid\",\"HomeClockSize\":900,\"HomeClockWeight\":123}");
+Check(invalidClock.HomeClockFont == "Default" && invalidClock.HomeClockSize == 130 && invalidClock.HomeClockWeight == 100, "invalid clock settings normalize");
 Check(!restoredHomePreferences.LiquidGlassCards && restoredHomePreferences.SwipeRightOpensDiscover, "restore preserves glass opt-out and Discover selection");
+Check(homeDefaults.ShowPinnedIconGlass && !restoredHomePreferences.ShowPinnedIconGlass, "pinned icons inherit glass for new and existing layouts");
+Check(LauncherState.Deserialize(new LauncherState { LiquidGlassCards = false, PinnedIconGlass = true }.Serialize()).ShowPinnedIconGlass &&
+    !LauncherState.Deserialize(new LauncherState { LiquidGlassCards = true, PinnedIconGlass = false }.Serialize()).ShowPinnedIconGlass,
+    "pinned icon glass can be saved independently in both directions");
 var iconState = new LauncherState { TileIconScale = 135 };
 Check(LauncherState.Deserialize(iconState.Serialize()).TileIconScale == 135, "icon size survives layout backup");
 Check(LauncherState.Deserialize("{\"TileIconScale\":900}").TileIconScale == 150 && LauncherState.Deserialize("{\"TileIconScale\":1}").TileIconScale == 60, "imported icon size is bounded");
 var state = new LauncherState();
 AppEntry[] apps = [new("phone/main", "com.android.dialer", "main", "Phone"), new("chat/main", "org.telegram.messenger", "main", "Telegram"), new("video/main", "com.youtube", "main", "YouTube"), new("video/second", "com.youtube", "second", "YouTube Studio")];
+Check(LauncherState.Deserialize("{}").DrawerLayout is null && !LauncherState.Deserialize("{}").OpenKeyboardOnDrawerSwipe, "legacy drawer surface and swipe keyboard default are preserved");
+foreach (string layout in new[] { "Vertical", "Horizontal", "Category" })
+{
+    var preferences = LauncherState.Deserialize(new LauncherState { DrawerLayout = layout, OpenKeyboardOnDrawerSwipe = true }.Serialize());
+    Check(preferences.DrawerLayout == layout && preferences.OpenKeyboardOnDrawerSwipe, "drawer layout and swipe keyboard survive restore: " + layout);
+}
+Check(LauncherState.Deserialize("""{"DrawerLayout":"Unknown"}""").DrawerLayout is null, "invalid drawer layout returns to legacy surface");
+var categories = new[] { "games", "audio", "video", "images", "social", "news", "maps", "productivity", "accessibility" };
+for (int i = 0; i < categories.Length; i++)
+    Check(AppOrganization.Category(apps[1] with { Category = i }) == categories[i], "Android category metadata takes precedence over package hints: " + i);
+Check(AppOrganization.Category(apps[1]) == "messaging" && AppOrganization.Category(new("q/m", "org.example.q", "m", "Q")) == "other", "uncategorised applications use package hints or the fallback drawer");
+Check(AppOrganization.GuessDrawer(new("q/m", "org.example.w4b", "m", "Business")) == "messaging", "legacy alphanumeric package tokens remain recognisable");
+var packing = new LauncherState();
+AppOrganization.Reconcile(packing, apps);
+packing.Apps[apps[0].Id].Wide = true;
+packing.Apps[apps[1].Id].Wide = true;
+var packedRows = AppOrganization.TileRows(packing, apps, 3).ToArray();
+Check(packedRows.Select(r => r.Length).SequenceEqual(new[] { 1, 2, 1 }) && packedRows.SelectMany(r => r).SequenceEqual(apps),
+    "wide apps keep their full span across row and page boundaries without losing app order");
 AppOrganization.Reconcile(state, apps);
 Check(state.Apps.Count == 4, "separate launcher components are retained");
 Check(AppOrganization.GuessDrawer(new("a/b", "com.jbl.headphones", "b", "JBL Headphones")) != "essentials", "headphones aren't mistaken for Phone");
@@ -141,6 +212,28 @@ Check(appearanceOnly.Theme == "Sun" && appearanceOnly.Notes.Single().Text == "Or
 Check(appearanceOnly.SystemPanelEnabled && appearanceOnly.KeepMessageHistory, "restore preserves local feature consent");
 var notesOnly = BackupRestore.Select(originalLayout, incomingLayout, false, false, true, false);
 Check(notesOnly.Theme == "Light" && notesOnly.Notes.Single().Text == "Backup", "notes-only restore keeps appearance");
+originalLayout.RootOrder = ["overview", "widget:17", "calendar"];
+originalLayout.RootPinned = ["widget:17"];
+incomingLayout.RootOrder = ["overview", "calculator", "widget:99"];
+incomingLayout.RootHidden = ["widget:17", "widget:99", "notes"];
+incomingLayout.CalendarVisible = false;
+incomingLayout.Reminders = [new() { Title = "Tomorrow" }];
+foreach (bool appearance in new[] { true, false })
+{
+    var cards = BackupRestore.Select(originalLayout, incomingLayout, appearance, false, false, true);
+    Check(!cards.CalendarVisible && cards.RootOrder.SequenceEqual(["overview", "widget:17", "calculator"])
+        && cards.RootPinned.SequenceEqual(["widget:17"]) && cards.RootHidden.SequenceEqual(["notes"]), "workspace restore retains local widget placement and imports native card preferences");
+    cards.Reminders[0].Title = "Edited";
+    Check(incomingLayout.Reminders[0].Title == "Tomorrow" && originalLayout.RootOrder.Contains("calendar"), "restore keeps source snapshots independent");
+}
+Check(BackupRestore.Select(originalLayout, incomingLayout, true, false, false, false).CalendarVisible, "appearance-only restore preserves card visibility");
+Check(LauncherState.Deserialize("""{"Weather":{"UpdatedAt":9223372036854775807,"Temperature":21}}""").Weather.UpdatedAt == 0,
+    "a bad cached weather timestamp can be refreshed and displayed safely");
+using (var document = System.Text.Json.JsonDocument.Parse("""{"current":{"temperature_2m":21,"weather_code":1,"is_day":1},"hourly":{"time":["12:00","13:00"],"temperature_2m":[20,21],"weather_code":[null,1]},"daily":{"time":["2026-11-15","2026-11-16"],"temperature_2m_max":[25,26],"temperature_2m_min":[15,16],"weather_code":[null,2]}}"""))
+{
+    var forecast = WeatherParser.Parse(document.RootElement);
+    Check(forecast.Hours.Single().Time == "13:00" && forecast.Days.Single().Code == 2, "missing weather codes skip only the affected forecast rows");
+}
 foreach (string invalid in new[] { "{}", "null", "{\"current\":{},\"daily\":{},\"hourly\":{}}", "{\"current\":0,\"daily\":[],\"hourly\":{}}" })
 {
     using var document = System.Text.Json.JsonDocument.Parse(invalid);
@@ -166,6 +259,10 @@ var migrationRelease = release with { Version = "1.5.1", Build = 27 };
 using (var http = new HttpClient(new FixtureHandler(_ => new(System.Net.HttpStatusCode.OK) { Content = new StringContent(System.Text.Json.JsonSerializer.Serialize(new { android = release, androidProduction = migrationRelease })) })))
     Check((await AppUpdates.CheckAsync(client: http)).Build == 27, "migration-aware updater selects production while retaining a legacy bridge manifest");
 var checklistText = "[ ] Pack passport\n[x] Charge phone\n書類";
+var longChecklist = "\r\nBuy milk  \r\n\r\n" + string.Join("\n", Enumerable.Range(1, 110).Select(i => "Task " + i));
+Check(Checklist.Toggle(longChecklist, 0, true) == longChecklist.Replace("Buy milk", "[x] Buy milk"), "toggling keeps every other line, whitespace and tasks beyond the first hundred");
+Check(Checklist.Read(longChecklist).Length == 111 && Checklist.Toggle(longChecklist, 110, true).EndsWith("[x] Task 110"), "long checklists retain accessible tasks at the end");
+Check(Checklist.Toggle(checklistText, 99, true) == checklistText, "a missing checklist item leaves the note untouched");
 Check(Checklist.Read(checklistText).Length == 3 && Checklist.Read(Checklist.Toggle(checklistText, 0, true))[0].Done, "checklists toggle one item and preserve Unicode items");
 Check(Checklist.Read(Checklist.Toggle(checklistText, 0, true))[1].Done, "checklist toggles preserve other completion states");
 var searchable = new LauncherState { Notes = [new() { Title = "Trip", Text = "Remember the airport shuttle" }], Tickets = [new() { Title = "Flight", Reference = "ABC123" }], SavedArticles = [new() { Title = "Garden ideas", Url = "https://example.com/garden" }], Reminders = [new() { Title = "Collect passport" }] };

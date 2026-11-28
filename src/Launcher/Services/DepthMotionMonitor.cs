@@ -8,6 +8,7 @@ public sealed class DepthMotionMonitor : Java.Lang.Object, ISensorEventListener
     private readonly Sensor? sensor;
     private readonly Action<float, float> changed;
     private readonly float[] matrix = new float[9], angles = new float[3];
+    private readonly float[] vector3 = new float[3], vector4 = new float[4];
     private bool baseline;
     private float pitch, roll, x, y;
     public bool Available => sensor is not null;
@@ -50,9 +51,13 @@ public sealed class DepthMotionMonitor : Java.Lang.Object, ISensorEventListener
     {
         if (!Running || e?.Values is not { Count: >= 3 } values)
             return;
-        var vector = values.ToArray();
-        if (vector.Any(v => !float.IsFinite(v)))
-            return;
+        var vector = values.Count == 3 ? vector3 : vector4;
+        for (int i = 0; i < vector.Length; i++)
+        {
+            var component = values[i];
+            if (!float.IsFinite(component)) return;
+            vector[i] = component;
+        }
         SensorManager.GetRotationMatrixFromVector(matrix, vector);
         SensorManager.GetOrientation(matrix, angles);
         if (!float.IsFinite(angles[1]) || !float.IsFinite(angles[2]))

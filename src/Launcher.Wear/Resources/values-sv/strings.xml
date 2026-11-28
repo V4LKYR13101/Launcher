@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="downloading" formatted="false">Hämtar.</string>
+    <string name="downloaded_percent" formatted="false">{0} % hämtat</string>
+    <string name="download_count" formatted="false">{0} hämtningar</string>
+    <string name="download_progress" formatted="false">{0} hämtningar · första: {1} %</string>
+    <string name="download_short" formatted="false">Hämt.</string>
+    <string name="roll_appearance" formatted="false">Utseende för Launcher Roll</string>
+    <string name="phone_download" formatted="false">Hämtning på telefonen</string>
+    <string name="phone_timer" formatted="false">Timer på telefonen</string>
+    <string name="watch_battery" formatted="false">Klockans batteri</string>
+    <string name="no_phone_activity" formatted="false">Inga pågående hämtningar eller timrar på telefonen</string>
+    <string name="setup_install" formatted="false">Öppna Launcher → Inställningar → Wear OS → Installera Launcher Roll på telefonen.</string>
+    <string name="setup_requires_wear_six" formatted="false">För att installera urtavlor från Launcher krävs Wear OS 6 eller senare.</string>
+    <string name="roll_settings_label">Inställningar för Launcher Roll</string>
+    <string name="activity_label">Aktivitet i Launcher</string>
+    <string name="accent_label">Accentfärg från Launcher</string>
+</resources>

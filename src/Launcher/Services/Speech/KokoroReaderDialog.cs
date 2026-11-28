@@ -6,19 +6,19 @@ namespace LauncherApp.Services.Speech;
 
 public static class KokoroReaderDialog
 {
-    private static readonly (int Id, string Name)[] Voices =
+    private static readonly (int Id, string Name, int Description)[] Voices =
     [
-        (3, "Heart - American female"),
-        (2, "Bella - American female"),
-        (6, "Nicole - American female"),
-        (10, "Skye - American female"),
-        (11, "Adam - American male"),
-        (14, "Fenrir - American male"),
-        (16, "Michael - American male"),
-        (21, "Emma - British female"),
-        (24, "Daniel - British male"),
-        (26, "George - British male"),
-        (27, "Lewis - British male")
+        (3, "Heart", Resource.String.interface_us_female_voice),
+        (2, "Bella", Resource.String.interface_us_female_voice),
+        (6, "Nicole", Resource.String.interface_us_female_voice),
+        (10, "Skye", Resource.String.interface_us_female_voice),
+        (11, "Adam", Resource.String.interface_us_male_voice),
+        (14, "Fenrir", Resource.String.interface_us_male_voice),
+        (16, "Michael", Resource.String.interface_us_male_voice),
+        (21, "Emma", Resource.String.interface_uk_female_voice),
+        (24, "Daniel", Resource.String.interface_uk_male_voice),
+        (26, "George", Resource.String.interface_uk_male_voice),
+        (27, "Lewis", Resource.String.interface_uk_male_voice)
     ];
 
     public static void Show(
@@ -74,7 +74,7 @@ public static class KokoroReaderDialog
         var adapter = new ArrayAdapter<string>(
             activity,
             Android.Resource.Layout.SimpleSpinnerItem,
-            Voices.Select(v => v.Name).ToArray());
+            Voices.Select(v => Localize(v.Description, v.Name)).ToArray());
 
         adapter.SetDropDownViewResource(
             Android.Resource.Layout.SimpleSpinnerDropDownItem);
@@ -181,7 +181,7 @@ public static class KokoroReaderDialog
             speech.Enqueue(
                 text,
                 options,
-                "Launcher reader");
+                Localize(Resource.String.interface_launcher_reader));
 
             Toast.MakeText(
                 activity,

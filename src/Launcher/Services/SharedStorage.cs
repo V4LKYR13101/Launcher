@@ -57,9 +57,9 @@ internal static class SharedStorage
         if (LauncherDistribution.IsPlay)
         {
             if (context.GetExternalFilesDir(StorageEnvironment.DirectoryDownloads)?.AbsolutePath is { } downloads)
-                yield return (downloads, "Launcher downloads");
+                yield return (downloads, Localize(Resource.String.interface_launcher_downloads));
             if (context.FilesDir?.AbsolutePath is { } files && Directory.Exists(Path.Combine(files, "Downloads")))
-                yield return (Path.Combine(files, "Downloads"), "Launcher downloads");
+                yield return (Path.Combine(files, "Downloads"), Localize(Resource.String.interface_launcher_downloads));
             yield break;
         }
         if (OperatingSystem.IsAndroidVersionAtLeast(30) && context.GetSystemService(Context.StorageService) is StorageManager manager)
@@ -67,7 +67,7 @@ internal static class SharedStorage
             foreach (var volume in manager.StorageVolumes)
             {
                 if (IsMounted(volume.State) && volume.Directory?.AbsolutePath is { } path)
-                    yield return (path, volume.GetDescription(context) ?? "Shared storage");
+                    yield return (path, volume.GetDescription(context) ?? Localize(Resource.String.interface_shared_storage));
             }
             yield break;
         }
@@ -81,7 +81,7 @@ internal static class SharedStorage
                 continue;
 
             string root = path[..^suffix.Length];
-            string label = StorageEnvironment.InvokeIsExternalStorageRemovable(directory) ? Path.GetFileName(root) : "Internal shared storage";
+            string label = StorageEnvironment.InvokeIsExternalStorageRemovable(directory) ? Path.GetFileName(root) : Localize(Resource.String.interface_internal_shared_storage);
             yield return (root, label);
         }
     }

@@ -97,6 +97,7 @@ public partial class MainActivity
                     var row = Stack(true);
                     row.SetGravity(GravityFlags.CenterVertical);
                     row.Background = Surface(palette.Card, 14);
+                    StyleSheetPlate(row, 14);
                     row.SetPadding(Dp(4), Dp(4), Dp(4), Dp(4));
                     var grip = IconButton("more", Localize(Resource.String.ui_drag) + label, () => Toast(Localize(Resource.String.ui_hold_the_grip_to_drag_or_use_the_arrows)));
                     grip.LongClick += (_, _) => grip.StartDragAndDrop(ClipData.NewPlainText("Launcher layout", id), new View.DragShadowBuilder(row), null, 0);
@@ -112,7 +113,7 @@ public partial class MainActivity
                         button.Alpha = button.Enabled ? 1 : .25f;
                         row.AddView(button, new LinearLayout.LayoutParams(Dp(48), Dp(48)));
                     }
-                    row.SetOnDragListener(new LayoutDrop(id, Reorder, () => row.Background = Background(new Color(palette.Accent.R, palette.Accent.G, palette.Accent.B, (byte)35), 14), () => row.Background = Surface(palette.Card, 14)));
+                    row.SetOnDragListener(new LayoutDrop(id, Reorder, () => row.Foreground = Background(new Color(palette.Accent.R, palette.Accent.G, palette.Accent.B, (byte)35), 14), () => row.Foreground = null));
                     var lp = Match();
                     lp.SetMargins(0, 0, 0, Dp(8));
                     rows.AddView(row, lp);

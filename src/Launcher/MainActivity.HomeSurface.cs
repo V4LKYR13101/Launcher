@@ -41,6 +41,7 @@ public partial class MainActivity
         "Conversations" => Localize(Resource.String.ui_notifications),
         "Root settings" => Localize(Resource.String.ui_today_cards),
         "Settings" => Localize(Resource.String.ui_settings),
+        HomeSettingsPage => Localize(Resource.String.ui_home_settings_title),
         "Appearance" => Localize(Resource.String.ui_appearance),
         "Theme & wallpaper" => Localize(Resource.String.ui_theme_wallpaper),
         "Tiles & icons" => Localize(Resource.String.ui_tiles_icons),
@@ -78,6 +79,9 @@ public partial class MainActivity
         shape.SetStroke(Dp(1), accent ? new Color(palette.Accent.R, palette.Accent.G, palette.Accent.B, (byte)60) : palette.Divider);
         return shape;
     }
+    private Color SelectedChipFill => liquidGlass is null ? palette.Accent
+        : new Color(palette.Accent.R, palette.Accent.G, palette.Accent.B, (byte)216);
+
     private void AddHomeNavigation()
     {
         if (!state.ShowHomeNavigation || state.HomeNavigationPages.Count == 0 || searching)
@@ -86,7 +90,9 @@ public partial class MainActivity
         surround.SetPadding(Dp(16), Dp(6), Dp(16), Dp(6));
         var bar = Stack(true);
         bar.BaselineAligned = false;
-        bar.Background = Surface(palette.Card, 24);
+        bool glass = ApplyGlassCard(bar, 24, persistent: true);
+        if (!glass)
+            bar.Background = Surface(palette.Card, 24);
         bar.SetPadding(Dp(4), Dp(4), Dp(4), Dp(4));
         foreach (var (target, glyph) in new[] { ("Root", "calendar"), ("Tiles", "grid"), ("Conversations", "message") })
         {
@@ -99,7 +105,8 @@ public partial class MainActivity
             item.SetPadding(Dp(5), Dp(8), Dp(5), Dp(8));
             item.ContentDescription = PageLabel(target) + (selected ? Localize(Resource.String.ui_selected) : "");
             item.Selected = selected;
-            item.Background = selected ? Background(palette.Accent, 20) : null;
+            if (selected)
+                item.Background = Background(SelectedChipFill, 20);
             if (FontScale < 1.4f)
                 item.AddView(new GlyphView(this, glyph, ink), new LinearLayout.LayoutParams(Dp(17), Dp(17)));
             var label = Text(target == "Conversations" && FontScale >= 1.4f ? Localize(Resource.String.ui_alerts) : PageLabel(target), 11, true, ink);
@@ -149,7 +156,7 @@ public partial class MainActivity
         if (!state.SetupCompleted)
         {
             Gap(hero, 8);
-            hero.AddView(Button(Localize(Resource.String.ui_set_up_your_home), ShowFeatureHealth), Match());
+            hero.AddView(Button(Localize(Resource.String.ui_set_up_your_home), StartPermissionSetup), Match());
         }
     }
 
@@ -236,11 +243,8 @@ public partial class MainActivity
             info.ClassName = "android.widget.Button";
         }
     }
-    private void ApplyPressMotion(View view)
+    private static void InstallPressMotion(View view)
     {
-        view.SetAccessibilityDelegate(new ButtonSemantics());
-        if (!LayerMotionEnabled)
-            return;
         var press = new AnimatorSet();
         press.PlayTogether(ObjectAnimator.OfFloat(view, "scaleX", .985f)!, ObjectAnimator.OfFloat(view, "scaleY", .985f)!);
         press.SetDuration(90);

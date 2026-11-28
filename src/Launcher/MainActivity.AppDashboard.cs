@@ -33,11 +33,12 @@ public partial class MainActivity
                 var source = Text(profile.Source, 11, color: palette.Muted);
                 source.SetPadding(0, Dp(10), 0, Dp(16));
                 panel.AddView(source, Match());
-                string Bytes(long? n) => n is null ? "Unavailable on this device" : $"{n / 1048576d:0.0} MB";
+                string Bytes(long? n) => n is null ? Localize(Resource.String.interface_dashboard_unavailable) : Localize(Resource.String.interface_size_mb, n / 1048576d);
                 var figures = Stack(true);
                 figures.SetPadding(Dp(14), Dp(12), Dp(14), Dp(12));
                 figures.Background = Background(palette.Card, 12, palette.Divider);
-                foreach (var metric in new[] { ("STORAGE", Bytes(profile.Storage)), ("NETWORK · 7 DAYS", Bytes(profile.Data)) })
+                StyleSheetPlate(figures, 12);
+                foreach (var metric in new[] { (Localize(Resource.String.ui_storage).ToUpper(UiCulture), Bytes(profile.Storage)), (Localize(Resource.String.interface_network_week), Bytes(profile.Data)) })
                 {
                     var cell = Stack();
                     cell.AddView(Text(metric.Item1, 10, true, palette.Muted), Match());
@@ -56,7 +57,7 @@ public partial class MainActivity
                     string Duration(long ms)
                     {
                         var t = TimeSpan.FromMilliseconds(ms);
-                        return ms <= 0 ? "No recorded time" : ms < 1000 ? "Less than a second" : t.TotalHours >= 1 ? $"{(int)t.TotalHours}h {t.Minutes:00}m {t.Seconds:00}s" : t.TotalMinutes >= 1 ? $"{(int)t.TotalMinutes}m {t.Seconds:00}s" : $"{t.Seconds}s";
+                        return ms <= 0 ? Localize(Resource.String.interface_no_recorded_time) : ms < 1000 ? Localize(Resource.String.interface_under_one_second) : t.TotalHours >= 1 ? Localize(Resource.String.interface_duration_hours, (int)t.TotalHours, t.Minutes, t.Seconds) : t.TotalMinutes >= 1 ? Localize(Resource.String.interface_duration_minutes, (int)t.TotalMinutes, t.Seconds) : Localize(Resource.String.interface_duration_seconds, t.Seconds);
                     }
                     var total = Text(Duration(profile.Hours.Sum()), 28, true, palette.Accent);
                     total.SetPadding(0, Dp(5), 0, Dp(8));
@@ -66,6 +67,7 @@ public partial class MainActivity
                     var tabs = Stack(true);
                     tabs.SetPadding(Dp(3), Dp(3), Dp(3), Dp(3));
                     tabs.Background = Background(palette.Card, 12);
+                    StyleSheetPlate(tabs, 12);
                     panel.AddView(tabs, Match());
                     TextView? today = null, week = null;
                     void Period(bool weekly)
@@ -76,7 +78,7 @@ public partial class MainActivity
                         graph.AddView(new HistoryChart(this, (weekly ? profile.Days : profile.Hours).Select(v => v / 60000f).ToArray(), weekly ? Enumerable.Range(0, 7).Select(i => DateTime.Today.AddDays(i - 6).ToString("ddd", UiCulture)).ToArray() : Enumerable.Range(0, 24).Select(i => i.ToString("00") + ":00").ToArray(), palette.Accent, palette.Text, true), new Android.Widget.FrameLayout.LayoutParams(-1, -1));
                         foreach (var pair in new[] { (View: today!, Selected: !weekly), (View: week!, Selected: weekly) })
                         {
-                            pair.View.Background = pair.Selected ? Background(palette.Accent, 9) : null;
+                            pair.View.Background = pair.Selected ? Background(SelectedChipFill, 9) : null;
                             pair.View.SetTextColor(pair.Selected ? palette.OnAccent : palette.Muted);
                         }
                     }

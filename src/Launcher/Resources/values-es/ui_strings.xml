@@ -1508,4 +1508,63 @@
     <string name="ui_play_privacy_device">Launcher usa la lista de apps instaladas para crear la pantalla de inicio y los cajones. El diseño, las notas y las preferencias se guardan en tu dispositivo. El acceso opcional a notificaciones permite mostrar y gestionar las notificaciones en Launcher.</string>
     <string name="ui_play_privacy_network">Si usas el tiempo, las noticias, las descargas o los modelos opcionales, Launcher se conecta al servicio o a la fuente de descarga elegida. El proveedor recibe los datos necesarios para responder, como la ubicación del tiempo, la dirección de la fuente o el enlace de descarga. Google Discover usa la aplicación de Google.</string>
     <string name="ui_play_privacy_choices">Puedes revocar los permisos opcionales en los ajustes de Android. Tú eliges dónde guardar los diseños exportados y los archivos. Borrar el almacenamiento de Launcher elimina sus datos locales, no las copias exportadas ni los archivos guardados en otro lugar. Para consultas, usa el contacto del desarrollador en Google Play.</string>
+    <string name="ui_open_keyboard_in_all_apps" formatted="false">Abrir el teclado en Todas las apps</string>
+    <string name="ui_open_keyboard_in_all_apps_description" formatted="false">Al pasar del cajón agrupado a Todas las apps</string>
+    <string name="ui_home_clock_font" formatted="false">Fuente del reloj de inicio</string>
+    <string name="ui_home_clock_size" formatted="false">Tamaño del reloj de inicio</string>
+    <string name="ui_home_clock_weight" formatted="false">Grosor del reloj de inicio</string>
+    <string name="ui_clock_sans_serif" formatted="false">Sans serif</string>
+    <string name="ui_clock_serif" formatted="false">Serif</string>
+    <string name="ui_clock_monospace" formatted="false">Monoespaciada</string>
+    <string name="ui_clock_thin" formatted="false">Fina</string>
+    <string name="ui_clock_regular" formatted="false">Normal</string>
+    <string name="ui_clock_bold" formatted="false">Negrita</string>
+    <string name="ui_checklist_full">Acorta esta lista para poder marcar una tarea.</string>
+    <string name="ui_more_checklist_items">Mostrar más elementos</string>
+    <string name="ui_weather_refresh_failed">No se pudo actualizar el tiempo. Se conserva el último pronóstico.</string>
+    <string name="ui_setup_intro">Elige cómo usar Launcher en tu día a día. Configura tu pantalla de inicio, los avisos y la agenda, un permiso a la vez. Cada paso es opcional.</string>
+    <string name="ui_setup_replay">Revisar los permisos paso a paso</string>
+    <string name="ui_run_permission_setup">Iniciar la guía de permisos</string>
+    <string name="ui_setup_skip_all">Omitir configuración</string>
+    <string name="ui_setup_skip_step">Omitir este paso</string>
+    <string name="ui_setup_progress" formatted="false">Paso {0} de {1}</string>
+    <string name="ui_setup_enabled">El acceso está activado. Continúa con el siguiente paso.</string>
+    <string name="ui_setup_declined">El acceso sigue desactivado. Puedes volver a intentarlo u omitir este paso.</string>
+    <string name="ui_setup_finished">Configuración completada. Puedes cambiar tus opciones en Ajustes → Permisos.</string>
+    <string name="ui_setup_home_help">Para ver Launcher al pulsar Inicio, selecciónalo en el selector de aplicaciones de inicio de Android y confirma la elección.</string>
+    <string name="ui_setup_alerts_help">Permite que Launcher envíe notificaciones si quieres recibir avisos cuando terminen los temporizadores o venzan los recordatorios.</string>
+    <string name="ui_setup_listener_help">Para ver notificaciones, vistas previas de mensajes y controles multimedia, selecciona Launcher en el acceso a notificaciones y concédele permiso. Después, vuelve aquí.</string>
+    <string name="ui_setup_usage_help">Para consultar el tiempo de uso de tus aplicaciones y fijar objetivos diarios, selecciona Launcher en el acceso de uso de Android, actívalo y vuelve aquí.</string>
+    <string name="ui_setup_calendar_help">Para ver los próximos eventos en Hoy, permite el acceso al calendario cuando Android lo solicite. Puedes elegir los calendarios que aparecen en Hoy.</string>
+    <string name="ui_setup_exact_alarms">Alarmas exactas</string>
+    <string name="ui_setup_alarms_help">Para recibir avisos a la hora prevista, permite las alarmas y los recordatorios de Launcher y vuelve aquí.</string>
+    <string name="ui_setup_bluetooth_help">Permite el acceso a dispositivos cercanos para mostrar los nombres de los dispositivos Bluetooth conectados en el panel rápido.</string>
+    <string name="ui_setup_wifi_help">Android necesita el permiso de ubicación precisa para mostrar el nombre de la red Wi-Fi. Si quieres verlo, elige la ubicación precisa mientras usas Launcher. Launcher no solicita tus coordenadas.</string>
+    <string name="ui_setup_files_help">Para buscar archivos compartidos por nombre, permite el acceso a archivos para Launcher en Android y vuelve aquí.</string>
+    <string name="ui_no_widget_providers">Las aplicaciones instaladas no ofrecen widgets disponibles.</string>
+    <string name="ui_setup_welcome_title">Configura tu pantalla de inicio</string>
+    <string name="ui_setup_finish_title">Tu pantalla de inicio está lista</string>
+    <string name="ui_setup_review">Revisar permisos</string>
+    <string name="ui_setup_home_title">Vuelve aquí al pulsar Inicio</string>
+    <string name="ui_setup_choose_home">Elegir aplicación de inicio</string>
+    <string name="ui_setup_alerts_title">Recibe avisos a tiempo</string>
+    <string name="ui_setup_allow_alerts">Configurar avisos</string>
+    <string name="ui_setup_listener_title">Reúne tus notificaciones</string>
+    <string name="ui_setup_usage_title">Consulta tu tiempo de uso</string>
+    <string name="ui_setup_calendar_title">Consulta tu agenda</string>
+    <string name="ui_setup_alarms_title">Recibe avisos puntuales</string>
+    <string name="ui_setup_bluetooth_title">Consulta tus dispositivos</string>
+    <string name="ui_setup_wifi_title">Identifica tu red Wi-Fi</string>
+    <string name="ui_setup_location_action">Revisar acceso a ubicación</string>
+    <string name="ui_setup_files_title">Busca archivos desde Inicio</string>
+    <string name="ui_home_settings_title">Pantalla de inicio</string>
+    <string name="ui_home_settings_summary">Estilo del reloj, brillo, batería, tiempo y aplicaciones favoritas</string>
+    <string name="ui_home_settings_clock">Reloj</string>
+    <string name="ui_home_settings_preview">Vista previa</string>
+    <string name="ui_home_settings_details">Elementos de inicio</string>
+    <string name="ui_home_settings_navigation">Accesos y navegación</string>
+    <string name="ui_home_settings_weather_sample">Vista previa del tiempo</string>
+    <string name="ui_home_clock_actions">Abrir el panel rápido. Mantén pulsado para personalizar el reloj</string>
+    <string name="ui_home_settings_keywords">fuente tamaño grosor letra fondo reloj inicio accesos favoritos navegación pestañas deslizar vista previa cristal iconos fijados</string>
+    <string name="ui_home_pinned_glass">Iconos de cristal líquido</string>
 </resources>

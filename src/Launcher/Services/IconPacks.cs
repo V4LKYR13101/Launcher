@@ -3,13 +3,15 @@ using Android.Content.PM;
 using Android.Graphics.Drawables;
 using System.Xml;
 using System.Xml.Linq;
+using System.Collections.Concurrent;
 
 namespace LauncherApp.Services;
 
 public sealed record IconPack(string Package, string Label);
+public readonly record struct AppIconChoice(string GlobalPack, bool Original, string Pack, string Resource);
 public static class IconPacks
 {
-    private static readonly Dictionary<string, Dictionary<string, string>> Maps = new();
+    private static readonly ConcurrentDictionary<string, Dictionary<string, string>> Maps = new();
     public static IconPack[] Installed(Context context)
     {
         var found = new Dictionary<string, IconPack>();
@@ -90,27 +92,26 @@ public static class IconPacks
         }
         catch (Exception e) when (e is Java.Lang.RuntimeException or Android.Content.PM.PackageManager.NameNotFoundException) { return null; }
     }
-    public static Drawable? ForApp(Context context, Launcher.Core.LauncherState state, Launcher.Core.AppEntry app)
+    public static Drawable? ForApp(Context context, AppIconChoice choice, Launcher.Core.AppEntry app)
     {
-        var rule = state.Apps[app.Id];
-        if (rule.UseOriginalIcon)
+        if (choice.Original)
             return null;
-        if (rule.IconPackage.Length > 0 && rule.IconResource.Length > 0)
-            return Get(context, rule.IconPackage, rule.IconResource);
-        if (state.IconPack.Length == 0)
+        if (choice.Pack.Length > 0 && choice.Resource.Length > 0)
+            return Get(context, choice.Pack, choice.Resource);
+        if (choice.GlobalPack.Length == 0)
             return null;
-        if (BuiltinIcons.IsBuiltin(state.IconPack))
-            return BuiltinIcons.Match(context, state.IconPack, app) is { } name ? BuiltinIcons.Get(context, state.IconPack, name) : null;
+        if (BuiltinIcons.IsBuiltin(choice.GlobalPack))
+            return BuiltinIcons.Match(context, choice.GlobalPack, app) is { } name ? BuiltinIcons.Get(context, choice.GlobalPack, name) : null;
         try
         {
-            var map = Map(context, state.IconPack);
+            var map = Map(context, choice.GlobalPack);
             string component = "ComponentInfo{" + app.Id + "}";
             if (!map.TryGetValue(component, out var resource))
             {
                 string shortName = app.ActivityName.StartsWith(app.PackageName + ".", StringComparison.Ordinal) ? app.ActivityName[app.PackageName.Length..] : app.ActivityName;
                 map.TryGetValue("ComponentInfo{" + app.PackageName + "/" + shortName + "}", out resource);
             }
-            return resource is null ? null : Get(context, state.IconPack, resource);
+            return resource is null ? null : Get(context, choice.GlobalPack, resource);
         }
         catch (Exception e) when (e is Java.Lang.RuntimeException or Android.Content.PM.PackageManager.NameNotFoundException or IOException or XmlException) { return null; }
     }

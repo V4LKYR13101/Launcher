@@ -40,16 +40,16 @@ public static class UsageProfiles
         }
         var pm = context.PackageManager!;
         var info = pm.GetPackageInfo(package, PackageInfoFlags.Activities)!;
-        string source = "Unknown install source";
+        string source = Localize(Resource.String.interface_install_unknown);
         try
         {
-            source = OperatingSystem.IsAndroidVersionAtLeast(30) ? pm.GetInstallSourceInfo(package)?.InstallingPackageName ?? "Installed directly" : pm.GetInstallerPackageName(package) ?? "Installed directly";
+            source = OperatingSystem.IsAndroidVersionAtLeast(30) ? pm.GetInstallSourceInfo(package)?.InstallingPackageName ?? Localize(Resource.String.interface_installed_directly) : pm.GetInstallerPackageName(package) ?? Localize(Resource.String.interface_installed_directly);
         }
         catch (Java.Lang.RuntimeException) { }
         try
         {
             if (source.Contains('.'))
-                source = "Installed from " + (pm.GetApplicationLabel(pm.GetApplicationInfo(source, PackageInfoFlags.MetaData)!) ?? source);
+                source = Localize(Resource.String.interface_installed_from, pm.GetApplicationLabel(pm.GetApplicationInfo(source, PackageInfoFlags.MetaData)!) ?? source);
         }
         catch (Java.Lang.Exception) { }
         long? storage = null, data = null;
@@ -79,6 +79,6 @@ public static class UsageProfiles
             }
             catch (Java.Lang.Exception) { }
         }
-        return new(hours, days, info.VersionName ?? "Unknown", source, storage, data);
+        return new(hours, days, info.VersionName ?? Localize(Resource.String.interface_unknown), source, storage, data);
     }
 }
