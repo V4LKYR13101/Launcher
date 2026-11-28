@@ -10,15 +10,19 @@ public partial class MainActivity
     private DepthMotionMonitor depthMotion = null!;
     private bool depthTouchActive;
     private SurfaceOrientation? depthRotation;
+    private int floatingGlassCount;
     private readonly List<View> depthHeadings = [];
     private readonly Dictionary<string, ValueAnimator> rootFoldAnimations = [];
     private readonly Dictionary<string, Action> rootFoldFinishes = [];
     private bool LayerMotionEnabled => state.LayeredInterface && DepthAvailable &&
         (OperatingSystem.IsAndroidVersionAtLeast(26) ? ValueAnimator.AreAnimatorsEnabled() :
             Android.Provider.Settings.Global.GetFloat(ContentResolver, Android.Provider.Settings.Global.AnimatorDurationScale, 1f) > 0);
-    private void ResetDeviceDepth()
+    private bool CanTrackDepth => resumed && todayLayoutEditor is null && state.TiltDepth && LayerMotionEnabled &&
+        (openSheetCount == 0 ? IsHomePage && !searching : floatingGlassCount == openSheetCount);
+
+    private void ResetDeviceDepth(bool resetLighting = true)
     {
-        if (OperatingSystem.IsAndroidVersionAtLeast(33))
+        if (resetLighting && OperatingSystem.IsAndroidVersionAtLeast(33))
             (liquidGlass ?? dockGlass)?.SetTilt(0, 0);
         if (body is not null)
         {
@@ -31,7 +35,7 @@ public partial class MainActivity
     {
         if (depthMotion is null)
             return;
-        if (resumed && todayLayoutEditor is null && IsHomePage && !searching && openSheetCount == 0 && state.TiltDepth && LayerMotionEnabled)
+        if (CanTrackDepth)
         {
             if (!depthMotion.Running)
                 depthRotation = null;
@@ -47,7 +51,7 @@ public partial class MainActivity
     {
         if (depthTouchActive || pageSlide is not null || drawerAnimations.Count > 0 || rootFoldAnimations.Count > 0)
             return;
-        if (!resumed || !IsHomePage || searching || openSheetCount > 0 || !LayerMotionEnabled || !state.TiltDepth)
+        if (!CanTrackDepth)
         {
             ResetDeviceDepth();
             return;
@@ -77,6 +81,7 @@ public partial class MainActivity
         };
         if (OperatingSystem.IsAndroidVersionAtLeast(33))
             (liquidGlass ?? dockGlass)?.SetTilt(x, y);
+        if (floatingGlassCount > 0) return;
         body.PivotX = body.Width / 2f;
         var viewport = ContentViewport;
         body.PivotY = viewport.ScrollY + viewport.Height / 2f;

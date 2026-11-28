@@ -14,7 +14,7 @@ internal sealed class NotificationReplyCard : ScrollView
     private readonly EditText input;
     private bool keyboardRequested;
 
-    internal NotificationReplyCard(Context context, Palette palette, Typeface regular, Typeface bold, string app, string title,
+    internal NotificationReplyCard(Context context, Palette palette, bool glass, Typeface regular, Typeface bold, string app, string title,
         Func<string, Action, bool, TextView> button, Func<string, bool> send, Action close) : base(context)
     {
         int D(float value) => (int)(value * Resources!.DisplayMetrics!.Density + .5f);
@@ -26,6 +26,7 @@ internal sealed class NotificationReplyCard : ScrollView
         var surface = new GradientDrawable();
         surface.SetColor(palette.Sheet);
         surface.SetCornerRadius(D(Radius));
+        surface.SetStroke(D(1), palette.Divider);
         Background = surface;
         AddView(content);
 
@@ -58,7 +59,9 @@ internal sealed class NotificationReplyCard : ScrollView
         input.SetTextColor(palette.Text);
         input.SetHintTextColor(palette.Muted);
         var field = new GradientDrawable();
-        field.SetColor(palette.Card);
+        var fill = palette.Card;
+        if (glass) fill.A = 160;
+        field.SetColor(fill);
         field.SetCornerRadius(D(14));
         field.SetStroke(D(1), palette.Accent);
         input.Background = field;

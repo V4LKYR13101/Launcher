@@ -1,0 +1,167 @@
+"""Render the production LiquidGlass SkSL on synthetic images. Test dependencies: skia-python, NumPy."""
+from pathlib import Path
+import re
+
+import numpy as np
+import skia
+
+
+WIDTH, HEIGHT = 368, 232
+LEFT, TOP, PANEL_WIDTH, PANEL_HEIGHT, RADIUS = 64, 32, 240, 176, 32
+RGBA, PREMUL = skia.ColorType.kRGBA_8888_ColorType, skia.AlphaType.kPremul_AlphaType
+X, Y = np.meshgrid(np.arange(WIDTH) + .5, np.arange(HEIGHT) + .5)
+QX = abs(X - (LEFT + PANEL_WIDTH / 2)) - (PANEL_WIDTH / 2 - RADIUS)
+QY = abs(Y - (TOP + PANEL_HEIGHT / 2)) - (PANEL_HEIGHT / 2 - RADIUS)
+DISTANCE = np.hypot(np.maximum(QX, 0), np.maximum(QY, 0)) + np.minimum(np.maximum(QX, QY), 0) - RADIUS
+INSIDE, OUTSIDE = DISTANCE < -1.5, DISTANCE > 1.5  # Exclude the independently anti-aliased boundary.
+CENTRE = (slice(92, 149), slice(155, 214))
+LIGHT = (-.62, -.78)
+
+
+def effects():
+    file = Path(__file__).resolve().parents[1] / "src/Launcher/UI/LiquidGlass.cs"
+    code = file.read_text(encoding="utf-8-sig")
+
+    def literal(name):
+        match = re.search(r'private const string ' + name + r' = (?:"""(.*?)"""|"([^"]*)");', code, re.S)
+        if not match:
+            raise ValueError(f"Cannot find shader source {name}")
+        return next(part for part in match.groups() if part is not None)
+
+    def compile_shader(sampler, main):
+        return skia.RuntimeEffect.MakeForShader(literal("BackdropInput") + literal(sampler) + literal("Optics") + main)
+
+    return {
+        "page": compile_shader("DirectSample", "half4 main(float2 p) { return refractPanel(p); }"),
+        "floating": compile_shader("DirectSample", literal("MaskToCard")),
+        "wallpaper": compile_shader("WallpaperSample", literal("MaskToCard")),
+    }
+
+
+def solid(rgba):
+    return np.full((HEIGHT, WIDTH, 4), rgba, dtype=np.uint8)
+
+
+def shader_image(pixels):
+    return skia.Image.fromarray(pixels, colorType=RGBA, alphaType=PREMUL)
+
+
+def render(shaders, mode, pixels, tint, surface_color, light=LIGHT, wallpaper=None):
+    # A page draws translucent panels over its scene. A floating render effect replaces
+    # each node pixel, leaving the Android compositor to put wallpaper underneath it.
+    destination = skia.Surface.MakeRaster(skia.ImageInfo.Make(WIDTH, HEIGHT, RGBA, PREMUL))
+    canvas = destination.getCanvas()
+    image = shader_image(pixels)
+    builder = skia.RuntimeShaderBuilder(shaders[mode])
+    linear = skia.SamplingOptions(skia.FilterMode.kLinear)
+    builder.setChild("backdrop", image.makeShader(linear))
+    if wallpaper is not None:
+        builder.setChild("wallpaper", shader_image(wallpaper).makeShader(linear))
+    for name, value in {"panel": [float(LEFT), float(TOP), float(PANEL_WIDTH), float(PANEL_HEIGHT)],
+                        "cornerRadius": float(RADIUS), "dp": 1., "surface": [surface_color] * 3 + [1.],
+                        "tint": tint, "lighting": list(light)}.items():
+        builder.setUniform(name, value)
+    paint = skia.Paint(Shader=builder.makeShader(), AntiAlias=True)
+    if mode == "page":
+        canvas.drawImage(image, 0, 0)
+        canvas.drawRoundRect(skia.Rect.MakeXYWH(LEFT, TOP, PANEL_WIDTH, PANEL_HEIGHT), RADIUS, RADIUS, paint)
+    else:
+        canvas.drawPaint(paint)
+    return destination.makeImageSnapshot().toarray(colorType=RGBA, alphaType=PREMUL).astype(float)
+
+
+def agree(actual, expected, mask, description):
+    difference = np.abs(actual[mask] - expected[mask]).max()
+    assert difference <= 2, f"{description}: {difference:.1f}/255 pixel mismatch"
+
+
+def line_y(x, shift):
+    return 74 + .45 * (x - LEFT) + shift
+
+
+def ridge(image, background, x, shift):
+    y = Y[:, x]
+    window = abs(y - line_y(x + .5, shift)) <= 30
+    strength = np.maximum(0, image[:, x, :3].mean(axis=1) - background[:, x, :3].mean(axis=1))[window]
+    assert strength.sum() > 120, "The diagonal disappeared"
+    return np.average(y[window], weights=strength)
+
+
+def check_material(shaders, name, tint, surface):
+    def draw(mode, data, **kw):
+        return render(shaders, mode, data, tint, surface, **kw)
+
+    black, white, clear = solid((0, 0, 0, 255)), solid((255, 255, 255, 255)), solid((0, 0, 0, 0))
+    dark, bright = draw("floating", black), draw("floating", white)
+    bars = black.copy()
+    bars[:, :, :3] = (255 * ((X.astype(int) // 3) % 2))[:, :, None]
+    response = (draw("floating", bars)[CENTRE][:, :, 1] - dark[CENTRE][:, :, 1]) / (
+        bright[CENTRE][:, :, 1] - dark[CENTRE][:, :, 1])
+    # Magnification shifts the bars' phase. Quantiles compare their actual troughs and
+    # crests in each row, separating optical blur from a legitimate spatial shift.
+    troughs, crests = np.percentile(response, (15, 85), axis=1)
+    modulation = (crests - troughs).mean()
+    assert modulation > .65, f"{name}: quiet-centre stripe contrast {modulation:.2f}"
+
+    partial = solid((21, 12, 43, 78))
+    positions, central_ridges = [], []
+    # At shift -8 the diagonal passes through the optical centre (184, 120).
+    for shift in (-8, 0, 13):
+        diagonal = black.copy()
+        diagonal[abs(Y - line_y(X, shift)) < 2.5, :3] = 255
+        floating = draw("floating", diagonal)
+        agree(draw("page", diagonal), floating, INSIDE, "Opaque page vs floating")
+        agree(floating, diagonal, OUTSIDE, "Outside floating mask")
+        for foreground in (clear, partial):
+            merged = np.rint(foreground + (1 - foreground[:, :, 3:] / 255) * diagonal).astype(np.uint8)
+            photo = draw("wallpaper", foreground, wallpaper=diagonal)
+            agree(photo, draw("floating", merged), INSIDE, "Readable wallpaper and foreground order")
+            agree(photo, foreground, OUTSIDE, "Outside readable wallpaper mask")
+        positions.append(ridge(floating, dark, LEFT + 2, shift))
+        middle = int(LEFT + PANEL_WIDTH / 2)
+        central_ridges.append((ridge(diagonal, black, middle, shift), ridge(floating, dark, middle, shift)))
+    bend = positions[1] - line_y(LEFT + 2.5, 0)
+    assert bend >= 3, f"{name}: expected the left shoulder to sample inward; ridge shift {bend:.2f}px"
+    centre_drift = central_ridges[0][1] - central_ridges[0][0]
+    assert abs(centre_drift) < .8, f"{name}: feature at optical centre drifted {centre_drift:.2f}px"
+    source_y, rendered_y = central_ridges[2]
+    middle_y = TOP + PANEL_HEIGHT / 2
+    apparent_scale = (rendered_y - middle_y) / (source_y - middle_y)
+    minimum_scale = 1.2 if name.endswith("clear") else 1.1
+    assert minimum_scale < apparent_scale < 1.58, f"{name}: apparent magnification {apparent_scale:.2f}x"
+    movement = positions[2] - positions[1]
+    assert 12.5 < movement < 19.8, f"{name}: refracted ridge moved {movement:.2f}px for a 13px source shift"
+
+    # Refraction and scattering can sample both sides of an alpha edge.
+    alpha_scene = partial.copy()
+    alpha_scene[((X + Y) % 17) < 8] = (0, 0, 0, 0)
+    alpha_scene[((X - Y) % 28) < 5] = (145, 0, 12, 145)
+    node = draw("floating", alpha_scene)
+    assert np.all(node[:, :, :3] <= node[:, :, 3:] + 1), f"{name}: invalid premultiplied output"
+    over = node + alpha_scene * (1 - node[:, :, 3:] / 255)
+    agree(draw("page", alpha_scene), over, INSIDE, "Page source-over")
+    agree(node, alpha_scene, OUTSIDE, "Original translucent pixels")
+
+    unlit = draw("floating", clear)
+    opacity = unlit[CENTRE][:, :, 3].mean() / 255
+    assert abs(opacity - tint) < .03, f"{name}: clear-scene centre opacity {opacity:.3f}"
+    rim = (DISTANCE < -1.5) & (DISTANCE > -5)
+    assert unlit[rim][:, 3].max() > opacity * 255 + 10, f"{name}: rim vanished on a transparent backdrop"
+    wall = solid((86, 86, 86, 255))
+    lit = draw("floating", wall)
+    assert np.ptp(lit[rim][:, :3], axis=1).max() <= 2, f"{name}: coloured rim on a neutral wall"
+    delta = lit[:, :, 1] - draw("floating", wall, light=(.62, .78))[:, :, 1]
+    top = delta[TOP:TOP + 3, 124:242].mean()
+    bottom = delta[TOP + PANEL_HEIGHT - 3:TOP + PANEL_HEIGHT, 124:242].mean()
+    assert top * bottom < 0 and min(abs(top), abs(bottom)) > 2, f"{name}: edge lighting {top:.1f}/{bottom:.1f}"
+    assert np.abs(delta[CENTRE]).max() <= 3, f"{name}: lighting flooded the centre"
+    print(f"{name}: centre modulation {modulation:.2f}, opacity {opacity:.3f}, "
+          f"off-axis magnification {apparent_scale:.2f}x, shoulder bend {bend:.1f}px, "
+          f"moving ridge {movement:.1f}px, rim lighting delta {top:.0f}/{bottom:.0f}.")
+
+
+if __name__ == "__main__":
+    compiled = effects()
+    for material, tint, surface in (("dark clear", .035, .04), ("dark regular", .12, .04),
+                                    ("light clear", .045, .94), ("light regular", .15, .94)):
+        check_material(compiled, material, tint, surface)

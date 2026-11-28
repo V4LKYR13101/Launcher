@@ -703,9 +703,9 @@ public sealed class SystemPanelService : AccessibilityService
         }
 
         var overlay = new FrameLayout(this) { Clickable = true };
-        overlay.SetBackgroundColor(new Color(0, 0, 0, 42));
+        overlay.SetBackgroundColor(new Color(0, 0, 0, state.LiquidGlassCards ? 15 : 42));
         overlay.Click += (_, _) => CloseReply();
-        var card = new NotificationReplyCard(this, palette, regular, bold, AppName(item.Package), item.Title,
+        var card = new NotificationReplyCard(this, palette, state.LiquidGlassCards, regular, bold, AppName(item.Package), item.Title,
             Action, value =>
             {
                 if (Locked || !ConversationService.Reply(this, item, value)) return false;

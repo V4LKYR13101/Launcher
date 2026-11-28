@@ -62,7 +62,7 @@ public partial class MainActivity
     {
         if (!ConversationService.CanReply(notification.Key)) { Toast(Localize(Resource.String.ui_this_reply_action_is_no_longer_available_open_the)); return; }
         var dialog = new TouchGlowDialog(this, Resource.Style.VolumeGlassDialog);
-        var card = new NotificationReplyCard(this, palette, regular, bold, PackageLabel(notification.Package),
+        var card = new NotificationReplyCard(this, palette, state.LiquidGlassCards, regular, bold, PackageLabel(notification.Package),
             notification.Title, Button, value =>
             {
                 if (!ConversationService.Reply(this, notification, value)) return false;

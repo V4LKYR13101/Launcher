@@ -57,7 +57,7 @@ public partial class MainActivity
         {
             VerticalScrollBarEnabled = false, OverScrollMode = OverScrollMode.IfContentScrolls,
             Clickable = true, ClipToOutline = true,
-            Background = Background(state.LiquidGlassCards ? WithVolumeAlpha(neutral, 74) : neutral, radius)
+            Background = Background(state.LiquidGlassCards ? WithVolumeAlpha(neutral, 160) : neutral, radius, palette.Divider)
         };
         var content = Stack();
         content.SetPadding(Dp(20), Dp(22), Dp(20), Dp(18));

@@ -185,21 +185,29 @@ public partial class MainActivity
     private void ShowFloatingGlassDialog(Android.App.Dialog dialog, View card, int radius, bool editor = false)
     {
         dialog.SetContentView(card);
-        var neutral = palette.Light ? new Color(242, 242, 242) : new Color(32, 32, 32);
         dialog.SetCanceledOnTouchOutside(true);
         var window = dialog.Window!;
-        window.SetBackgroundDrawable(Background(WithVolumeAlpha(neutral, 8), radius, WithVolumeAlpha(palette.Text, 50)));
+        // The optical rim is drawn in the launcher scene. A second outline or
+        // opaque dialog background would sit on top of its moving highlights.
+        window.SetBackgroundDrawable(Background(Color.Transparent, radius));
         window.DecorView.SetPadding(0, 0, 0, 0);
-        window.SetLayout(Math.Min(Dp(374), root.Width - Dp(32)), -2);
+        int hostWidth = root.Width > 0 ? root.Width : Resources!.DisplayMetrics!.WidthPixels;
+        window.SetLayout(Math.Min(Dp(374), Math.Max(1, hostWidth - Dp(32))), -2);
         window.SetGravity(GravityFlags.Center);
         if (editor) window.SetSoftInputMode(SoftInput.AdjustResize | SoftInput.StateAlwaysVisible);
         window.AddFlags(WindowManagerFlags.DimBehind);
-        window.SetDimAmount(.16f);
-        if (OperatingSystem.IsAndroidVersionAtLeast(31) && state.LiquidGlassCards)
-            window.SetBackgroundBlurRadius(Dp(5));
+        window.SetDimAmount(state.LiquidGlassCards ? .06f : .16f);
+        if (OperatingSystem.IsAndroidVersionAtLeast(31) && state.LiquidGlassCards && (state.UseWallpaper || IsWallpaperHome)
+            && (glassWallpaper?.IsCompletedSuccessfully != true || glassWallpaper.Result is null))
+            window.SetBackgroundBlurRadius(Dp(2));
         dialog.Show();
+        if (ApplyGlassCard(card, radius, dialog: dialog))
+        {
+            floatingGlassCount++;
+            ResetDeviceDepth(resetLighting: false);
+            dialog.DismissEvent += (_, _) => floatingGlassCount--;
+        }
         TrackOpenSheet(dialog);
-        ApplyGlassCard(card, radius, dialog: dialog);
     }
 
     private void DialogActions(LinearLayout panel, (string Title, Action Action) secondary, (string Title, Action Action) primary)

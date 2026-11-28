@@ -26,41 +26,49 @@ internal sealed class LiquidGlass : Drawable
         layout(color) uniform half4 surface;
 
         half4 refractPanel(float2 pixel) {
-            float2 center = panel.xy + panel.zw * 0.5;
-            float2 p = pixel - center;
-            float radius = min(max(cornerRadius, 0.01), min(panel.z, panel.w) * 0.5);
-            float2 corner = max(abs(p) - (panel.zw * 0.5 - radius), float2(0.0));
-            float lengthToCorner = length(corner);
-            float edge = max(0.0, radius - lengthToCorner);
-            float2 normal = sign(p) * corner / max(lengthToCorner, 0.01);
-            // A curved shoulder thickens towards the rim. Small controls need a
-            // shallower lens than a full card to keep their centres optically clear.
-            float bevel = min(14.0 * dp, radius * 0.82);
-            float slope = 1.0 - smoothstep(0.0, bevel, edge);
-            float2 bent = pixel - normal * bevel * 1.9 * slope - p * 0.045;
-            float2 prism = normal * (1.45 * dp * slope);
-            float soft = (2.1 + 2.2 * slope) * dp;
-            half4 softColor = sampleScene(bent + float2(soft, soft))
-                            + sampleScene(bent + float2(-soft, soft))
-                            + sampleScene(bent + float2(soft, -soft))
-                            + sampleScene(bent - float2(soft, soft));
-            half4 red = sampleScene(bent - prism), mid = sampleScene(bent), blue = sampleScene(bent + prism);
-            half4 splitColor = half4(red.r, mid.g, blue.b, max(red.a, max(mid.a, blue.a)));
-            half4 glass = mix(splitColor, softColor * 0.25, 0.52);
+            float2 halfSize = panel.zw * 0.5;
+            float2 p = pixel - (panel.xy + halfSize);
+            float shortSide = min(halfSize.x, halfSize.y);
+            float radius = clamp(cornerRadius, 0.0, shortSide);
+            float2 q = abs(p) - halfSize + radius;
+            float2 corner = max(q, float2(0.0));
+            float arc = length(corner);
+            float edge = max(0.0, radius - arc - min(max(q.x, q.y), 0.0));
+            float2 face = q.x > q.y ? float2(sign(p.x), 0.0) : float2(0.0, sign(p.y));
+            float2 normal = arc > 0.001 ? sign(p) * corner / max(arc, 0.001) : face;
+
+            // The convex face expands detail about its centre. Taper the
+            // magnification towards the outline, where the shoulder takes over.
+            float regular = smoothstep(0.045, 0.12, tint);
+            float radial = length(p / max(halfSize, float2(0.01)));
+            float facePower = mix(0.31, 0.16, smoothstep(0.18, 0.90, radial)) * (1.0 - 0.27 * regular);
+            float bevel = clamp(shortSide * 0.34, 0.25 * dp, 22.0 * dp);
+            float shoulder = 1.0 - smoothstep(0.0, bevel, edge);
+            float2 bent = pixel - p * facePower - normal * (bevel * 0.78 * shoulder);
+            half4 glass = sampleScene(bent);
+            if (shoulder > 0.001) {
+                float2 spread = normal * (0.15 + 2.3 * shoulder) * dp;
+                float2 across = float2(-spread.y, spread.x) * 0.65;
+                half4 scattered = sampleScene(bent - spread) + sampleScene(bent + spread)
+                                + sampleScene(bent - across) + sampleScene(bent + across);
+                glass = mix(glass, 0.25 * scattered, 0.56 * shoulder);
+            }
             float luminance = dot(glass.rgb, half3(0.213, 0.715, 0.072)) / max(glass.a, 0.001);
-            float contrast = surface.g < 0.5 ? luminance : 1.0 - luminance;
-            glass = mix(glass, half4(surface.rgb, 1.0), tint + 0.16 * contrast * glass.a);
-            // Separate the bright outer reflection from the darker inner bevel.
-            // Keeping their alpha independent makes the rim visible even over a
-            // wallpaper which the Android compositor owns outside our window.
+            float opposing = surface.g < 0.5 ? luminance : 1.0 - luminance;
+            float adaptive = smoothstep(0.35, 0.95, opposing) * glass.a
+                           * mix(0.04, 0.40, regular);
+            glass = mix(glass, half4(surface.rgb, 1.0), tint + (1.0 - tint) * adaptive);
+
+            // Neutral reflections follow the curvature. The cool or warm
+            // colour seen through the material comes from the sampled scene.
             float facing = dot(normal, lighting);
             float key = max(0.0, facing), bounce = max(0.0, -facing);
-            float lip = 1.0 - smoothstep(0.35 * dp, 2.1 * dp, edge);
-            float shoulder = 1.0 - smoothstep(0.0, 2.6 * dp, abs(edge - 3.2 * dp));
-            float inner = 1.0 - smoothstep(0.0, 3.2 * dp, abs(edge - 6.0 * dp));
-            glass = mix(glass, half4(0.0, 0.0, 0.0, 1.0), shoulder * (0.12 + 0.28 * bounce));
-            float reflection = lip * (0.16 + 0.67 * key + 0.48 * bounce)
-                + inner * (0.05 + 0.18 * bounce) + slope * 0.09 * key;
+            float lip = 1.0 - smoothstep(0.18 * dp, 1.22 * dp, edge);
+            float sheen = exp(-3.6 * edge / bevel);
+            float innerShade = shoulder * (1.0 - sheen) * (0.08 + 0.18 * bounce);
+            glass = mix(glass, half4(0.0, 0.0, 0.0, 1.0), innerShade);
+            float reflection = lip * (0.09 + 0.34 * key + 0.22 * bounce)
+                + sheen * (0.035 + 0.47 * key * key + 0.17 * bounce * bounce);
             glass = mix(glass, half4(1.0), clamp(reflection, 0.0, 1.0));
             return glass;
         }
@@ -93,11 +101,8 @@ internal sealed class LiquidGlass : Drawable
         shader.SetFloatUniform("lighting", dx / length, dy / length);
     }
 
-    private RenderEffect CreateBackdropLens(Rect bounds, float radius, Color surface)
+    private void BindWallpaper(RuntimeShader shader)
     {
-        string sampler = wallpaper is null ? DirectSample : WallpaperSample;
-        using var shader = new RuntimeShader(BackdropInput + sampler + Optics + MaskToCard);
-        SetOptics(shader, bounds.Left, bounds.Top, bounds.Width(), bounds.Height(), radius, surface, GlassTint);
         if (wallpaper is not null)
         {
             using var paper = new BitmapShader(wallpaper, Shader.TileMode.Clamp!, Shader.TileMode.Clamp!)
@@ -112,7 +117,6 @@ internal sealed class LiquidGlass : Drawable
             paper.SetLocalMatrix(crop);
             shader.SetInputShader("wallpaper", paper);
         }
-        return RenderEffect.CreateRuntimeShaderEffect(shader, "backdrop");
     }
 
     private readonly View owner;
@@ -134,7 +138,13 @@ internal sealed class LiquidGlass : Drawable
     private bool wallpaperVisible;
     private int alpha;
     private float lightX, lightY;
-    private float GlassTint => light ? .30f : .23f;
+    // Small controls transmit more of their backdrop. Give larger cards and
+    // sheets enough neutral body to keep their foreground text readable.
+    private float GlassTint(float height)
+    {
+        float weight = Math.Clamp((height / density - 60f) / 52f, 0f, 1f);
+        return light ? .045f + .105f * weight : .035f + .085f * weight;
+    }
     private int materialVersion;
 
     public void SetTilt(float x, float y)
@@ -194,6 +204,8 @@ internal sealed class LiquidGlass : Drawable
         if (lens is null || !owner.IsHardwareAccelerated) return null;
         var floating = new FloatingPanel(this, view, cornerDp * density, surface ?? baseColor);
         view.ViewTreeObserver!.AddOnPreDrawListener(floating);
+        if (owner.ViewTreeObserver is { IsAlive: true } sceneObserver && !sceneObserver.Equals(view.ViewTreeObserver))
+            sceneObserver.AddOnPreDrawListener(floating);
         return floating;
     }
 
@@ -268,7 +280,7 @@ internal sealed class LiquidGlass : Drawable
         int width = Bounds.Width(), height = Bounds.Height();
         if (width <= 0 || height <= 0 || !panels.Any(panel => panel.Shown))
             return;
-        if (texture is null || width != textureWidth || height != textureHeight)
+        if (lens is not null && canvas.IsHardwareAccelerated && (texture is null || width != textureWidth || height != textureHeight))
             BuildTexture(width, height);
         foreach (var panel in panels)
         {
@@ -278,7 +290,7 @@ internal sealed class LiquidGlass : Drawable
             canvas.ClipRect(panel.Clip);
             float frontHeight = panel.Height;
             Color surface = panel.Surface ?? baseColor;
-            float tint = panel.Surface.HasValue ? Math.Max(.40f, GlassTint) : GlassTint;
+            float tint = panel.Surface.HasValue ? .40f : GlassTint(panel.Height);
             if (panel.Reveal > 0 && panel.Stack is { } stack)
             {
                 frontHeight -= stack.Step * stack.Layers * panel.Reveal;
@@ -304,15 +316,28 @@ internal sealed class LiquidGlass : Drawable
         {
             SetOptics(lens, x, y, width, height, radius, surface, tint);
             paint.SetShader(lens);
+            paint.Color = Color.White;
             paint.Alpha = alpha;
         }
         else
         {
             paint.SetShader(null);
             paint.Color = surface;
-            paint.Alpha = alpha * 160 / 255;
+            paint.Alpha = (int)(alpha * (.15f + tint));
         }
         canvas.DrawRoundRect(x, y, x + width, y + height, radius, radius, paint);
+        if (!canvas.IsHardwareAccelerated || lens is null)
+        {
+            float line = Math.Min(density, Math.Min(width, height) * .5f);
+            float inset = line * .5f;
+            float r = Math.Max(0, radius - inset);
+            paint.Color = light ? Color.DarkGray : Color.White;
+            paint.Alpha = alpha / 4;
+            paint.StrokeWidth = line;
+            paint.SetStyle(Paint.Style.Stroke);
+            canvas.DrawRoundRect(x + inset, y + inset, x + width - inset, y + height - inset, r, r, paint);
+            paint.SetStyle(Paint.Style.Fill);
+        }
     }
 
     private void BuildTexture(int width, int height)
@@ -375,24 +400,37 @@ internal sealed class LiquidGlass : Drawable
         private readonly Rect bounds = new();
         private int lastWidth, lastHeight, version = -1;
         private bool failed, applied;
+        private RuntimeShader? shader;
+        private Bitmap? sampledWallpaper;
         private readonly Drawable? fallback = card.Background;
 
         public bool OnPreDraw()
         {
             var source = glass.owner;
-            if (failed || !source.IsHardwareAccelerated || card.Width <= 0 || card.Height <= 0) return true;
+            if (failed || !source.IsHardwareAccelerated || !card.IsAttachedToWindow || card.Width <= 0 || card.Height <= 0) return true;
             source.GetLocationOnScreen(sourceOrigin);
             card.GetLocationOnScreen(cardOrigin);
             int x = cardOrigin[0] - sourceOrigin[0], y = cardOrigin[1] - sourceOrigin[1];
             if (bounds.Left == x && bounds.Top == y && bounds.Width() == card.Width && bounds.Height() == card.Height &&
                 lastWidth == source.Width && lastHeight == source.Height && version == glass.materialVersion) return true;
             bounds.Set(x, y, x + card.Width, y + card.Height);
+            bool resized = lastWidth != source.Width || lastHeight != source.Height;
             lastWidth = source.Width;
             lastHeight = source.Height;
             version = glass.materialVersion;
             try
             {
-                using var effect = glass.CreateBackdropLens(bounds, radius, surface);
+                bool wallpaperChanged = !ReferenceEquals(sampledWallpaper, glass.wallpaper);
+                if (shader is null || (sampledWallpaper is null) != (glass.wallpaper is null))
+                {
+                    shader?.Dispose();
+                    string sampler = glass.wallpaper is null ? DirectSample : WallpaperSample;
+                    shader = new RuntimeShader(BackdropInput + sampler + Optics + MaskToCard);
+                }
+                if (resized || wallpaperChanged) glass.BindWallpaper(shader);
+                sampledWallpaper = glass.wallpaper;
+                glass.SetOptics(shader, x, y, card.Width, card.Height, radius, surface, glass.GlassTint(card.Height));
+                using var effect = RenderEffect.CreateRuntimeShaderEffect(shader, "backdrop");
                 source.SetRenderEffect(effect);
                 if (!applied)
                 {
@@ -417,7 +455,9 @@ internal sealed class LiquidGlass : Drawable
             if (disposing)
             {
                 if (card.ViewTreeObserver is { IsAlive: true } observer) observer.RemoveOnPreDrawListener(this);
+                if (glass.owner.ViewTreeObserver is { IsAlive: true } sceneObserver) sceneObserver.RemoveOnPreDrawListener(this);
                 Restore();
+                shader?.Dispose();
                 bounds.Dispose();
             }
             base.Dispose(disposing);
