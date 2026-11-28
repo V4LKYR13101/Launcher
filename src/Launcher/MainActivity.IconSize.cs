@@ -35,6 +35,7 @@ public partial class MainActivity
                 var card = Stack();
                 card.SetPadding(Dp(6), Dp(6), Dp(6), Dp(10));
                 card.Background = Background(palette.Card, state.CornerRadius);
+                StyleSheetPlate(card, state.CornerRadius);
                 card.SetGravity(GravityFlags.Center);
                 var slot = new FrameLayout(this);
                 previewSizes.Add(FitTileIcon(slot, AppIcon(app, palette.Text), RequestedTileIconSize(selected)));

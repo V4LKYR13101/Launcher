@@ -12,18 +12,17 @@ public partial class MainActivity
     private readonly HashSet<string> expandedNotificationApps = [];
     private LiquidGlass? liquidGlass, dockGlass;
     private Task<Bitmap?>? glassWallpaper;
+    private int? readableWallpaperId;
 
     private void ConfigureLiquidGlass()
     {
         liquidGlass = dockGlass = null;
+        PrepareFilteredWallpaper();
         bool drawDock = (IsWallpaperHome || page == HomeSettingsPage) && state.ShowPinnedIconGlass;
         if (!OperatingSystem.IsAndroidVersionAtLeast(33) || (!state.LiquidGlassCards && !drawDock)
-            || (!IsHomePage && page != "Quick panel" && !IsStyledSettingsPage(page)))
+            || (!IsHomePage && page != "Quick panel" && !IsSettingsPage(page)))
             return;
-        // The real glow remains on the scene below transparent glass. Painting
-        // it into the sampled texture again tints the rim and uploads a bitmap
-        // on every animation frame when the glow changes opacity.
-        var glass = new LiquidGlass(scene, palette);
+        var glass = new LiquidGlass(scene, palette, pageLighting: !IsWallpaperHome && page != HomeSettingsPage);
         if (state.LiquidGlassCards) liquidGlass = glass;
         if (drawDock) dockGlass = glass;
         scene.Background = glass;
@@ -32,7 +31,13 @@ public partial class MainActivity
 
     private void RefreshLiquidGlassWallpaper()
     {
-        glassWallpaper = null;
+        if (!HasLocalBackground && OperatingSystem.IsAndroidVersionAtLeast(33) &&
+            Android.OS.Environment.IsExternalStorageManager)
+        {
+            int? id = WallpaperManager.GetInstance(this)?.GetWallpaperId(WallpaperManagerFlags.System);
+            if (readableWallpaperId != id) glassWallpaper = null;
+            readableWallpaperId = id;
+        }
         if (OperatingSystem.IsAndroidVersionAtLeast(33) && (liquidGlass ?? dockGlass) is { } glass)
             LoadGlassWallpaper(glass);
     }
@@ -40,8 +45,14 @@ public partial class MainActivity
     [System.Runtime.Versioning.SupportedOSPlatform("android33.0")]
     private async void LoadGlassWallpaper(LiquidGlass glass)
     {
-        int dim = IsWallpaperHome ? 0 : state.WallpaperDim;
-        bool visible = state.UseWallpaper || IsWallpaperHome;
+        int dim = IsWallpaperHome ? 0 : ShowPageBackground ? state.WallpaperDim : 100;
+        bool visible = ShowPageBackground || IsWallpaperHome || page == HomeSettingsPage;
+        if (HasLocalBackground)
+        {
+            glass.SetWallpaper(filteredWallpaper ?? launcherWallpaperBitmap, dim, true, root, state.BackgroundZoom, state.BackgroundPositionX,
+                state.BackgroundPositionY, state.BackgroundSource == "Colour" ? Color.ParseColor(state.BackgroundColour) : null, launcherWallpaperBitmap);
+            return;
+        }
         // Android 13+ may substitute its stock image when wallpaper access is
         // restricted. A live wallpaper is a separate compositor layer as well.
         if (!visible || !Android.OS.Environment.IsExternalStorageManager ||
@@ -53,24 +64,18 @@ public partial class MainActivity
         var task = glassWallpaper ??= Task.Run(ReadGlassWallpaper);
         var image = await task;
         if (!IsDestroyed && ReferenceEquals(task, glassWallpaper) && ReferenceEquals(glass, liquidGlass ?? dockGlass))
-            glass.SetWallpaper(image, dim, visible);
+            glass.SetWallpaper(image, dim, visible, root);
     }
 
     private bool ApplyGlassCard(View card, float cornerDp = 22, Color? surface = null, NotificationGroup.StackDepth? stack = null,
-        bool persistent = false, Dialog? dialog = null, bool recycled = false)
+        bool persistent = false, bool recycled = false)
     {
         if (!OperatingSystem.IsAndroidVersionAtLeast(33) || liquidGlass is not { } glass)
             return false;
         if (recycled)
             glass.AddRecycledPanel(card, cornerDp, surface);
-        else if (dialog is null)
-            glass.AddPanel(card, cornerDp, surface, stack, persistent);
         else
-        {
-            var material = glass.AddFloatingPanel(card, cornerDp, surface);
-            if (material is null) return false;
-            dialog.DismissEvent += (_, _) => material.Dispose();
-        }
+            glass.AddPanel(card, cornerDp, surface, stack, persistent);
         return true;
     }
 
@@ -90,10 +95,13 @@ public partial class MainActivity
             using var file = manager?.GetWallpaperFile(WallpaperManagerFlags.System);
             options.InJustDecodeBounds = false;
             options.InSampleSize = sample;
-            return file is null ? null : BitmapFactory.DecodeFileDescriptor(file.FileDescriptor, null, options);
+            using var raw = file is null ? null : BitmapFactory.DecodeFileDescriptor(file.FileDescriptor, null, options);
+            return raw is null ? null : GlassPhotoFilter.TryCreate(raw);
         }
         catch (Java.Lang.RuntimeException) { return null; }
         catch (Java.IO.IOException) { return null; }
+        catch (Java.Lang.OutOfMemoryError) { return null; }
+        catch (OutOfMemoryException) { return null; }
     }
     private string PackageLabel(string package)
     {
@@ -145,7 +153,8 @@ public partial class MainActivity
                     count.Gravity = GravityFlags.Center;
                     count.SetMinimumWidth(Dp(26));
                     count.SetPadding(Dp(7), Dp(3), Dp(7), Dp(3));
-                    count.Background = Background(palette.Panel, 10, palette.Divider);
+                    count.Background = glass ? Background(new Color(palette.Text.R, palette.Text.G, palette.Text.B, (byte)18), 10)
+                        : Background(palette.Panel, 10, palette.Divider);
                     header.AddView(count, new LinearLayout.LayoutParams(-2, -2) { MarginEnd = Dp(6) });
                     header.AddView(chevron, new LinearLayout.LayoutParams(Dp(18), Dp(18)));
                 }

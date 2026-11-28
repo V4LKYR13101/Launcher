@@ -40,7 +40,12 @@ public partial class MainActivity
         string app = apps.FirstOrDefault(a => a.PackageName == controller.PackageName)?.Label ?? controller.PackageName ?? "Media";
         string title = metadata?.GetString(MediaMetadata.MetadataKeyTitle) ?? app;
         string artist = metadata?.GetString(MediaMetadata.MetadataKeyArtist) ?? metadata?.GetString(MediaMetadata.MetadataKeyAlbumArtist) ?? "";
-        var card = new FrameLayout(this) { Background = Background(palette.Card, 24), ClipToOutline = true };
+        var card = new FrameLayout(this) { ClipToOutline = true };
+        // Today already mounts the player inside its Now Playing glass card.
+        bool glass = page == "Root" ? liquidGlass is not null : ApplyGlassCard(card, 24, recycled: true);
+        card.Background = Background(glass ? Color.Transparent : palette.Card, 24);
+        var ink = glass ? palette.Text : Color.White;
+        var mutedInk = glass ? palette.Muted : new Color(190, 190, 190);
         void OpenPlayer() => WithAppUnlock(controller.PackageName!, OpenPlayerUnlocked);
         void OpenPlayerUnlocked()
         {
@@ -79,13 +84,16 @@ public partial class MainActivity
         var art = metadata?.GetBitmap(MediaMetadata.MetadataKeyAlbumArt) ?? metadata?.GetBitmap(MediaMetadata.MetadataKeyArt) ?? metadata?.GetBitmap(MediaMetadata.MetadataKeyDisplayIcon);
         if (art is not null)
         {
-            var cover = new ImageView(this) { Alpha = .55f };
+            var cover = new ImageView(this) { Alpha = glass ? .20f : .55f };
             cover.SetScaleType(ImageView.ScaleType.CenterCrop);
             cover.SetImageBitmap(art);
             card.AddView(cover, new FrameLayout.LayoutParams(-1, -1));
         }
-        var shade = new View(this) { Background = new GradientDrawable(GradientDrawable.Orientation.TlBr, [new Color(0, 0, 0, 180).ToArgb(), new Color(0, 0, 0, 190).ToArgb()]) };
-        card.AddView(shade, new FrameLayout.LayoutParams(-1, -1));
+        if (!glass)
+        {
+            var shade = new View(this) { Background = new GradientDrawable(GradientDrawable.Orientation.TlBr, [new Color(0, 0, 0, 180).ToArgb(), new Color(0, 0, 0, 190).ToArgb()]) };
+            card.AddView(shade, new FrameLayout.LayoutParams(-1, -1));
+        }
         var content = Stack();
         content.SetPadding(Dp(14), Dp(8), Dp(14), Dp(7));
         card.AddView(content, new FrameLayout.LayoutParams(-1, -1));
@@ -103,8 +111,8 @@ public partial class MainActivity
         {
             var button = new FrameLayout(this) { ContentDescription = action is null ? label + Localize(Resource.String.ui_unavailable_for_this_player) : label, Alpha = action is null ? .32f : 1, Clickable = true, Enabled = action is not null };
             if (circle)
-                button.Background = Background(new Color(255, 255, 255, 24), 30);
-            button.AddView(new GlyphView(this, glyph, Color.White), new FrameLayout.LayoutParams(Dp(23), Dp(23), GravityFlags.Center));
+                button.Background = Background(new Color(ink.R, ink.G, ink.B, (byte)24), 30);
+            button.AddView(new GlyphView(this, glyph, ink), new FrameLayout.LayoutParams(Dp(23), Dp(23), GravityFlags.Center));
             button.LayoutParameters = new LinearLayout.LayoutParams(Dp(size), Dp(size));
             TouchFeedback(button, 24, action is null ? HapticCue.None : HapticCue.Tap);
             button.Click += (_, _) => { if (action is null) return; try { action(); } catch (Java.Lang.SecurityException) { Toast(Localize(Resource.String.ui_playback_control_is_unavailable)); } };
@@ -113,7 +121,7 @@ public partial class MainActivity
         int routeHeight = (int)Math.Max(48, 11 * FontScale * 1.3f), trackHeight = (int)Math.Max(30, 13 * FontScale * 1.3f), timeHeight = (int)Math.Max(20, 10 * FontScale * 1.3f);
         var route = Stack(true);
         route.SetGravity(GravityFlags.CenterVertical);
-        var output = Text(connections.AudioDeviceName() ?? app, 10, true, new Color(230, 230, 230));
+        var output = Text(connections.AudioDeviceName() ?? app, 10, true, glass ? ink : new Color(230, 230, 230));
         output.SetSingleLine(true);
         output.Ellipsize = Android.Text.TextUtils.TruncateAt.End;
         output.ContentDescription = Localize(Resource.String.ui_choose_media_player);
@@ -124,7 +132,7 @@ public partial class MainActivity
         if (repeat is not null)
             route.AddView(Control("repeat", Localize(Resource.String.ui_repeat), () => transport?.SendCustomAction(repeat, null)));
         content.AddView(route, Match(Dp(routeHeight)));
-        var track = Text(title + (string.IsNullOrEmpty(artist) ? "" : "  ·  " + artist), 13, true, Color.White);
+        var track = Text(title + (string.IsNullOrEmpty(artist) ? "" : "  ·  " + artist), 13, true, ink);
         track.SetSingleLine(true);
         track.Ellipsize = Android.Text.TextUtils.TruncateAt.Marquee;
         track.Selected = true;
@@ -132,10 +140,10 @@ public partial class MainActivity
         BindTapHaptics(track);
         track.Click += (_, _) => OpenPlayer();
         mediaDuration = metadata?.GetLong(MediaMetadata.MetadataKeyDuration) ?? 0;
-        var seekAccent = Color.ParseColor(Launcher.Core.ColorContrast.ForDarkSurface(state.Accent));
-        mediaProgress = new SeekBar(this) { Max = 1000, ProgressTintList = ColorStateList.ValueOf(seekAccent), ProgressBackgroundTintList = ColorStateList.ValueOf(new Color(255, 255, 255, 80)), SplitTrack = false };
+        var seekAccent = glass ? palette.Action : Color.ParseColor(Launcher.Core.ColorContrast.ForDarkSurface(state.Accent));
+        mediaProgress = new SeekBar(this) { Max = 1000, ProgressTintList = ColorStateList.ValueOf(seekAccent), ProgressBackgroundTintList = ColorStateList.ValueOf(new Color(ink.R, ink.G, ink.B, (byte)80)), SplitTrack = false };
         mediaProgress.SetPadding(Dp(8), 0, Dp(8), 0);
-        var thumb = Background(seekAccent, 12, Color.White);
+        var thumb = Background(seekAccent, 12, ink);
         thumb.SetSize(Dp(12), Dp(12));
         mediaProgress.SetThumb(thumb);
         mediaProgress.HapticFeedbackEnabled = false;
@@ -145,9 +153,9 @@ public partial class MainActivity
         mediaProgress.ContentDescription = Localize(Resource.String.ui_playback_position);
         content.AddView(mediaProgress, Match(Dp(48)));
         var times = Stack(true);
-        mediaTime = Text("00:00", 9, color: new Color(190, 190, 190));
+        mediaTime = Text("00:00", 9, color: mutedInk);
         times.AddView(mediaTime, new LinearLayout.LayoutParams(0, -2, 1));
-        times.AddView(Text(mediaDuration > 0 ? TrackTime(mediaDuration) : Localize(Resource.String.ui_live), 9, color: new Color(190, 190, 190)));
+        times.AddView(Text(mediaDuration > 0 ? TrackTime(mediaDuration) : Localize(Resource.String.ui_live), 9, color: mutedInk));
         content.AddView(times, Match(Dp(timeHeight)));
         var controls = Stack(true);
         controls.SetGravity(GravityFlags.Center);

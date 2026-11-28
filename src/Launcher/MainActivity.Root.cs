@@ -402,8 +402,9 @@ public partial class MainActivity
         {
             string label = package == "All" ? Localize(Resource.String.ui_all) : PackageLabel(package);
             var chip = RootAction(label, () => { conversationFilter = package; RenderBody(); });
+            bool glass = ApplyGlassCard(chip, 20);
             chip.SetTextColor(conversationFilter == package ? palette.OnAccent : palette.Text);
-            chip.Background = Background(conversationFilter == package ? palette.Accent : Color.Transparent, 20, conversationFilter == package ? null : palette.Divider);
+            chip.Background = Background(conversationFilter == package ? SelectedChipFill : Color.Transparent, 20, glass || conversationFilter == package ? null : palette.Divider);
             var lp = new LinearLayout.LayoutParams(-2, -2);
             lp.SetMargins(0, 0, Dp(8), 0);
             filters.AddView(chip, lp);
@@ -420,6 +421,12 @@ public partial class MainActivity
     protected override void OnActivityResult(int requestCode, Result resultCode, Intent? data)
     {
         base.OnActivityResult(requestCode, resultCode, data);
+        if (requestCode == WallpaperPhotoRequest)
+        {
+            if (resultCode == Result.Ok && data?.Data is { } photo)
+                ImportBackgroundPhoto(photo);
+            return;
+        }
         if (requestCode == OpenPlayFileRequest)
         {
             if (resultCode == Result.Ok && data?.Data is { } uri)

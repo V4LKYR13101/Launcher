@@ -29,22 +29,23 @@ public partial class MainActivity
         Title(WearSettingsPage);
         if (LauncherDistribution.IsPlay)
         {
-            Paragraph(Localize(Resource.String.ui_play_wear_unavailable));
+            Paragraph(Localize(Resource.String.ui_play_wear_unavailable), SettingsRowGroup(body));
             return;
         }
         Paragraph(Localize(Resource.String.ui_pair_a_wear_os_6_or_later_watch_with));
-        body.AddView(Button(Localize(Resource.String.ui_install_launcher_roll), () => _ = CheckWatchFaceUpdateAsync(WatchFaceAction.FirstInstall), true), Match());
-        Gap(body, 12);
-        body.AddView(Button(Localize(Resource.String.ui_check_for_watch_face_updates), () => _ = CheckWatchFaceUpdateAsync(WatchFaceAction.CheckUpdates)), Match());
-        Gap(body, 12);
-        body.AddView(Button(Localize(Resource.String.ui_get_launcher_for_wear_os),
+        var updates = SettingsRowGroup(body);
+        updates.AddView(Button(Localize(Resource.String.ui_install_launcher_roll), () => _ = CheckWatchFaceUpdateAsync(WatchFaceAction.FirstInstall), true), Match());
+        Gap(updates, 12);
+        updates.AddView(Button(Localize(Resource.String.ui_check_for_watch_face_updates), () => _ = CheckWatchFaceUpdateAsync(WatchFaceAction.CheckUpdates)), Match());
+        Gap(updates, 12);
+        updates.AddView(Button(Localize(Resource.String.ui_get_launcher_for_wear_os),
             () => OpenUrl("https://kevlog.co.za/projects/launcher/")), Match());
-        Gap(body, 12);
-        body.AddView(Button(Localize(Resource.String.ui_roll_release_notes), () => _ = OpenWearReleaseNotesAsync(false)), Match());
-        body.AddView(Button(Localize(Resource.String.ui_companion_release_notes), () => _ = OpenWearReleaseNotesAsync(true)), Match());
+        Gap(updates, 12);
+        updates.AddView(Button(Localize(Resource.String.ui_roll_release_notes), () => _ = OpenWearReleaseNotesAsync(false)), Match());
+        updates.AddView(Button(Localize(Resource.String.ui_companion_release_notes), () => _ = OpenWearReleaseNotesAsync(true)), Match());
         wearStatusView = Text(wearStatus, 15);
         wearStatusView.AccessibilityLiveRegion = Android.Views.AccessibilityLiveRegion.Polite;
-        body.AddView(wearStatusView, Match());
+        updates.AddView(wearStatusView, Match());
         Gap(body, 16);
         RenderRollControls();
     }

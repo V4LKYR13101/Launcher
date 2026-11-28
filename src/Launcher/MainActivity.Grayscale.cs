@@ -9,7 +9,7 @@ public partial class MainActivity
     {
         if (LauncherDistribution.IsPlay)
         {
-            Paragraph(Localize(Resource.String.ui_play_optional_services_unavailable));
+            Paragraph(Localize(Resource.String.ui_play_optional_services_unavailable), SettingsRowGroup(body));
             return;
         }
         Title(Localize(Resource.String.ui_app_grayscale));

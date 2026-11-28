@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <item type="id" name="crop_zoom_in" />
+  <item type="id" name="crop_zoom_out" />
+  <item type="id" name="crop_left" />
+  <item type="id" name="crop_right" />
+  <item type="id" name="crop_up" />
+  <item type="id" name="crop_down" />
+</resources>

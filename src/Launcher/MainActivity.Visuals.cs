@@ -14,6 +14,8 @@ public partial class MainActivity
         if (FilteringSettings && ReferenceEquals(parent, body))
             return;
         var label = Text(title.ToUpperInvariant(), 10, true, palette.Muted);
+        if (state.LiquidGlassCards)
+            Com.Kevlog.Launcher.Glass.GlassInk.Caption(label, AccentGlowDrawable.Blend(palette.Muted, palette.Text, .40f).ToArgb());
         label.LetterSpacing = .10f;
         label.SetPadding(0, Dp(20), 0, Dp(6));
         parent.AddView(label, Match());
@@ -70,29 +72,7 @@ public partial class MainActivity
             return;
         }
 
-        input.ViewAttachedToWindow += Attach;
-        void Attach(object? sender, View.ViewAttachedToWindowEventArgs e)
-        {
-            input.ViewAttachedToWindow -= Attach;
-            if (!OperatingSystem.IsAndroidVersionAtLeast(33) || !state.LiquidGlassCards)
-                return;
-            for (var parent = input.Parent as View; parent is not null; parent = parent.Parent as View)
-            {
-                if (parent is not MaxHeightStack sheet)
-                    continue;
-                if (sheet.SearchGlass is null)
-                {
-                    var glass = new LiquidGlass(sheet, palette, sheet.Background);
-                    int start = sheet.PaddingStart, top = sheet.PaddingTop, end = sheet.PaddingEnd, bottom = sheet.PaddingBottom;
-                    sheet.Background = new LayerDrawable([sheet.Background!, glass]);
-                    sheet.SetPaddingRelative(start, top, end, bottom);
-                    sheet.SearchGlass = glass;
-                }
-                sheet.SearchGlass.AddPanel(input, cornerDp);
-                MakeSearchFieldTransparent(input, cornerDp);
-                return;
-            }
-        }
+        StyleSheetPlate(input, cornerDp);
     }
 
     private void MakeSearchFieldTransparent(EditText input, int cornerDp)
@@ -122,7 +102,10 @@ public partial class MainActivity
         if (search)
             StyleSearchEntry(input, 12, inSheet: true);
         else
+        {
             StyleEntry(input);
+            StyleSheetPlate(input, 12);
+        }
         panel.AddView(input, Match(multiline ? -2 : Math.Max(Dp(52), Dp(16 * FontScale * 1.3f + 24))));
         return input;
     }
@@ -197,16 +180,11 @@ public partial class MainActivity
         if (editor) window.SetSoftInputMode(SoftInput.AdjustResize | SoftInput.StateAlwaysVisible);
         window.AddFlags(WindowManagerFlags.DimBehind);
         window.SetDimAmount(state.LiquidGlassCards ? .06f : .16f);
-        if (OperatingSystem.IsAndroidVersionAtLeast(31) && state.LiquidGlassCards && (state.UseWallpaper || IsWallpaperHome)
+        if (OperatingSystem.IsAndroidVersionAtLeast(31) && state.LiquidGlassCards && !HasLocalBackground && (state.UseWallpaper || IsWallpaperHome)
             && (glassWallpaper?.IsCompletedSuccessfully != true || glassWallpaper.Result is null))
             window.SetBackgroundBlurRadius(Dp(2));
         dialog.Show();
-        if (ApplyGlassCard(card, radius, dialog: dialog))
-        {
-            floatingGlassCount++;
-            ResetDeviceDepth(resetLighting: false);
-            dialog.DismissEvent += (_, _) => floatingGlassCount--;
-        }
+        BindDialogGlass(dialog, window.DecorView, card, radius);
         TrackOpenSheet(dialog);
     }
 

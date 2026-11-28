@@ -263,39 +263,53 @@ public partial class MainActivity
 
 
 
-    private void RenderQuickPanel()
+    private LinearLayout QuickControlGrid(Android.App.Dialog? dialog = null)
     {
-        var clock = Text(DateTime.Now.ToString("HH:mm", UiCulture), 36, true);
-        body.AddView(clock, Match());
-        Paragraph(DateTime.Now.ToString("dddd, d MMMM", UiCulture) + "   ·   " + BatteryPercent() + Localize(Resource.String.ui_battery));
-        Gap(body, 8);
         var grid = Stack();
+        LiquidGlass? tileGlass = null;
+        if (dialog is not null && OperatingSystem.IsAndroidVersionAtLeast(33) && state.LiquidGlassCards)
+        {
+            tileGlass = new LiquidGlass(grid, palette, separateWindow: true);
+            tileGlass.SetWallpaper(filteredWallpaper ?? launcherWallpaperBitmap, 0, true, root, state.BackgroundZoom,
+                state.BackgroundPositionX, state.BackgroundPositionY, state.BackgroundSource == "Colour" ? Color.ParseColor(state.BackgroundColour) : null, launcherWallpaperBitmap);
+            grid.Background = tileGlass;
+        }
         void Pair((string Label, string Glyph, string Detail, bool Active, Action Action) a, (string Label, string Glyph, string Detail, bool Active, Action Action) b)
         {
             var row = Stack(true);
             foreach (var item in new[] { a, b })
             {
-                var foreground = item.Active ? palette.OnAccent : palette.Text;
                 var tile = Stack(true);
                 tile.SetGravity(GravityFlags.CenterVertical);
                 tile.SetMinimumHeight(Dp(76));
                 tile.SetPadding(Dp(12), Dp(10), Dp(10), Dp(10));
-                tile.Background = Background(item.Active ? palette.Accent : palette.Card, 14);
-                tile.AddView(new GlyphView(this, item.Glyph, foreground), new LinearLayout.LayoutParams(Dp(28), Dp(28)));
+                bool glass = dialog is null && ApplyGlassCard(tile, 14);
+                if (OperatingSystem.IsAndroidVersionAtLeast(33) && tileGlass is not null)
+                {
+                    tileGlass.AddPanel(tile, 14);
+                    glass = true;
+                }
+                if (!glass)
+                    tile.Background = Background(item.Active ? palette.Accent : palette.Card, 14);
+                var foreground = item.Active && !glass ? palette.OnAccent : palette.Text;
+                var detailInk = item.Active ? glass ? palette.Accent : palette.OnAccent : palette.Muted;
+                tile.Selected = item.Active;
+                tile.AddView(new GlyphView(this, item.Glyph, item.Active ? detailInk : foreground), new LinearLayout.LayoutParams(Dp(28), Dp(28)));
                 var labels = Stack();
                 labels.SetPadding(Dp(12), 0, 0, 0);
                 var name = Text(item.Label, 14, true, foreground);
                 name.SetSingleLine(true);
                 name.Ellipsize = Android.Text.TextUtils.TruncateAt.End;
                 labels.AddView(name, Match());
-                var detail = Text(item.Detail, 11, color: item.Active ? foreground : palette.Muted);
+                var detail = Text(item.Detail, 11, color: detailInk);
                 detail.SetMaxLines(FontScale > 1.3f ? 1 : 2);
                 detail.Ellipsize = Android.Text.TextUtils.TruncateAt.End;
                 detail.SetPadding(0, Dp(4), 0, 0);
                 labels.AddView(detail, Match());
                 tile.AddView(labels, new LinearLayout.LayoutParams(0, -2, 1));
                 TouchFeedback(tile, 14);
-                tile.Click += (_, _) => item.Action();
+                tile.ContentDescription = item.Label + ", " + item.Detail;
+                tile.Click += (_, _) => { dialog?.Dismiss(); item.Action(); };
                 var lp = new LinearLayout.LayoutParams(0, -1, 1);
                 lp.SetMargins(Dp(4), Dp(4), Dp(4), Dp(4));
                 row.AddView(tile, lp);
@@ -312,7 +326,7 @@ public partial class MainActivity
             _ => Localize(Resource.String.ui_ringer_normal)
         };
         Pair((Localize(Resource.String.ui_wi_fi), "wifi", wifi.Detail, wifi.Active, () => OpenIntent(new Intent(OperatingSystem.IsAndroidVersionAtLeast(29) ? "android.settings.panel.action.WIFI" : Android.Provider.Settings.ActionWifiSettings))),
-            (Localize(Resource.String.ui_bluetooth), "bluetooth", bluetooth.Detail, bluetooth.Active, () => { if (!connections.CanReadBluetooth) RequestConnectionDetails(); else OpenIntent(new Intent(Android.Provider.Settings.ActionBluetoothSettings)); }
+            (Localize(Resource.String.ui_bluetooth), "bluetooth", bluetooth.Detail, bluetooth.Active, () => { if (dialog is null && !connections.CanReadBluetooth) RequestConnectionDetails(); else OpenIntent(new Intent(Android.Provider.Settings.ActionBluetoothSettings)); }
         ));
         Pair((Localize(Resource.String.ui_sound), "sound", soundLabel, sound == RingerMode.Normal, () => OpenIntent(new Intent(OperatingSystem.IsAndroidVersionAtLeast(29) ? "android.settings.panel.action.VOLUME" : Android.Provider.Settings.ActionSoundSettings))),
             (Localize(Resource.String.ui_focus), "focus", state.Focus ? Localize(Resource.String.ui_on_outlined_tiles) : Localize(Resource.String.ui_off), state.Focus, () => { state.Focus = !state.Focus; state.FocusEndsAt = 0; Save(); RenderBody(); }
@@ -321,6 +335,16 @@ public partial class MainActivity
         ),
             (Localize(Resource.String.ui_dark_theme), "photo", state.Theme == "Dark" ? Localize(Resource.String.ui_on) : Localize(Resource.String.ui_off), state.Theme == "Dark", () => { ManualTheme(state.Theme == "Dark" ? "Light" : "Dark"); }
         ));
+        return grid;
+    }
+
+    private void RenderQuickPanel()
+    {
+        var clock = Text(DateTime.Now.ToString("HH:mm", UiCulture), 36, true);
+        body.AddView(clock, Match());
+        Paragraph(DateTime.Now.ToString("dddd, d MMMM", UiCulture) + "   ·   " + BatteryPercent() + Localize(Resource.String.ui_battery));
+        Gap(body, 8);
+        var grid = QuickControlGrid();
         body.AddView(grid, Match());
         Gap(body, 12);
         if (!connections.CanReadBluetooth || !connections.CanReadWifiName)

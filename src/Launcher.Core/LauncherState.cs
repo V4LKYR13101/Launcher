@@ -158,6 +158,12 @@ public sealed class LauncherState
     {
         get; set;
     }
+    public string BackgroundSource { get; set; } = "System";
+    public string BackgroundColour { get; set; } = "#242424";
+    public string BackgroundPhoto { get; set; } = "";
+    public float BackgroundZoom { get; set; } = 1;
+    public float BackgroundPositionX { get; set; } = .5f;
+    public float BackgroundPositionY { get; set; } = .5f;
     public bool HomeAccentGlow { get; set; }
     public bool TouchGlow { get; set; }
     [JsonPropertyName("LiquidGlassNotifications")]
@@ -298,6 +304,17 @@ public sealed class LauncherState
         TileIconScale = Math.Clamp(TileIconScale, 60, 150);
         CornerRadius = Math.Clamp(CornerRadius, 0, 28);
         WallpaperDim = Math.Clamp(WallpaperDim, 20, 90);
+        if (BackgroundSource is not ("Photo" or "Colour" or "System")) BackgroundSource = "System";
+        if (BackgroundColour is not { Length: 7 } || BackgroundColour[0] != '#' || !BackgroundColour.Skip(1).All(Uri.IsHexDigit))
+            BackgroundColour = "#242424";
+        if (!Guid.TryParseExact(BackgroundPhoto, "N", out _))
+        {
+            BackgroundPhoto = "";
+            if (BackgroundSource == "Photo") BackgroundSource = "System";
+        }
+        BackgroundZoom = float.IsFinite(BackgroundZoom) ? Math.Clamp(BackgroundZoom, 1, 5) : 1;
+        BackgroundPositionX = float.IsFinite(BackgroundPositionX) ? Math.Clamp(BackgroundPositionX, 0, 1) : .5f;
+        BackgroundPositionY = float.IsFinite(BackgroundPositionY) ? Math.Clamp(BackgroundPositionY, 0, 1) : .5f;
         if (Theme is not ("Dark" or "Light" or "Sun"))
             Theme = "Dark";
         SystemPanelOffset = Math.Clamp(SystemPanelOffset, 16, 160);

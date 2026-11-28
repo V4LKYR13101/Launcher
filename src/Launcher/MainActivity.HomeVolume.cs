@@ -21,18 +21,110 @@ public partial class MainActivity
 
     private void AddHomeVolumeShortcut()
     {
+        AddHomeControl(Resource.String.ui_volume, "speaker-high", GravityFlags.Right, ShowHomeVolume);
+        AddHomeControl(Resource.String.home_display_connections, "sliders-horizontal", GravityFlags.Left, ShowHomeConnections);
+    }
+
+    private void AddHomeControl(int label, string glyph, GravityFlags side, Action open)
+    {
         var button = new FrameLayout(this)
         {
-            ContentDescription = Localize(Resource.String.ui_volume),
+            ContentDescription = Localize(label),
             Focusable = true
         };
-        var speaker = VolumeIcon("speaker-high", palette.Text);
-        speaker.Alpha = .78f;
-        button.AddView(speaker, new FrameLayout.LayoutParams(Dp(22), Dp(22), GravityFlags.Center));
-        TouchFeedback(button, 24);
-        button.Click += (_, _) => ShowHomeVolume();
+        var plate = AddFavoritePlate(button, persistent: true);
+        var speaker = VolumeIcon(glyph, FavoriteIconInk);
+        plate.AddView(speaker, new FrameLayout.LayoutParams(Dp(22), Dp(22), GravityFlags.Center));
+        button.Click += (_, _) => open();
         scene.AddView(button, new FrameLayout.LayoutParams(Dp(48), Dp(48),
-            GravityFlags.Top | GravityFlags.Right) { RightMargin = Dp(8) });
+            GravityFlags.Top | side) { TopMargin = Dp(8), RightMargin = Dp(8), LeftMargin = Dp(8) });
+    }
+
+    private void ShowHomeConnections()
+    {
+        var dialog = new TouchGlowDialog(this, Resource.Style.VolumeGlassDialog);
+        var card = new ScrollView(this) { Background = Background(palette.Sheet, 28), ClipToOutline = true };
+        var content = Stack();
+        content.SetPadding(Dp(20), Dp(20), Dp(20), Dp(16));
+        card.AddView(content);
+        content.AddView(Text(Localize(Resource.String.home_display_connections), 22, true));
+        var system = ContentResolver;
+        bool allowed = Android.Provider.Settings.System.CanWrite(this);
+        bool adaptive = Android.Provider.Settings.System.GetInt(system, Android.Provider.Settings.System.ScreenBrightnessMode, 0) == 1;
+        Gap(content, 16);
+        bool local = !allowed || adaptive;
+        var brightness = AddLevelBar(content, Localize(local ? Resource.String.home_launcher_brightness : Resource.String.ui_screen_brightness), "sun", 255, false);
+        int systemValue = Android.Provider.Settings.System.GetInt(system, Android.Provider.Settings.System.ScreenBrightness, 128);
+        brightness.Progress = local ? launcherBrightness ?? systemValue : systemValue;
+        var brightnessActions = Stack(true);
+        brightnessActions.SetGravity(GravityFlags.End);
+        var follow = Button(Localize(Resource.String.home_brightness_follow), () =>
+        {
+            launcherBrightness = null;
+            SetWindowLevel(Window, null);
+            SetWindowLevel(dialog.Window, null);
+            dialog.Dismiss();
+        });
+        follow.Visibility = launcherBrightness.HasValue ? ViewStates.Visible : ViewStates.Gone;
+        brightnessActions.AddView(follow);
+        brightness.ProgressChanged += (_, e) =>
+        {
+            if (!e.FromUser) return;
+            int level = Math.Clamp(e.Progress, 1, 255);
+            if (!local && WriteDeviceLevel(level, false)) return;
+            launcherBrightness = level;
+            SetWindowLevel(Window, level);
+            SetWindowLevel(dialog.Window, level);
+            follow.Visibility = ViewStates.Visible;
+        };
+        if (local)
+            content.AddView(Button(Localize(Resource.String.home_manual_device_brightness), () =>
+            {
+                int level = Math.Max(1, brightness.Progress);
+                dialog.Dismiss();
+                if (Android.Provider.Settings.System.CanWrite(this)) WriteDeviceLevel(level, true);
+                else
+                {
+                    pendingDeviceBrightness = level;
+                    OpenIntent(new Intent(Android.Provider.Settings.ActionManageWriteSettings, Android.Net.Uri.Parse("package:" + PackageName)));
+                }
+            }), Match());
+        brightnessActions.AddView(IconButton("sun", Localize(Resource.String.ui_display_settings), () =>
+        {
+            dialog.Dismiss();
+            OpenIntent(new Intent(Android.Provider.Settings.ActionDisplaySettings));
+        }));
+        content.AddView(brightnessActions, Match());
+        content.AddView(QuickControlGrid(dialog), Match());
+        Gap(content, 8);
+        content.AddView(Button(Localize(Resource.String.ui_done), dialog.Dismiss, true), Match());
+        ShowFloatingGlassDialog(dialog, card, 28);
+
+    }
+
+    private int? launcherBrightness, pendingDeviceBrightness;
+
+    private static void SetWindowLevel(Window? window, int? level)
+    {
+        if (window?.Attributes is not { } attributes) return;
+        attributes.ScreenBrightness = level.HasValue ? Math.Clamp(level.Value, 1, 255) / 255f : -1f;
+        window.Attributes = attributes;
+    }
+
+    private bool WriteDeviceLevel(int level, bool manual)
+    {
+        try
+        {
+            if (manual && !Android.Provider.Settings.System.PutInt(ContentResolver, Android.Provider.Settings.System.ScreenBrightnessMode, 0)) return false;
+            if (!Android.Provider.Settings.System.PutInt(ContentResolver, Android.Provider.Settings.System.ScreenBrightness, level)) return false;
+            if (launcherBrightness.HasValue)
+            {
+                launcherBrightness = null;
+                SetWindowLevel(Window, null);
+            }
+            return true;
+        }
+        catch (Java.Lang.SecurityException) { return false; }
     }
 
     private ImageView VolumeIcon(string glyph, Color ink)
@@ -194,7 +286,7 @@ public partial class MainActivity
             int min = OperatingSystem.IsAndroidVersionAtLeast(28) ? audio.GetStreamMinVolume(stream) : 0;
             int max = audio.GetStreamMaxVolume(stream);
             if (max <= min) return;
-            var slider = AddVolumeBar(content, Localize(title), glyph, max, fixedVolume);
+            var slider = AddLevelBar(content, Localize(title), glyph, max, fixedVolume);
             rows.Add(() => slider.Progress = Math.Clamp(audio.GetStreamVolume(stream), min, max));
             slider.ProgressChanged += (_, e) =>
             {
@@ -217,13 +309,13 @@ public partial class MainActivity
     private static Color WithVolumeAlpha(Color color, byte alpha) => new(color.R, color.G, color.B, alpha);
 
 
-    private SeekBar AddVolumeBar(LinearLayout parent, string label, string glyph, int max, bool fixedVolume)
+    private SeekBar AddLevelBar(LinearLayout parent, string label, string glyph, int max, bool readOnly)
     {
         const int corner = 17;
         var track = new FrameLayout(this)
         {
             Background = Background(WithVolumeAlpha(palette.Panel, state.LiquidGlassCards ? (byte)142 : (byte)255), corner),
-            ClipToOutline = true, Alpha = fixedVolume ? .7f : 1f
+            ClipToOutline = true, Alpha = readOnly ? .7f : 1f
         };
         var fill = new VolumeFillOutline(Dp(corner));
         var emptyValue = AddInk(palette.Text, out var empty);
@@ -240,7 +332,7 @@ public partial class MainActivity
         track.AddView(full);
         var slider = new SeekBar(this)
         {
-            Max = max, Enabled = !fixedVolume, ContentDescription = label,
+            Max = max, Enabled = !readOnly, ContentDescription = label,
             Background = null, ProgressDrawable = null
         };
         slider.SetThumb(null);

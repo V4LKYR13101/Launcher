@@ -106,6 +106,8 @@ public partial class MainActivity
             row.SetPadding(Dp(12), Dp(10), Dp(12), Dp(10));
             bool selected = state.HapticFeedback == option.Item1;
             row.Background = Background(selected ? palette.Card : Android.Graphics.Color.Transparent, 12, selected ? palette.Action : palette.Divider);
+            if (selected)
+                StyleSheetPlate(row, 12);
             var labels = Stack();
             labels.AddView(Text(HapticName(option.Item1), 15, true), Match());
             var detail = Text(option.Item2, 12, color: palette.Muted);
@@ -130,6 +132,7 @@ public partial class MainActivity
             control.Gravity = GravityFlags.Center;
             control.SetMinimumHeight(Dp(48));
             control.Background = Background(palette.Card, 12, palette.Divider);
+            StyleSheetPlate(control, 12);
             TouchFeedback(control, 12, HapticCue.None);
             control.Click += (_, _) => Haptic(control, sample.Item2);
             var lp = new LinearLayout.LayoutParams(0, -1, 1);

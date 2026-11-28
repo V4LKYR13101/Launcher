@@ -34,7 +34,7 @@ public partial class MainActivity
         state.FollowSystemTheme = false;
         state.AutomaticLightTheme = false;
         state.Theme = theme;
-        if (theme == "Sun")
+        if (theme == "Sun" && state.BackgroundSource == "System")
             state.UseWallpaper = false;
         Save();
         Render();

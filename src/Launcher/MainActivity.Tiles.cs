@@ -157,6 +157,9 @@ public partial class MainActivity
             if (contents.Length == 0)
                 continue;
             var heading = new FrameLayout(this) { ContentDescription = DrawerName(drawer) + (drawer.Expanded ? Localize(Resource.String.ui_expanded) : Localize(Resource.String.ui_collapsed)) };
+            heading.SetPaddingRelative(Dp(10), 0, Dp(10), 0);
+            if (OperatingSystem.IsAndroidVersionAtLeast(28))
+                heading.AccessibilityHeading = true;
             int detailWidth = (int)(54 + Math.Max(0, FontScale - 1) * 24), headingInset = FontScale > 1.15f ? detailWidth + 8 : 40;
             var name = Text(DrawerName(drawer), state.CenterHeadings ? 21 : 23, true);
             name.Gravity = state.CenterHeadings ? GravityFlags.Center : GravityFlags.CenterVertical;
@@ -164,16 +167,12 @@ public partial class MainActivity
             name.SetSingleLine(true);
             name.Ellipsize = Android.Text.TextUtils.TruncateAt.End;
             heading.AddView(name, new FrameLayout.LayoutParams(-1, -1));
-            var drawerIcon = DrawerIcons.All.Contains(drawer.Icon) ? drawer.Icon : DrawerIcons.ForDrawer(drawer.Id);
             heading.AddView(DrawerIconView(drawer), new FrameLayout.LayoutParams(Dp(19), Dp(19), GravityFlags.Left | GravityFlags.CenterVertical));
             bool showDuration = showUsage;
-            var detail = Text(showDuration ? AppOrganization.FormatDuration(contents.Select(a => a.PackageName).Distinct().Sum(p => usage.GetValueOrDefault(p))) : contents.Length.ToString(), 9, true, palette.Muted);
+            var detail = Text(showDuration ? AppOrganization.FormatDuration(contents.Select(a => a.PackageName).Distinct().Sum(p => usage.GetValueOrDefault(p))) : contents.Length.ToString(), showDuration ? 9 : 11, true);
             detail.ContentDescription = showDuration ? Localize(Resource.String.ui_drawer_usage) + detail.Text : Counted(contents.Length, Resource.Plurals.app);
             if (!showDuration)
-            {
-                detail.Background = Surface(palette.Card, 10);
                 detail.SetPadding(Dp(6), 0, Dp(6), 0);
-            }
             detail.SetSingleLine(true);
             detail.Ellipsize = Android.Text.TextUtils.TruncateAt.End;
             detail.Gravity = GravityFlags.Right | GravityFlags.CenterVertical;
@@ -225,7 +224,9 @@ public partial class MainActivity
             var section = Stack();
             section.Tag = "drawer:" + drawer.Id;
             depthHeadings.Add(heading);
-            section.AddView(heading, Match(Math.Max(Dp(48), Dp(23 * FontScale * 1.3f))));
+            var headingSize = Match(Math.Max(Dp(48), Dp(23 * FontScale * 1.3f)));
+            headingSize.BottomMargin = Dp(4);
+            section.AddView(heading, headingSize);
             section.AddView(drawerContent, Match());
             body.AddView(section, Match());
             if (drawer.Expanded)
@@ -233,6 +234,17 @@ public partial class MainActivity
             else
                 drawerContent.Visibility = ViewStates.Gone;
         }
+    }
+
+    private Color FavoriteIconInk => AccentGlowDrawable.Blend(palette.Muted, palette.Accent, .42f);
+
+    private FrameLayout AddFavoritePlate(FrameLayout target, bool persistent = false)
+    {
+        var plate = new FrameLayout(this);
+        if (OperatingSystem.IsAndroidVersionAtLeast(33)) dockGlass?.AddPanel(plate, 12, persistent: persistent);
+        target.AddView(plate, new FrameLayout.LayoutParams(Dp(36), Dp(36), GravityFlags.Center));
+        TouchFeedback(target, 12);
+        return plate;
     }
 
     private void AddHomeDock(AppEntry[] entries)
@@ -243,7 +255,7 @@ public partial class MainActivity
             homeFavoritesDock = dock;
             dock.LayoutChange += (_, _) => dock.Post(PositionHomeDownloads);
             dock.SetGravity(GravityFlags.Center);
-            var ink = AccentGlowDrawable.Blend(palette.Muted, palette.Accent, .42f);
+            var ink = FavoriteIconInk;
             int cellWidth = Math.Clamp((Resources!.Configuration!.ScreenWidthDp - 32) / 5, 40, 54);
             foreach (var app in entries)
             {
@@ -252,20 +264,14 @@ public partial class MainActivity
                     ContentDescription = AppOrganization.DisplayName(state, app) + (state.Apps[app.Id].Pinned ? Localize(Resource.String.ui_pinned) : ""),
                     Tag = "app-tile:" + app.Id
                 };
-                var tile = new FrameLayout(this);
-                if (OperatingSystem.IsAndroidVersionAtLeast(33) && dockGlass is { } glass)
-                {
-                    glass.AddPanel(tile, 12);
-                    if (PackageLocked(app.PackageName))
-                        tile.Background = new FingerprintDrawable(Color.Transparent, palette.Accent, Dp(12));
-                }
+                var tile = AddFavoritePlate(icon);
+                if (dockGlass is not null && PackageLocked(app.PackageName))
+                    tile.Background = new FingerprintDrawable(Color.Transparent, palette.Accent, Dp(12));
                 var art = AppIcon(app, ink);
                 if (state.IconStyle == "Monochrome" && art is ImageView image)
                     image.ImageTintList = Android.Content.Res.ColorStateList.ValueOf(ink);
                 tile.AddView(art, new FrameLayout.LayoutParams(Dp(20), Dp(20), GravityFlags.Center));
                 AddBadge(tile, app.PackageName, compact: true);
-                icon.AddView(tile, new FrameLayout.LayoutParams(Dp(36), Dp(36), GravityFlags.Center));
-                TouchFeedback(icon, 12);
                 BindHoldHaptics(icon);
                 icon.Click += (_, _) => Launch(app);
                 icon.LongClick += (_, _) => InspectAppTile(app, icon);
@@ -667,27 +673,31 @@ public partial class MainActivity
     private void AppInfo(AppEntry app) => OpenIntent(new Intent(Android.Provider.Settings.ActionApplicationDetailsSettings, Uri.Parse("package:" + app.PackageName)));
 
     private Dialog Sheet(string title, Action<LinearLayout, Dialog> build, Action<LinearLayout, Dialog>? footer = null,
-        Action<LinearLayout, Dialog>? fixedHeader = null, AccentGlowDrawable? backgroundGlow = null)
+        Action<LinearLayout, Dialog>? fixedHeader = null, AccentGlowDrawable? backgroundGlow = null, bool floating = false)
     {
-        var dialog = new TouchGlowDialog(this);
+        var dialog = floating ? new TouchGlowDialog(this, Resource.Style.VolumeGlassDialog) : new TouchGlowDialog(this);
         var overlay = new FrameLayout(this);
         overlay.SetOnApplyWindowInsetsListener(new InsetListener());
         var outside = new View(this);
         outside.Click += (_, _) => dialog.Dismiss();
         overlay.AddView(outside, new FrameLayout.LayoutParams(-1, -1));
+        var plate = new FrameLayout(this);
         var container = new MaxHeightStack(this, (int)(Resources!.DisplayMetrics!.HeightPixels * .87));
         var shape = (GradientDrawable)Surface(palette.Sheet, 24);
-        shape.SetCornerRadii([Dp(24), Dp(24), Dp(24), Dp(24), 0, 0, 0, 0]);
-        container.Background = backgroundGlow is null ? shape : new LayerDrawable([shape, backgroundGlow]);
-        container.ClipToOutline = backgroundGlow is not null;
+        bool glass = OperatingSystem.IsAndroidVersionAtLeast(33) && state.LiquidGlassCards;
+        if (!glass)
+            shape.SetCornerRadii([Dp(24), Dp(24), Dp(24), Dp(24), 0, 0, 0, 0]);
+        plate.Background = backgroundGlow is not null && !glass ? new LayerDrawable([shape, backgroundGlow]) : shape;
+        plate.ClipToOutline = glass || backgroundGlow is not null;
         if (LayerMotionEnabled)
-            container.Elevation = Dp(8);
+            plate.Elevation = Dp(8);
         container.SetPadding(Dp(20), 0, Dp(20), Dp(16));
         var handle = new FrameLayout(this) { ContentDescription = Localize(Resource.String.ui_drag_down_to_close_sheet) };
         var line = new View(this) { Background = Background(palette.Muted, 4) };
         handle.AddView(line, new FrameLayout.LayoutParams(Dp(38), Dp(4), GravityFlags.Center));
-        handle.SetOnTouchListener(new SheetDragListener(container, dialog, Dp(100), view => Haptic(view, HapticCue.Commit)));
-        container.AddView(handle, Match(Dp(32)));
+        handle.SetOnTouchListener(new SheetDragListener(plate, dialog, Dp(100), view => Haptic(view, HapticCue.Commit)));
+        if (!floating) container.AddView(handle, Match(Dp(32)));
+        else container.SetPadding(Dp(20), Dp(14), Dp(20), Dp(16));
         handle.ImportantForAccessibility = Android.Views.ImportantForAccessibility.No;
         var titleRow = Stack(true);
         titleRow.SetGravity(GravityFlags.CenterVertical);
@@ -697,7 +707,7 @@ public partial class MainActivity
         heading.Ellipsize = Android.Text.TextUtils.TruncateAt.End;
         if (OperatingSystem.IsAndroidVersionAtLeast(28))
             heading.AccessibilityHeading = true;
-        heading.SetOnTouchListener(new SheetDragListener(container, dialog, Dp(100), view => Haptic(view, HapticCue.Commit)));
+        heading.SetOnTouchListener(new SheetDragListener(plate, dialog, Dp(100), view => Haptic(view, HapticCue.Commit)));
         titleRow.AddView(heading, new LinearLayout.LayoutParams(0, -2, 1));
         titleRow.AddView(IconButton("close", Localize(Resource.String.ui_close_2) + title, dialog.Dismiss), new LinearLayout.LayoutParams(Dp(48), Dp(48)));
         container.AddView(titleRow, Match());
@@ -724,29 +734,47 @@ public partial class MainActivity
             footer(actions, dialog);
             container.AddView(actions, Match());
         }
-        overlay.AddView(container, new FrameLayout.LayoutParams(-1, -2, GravityFlags.Bottom | GravityFlags.CenterHorizontal));
-        ShowModalOverlay(dialog, overlay, .4f);
+        plate.AddView(container, new FrameLayout.LayoutParams(floating ? -1 : -2, -2));
+        if (floating)
+        {
+            // The picker lives in a separate window. Draw its gallery lens on
+            // that window so the image stays visible throughout sheet handoff.
+            if (OperatingSystem.IsAndroidVersionAtLeast(33) && glass && launcherWallpaperBitmap is { } original)
+            {
+                var material = new LiquidGlass(container, palette, separateWindow: true);
+                material.SetWallpaper(filteredWallpaper ?? original, IsWallpaperHome ? 0 : state.WallpaperDim, true,
+                    root, state.BackgroundZoom, state.BackgroundPositionX, state.BackgroundPositionY, original: original);
+                container.Background = container.ChildGlass = material;
+                material.AddPanel(container, 24);
+            }
+            ShowFloatingGlassDialog(dialog, plate, 24);
+            dialog.Window?.SetSoftInputMode(SoftInput.AdjustResize | SoftInput.StateAlwaysHidden);
+            return dialog;
+        }
+        overlay.AddView(plate, new FrameLayout.LayoutParams(-2, -2, GravityFlags.Bottom | GravityFlags.CenterHorizontal));
+        ShowModalOverlay(dialog, overlay, plate);
         if (LayerMotionEnabled)
         {
-            container.TranslationY = Dp(32);
-            container.Alpha = 0;
-            container.Animate()!.TranslationY(0).Alpha(1).SetDuration(220).SetInterpolator(new Android.Views.Animations.DecelerateInterpolator(1.5f))!.Start();
+            plate.TranslationY = Dp(32);
+            if (!glass) plate.Alpha = 0;
+            plate.Animate()!.TranslationY(0).Alpha(1).SetDuration(220).SetInterpolator(new Android.Views.Animations.DecelerateInterpolator(1.5f))!.Start();
         }
         return dialog;
     }
 
-    private void ShowModalOverlay(Dialog dialog, FrameLayout overlay, float dim)
+    private void ShowModalOverlay(Dialog dialog, FrameLayout overlay, View plate)
     {
         dialog.SetContentView(overlay);
         dialog.Window!.SetBackgroundDrawable(new ColorDrawable(Color.Transparent));
         dialog.Window.SetSoftInputMode(SoftInput.AdjustResize);
         dialog.Show();
-        TrackOpenSheet(dialog);
         dialog.Window.DecorView.SetPadding(0, 0, 0, 0);
         dialog.Window.SetLayout(-1, -1);
         dialog.Window.SetGravity(GravityFlags.Fill);
         dialog.Window.AddFlags(WindowManagerFlags.DimBehind);
-        dialog.Window.SetDimAmount(dim);
+        bool glass = BindDialogGlass(dialog, overlay, plate, 24);
+        dialog.Window.SetDimAmount(glass ? .12f : .4f);
+        TrackOpenSheet(dialog);
         if (OperatingSystem.IsAndroidVersionAtLeast(30))
             dialog.Window.InsetsController?.SetSystemBarsAppearance(palette.Light ? 24 : 0, 24);
         if (OperatingSystem.IsAndroidVersionAtLeast(30) && state.MinimalStatusBar && IsHomePage)
@@ -764,7 +792,7 @@ public partial class MainActivity
 
     private sealed class MaxHeightStack(Android.Content.Context context, int maxHeight) : LinearLayout(context)
     {
-        public LiquidGlass? SearchGlass { get; set; }
+        public LiquidGlass? ChildGlass { get; set; }
 
         protected override void OnMeasure(int widthMeasureSpec, int heightMeasureSpec)
         {
@@ -789,6 +817,7 @@ public partial class MainActivity
                 var card = Stack();
                 card.SetPadding(Dp(16), Dp(14), Dp(16), Dp(14));
                 card.Background = Background(palette.Panel);
+                StyleSheetPlate(card, 12);
                 card.AddView(Text(Localize(Resource.String.ui_today_upper), 10, true, palette.Muted), Match());
                 card.AddView(Text(AppOrganization.FormatDuration(used), 32, true), Match());
                 Paragraph(rule.DailyGoalMinutes > 0 ? Localize(Resource.String.ui_daily_goal_value_minutes, rule.DailyGoalMinutes) : Localize(Resource.String.ui_set_a_daily_goal_below_for_a_mindful_launch), card);

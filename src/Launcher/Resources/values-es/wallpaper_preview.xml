@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="wallpaper_preview_hint">Arrastra para mover la foto. Pellizca para ajustar el zoom.</string>
+  <string name="wallpaper_preview_photo">Encuadre de la foto</string>
+  <string name="wallpaper_preview_position" formatted="false">Zoom {0}%, posición horizontal {1}%, posición vertical {2}%</string>
+  <string name="wallpaper_preview_zoom_in">Acercar</string>
+  <string name="wallpaper_preview_zoom_out">Alejar</string>
+  <string name="wallpaper_preview_left">Mover la foto a la izquierda</string>
+  <string name="wallpaper_preview_right">Mover la foto a la derecha</string>
+  <string name="wallpaper_preview_up">Mover la foto hacia arriba</string>
+  <string name="wallpaper_preview_down">Mover la foto hacia abajo</string>
+  <string name="wallpaper_preview_zoom_value" formatted="false">{0}%</string>
+</resources>

@@ -272,6 +272,7 @@ public partial class MainActivity
             fileTypePills = pills.Select(pill =>
             {
                 var chip = RootAction(pill.Label, () => SelectFileSearchPill(pill));
+                ApplyGlassCard(chip, 24, recycled: true);
                 chip.SetSingleLine(true);
                 chip.SetPaddingRelative(Dp(16), Dp(6), Dp(16), Dp(6));
                 fileTypeRow.AddView(chip, new LinearLayout.LayoutParams(-2, -2) { MarginEnd = Dp(8) });
@@ -289,7 +290,7 @@ public partial class MainActivity
                 continue;
             chip.Selected = selected;
             chip.SetTextColor(selected ? palette.OnAccent : palette.Text);
-            chip.Background = Background(selected ? palette.Accent : Color.Transparent, 24, selected ? null : palette.Divider);
+            chip.Background = Background(selected ? SelectedChipFill : Color.Transparent, 24, selected || liquidGlass is not null ? null : palette.Divider);
         }
     }
 

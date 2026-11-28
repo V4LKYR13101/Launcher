@@ -11,6 +11,19 @@ Check(LauncherLanguages.FirstSupported(["fi-FI", "es-MX", "en"], languages) == "
 Check(LauncherLanguages.FirstSupported(["fi-FI", "de-DE"], languages) is null, "unsupported list uses the caller's English fallback");
 Check(LauncherLanguages.Match("SV-Fi", languages) == "sv", "language selector matches regional Android overrides case-insensitively");
 Check(LauncherState.Deserialize("{}").HapticFeedback == "Subtle", "older layouts receive subtle haptics");
+var oldBackdrop = LauncherState.Deserialize("{\"UseWallpaper\":true}");
+Check(oldBackdrop.BackgroundSource == "System" && oldBackdrop.UseWallpaper, "existing system wallpaper preference survives migration");
+var framed = new LauncherState { BackgroundSource = "Photo", BackgroundPhoto = Guid.NewGuid().ToString("N"),
+    BackgroundZoom = 2.25f, BackgroundPositionX = .22f, BackgroundPositionY = .79f };
+var savedFrame = LauncherState.Deserialize(framed.Serialize());
+Check(savedFrame.BackgroundPhoto == framed.BackgroundPhoto && savedFrame.BackgroundSource == "Photo" &&
+    savedFrame.BackgroundZoom == 2.25f && savedFrame.BackgroundPositionX == .22f && savedFrame.BackgroundPositionY == .79f,
+    "photo and exact framing survive serialization");
+var invalidFrame = LauncherState.Deserialize("{\"BackgroundSource\":\"Photo\",\"BackgroundPhoto\":\"../file\",\"BackgroundZoom\":12,\"BackgroundPositionX\":-1,\"BackgroundPositionY\":6}");
+Check(invalidFrame.BackgroundSource == "System" && invalidFrame.BackgroundPhoto == "" && invalidFrame.BackgroundZoom == 5 &&
+    invalidFrame.BackgroundPositionX == 0 && invalidFrame.BackgroundPositionY == 1, "invalid gallery keys and framing are bounded on import");
+var colour = LauncherState.Deserialize("{\"BackgroundSource\":\"Colour\",\"BackgroundColour\":\"#3F5278\"}");
+Check(colour.BackgroundSource == "Colour" && colour.BackgroundColour == "#3F5278", "custom background colour is preserved independently of accent");
 foreach (string mode in new[] { "Off", "Subtle", "Crisp" })
 {
     var hapticState = new LauncherState { HapticFeedback = mode };

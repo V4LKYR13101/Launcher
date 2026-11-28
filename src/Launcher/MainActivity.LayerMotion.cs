@@ -10,6 +10,7 @@ public partial class MainActivity
     private DepthMotionMonitor depthMotion = null!;
     private bool depthTouchActive;
     private SurfaceOrientation? depthRotation;
+    private float appliedTiltX = float.NaN, appliedTiltY;
     private int floatingGlassCount;
     private readonly List<View> depthHeadings = [];
     private readonly Dictionary<string, ValueAnimator> rootFoldAnimations = [];
@@ -22,8 +23,12 @@ public partial class MainActivity
 
     private void ResetDeviceDepth(bool resetLighting = true)
     {
+        appliedTiltX = float.NaN;
         if (resetLighting && OperatingSystem.IsAndroidVersionAtLeast(33))
+        {
             (liquidGlass ?? dockGlass)?.SetTilt(0, 0);
+            SetSheetLighting(0, 0);
+        }
         if (body is not null)
         {
             body.TranslationX = body.TranslationY = body.RotationX = body.RotationY = 0;
@@ -79,8 +84,17 @@ public partial class MainActivity
             SurfaceOrientation.Rotation270 => (-y, x),
             _ => (x, y)
         };
+        // Gyroscope noise below 0.06dp of parallax is invisible. Compare with
+        // the last rendered pose, so slow deliberate movement still accumulates.
+        if (MathF.Abs(x - appliedTiltX) < .012f && MathF.Abs(y - appliedTiltY) < .012f)
+            return;
+        appliedTiltX = x;
+        appliedTiltY = y;
         if (OperatingSystem.IsAndroidVersionAtLeast(33))
+        {
             (liquidGlass ?? dockGlass)?.SetTilt(x, y);
+            SetSheetLighting(x, y);
+        }
         if (floatingGlassCount > 0) return;
         body.PivotX = body.Width / 2f;
         var viewport = ContentViewport;

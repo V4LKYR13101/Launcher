@@ -193,6 +193,11 @@ public partial class MainActivity : Activity
     protected override void OnResume()
     {
         base.OnResume();
+        if (pendingDeviceBrightness is { } requestedLevel)
+        {
+            pendingDeviceBrightness = null;
+            if (Android.Provider.Settings.System.CanWrite(this)) WriteDeviceLevel(requestedLevel, true);
+        }
         WearAccentPublisher.Publish(this, WearRollPublisher.AccentFor(this, state.Accent));
         WearRollPublisher.Start(this, state.Timers);
         string previousTheme = state.Theme;
@@ -612,6 +617,7 @@ public partial class MainActivity : Activity
         var view = new TextView(this) { Text = value, TextSize = size, Typeface = strong ? bold : regular };
         view.SetTextColor(color ?? palette.Text);
         view.SetIncludeFontPadding(false);
+        if (state.LiquidGlassCards) Com.Kevlog.Launcher.Glass.GlassInk.Watch(view);
         return view;
     }
     private TextView Button(string value, Action action, bool filled = false)
@@ -695,6 +701,7 @@ public partial class MainActivity : Activity
 
     private void Render(bool pageTransition)
     {
+        RefreshLauncherWallpaper();
         ClearDrawerDrag();
         if (pageSlide is { } slide && (pageSwipeActive || slide.ReturnToOrigin))
             page = slide.Origin;
@@ -815,7 +822,7 @@ public partial class MainActivity : Activity
 
     private void ApplyWallpaperVisibility(bool pageTransition = false)
     {
-        bool visible = IsWallpaperHome || page == HomeSettingsPage || state.UseWallpaper || pageTransition;
+        bool visible = !HasLocalBackground && (IsWallpaperHome || page == HomeSettingsPage || state.UseWallpaper || pageTransition);
         if (appliedWallpaper == visible)
             return;
         if (visible)
@@ -828,8 +835,17 @@ public partial class MainActivity : Activity
     private void ApplyBackdrop(float dimmingFraction)
     {
         var color = palette.Base;
-        int dimming = state.UseWallpaper ? state.WallpaperDim : 100;
+        int dimming = ShowPageBackground ? state.WallpaperDim : 100;
         color = new Color(color.R, color.G, color.B, (byte)(dimming * 255 * dimmingFraction / 100));
+        if (launcherWallpaper is { } image && color.A < 255)
+        {
+            image.SetShade(color);
+            if (!ReferenceEquals(root.Background, image)) root.Background = image;
+            appliedBackdropColor = null;
+            return;
+        }
+        if (state.BackgroundSource == "Colour")
+            color = AccentGlowDrawable.Blend(Color.ParseColor(state.BackgroundColour), palette.Base, color.A / 255f);
         if (appliedBackdropColor == color.ToArgb())
             return;
         root.SetBackgroundColor(color);

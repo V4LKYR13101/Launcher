@@ -15,6 +15,7 @@ public partial class MainActivity
     private View? selectedAppTile;
     private View? recessedPage;
     private ValueAnimator? appLayerAnimation;
+    private IDisposable? appLayerGlass;
     private float appLayerFraction;
     private float appLayerStartX, appLayerStartY, appLayerScaleX, appLayerScaleY;
     private bool appLayerCounted, pendingLayerRefresh;
@@ -47,6 +48,8 @@ public partial class MainActivity
         var animation = appLayerAnimation;
         appLayerAnimation = null;
         animation?.Cancel();
+        appLayerGlass?.Dispose();
+        appLayerGlass = null;
         if (selectedAppTile is { } source)
             source.Alpha = 1;
         if (recessedPage is { } pageView)
@@ -92,10 +95,18 @@ public partial class MainActivity
         var old = appLayerAnimation;
         appLayerAnimation = null;
         old?.Cancel();
+        if (!opening)
+        {
+            appLayerGlass?.Dispose();
+            appLayerGlass = null;
+        }
         if (!LayerMotionEnabled)
         {
             if (opening)
+            {
                 PaintAppLayer(1);
+                ApplyAppLayerGlass();
+            }
             else
             {
                 bool refresh = pendingLayerRefresh;
@@ -117,7 +128,9 @@ public partial class MainActivity
             if (!ReferenceEquals(appLayerAnimation, animation))
                 return;
             appLayerAnimation = null;
-            if (!opening)
+            if (opening)
+                ApplyAppLayerGlass();
+            else
             {
                 bool refresh = pendingLayerRefresh;
                 StopAppLayer();
@@ -128,6 +141,12 @@ public partial class MainActivity
             }
         };
         animation.Start();
+    }
+
+    private void ApplyAppLayerGlass()
+    {
+        if (OperatingSystem.IsAndroidVersionAtLeast(33) && liquidGlass is { } glass && expandedApp is { } card)
+            appLayerGlass ??= glass.AddFloatingPanel(card, Math.Clamp(state.CornerRadius, 8, 16), null);
     }
     private void OpenAppLayer(AppEntry app, View source)
     {

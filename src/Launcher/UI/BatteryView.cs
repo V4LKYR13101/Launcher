@@ -1,86 +1,139 @@
 using Android.Animation;
 using Android.Content;
 using Android.Graphics;
+using Android.Graphics.Drawables;
+using Android.OS;
+using Android.Provider;
 using Android.Views;
+using Android.Widget;
 
 namespace LauncherApp.UI;
 
-public sealed class BatteryView(Context context, Color accent, Color outline) : View(context)
+public sealed class BatteryView : FrameLayout
 {
-    private float level = 1, pulse = 1;
-    private bool charging;
-    private ValueAnimator? fillAnimation, pulseAnimation;
+    private readonly View fill;
+    private readonly Face face;
+    private readonly GradientDrawable fillShape = new();
+    private readonly Java.Lang.Runnable pulseFrame;
+    private int level = -1;
+    private bool charging, visible, pulsing;
+    private long pulseStart;
+    private float cycleMs;
+
+    public BatteryView(Context context, Color accent, Color outline) : base(context)
+    {
+        fillShape.SetColor(accent);
+        fill = new View(context) { Background = fillShape, PivotX = 0, ImportantForAccessibility = ImportantForAccessibility.No };
+        face = new Face(context, outline) { ImportantForAccessibility = ImportantForAccessibility.No };
+        AddView(fill);
+        AddView(face);
+        pulseFrame = new Java.Lang.Runnable(Pulse);
+    }
+
     public void SetState(int percent, bool isCharging)
     {
-        float target = Math.Clamp(percent / 100f, 0, 1);
-        if (Math.Abs(level - target) > .001f)
+        percent = Math.Clamp(percent, 0, 100);
+        if (level == percent && charging == isCharging)
+            return;
+        if (level != percent)
         {
-            fillAnimation?.Cancel();
-            fillAnimation = ValueAnimator.OfFloat(level, target)!;
-            fillAnimation.SetDuration(350);
-            fillAnimation.Update += (_, e) => { level = ((Java.Lang.Float)e.Animation!.AnimatedValue!).FloatValue(); Invalidate(); };
-            fillAnimation.Start();
+            if (level >= 0 && visible)
+                fill.Animate()!.ScaleX(percent / 100f)!.SetDuration(350)!.Start();
+            else
+                fill.ScaleX = percent / 100f;
+            level = percent;
         }
         ContentDescription = Localize(Resource.String.ui_battery_value_percent, percent) + (isCharging ? Localize(Resource.String.ui_charging) : "");
         if (charging != isCharging)
         {
             charging = isCharging;
-            AnimateCharging();
+            face.Charging = isCharging;
+            face.Invalidate();
+            SyncPulse();
         }
-        Invalidate();
     }
-    private void AnimateCharging()
+    private void SyncPulse()
     {
-        pulseAnimation?.Cancel();
-        pulse = 1;
-        if (!charging || !IsAttachedToWindow)
+        bool run = charging && visible && HasWindowFocus && IsAttachedToWindow;
+        if (run == pulsing) return;
+        if (run)
+        {
+            float scale = Settings.Global.GetFloat(Context!.ContentResolver, Settings.Global.AnimatorDurationScale, 1f);
+            if (scale <= 0 || OperatingSystem.IsAndroidVersionAtLeast(26) && !ValueAnimator.AreAnimatorsEnabled())
+                return;
+            cycleMs = 2000f * scale;
+            pulseStart = SystemClock.UptimeMillis();
+            pulsing = true;
+            Pulse();
             return;
-        pulseAnimation = ValueAnimator.OfFloat(.45f, 1f)!;
-        pulseAnimation.SetDuration(1000);
-        pulseAnimation.RepeatCount = ValueAnimator.Infinite;
-        pulseAnimation.RepeatMode = ValueAnimatorRepeatMode.Reverse;
-        pulseAnimation.Update += (_, e) => { pulse = ((Java.Lang.Float)e.Animation!.AnimatedValue!).FloatValue(); Invalidate(); };
-        pulseAnimation.Start();
+        }
+        pulsing = false;
+        RemoveCallbacks(pulseFrame);
+        fill.Alpha = 1;
     }
-    protected override void OnAttachedToWindow()
+    private void Pulse()
     {
-        base.OnAttachedToWindow();
-        AnimateCharging();
+        if (!pulsing) return;
+        // The tiny charging indicator needs only a few opacity samples per
+        // breath. Android retains the fill and outline in separate render nodes.
+        float phase = (SystemClock.UptimeMillis() - pulseStart) % cycleMs / cycleMs;
+        fill.Alpha = .725f + .275f * MathF.Cos(2 * MathF.PI * phase);
+        PostDelayed(pulseFrame, 80);
+    }
+    public override void OnVisibilityAggregated(bool isVisible)
+    {
+        base.OnVisibilityAggregated(isVisible);
+        visible = isVisible;
+        SyncPulse();
+    }
+    public override void OnWindowFocusChanged(bool hasWindowFocus)
+    {
+        base.OnWindowFocusChanged(hasWindowFocus);
+        SyncPulse();
     }
     protected override void OnDetachedFromWindow()
     {
-        fillAnimation?.Cancel();
-        pulseAnimation?.Cancel();
+        visible = false;
+        SyncPulse();
+        fill.Animate()?.Cancel();
         base.OnDetachedFromWindow();
     }
-    protected override void OnDraw(Canvas canvas)
+    protected override void OnLayout(bool changed, int left, int top, int right, int bottom)
     {
-        base.OnDraw(canvas);
-        canvas.Save();
-        canvas.Scale(Width / 28f, Height / 16f);
-        using var p = new Paint(PaintFlags.AntiAlias) { Color = outline, StrokeWidth = 1.2f };
-        p.SetStyle(Paint.Style.Stroke);
-        canvas.DrawRoundRect(1, 2, 24, 14, 2, 2, p);
-        p.SetStyle(Paint.Style.Fill);
-        canvas.DrawRoundRect(25, 6, 27, 10, 1, 1, p);
-        p.Color = accent;
-        p.Alpha = (int)(255 * pulse);
-        if (level > 0)
-            canvas.DrawRoundRect(3, 4, 3 + 19 * level, 12, 1, 1, p);
-        if (charging)
+        int w = right - left, h = bottom - top;
+        if (changed)
+            fillShape.SetCornerRadius(Math.Min(w / 28f, h / 16f));
+        fill.Layout(3 * w / 28, h / 4, 22 * w / 28, 3 * h / 4);
+        face.Layout(0, 0, w, h);
+    }
+
+    private sealed class Face(Context context, Color outline) : View(context)
+    {
+        public bool Charging { get; set; }
+
+        protected override void OnDraw(Canvas canvas)
         {
-            p.Color = outline;
-            p.Alpha = 255;
-            using var bolt = new Android.Graphics.Path();
-            bolt.MoveTo(14, 1);
-            bolt.LineTo(9, 8);
-            bolt.LineTo(13, 8);
-            bolt.LineTo(10, 15);
-            bolt.LineTo(18, 6);
-            bolt.LineTo(14, 6);
-            bolt.Close();
-            canvas.DrawPath(bolt, p);
+            base.OnDraw(canvas);
+            canvas.Save();
+            canvas.Scale(Width / 28f, Height / 16f);
+            using var paint = new Paint(PaintFlags.AntiAlias) { Color = outline, StrokeWidth = 1.2f };
+            paint.SetStyle(Paint.Style.Stroke);
+            canvas.DrawRoundRect(1, 2, 24, 14, 2, 2, paint);
+            paint.SetStyle(Paint.Style.Fill);
+            canvas.DrawRoundRect(25, 6, 27, 10, 1, 1, paint);
+            if (Charging)
+            {
+                using var bolt = new Android.Graphics.Path();
+                bolt.MoveTo(14, 1);
+                bolt.LineTo(9, 8);
+                bolt.LineTo(13, 8);
+                bolt.LineTo(10, 15);
+                bolt.LineTo(18, 6);
+                bolt.LineTo(14, 6);
+                bolt.Close();
+                canvas.DrawPath(bolt, paint);
+            }
+            canvas.Restore();
         }
-        canvas.Restore();
     }
 }

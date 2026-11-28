@@ -23,7 +23,7 @@ public partial class MainActivity
         bool landscape = config.ScreenWidthDp > config.ScreenHeightDp;
         var content = Stack(landscape);
         shell.AddView(content, new LinearLayout.LayoutParams(-1, 0, 1));
-        // The transparent preview uses the same Android wallpaper window as Home, including live wallpapers.
+        // Home and the preview share either the selected launcher bitmap or the Android wallpaper window.
         homePreview = new FrameLayout(this);
         int height = Math.Clamp(config.ScreenHeightDp / 3, 155, 238);
         content.AddView(homePreview, landscape
@@ -31,18 +31,25 @@ public partial class MainActivity
         content.AddView(scroll, landscape ? new LinearLayout.LayoutParams(0, -1, 1)
             : new LinearLayout.LayoutParams(-1, 0, 1));
         var preview = homePreview;
-        var surround = new LayerDrawable(Enumerable.Range(0, 4)
-            .Select(_ => (Drawable)new ColorDrawable(palette.Base)).ToArray());
+        if (OperatingSystem.IsAndroidVersionAtLeast(33))
+            (liquidGlass ?? dockGlass)?.SetPreview(preview);
+        byte opacity = (byte)(ShowPageBackground ? 255 * state.WallpaperDim / 100 : 255);
+        var outside = new Color(palette.Base.R, palette.Base.G, palette.Base.B, opacity);
+        Drawable paper = launcherWallpaperBitmap is { } photo
+            ? new LauncherWallpaperDrawable(photo, state.BackgroundZoom, state.BackgroundPositionX, state.BackgroundPositionY)
+            : new ColorDrawable(state.BackgroundSource == "Colour" ? Color.ParseColor(state.BackgroundColour) : Color.Transparent);
+        var surround = new LayerDrawable([paper, .. Enumerable.Range(0, 4)
+            .Select(_ => (Drawable)new ColorDrawable(outside))]);
         preview.LayoutChange += (_, _) =>
         {
             if (preview != homePreview || preview.Width == 0) return;
             using var bounds = new Rect(0, 0, preview.Width, preview.Height);
             root.OffsetDescendantRectToMyCoords(preview, bounds);
             int bottom = root.Height - bounds.Bottom;
-            surround.SetLayerInset(0, 0, 0, 0, root.Height - bounds.Top);
-            surround.SetLayerInset(1, 0, bounds.Bottom, 0, 0);
-            surround.SetLayerInset(2, 0, bounds.Top, root.Width - bounds.Left, bottom);
-            surround.SetLayerInset(3, bounds.Right, bounds.Top, 0, bottom);
+            surround.SetLayerInset(1, 0, 0, 0, root.Height - bounds.Top);
+            surround.SetLayerInset(2, 0, bounds.Bottom, 0, 0);
+            surround.SetLayerInset(3, 0, bounds.Top, root.Width - bounds.Left, bottom);
+            surround.SetLayerInset(4, bounds.Right, bounds.Top, 0, bottom);
             root.Background = surround;
             appliedBackdropColor = null;
             root.Invalidate();
@@ -115,7 +122,8 @@ public partial class MainActivity
             (byte)(palette.Light ? 23 : 40)) : null;
         var caption = Text(Localize(Resource.String.ui_home_settings_preview), 11, true);
         caption.SetPadding(Dp(10), Dp(4), Dp(10), Dp(4));
-        caption.Background = Background(palette.Card, 12, palette.Divider);
+        if (!ApplyGlassCard(caption, 12, recycled: true))
+            caption.Background = Background(palette.Card, 12, palette.Divider);
         preview.AddView(caption, new FrameLayout.LayoutParams(-2, -2, GravityFlags.Top | GravityFlags.Start)
             { MarginStart = Dp(12), TopMargin = Dp(8) });
 
@@ -198,7 +206,8 @@ public partial class MainActivity
         {
             var tabs = Stack(true);
             tabs.SetGravity(GravityFlags.Center);
-            tabs.Background = Background(palette.Card, 8);
+            if (!ApplyGlassCard(tabs, 8, recycled: true))
+                tabs.Background = Background(palette.Card, 8);
             foreach (var (target, icon) in new[] { ("Root", "calendar"), ("Tiles", "grid"), ("Conversations", "message") })
                 if (state.HomeNavigationPages.Contains(target))
                     tabs.AddView(new GlyphView(this, icon, target == "Tiles" ? palette.Accent : palette.Muted),

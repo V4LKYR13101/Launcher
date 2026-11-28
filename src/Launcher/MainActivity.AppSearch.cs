@@ -58,10 +58,10 @@ public partial class MainActivity
             body.AddView(Button(Localize(Resource.String.ui_allow_file_access), RequestFileSearchAccess), Match());
         appSearchList = new ListView(this) { Divider = null, VerticalScrollBarEnabled = false, OverScrollMode = OverScrollMode.Never, CacheColorHint = Color.Transparent };
         appSearchList.Selector = new Android.Graphics.Drawables.ColorDrawable(Color.Transparent);
-        if (fileResults)
+        if (fileResults || liquidGlass is not null)
         {
             appSearchList.Divider = new Android.Graphics.Drawables.ColorDrawable(Color.Transparent);
-            appSearchList.DividerHeight = Dp(HomeCardSpacingDp);
+            appSearchList.DividerHeight = Dp(fileResults ? HomeCardSpacingDp : 6);
         }
         appSearchAdapter = new AppSearchAdapter(this, fileResults);
         appSearchList.Adapter = appSearchAdapter;
@@ -179,17 +179,13 @@ public partial class MainActivity
             {
                 row = host.Stack(true);
                 row.SetGravity(GravityFlags.CenterVertical);
-                if (fileResults)
-                {
-                    if (OperatingSystem.IsAndroidVersionAtLeast(33) && host.liquidGlass is { } glass)
-                        glass.AddRecycledPanel(row, FileCardRadius);
-                    else
-                        row.Background = host.Surface(host.palette.Card, FileCardRadius);
-                }
+                int corner = fileResults ? FileCardRadius : 12;
+                if (!host.ApplyGlassCard(row, corner, recycled: true) && fileResults)
+                    row.Background = host.Surface(host.palette.Card, corner);
                 int horizontalPadding = host.Dp(fileResults ? 16 : 10);
                 row.SetPadding(horizontalPadding, host.Dp(8), horizontalPadding, host.Dp(8));
                 row.SetMinimumHeight(host.Dp(62));
-                host.TouchFeedback(row, fileResults ? FileCardRadius : 12);
+                host.TouchFeedback(row, corner);
                 var iconFrame = new FrameLayout(host);
                 var art = new FrameLayout(host);
                 iconFrame.AddView(art, new FrameLayout.LayoutParams(-1, -1));

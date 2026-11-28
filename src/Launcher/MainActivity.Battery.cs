@@ -36,8 +36,9 @@ public partial class MainActivity
         int scale = data.GetIntExtra(BatteryManager.ExtraScale, 100), level = data.GetIntExtra(BatteryManager.ExtraLevel, 0);
         int percent = scale > 0 ? Math.Clamp(level * 100 / scale, 0, 100) : 0;
         bool charging = data.GetIntExtra(BatteryManager.ExtraStatus, 0) == 2;
-        if (batteryPercentText is not null)
-            batteryPercentText.Text = percent + "%";
+        string label = percent + "%";
+        if (batteryPercentText is not null && batteryPercentText.Text != label)
+            batteryPercentText.Text = label;
         batteryIcon?.SetState(percent, charging);
     }
     private sealed class BatteryReceiver(Action<Intent?> changed) : BroadcastReceiver

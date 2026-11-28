@@ -37,6 +37,7 @@ public partial class MainActivity
                 var figures = Stack(true);
                 figures.SetPadding(Dp(14), Dp(12), Dp(14), Dp(12));
                 figures.Background = Background(palette.Card, 12, palette.Divider);
+                StyleSheetPlate(figures, 12);
                 foreach (var metric in new[] { (Localize(Resource.String.ui_storage).ToUpper(UiCulture), Bytes(profile.Storage)), (Localize(Resource.String.interface_network_week), Bytes(profile.Data)) })
                 {
                     var cell = Stack();
@@ -66,6 +67,7 @@ public partial class MainActivity
                     var tabs = Stack(true);
                     tabs.SetPadding(Dp(3), Dp(3), Dp(3), Dp(3));
                     tabs.Background = Background(palette.Card, 12);
+                    StyleSheetPlate(tabs, 12);
                     panel.AddView(tabs, Match());
                     TextView? today = null, week = null;
                     void Period(bool weekly)
@@ -76,7 +78,7 @@ public partial class MainActivity
                         graph.AddView(new HistoryChart(this, (weekly ? profile.Days : profile.Hours).Select(v => v / 60000f).ToArray(), weekly ? Enumerable.Range(0, 7).Select(i => DateTime.Today.AddDays(i - 6).ToString("ddd", UiCulture)).ToArray() : Enumerable.Range(0, 24).Select(i => i.ToString("00") + ":00").ToArray(), palette.Accent, palette.Text, true), new Android.Widget.FrameLayout.LayoutParams(-1, -1));
                         foreach (var pair in new[] { (View: today!, Selected: !weekly), (View: week!, Selected: weekly) })
                         {
-                            pair.View.Background = pair.Selected ? Background(palette.Accent, 9) : null;
+                            pair.View.Background = pair.Selected ? Background(SelectedChipFill, 9) : null;
                             pair.View.SetTextColor(pair.Selected ? palette.OnAccent : palette.Muted);
                         }
                     }

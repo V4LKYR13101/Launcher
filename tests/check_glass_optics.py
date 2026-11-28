@@ -29,12 +29,16 @@ def effects():
         return next(part for part in match.groups() if part is not None)
 
     def compile_shader(sampler, main):
-        return skia.RuntimeEffect.MakeForShader(literal("BackdropInput") + literal(sampler) + literal("Optics") + main)
+        blur = literal("BlurLive") if sampler in ("LiveSample", "WallpaperSample") else ""
+        return skia.RuntimeEffect.MakeForShader(literal("BackdropInput") + blur + literal(sampler) + literal("Optics") + main)
 
     return {
         "page": compile_shader("DirectSample", "half4 main(float2 p) { return refractPanel(p); }"),
         "floating": compile_shader("DirectSample", literal("MaskToCard")),
+        "live": compile_shader("LiveSample", literal("MaskToCard")),
         "wallpaper": compile_shader("WallpaperSample", literal("MaskToCard")),
+        "page_backdrop": skia.RuntimeEffect.MakeForShader(literal("PageBackdrop")),
+        "wallpaper_backdrop": skia.RuntimeEffect.MakeForShader(literal("WallpaperBackdrop")),
     }
 
 
@@ -46,7 +50,34 @@ def shader_image(pixels):
     return skia.Image.fromarray(pixels, colorType=RGBA, alphaType=PREMUL)
 
 
-def render(shaders, mode, pixels, tint, surface_color, light=LIGHT, wallpaper=None):
+def check_backdrops(shaders):
+    def draw(builder):
+        target = skia.Surface.MakeRaster(skia.ImageInfo.Make(WIDTH, HEIGHT, RGBA, PREMUL))
+        target.getCanvas().drawPaint(skia.Paint(Shader=builder.makeShader()))
+        return target.makeImageSnapshot().toarray(colorType=RGBA, alphaType=PREMUL)
+
+    pixels = solid((180, 90, 60, 255))
+    pixels[:, WIDTH // 2:, :3] = (96, 44, 200)
+    wallpaper = skia.RuntimeShaderBuilder(shaders["wallpaper_backdrop"])
+    wallpaper.setChild("image", shader_image(pixels).makeShader())
+    wallpaper.setUniform("shade", [0., 0., 0., .5])
+    wallpaper.setUniform("preview", [0., 0., float(WIDTH), float(HEIGHT // 2)])
+    result = draw(wallpaper)
+    assert np.array_equal(result[:HEIGHT // 2], pixels[:HEIGHT // 2])
+    assert np.abs(result[HEIGHT // 2:, :, :3] - pixels[HEIGHT // 2:, :, :3] * .5).max() <= 1
+
+    page = skia.RuntimeShaderBuilder(shaders["page_backdrop"])
+    page.setUniform("size", [float(WIDTH), float(HEIGHT)])
+    for base in (.03, .94):
+        page.setUniform("base", [base, base, base, 1.])
+        result = draw(page)
+        assert np.ptp(result[:, :, 0]) >= 25
+        assert (result[:, :, 0] == result[:, :, 2]).all()
+        assert (result[:, :, 3] == 255).all()
+
+
+def render(shaders, mode, pixels, tint, surface_color, light=LIGHT, wallpaper=None,
+           geometry=(LEFT, TOP, PANEL_WIDTH, PANEL_HEIGHT, RADIUS)):
     # A page draws translucent panels over its scene. A floating render effect replaces
     # each node pixel, leaving the Android compositor to put wallpaper underneath it.
     destination = skia.Surface.MakeRaster(skia.ImageInfo.Make(WIDTH, HEIGHT, RGBA, PREMUL))
@@ -57,14 +88,15 @@ def render(shaders, mode, pixels, tint, surface_color, light=LIGHT, wallpaper=No
     builder.setChild("backdrop", image.makeShader(linear))
     if wallpaper is not None:
         builder.setChild("wallpaper", shader_image(wallpaper).makeShader(linear))
-    for name, value in {"panel": [float(LEFT), float(TOP), float(PANEL_WIDTH), float(PANEL_HEIGHT)],
-                        "cornerRadius": float(RADIUS), "dp": 1., "surface": [surface_color] * 3 + [1.],
+    left, top, width, height, radius = geometry
+    for name, value in {"panel": [float(left), float(top), float(width), float(height)],
+                        "cornerRadius": float(radius), "dp": 1., "surface": [surface_color] * 3 + [1.],
                         "tint": tint, "lighting": list(light)}.items():
         builder.setUniform(name, value)
     paint = skia.Paint(Shader=builder.makeShader(), AntiAlias=True)
     if mode == "page":
         canvas.drawImage(image, 0, 0)
-        canvas.drawRoundRect(skia.Rect.MakeXYWH(LEFT, TOP, PANEL_WIDTH, PANEL_HEIGHT), RADIUS, RADIUS, paint)
+        canvas.drawRoundRect(skia.Rect.MakeXYWH(left, top, width, height), radius, radius, paint)
     else:
         canvas.drawPaint(paint)
     return destination.makeImageSnapshot().toarray(colorType=RGBA, alphaType=PREMUL).astype(float)
@@ -102,6 +134,18 @@ def check_material(shaders, name, tint, surface):
     troughs, crests = np.percentile(response, (15, 85), axis=1)
     modulation = (crests - troughs).mean()
     assert modulation > .65, f"{name}: quiet-centre stripe contrast {modulation:.2f}"
+
+    # The page sampler receives an already-filtered image. Live Android controls
+    # behind a floating window are softened by the shader itself. Check the
+    # entire face well away from the optical rim.
+    live = draw("live", bars)
+    live_contrast = np.std(live[CENTRE][:, :, 1]) / np.std(draw("floating", bars)[CENTRE][:, :, 1])
+    assert live_contrast < .77, f"{name}: full-face live blur failed to soften fine detail ({live_contrast:.2f})"
+    broad = black.copy()
+    broad[:, :, :3] = (255 * ((X.astype(int) // 24) % 2))[:, :, None]
+    broad_contrast = np.std(draw("live", broad)[CENTRE][:, :, 1]) / np.std(draw("floating", broad)[CENTRE][:, :, 1])
+    assert broad_contrast > .84, f"{name}: broad shapes were washed out ({broad_contrast:.2f})"
+    agree(live, bars, OUTSIDE, "Live blur clipped to the floating card")
 
     partial = solid((21, 12, 43, 78))
     positions, central_ridges = [], []
@@ -155,13 +199,36 @@ def check_material(shaders, name, tint, surface):
     bottom = delta[TOP + PANEL_HEIGHT - 3:TOP + PANEL_HEIGHT, 124:242].mean()
     assert top * bottom < 0 and min(abs(top), abs(bottom)) > 2, f"{name}: edge lighting {top:.1f}/{bottom:.1f}"
     assert np.abs(delta[CENTRE]).max() <= 3, f"{name}: lighting flooded the centre"
+    # A constant-width bevel also passes a top-vs-bottom lighting check. A finite
+    # reflected source varies along the flat side, and the opposite shoulder has
+    # a distinct second light past the first dark band.
+    straight = slice(LEFT + RADIUS + 4, LEFT + PANEL_WIDTH - RADIUS - 4)
+    top_span = np.ptp(np.percentile(lit[TOP:TOP + 3, straight, 1].mean(axis=0), (10, 90)))
+    assert top_span > 40, f"{name}: straight upper edge is uniform ({top_span:.1f}/255)"
+    return_x = LEFT + int(PANEL_WIDTH * .69)
+    bottom_y = TOP + PANEL_HEIGHT - 1
+    underside = lit[bottom_y - 12:bottom_y + 1, return_x:return_x + 10, 1].mean(axis=1)[::-1]
+    return_rise = underside[7:9].mean() - underside[3:5].mean()
+    assert return_rise > 14, f"{name}: missing inner reflection ({return_rise:.1f}/255)"
+
+    # Evaluate the same surface at the size of a phone control. With a uniform,
+    # theme-matched backdrop the centre should remain quiet in both themes.
+    tone = round(surface * 255)
+    compact = draw("floating", solid((tone, tone, tone, 255)), geometry=(100, 70, 124, 48, 24))
+    profile = compact[70:73, 126:198, 1].mean(axis=0)
+    compact_span = np.ptp(np.percentile(profile, (10, 90)))
+    assert compact_span > 7, f"{name}: compact flat edge vanished ({compact_span:.1f}/255)"
+    assert abs(compact[94, 162, 1] - tone) <= 2, f"{name}: solid centre shifted"
     print(f"{name}: centre modulation {modulation:.2f}, opacity {opacity:.3f}, "
           f"off-axis magnification {apparent_scale:.2f}x, shoulder bend {bend:.1f}px, "
-          f"moving ridge {movement:.1f}px, rim lighting delta {top:.0f}/{bottom:.0f}.")
+          f"moving ridge {movement:.1f}px, rim lighting delta {top:.0f}/{bottom:.0f}, "
+          f"straight-edge range {top_span:.0f}, inner reflection rise {return_rise:.0f}, "
+          f"compact edge range {compact_span:.0f}/255.")
 
 
 if __name__ == "__main__":
     compiled = effects()
+    check_backdrops(compiled)
     for material, tint, surface in (("dark clear", .035, .04), ("dark regular", .12, .04),
                                     ("light clear", .045, .94), ("light regular", .15, .94)):
         check_material(compiled, material, tint, surface)

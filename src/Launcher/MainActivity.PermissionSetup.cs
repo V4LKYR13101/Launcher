@@ -1,6 +1,7 @@
 using Android.App;
 using Android.Content;
 using Android.Content.PM;
+using Android.Graphics;
 using Android.Provider;
 using Android.Views;
 using Android.Widget;
@@ -164,11 +165,8 @@ public partial class MainActivity
             SetupStep.Welcome => (Resource.String.ui_setup_welcome_title, null, Resource.String.ui_setup_review),
             _ => (Resource.String.ui_setup_finish_title, "check", Resource.String.ui_done)
         };
-        var art = new SetupIllustration(this, palette, regular, symbol)
-        {
-            Background = Background(palette.Card, 24, palette.Divider),
-            ClipToOutline = true
-        };
+        var art = new SetupIllustration(this, palette, regular, symbol) { ClipToOutline = true };
+        art.Background = ApplyGlassCard(art, 24) ? Background(Color.Transparent, 24) : Background(palette.Card, 24, palette.Divider);
         body.Orientation = wide ? Orientation.Horizontal : Orientation.Vertical;
         var copy = wide ? Stack() : body;
         if (wide)

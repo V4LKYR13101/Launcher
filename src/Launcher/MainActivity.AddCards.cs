@@ -41,6 +41,7 @@ public partial class MainActivity
             tile.SetMinimumHeight(Dp(112));
             tile.SetPadding(Dp(14), Dp(14), Dp(12), Dp(14));
             tile.Background = Background(palette.Card, 12, palette.Divider);
+            StyleSheetPlate(tile, 12);
             TouchFeedback(tile);
             tile.AddView(new GlyphView(this, choice.Glyph, palette.Action), new LinearLayout.LayoutParams(Dp(22), Dp(22)));
             var title = Text(choice.Title, 14, true);

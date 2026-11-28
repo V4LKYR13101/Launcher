@@ -1,6 +1,48 @@
 # Launcher UI flow implementation and test report
 
-## Liquid Glass reference revision
+## Shared wallpaper and page glass
+
+### Typography, drawer headings and wallpaper controls
+
+Long-pressing Home opens a centred glass card containing Wallpaper, Accent, Quick access, Add drawer and Settings. The initial Wallpaper source chooser, Accent picker and Solid colour picker use the floating glass card and translucent Android window used for Volume. The brightness slider adjusts the Launcher window immediately while Android manages the rest of the phone. Follow system clears that override. Use manual device brightness explicitly switches the device to manual mode and applies the chosen level with Android write-settings access.
+
+On the owner’s gallery photo, the handset confirmed that wallpaper detail was visible across the three centred picker headers. Brightness overrides of 43% and 67% were independently read from Android’s display service. The original device brightness and adaptive-mode setting were preserved. [Picker verification](../artifacts/ui-flow-qa/galaxy-colour-cards.json) · [Brightness verification](../artifacts/ui-flow-qa/galaxy-brightness-control.json)
+
+The Galaxy accessibility tree confirmed all six controls arranged in two columns and three rows, and both Home shortcut centres at y = 84 px. Adaptive brightness was enabled and that earlier build disabled the level control. The swatch picker updated the hex value and Cancel preserved the original. Android resolved the network, Bluetooth and display settings intents. ChatGPT regained foreground before every destination could be tapped in sequence. Final-build drawer frame timings were not established in this pass. [Home controls](../artifacts/ui-flow-qa/home-controls.json)
+
+Both Home corner controls sit 8 dp below their previous positions. Brightness uses the same labelled level bar as the five audio streams, including the translucent selected accent, percentage, rounded fill and TalkBack seek control. The wallpaper colour selector uses the accent picker’s horizontal swatch strip and selection checkmark. A swatch or custom hex value previews locally until Apply. Cancel preserves the saved wallpaper and Launcher accent.
+
+Home’s two upper shortcuts use the Favorites tile renderer, with 36 dp plates, 12 dp corners, a 48 dp touch target and the muted accent ink. The right button opens Volume. The left opens Brightness and connections, with a system brightness slider, Display settings and a two-column grid shared with Quick Access. Wi-Fi, Bluetooth, Sound, Focus, Grayscale and Dark theme show their current states and invoke the same actions as their Quick Access counterparts. Launcher can preview brightness locally. Device-wide changes use the existing Android write-settings access. Tap targets and TalkBack labels are separate for each action.
+
+Across six Galaxy label samples, introducing the compact shadow improved near-edge contrast by a median 14.6%. The surrounding control ring 8–12 physical pixels away changed by at most 0.001 ratio units. A further adjustment to secondary section text raised the measured System volume caption from 3.04 to 4.97 on the chosen photo. [Matched labels](../artifacts/ui-flow-qa/gallery-label-contrast.json) · [Caption](../artifacts/ui-flow-qa/gallery-caption.json)
+
+The Galaxy A26 received the signed Release test APK in place under `com.kevlog.launcher.volumeqa`, version 2.0.7 (60), on Android 17. The installed SHA-256 is `c0baa6a18f0f691cdcf3f0a4e0d2988556b0f1a55e08f55081100d0a738d2237`. The certificate and requested permissions match the previous test build. Android retained the original first-install timestamp and the Play installation as its default Home. [Installed test APK](../artifacts/ui-flow-qa/Launcher-Test-2.0.7-60-glass-contrast.apk) · [Device verification](../artifacts/ui-flow-qa/galaxy-glass-contrast-install.json)
+
+Glass labels use a neutral 1.1 dp shadow with a 0.35 dp downward offset. Light lettering takes a dark edge and dark lettering takes a lighter, lower-opacity edge. The material styles Launcher’s own text when it joins a glass surface. Solid buttons keep their existing text treatment. The drawer’s expandable section headings sit directly on the page and retain their touch targets. The wallpaper editor shows the photo to the top edge. Its zoom, cancel, reset and apply controls share a single floating toolbar above the navigation inset.
+
+Launcher prepares one softened image when a gallery photo is loaded and glass is enabled. Its long edge is limited to 720 pixels. The original photo supplies the sharp page background. Inline glass cards sample the shared softened image with their own refracted coordinates. A floating surface can additionally soften the live Launcher content behind it. Neither the text shadow nor the photo filter uses a timer.
+
+On the Galaxy A26, the 0eb2c949 refinement build left the former editor header region within three colour levels of the unobstructed photo at every sampled pixel. Eight grouped drawer headings yielded 106 matching wallpaper patches with a median displacement of zero pixels. On the volume surface, 51 matched photo patches retained 44% of their fine-detail contrast and 71% of their middle-band contrast. Six unobstructed editor toolbar patches retained 75% of their fine detail. The surrounding photo retained essentially all its detail. [Editor and drawer layout](../artifacts/ui-flow-qa/gallery-editor-layout.json) · [Volume blur](../artifacts/ui-flow-qa/gallery-volume-blur.json) · [Editor toolbar blur](../artifacts/ui-flow-qa/gallery-editor-blur.json)
+
+Under simulated allocation pressure, eight filter failures preserved the original bitmap and released intermediate images. Thirty later renders made no further allocation attempt for that source. Five simulated startup failures retained the saved photo and crop, which loaded when a fresh activity could decode the photo again. These 57 assertions used host stubs for Android memory and storage failures.
+
+### Wallpaper and optical verification
+
+Long-press Home and choose **Wallpaper**, or open Settings → Appearance → Theme & wallpaper. Choose **System wallpaper**, **Solid colour**, or **Choose from gallery**. A gallery photo opens in a full-screen editor. Drag to place the image, pinch or use the zoom controls to change its scale, then Apply or Cancel. The same editor can reopen the saved crop. Colours and photos apply to Launcher. System mode follows Android, including live wallpapers. Samsung documents the corresponding Gallery preview and positioning gestures in its wallpaper guide. [Samsung wallpaper controls](https://www.samsung.com/us/support/answer/ANS10001632/)
+
+The photo picker grants access to the selected image. Launcher handles image orientation and limits the decoded result to four million pixels and 4,096 pixels on the long edge. A private copy and the chosen zoom and position survive restarts. The window, Home preview and glass sample the same crop. Every card shares the photo buffer. Solid colour uses a constant shader. Over a system-managed live wallpaper, Launcher can refract its own content. Android composites the live wallpaper separately. [Android wallpaper access](https://developer.android.com/reference/android/app/WallpaperManager#getWallpaperFile(int))
+
+Today, drawer surfaces, settings groups, Quick Access and common sheets use the shared optical material. The updated shader varies the reflection along a straight edge and draws a second reflection inside its shaded shoulder. On a synthetic neutral background the measured intensity range along a straight edge increased from zero to 71–105 levels out of 255 across the tested material and theme combinations. These measurements describe the production shader on controlled inputs. [Apple's Liquid Glass presentation](https://developer.apple.com/videos/play/wwdc2025/219/)
+
+The gallery baseline was `Launcher-Test-2.0.7-60-wallpaper.apk`, version 2.0.7 (60), package `com.kevlog.launcher.volumeqa`, SHA-256 `697daf810795a674962ec612c2e500b6aa9c312135997b88d4fc8c257c71c796`. In-place installation preserved the original first-install time. The Play edition remained the default Home app. The independent arm64 Release APK also built and signed locally. The test APK requests the same permissions as the pre-capture build.
+
+On the owner's chosen gallery photo, 25 independently matched interior patches moved outward under the volume card. Nine lay in the header, fourteen between sliders, and two in the footer. Median displacement was 56.6 physical pixels. Among 2,549 exterior control matches the 95th-percentile displacement was 0.13 pixels. Across the selected interior patches, fitted radial magnification was 1.154×. The owner's 130% framing survived a fresh process. On the prior system-live-wallpaper build, the corresponding interior motion had a median under 0.1 pixels. The comparison artifact contains coordinates on a diagram and keeps the photo private. [Measured Galaxy landmarks](../artifacts/ui-flow-qa/Galaxy-A26-glass-refraction.png)
+
+The same handset confirmed that cancelling colour selection preserved the previous source and that applying Slate produced the selected #586373 on Home. The previous build had also crashed while navigating to Today. Its trace contained repeated managed pre-draw listener dispatch. A native lifecycle-bound observer now deregisters from the exact view tree that dispatched it. The charging indicator reuses its fill layer, pauses when hidden and limits its visible pulse to 12.5 changes per second.
+
+Three separate Today cards yielded 244, 349 and 256 spatially deduplicated matches against the same gallery background. Their median outward displacements were 29.3, 33.7 and 34.1 pixels. Their median radial magnifications were 1.195×, 1.181× and 1.187×. Exterior alignment error at the 95th percentile was 0.30 pixels.
+
+## Previous Liquid Glass reference revision
 
 The supplied animation moves a pill across a fixed geometric background. Tracking the violet corner in two frames gave horizontal distances from the pill centre that grew by factors of 1.30 and 1.44. Broad violet and dark regions stayed close to the uncovered colours. The thin neutral highlight fell to half brightness within about 7–9 pixels on a 387-pixel-high pill. These are measurements of the supplied clip. Apple describes lensing, light that responds to movement, and stronger separation for larger controls and panels. [Meet Liquid Glass](https://developer.apple.com/videos/play/wwdc2025/219/) · [Apple's material guidance](https://developer.apple.com/design/human-interface-guidelines/materials)
 
@@ -97,7 +139,7 @@ The Play Release AAB built at 85,499,624 bytes. The independent dual-ABI Release
 
 After reboot and the physical lock test, a second SHA-256 check matched the installed and local APKs. The first-install timestamp stayed at 18:26:29. Android's default Home resolver still selected the original Play installation. The post-reboot crash buffer contained zero AndroidRuntime crashes attributed to the test package. [Post-reboot package check](../artifacts/ui-flow-qa/post-reboot-package.json)
 
-The temporary Studio Player fixture was removed. The original screen timeout (120 seconds), rotation policy, system languages, app language, wallpaper, notification access and Android accessibility service selection were preserved or restored. When the Galaxy was unlocked, the isolated app's own lock toggle was restored to Off. The supplementary Release drawer timing remains outstanding. Cold and warm comparisons on matched Debug builds are recorded above. [Device restoration](../artifacts/ui-flow-qa/restoration.json) · [Restored gesture setting](../artifacts/ui-flow-qa/glass-gesture-restored.txt)
+The temporary Studio Player fixture was removed. The original screen timeout (120 seconds), rotation policy, system languages, app language, wallpaper, notification access and Android accessibility service selection were preserved or restored. When the Galaxy was unlocked, the isolated app's own lock toggle was restored to Off. Supplementary Release measurements on build 926192b recorded first-frame costs of 13.98–30.16 ms across four process-cold openings (median 22.79 ms), and 6.42 and 6.21 ms in two warm openings. A further automated warm swipe failed the drawer-open check. [Release samples](../artifacts/ui-flow-qa/drawer-release-before-centered-menu.json) Cold and warm comparisons on matched Debug builds are recorded above. [Device restoration](../artifacts/ui-flow-qa/restoration.json) · [Restored gesture setting](../artifacts/ui-flow-qa/glass-gesture-restored.txt)
 
 The isolated Release started successfully, and Android recorded 2,812 ms for the measured activity launch. During repeated system-wide language changes, Android's low-memory killer terminated multiple processes, including the installed Play launcher, the UI automation service and the test launcher. Android recorded nine low-memory exits for the test launcher during that period. A foreground memory snapshot measured 202,406 KiB PSS. A source audit found an activity-scoped 128-entry icon cache with two workers and a 680 px cap on each scene's glass texture. The audit found no retained-activity path that explains the device-wide pressure. [Process exit reasons](../artifacts/ui-flow-qa/process-exits-before-reboot.json) · [Foreground memory snapshot](../artifacts/ui-flow-qa/foreground-memory.txt)
 
@@ -148,3 +190,22 @@ The directory column is relative to the repository root. The inventory includes 
 | Modified | `src/Launcher/UI` | `AccentGlowDrawable.cs`, `GestureListeners.cs`, `LiquidGlass.cs`, `TodayScrollView.cs` |
 | Modified | `tests/Launcher.Core.Tests` | `Program.cs` |
 | Modified | `tools/UiFixture` | `AndroidManifest.xml`, `UiFixture.csproj` |
+
+
+### Wallpaper, material and typography follow-up
+
+| Change | Directory | Files |
+| --- | --- | --- |
+| Created | `src/Launcher` | `MainActivity.Background.cs`, `MainActivity.SheetGlass.cs`, `MainActivity.WallpaperPicker.cs`, `MainActivity.WallpaperPreview.cs` |
+| Created | `src/Launcher/Java/com/kevlog/launcher/glass` | `GlassInk.java`, `GlassObserver.java` |
+| Created | `src/Launcher/Resources/values` | `wallpaper_preview.xml`, `wallpaper_preview_ids.xml`, `wallpaper_strings.xml` |
+| Created | `src/Launcher/Resources/values-es` | `wallpaper_preview.xml`, `wallpaper_strings.xml` |
+| Created | `src/Launcher/Resources/values-sv` | `wallpaper_preview.xml`, `wallpaper_strings.xml` |
+| Created | `src/Launcher/Services` | `LauncherBackgroundPhoto.cs` |
+| Created | `src/Launcher/UI` | `GlassPhotoFilter.cs`, `LauncherWallpaperDrawable.cs`, `WallpaperCropView.cs` |
+| Modified | `src/Launcher` | `Launcher.csproj`, `MainActivity.AddCards.cs`, `MainActivity.AppDashboard.cs`, `MainActivity.AppLayers.cs`, `MainActivity.AppSearch.cs`, `MainActivity.AutomaticTheme.cs`, `MainActivity.Battery.cs`, `MainActivity.DrawerIcons.cs`, `MainActivity.DrawerLayouts.cs`, `MainActivity.DrawerPages.cs`, `MainActivity.FileSearch.cs`, `MainActivity.Grayscale.cs`, `MainActivity.Haptics.cs`, `MainActivity.HomeSettings.cs`, `MainActivity.HomeSurface.cs`, `MainActivity.IconPacks.cs`, `MainActivity.IconSize.cs`, `MainActivity.LayerMotion.cs`, `MainActivity.LayoutEditor.cs`, `MainActivity.Notifications.cs`, `MainActivity.PermissionSetup.cs`, `MainActivity.PlayUpdates.cs`, `MainActivity.PlaybackCard.cs`, `MainActivity.QuickPanel.cs`, `MainActivity.Root.cs`, `MainActivity.Settings.cs`, `MainActivity.SettingsNavigation.cs`, `MainActivity.Tiles.cs`, `MainActivity.Updates.cs`, `MainActivity.Visuals.cs`, `MainActivity.WatchFaceUpdates.cs`, `MainActivity.cs` |
+| Modified | `src/Launcher.Core` | `LauncherState.cs` |
+| Modified | `src/Launcher/Services` | `DepthMotionMonitor.cs`, `SystemPanelService.cs` |
+| Modified | `src/Launcher/UI` | `BatteryView.cs`, `HistoryChart.cs`, `LiquidGlass.cs`, `ResourceDonutView.cs` |
+| Modified | `tests` | `check_glass_optics.py` |
+| Modified | `tests/Launcher.Core.Tests` | `Program.cs` |

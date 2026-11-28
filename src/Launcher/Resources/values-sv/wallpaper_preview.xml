@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="wallpaper_preview_hint">Dra för att flytta bilden. Nyp med två fingrar för att zooma.</string>
+  <string name="wallpaper_preview_photo">Bildutsnitt</string>
+  <string name="wallpaper_preview_position" formatted="false">Zoom {0} %, vågrätt läge {1} %, lodrätt läge {2} %</string>
+  <string name="wallpaper_preview_zoom_in">Zooma in</string>
+  <string name="wallpaper_preview_zoom_out">Zooma ut</string>
+  <string name="wallpaper_preview_left">Flytta bilden åt vänster</string>
+  <string name="wallpaper_preview_right">Flytta bilden åt höger</string>
+  <string name="wallpaper_preview_up">Flytta bilden uppåt</string>
+  <string name="wallpaper_preview_down">Flytta bilden nedåt</string>
+  <string name="wallpaper_preview_zoom_value" formatted="false">{0} %</string>
+</resources>

@@ -169,6 +169,8 @@ public partial class MainActivity
                     cell.SetPadding(Dp(3), Dp(4), Dp(3), Dp(4));
                     cell.ContentDescription = name.name.Replace('_', ' ').Replace('-', ' ') + ", " + pack.Label;
                     cell.Background = Background(active ? palette.Panel : Android.Graphics.Color.Transparent, 10, active ? palette.Action : null);
+                    if (active)
+                        StyleSheetPlate(cell, 10);
                     var icon = new ImageView(this);
                     icon.SetScaleType(ImageView.ScaleType.FitCenter);
                     var drawable = IconPacks.Get(this, pack.Package, name.name);

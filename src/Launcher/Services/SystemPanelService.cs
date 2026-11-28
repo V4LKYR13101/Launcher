@@ -392,7 +392,7 @@ public sealed class SystemPanelService : AccessibilityService
         var panelBackground = Bg(surface, 0);
         if (OperatingSystem.IsAndroidVersionAtLeast(33) && state.LiquidGlassCards)
         {
-            liquidGlass = new LiquidGlass(panel, palette);
+            liquidGlass = new LiquidGlass(panel, palette, pageLighting: surface.A == 255);
             // Android owns the windows behind this overlay. Preserve the panel's
             // chosen opacity when composing the glass over them.
             liquidGlass.SetWallpaper(null, 0, surface.A < 255);
@@ -534,10 +534,16 @@ public sealed class SystemPanelService : AccessibilityService
             var tile = Column();
             tile.SetPadding(D(12), D(10), D(10), D(10));
             tile.SetMinimumHeight(D(64));
-            tile.Background = Ripple(active ? palette.Accent : palette.Card, 14);
+            bool glass = UsePanelGlass(tile, 14);
+            if (glass)
+                tile.Foreground = Ripple(Color.Transparent, 14);
+            else
+                tile.Background = Ripple(active ? palette.Accent : palette.Card, 14);
             var line = Row();
-            var ink = active ? palette.OnAccent : palette.Text;
-            line.AddView(new GlyphView(this, glyph, ink), new LinearLayout.LayoutParams(D(24), D(24)));
+            var ink = active && !glass ? palette.OnAccent : palette.Text;
+            var detailInk = active ? glass ? palette.Accent : palette.OnAccent : palette.Muted;
+            tile.Selected = active;
+            line.AddView(new GlyphView(this, glyph, active ? detailInk : ink), new LinearLayout.LayoutParams(D(24), D(24)));
             var label = Text(Localize(name switch
             {
                 "Wi-Fi" => Resource.String.ui_wi_fi,
@@ -550,12 +556,12 @@ public sealed class SystemPanelService : AccessibilityService
             label.SetPadding(D(9), 0, 0, 0);
             line.AddView(label);
             tile.AddView(line);
-            var sub = Text(detail, 11, false, active ? ink : palette.Muted);
+            var sub = Text(detail, 11, false, detailInk);
             sub.SetMaxLines(2);
             sub.Ellipsize = Android.Text.TextUtils.TruncateAt.End;
             sub.SetPadding(0, D(5), 0, 0);
             tile.AddView(sub);
-            tile.ContentDescription = name + ", " + detail;
+            tile.ContentDescription = label.Text + ", " + detail;
             tile.Click += (_, _) => { Pulse(tile); Close(); Launch(new Intent(name switch { "Wi-Fi" => Settings.ActionWifiSettings, "Bluetooth" => Settings.ActionBluetoothSettings, "Sound" => Settings.ActionSoundSettings, "Display" => Settings.ActionDisplaySettings, "Battery" => "android.settings.BATTERY_SAVER_SETTINGS", _ => Settings.ActionSettings })); };
             var lp = new LinearLayout.LayoutParams(0, -1, 1);
             lp.SetMargins(D(3), D(3), D(3), D(3));
@@ -591,8 +597,6 @@ public sealed class SystemPanelService : AccessibilityService
         if (feed is null || !Allowed || replying)
             return;
         feed.RemoveAllViews();
-        if (OperatingSystem.IsAndroidVersionAtLeast(33))
-            liquidGlass?.ClearPanels();
         if (!ConversationService.Enabled(this))
         {
             feed.AddView(Text(Localize(Resource.String.ui_enable_notification_access_in_launcher_settings_to_show_notifications), 14, false, palette.Muted));
@@ -648,8 +652,7 @@ public sealed class SystemPanelService : AccessibilityService
             bool concealed = state.HideProtectedPreviews && PackageLocked(group.Key);
             var stack = NotificationGroup.AddRows(section, app, chevron, label, items, expandedNotificationApps,
                 item => NotificationRow(item, concealed), palette.Muted, glass, () => state.SystemPanelAnimations, () => !replying);
-            if (OperatingSystem.IsAndroidVersionAtLeast(33))
-                liquidGlass?.AddPanel(section, stack: stack);
+            UsePanelGlass(section, 22, stack);
             feed.AddView(section, new LinearLayout.LayoutParams(-1, -2) { BottomMargin = D(12) });
         }
         if (groups.Length > notificationAppLimit)
@@ -785,24 +788,28 @@ public sealed class SystemPanelService : AccessibilityService
         if (controller is null)
             return;
         var metadata = controller.Metadata;
-        var mediaAccent = Color.ParseColor(ColorContrast.ForDarkSurface(state.Accent));
-        var frame = new FrameLayout(this) { Background = Bg(palette.Card, 18), ClipToOutline = true };
+        var frame = new FrameLayout(this) { ClipToOutline = true };
+        bool glass = UsePanelGlass(frame, 18);
+        frame.Background = Bg(glass ? Color.Transparent : palette.Card, 18);
+        var mediaAccent = glass ? palette.Accent : Color.ParseColor(ColorContrast.ForDarkSurface(state.Accent));
+        var ink = glass ? palette.Text : Color.White;
         var card = Column();
         card.SetPadding(D(14), D(12), D(14), D(10));
         var top = Row();
         var art = metadata?.GetBitmap(MediaMetadata.MetadataKeyArt) ?? metadata?.GetBitmap(MediaMetadata.MetadataKeyAlbumArt);
         if (art is not null)
         {
-            var image = new ImageView(this) { Alpha = .6f };
+            var image = new ImageView(this) { Alpha = glass ? .20f : .6f };
             image.SetImageBitmap(art);
             image.SetScaleType(ImageView.ScaleType.CenterCrop);
             frame.AddView(image, new FrameLayout.LayoutParams(-1, -1));
         }
-        frame.AddView(new View(this) { Background = new ColorDrawable(new Color(0, 0, 0, 165)) }, new FrameLayout.LayoutParams(-1, -1));
+        if (!glass)
+            frame.AddView(new View(this) { Background = new ColorDrawable(new Color(0, 0, 0, 165)) }, new FrameLayout.LayoutParams(-1, -1));
         frame.AddView(card, new FrameLayout.LayoutParams(-1, -2));
         var labels = Column();
         labels.SetPadding(D(10), 0, 0, 0);
-        var track = Text(metadata?.GetString(MediaMetadata.MetadataKeyTitle) ?? AppName(controller.PackageName ?? ""), 16, true, Color.White);
+        var track = Text(metadata?.GetString(MediaMetadata.MetadataKeyTitle) ?? AppName(controller.PackageName ?? ""), 16, true, ink);
         track.SetSingleLine(true);
         track.Ellipsize = Android.Text.TextUtils.TruncateAt.End;
         labels.AddView(track);
@@ -820,7 +827,7 @@ public sealed class SystemPanelService : AccessibilityService
         card.AddView(progress, new LinearLayout.LayoutParams(-1, D(48)));
         progress.StartTrackingTouch += (_, _) => seeking = true;
         progress.StopTrackingTouch += (_, _) => { long duration = controller.Metadata?.GetLong(MediaMetadata.MetadataKeyDuration) ?? 0; if (duration > 0 && ((controller.PlaybackState?.Actions ?? 0) & PlaybackState.ActionSeekTo) != 0) controller.GetTransportControls()?.SeekTo(duration * progress!.Progress / 1000); seeking = false; Pulse(progress!); };
-        progressLabel = Text("", 10, false, new Color(205, 205, 205));
+        progressLabel = Text("", 10, false, glass ? palette.Muted : new Color(205, 205, 205));
         card.AddView(progressLabel);
         var actions = Row();
         actions.SetGravity(GravityFlags.Center);
@@ -828,8 +835,8 @@ public sealed class SystemPanelService : AccessibilityService
         {
             long required = entry.Item3 == 0 ? PlaybackState.ActionSkipToPrevious : entry.Item3 == 2 ? PlaybackState.ActionSkipToNext : media.Playing ? PlaybackState.ActionPause | PlaybackState.ActionPlayPause : PlaybackState.ActionPlay | PlaybackState.ActionPlayPause;
             bool available = ((controller.PlaybackState?.Actions ?? 0) & required) != 0;
-            var control = new FrameLayout(this) { ContentDescription = entry.Item2 + (available ? "" : Localize(Resource.String.ui_unavailable_for_this_player)), Enabled = available, Alpha = available ? 1 : .32f, Background = Ripple(new Color(255, 255, 255, 24), 24) };
-            control.AddView(new GlyphView(this, entry.Item1, Color.White), new FrameLayout.LayoutParams(D(23), D(23), GravityFlags.Center));
+            var control = new FrameLayout(this) { ContentDescription = entry.Item2 + (available ? "" : Localize(Resource.String.ui_unavailable_for_this_player)), Enabled = available, Alpha = available ? 1 : .32f, Background = Ripple(new Color(ink.R, ink.G, ink.B, (byte)24), 24) };
+            control.AddView(new GlyphView(this, entry.Item1, ink), new FrameLayout.LayoutParams(D(23), D(23), GravityFlags.Center));
             control.Click += (_, _) => { Pulse(control); try { var transport = controller.GetTransportControls(); if (entry.Item3 == 0) transport?.SkipToPrevious(); else if (entry.Item3 == 2) transport?.SkipToNext(); else if (media.Playing) transport?.Pause(); else transport?.Play(); } catch (Java.Lang.SecurityException) { Notice(Localize(Resource.String.ui_playback_control_unavailable)); } };
             var lp = new LinearLayout.LayoutParams(D(48), D(48));
             lp.SetMargins(D(8), 0, D(8), 0);
@@ -899,6 +906,7 @@ public sealed class SystemPanelService : AccessibilityService
     {
         var text = new TextView(this) { Text = value, TextSize = size, Typeface = strong ? bold : regular, Gravity = GravityFlags.CenterVertical };
         text.SetTextColor(color ?? palette.Text);
+        if (state.LiquidGlassCards) Com.Kevlog.Launcher.Glass.GlassInk.Watch(text);
         return text;
     }
     private TextView Action(string label, System.Action click, bool filled = true)
@@ -911,6 +919,13 @@ public sealed class SystemPanelService : AccessibilityService
         view.Click += (_, _) => { Pulse(view); click(); };
         return view;
     }
+    private bool UsePanelGlass(View view, int radius, NotificationGroup.StackDepth? stack = null)
+    {
+        if (!OperatingSystem.IsAndroidVersionAtLeast(33) || liquidGlass is null) return false;
+        liquidGlass.AddRecycledPanel(view, radius, stack: stack);
+        return true;
+    }
+
     private RippleDrawable Ripple(Color color, int radius) => new(ColorStateList.ValueOf(new Color(palette.Accent.R, palette.Accent.G, palette.Accent.B, (byte)45)), Bg(color, radius), Bg(Color.White, radius));
     private GradientDrawable Bg(Color color, int radius)
     {

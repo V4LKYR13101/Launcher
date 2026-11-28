@@ -28,9 +28,10 @@ public partial class MainActivity
         header.AddView(title, new LinearLayout.LayoutParams(0, -2, 1));
         foreach (var (target, glyph, label) in new[] { (GroupedDrawerPage, "filter", Localize(Resource.String.ui_grouped_apps)), (AllAppsDrawerPage, "grid", Localize(Resource.String.ui_all_apps_grid)) })
         {
-            var button = IconButton(glyph, label, () => { if (page != target) Navigate(target); });
+            var button = IconButton(glyph, label, () => { if (page != target) Navigate(target); },
+                page == target && liquidGlass is not null ? palette.Action : null);
             button.Selected = page == target;
-            if (button.Selected)
+            if (button.Selected && !ApplyGlassCard(button, 20, persistent: true))
                 button.Background = Background(palette.Card, 20);
             header.AddView(button, new LinearLayout.LayoutParams(Dp(48), Dp(48)));
         }

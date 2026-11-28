@@ -26,6 +26,7 @@ public partial class MainActivity
         if (ReferenceEquals(parent, body))
             matchingSettings++;
 
+        parent = SettingsRowGroup(parent);
         var row = Stack(true);
         row.SetGravity(GravityFlags.CenterVertical);
         row.SetMinimumHeight(Dp(64));
@@ -83,6 +84,7 @@ public partial class MainActivity
             return;
         if (ReferenceEquals(parent, body))
             matchingSettings++;
+        parent = SettingsRowGroup(parent);
         var toggle = new Switch(this) { Text = title, Checked = value, TextSize = 14, Typeface = regular };
         toggle.ThumbTintList = AccentTint();
         toggle.TrackTintList = SwitchTrackTint();
@@ -109,10 +111,10 @@ public partial class MainActivity
         Resource.String.ui_switching_delay => Array.IndexOf(new[] { 3, 5, 10, 20 }, state.LightThemeDelaySeconds),
         _ => -1
     };
-    private void Choose(int title, string[] options, Action<int> action, int selected = -1) =>
-        Choose(Localize(title), options, action, selected >= 0 ? selected : SelectedChoice(title));
+    private void Choose(int title, string[] options, Action<int> action, int selected = -1, bool floating = false) =>
+        Choose(Localize(title), options, action, selected >= 0 ? selected : SelectedChoice(title), floating);
 
-    private void Choose(string title, string[] options, Action<int> action, int selected = -1) => Sheet(title, (panel, dialog) =>
+    private void Choose(string title, string[] options, Action<int> action, int selected = -1, bool floating = false) => Sheet(title, (panel, dialog) =>
     {
         for (int i = 0; i < options.Length; i++)
         {
@@ -132,7 +134,7 @@ public partial class MainActivity
             if (i < options.Length - 1)
                 panel.AddView(new View(this) { Background = new ColorDrawable(palette.Divider) }, Match(Dp(1)));
         }
-    });
+    }, floating: floating);
 
     private void Prompt(int title, string initial, Action<string> action)
     {
@@ -167,7 +169,10 @@ public partial class MainActivity
             if (weather)
                 StyleSearchEntry(input, 12, inSheet: true);
             else
+            {
                 StyleEntry(input);
+                StyleSheetPlate(input, 12);
+            }
             input.SetSelection(initial.Length);
             panel.AddView(input, Match(Math.Max(Dp(56), Dp(18 * FontScale * 1.3f + 24))));
             Gap(panel, 6);
@@ -254,34 +259,34 @@ public partial class MainActivity
                 dialog.Dismiss();
                 action();
             }
-            var navigation = Stack(FontScale < 1.4f);
-            foreach (var (label, target) in new[] { (Localize(Resource.String.ui_today), "Root"), (Localize(Resource.String.ui_apps), "Tiles"), (Localize(Resource.String.ui_notifications), "Conversations") })
-            {
-                var lp = FontScale >= 1.4f ? Match() : new LinearLayout.LayoutParams(0, -1, 1);
-                lp.SetMargins(Dp(3), 0, Dp(3), 0);
-                navigation.AddView(Button(label, () => Go(() => Navigate(target))), lp);
-            }
-            panel.AddView(navigation, Match());
-            Gap(panel, 8);
-            SettingRow(panel, Localize(Resource.String.ui_light), state.Theme == "Light" ? Localize(Resource.String.ui_on) : Localize(Resource.String.ui_soft_light_theme), () => Go(() => { ManualTheme("Light"); }), "sun");
-            SettingRow(panel, Localize(Resource.String.ui_sun), state.Theme == "Sun" ? Localize(Resource.String.ui_on) : Localize(Resource.String.ui_high_contrast_outdoors), () => Go(() => { ManualTheme("Sun"); }), "sun");
-            SettingRow(panel, Localize(Resource.String.ui_dark), state.Theme == "Dark" ? Localize(Resource.String.ui_on) : Localize(Resource.String.ui_quiet_dark_surfaces), () => Go(() => { ManualTheme("Dark"); }), "focus");
+            SettingRow(panel, Localize(Resource.String.wallpaper_title), WallpaperSummary(), () => Go(ShowWallpaperChoice), "photo");
             SettingRow(panel, Localize(Resource.String.ui_accent), state.Accent, () => Go(ShowAccentChoice), "photo");
             SettingRow(panel, Localize(Resource.String.ui_quick_access), Localize(Resource.String.ui_choose_the_apps_on_your_home_screen), () => Go(ShowQuickAccess), "pin");
-            SettingRow(panel, Localize(Resource.String.ui_focus), state.Focus ? Localize(Resource.String.ui_on_tap_to_turn_off) : Localize(Resource.String.ui_quiet_outlined_tiles), () => Go(() => { state.Focus = !state.Focus; state.FocusEndsAt = 0; Save(); Render(); }), "focus");
             SettingRow(panel, page == "Root" ? Localize(Resource.String.ui_add_widget) : Localize(Resource.String.ui_add_drawer), "", () => Go(() => { if (page == "Root") AddWidget(); else NewDrawer(); }), "plus");
-            SettingRow(panel, Localize(Resource.String.ui_all_apps), Localize(Resource.String.ui_search_your_installed_apps), () => Go(() => { page = "Tiles"; StartSearch(); }), "grid");
             SettingRow(panel, Localize(Resource.String.ui_settings), Localize(Resource.String.ui_make_launcher_your_own), () => Go(() => Navigate("Settings")), "settings");
-        });
+        }, floating: true);
     }
 
-    private sealed class SettingsCard(Context context) : LinearLayout(context) { }
+    private sealed class SettingsCard(Context context, bool collectRows) : LinearLayout(context)
+    {
+        public bool CollectRows { get; } = collectRows;
+    }
 
-    private LinearLayout AddSettingsCard(string? title = null)
+    private LinearLayout SettingsRowGroup(LinearLayout parent)
+    {
+        if (!ReferenceEquals(parent, body) || liquidGlass is null || !IsSettingsPage(page))
+            return parent;
+        // Direct rows between two headings or pieces of explanatory text form one card.
+        // Leave explicitly composed settings cards and dialogs under their owner's control.
+        return parent.ChildCount > 0 && parent.GetChildAt(parent.ChildCount - 1) is SettingsCard { CollectRows: true } rows
+            ? rows : AddSettingsCard(collectRows: true);
+    }
+
+    private LinearLayout AddSettingsCard(string? title = null, bool collectRows = false)
     {
         if (title is not null)
             SectionCaption(body, title);
-        var card = new SettingsCard(this) { Orientation = Orientation.Vertical };
+        var card = new SettingsCard(this, collectRows) { Orientation = Orientation.Vertical };
         card.SetPaddingRelative(Dp(14), Dp(4), Dp(14), Dp(4));
         if (!ApplyGlassCard(card))
             card.Background = Surface(palette.Card, 22);
@@ -550,7 +555,7 @@ public partial class MainActivity
         AddTouchGlowSetting(appearance);
 
         var customisation = AddSettingsCard(Localize(Resource.String.ui_customise));
-        SettingRow(customisation, Localize(Resource.String.ui_theme_wallpaper), state.UseWallpaper ? Localize(Resource.String.ui_wallpaper_on_value_dimming, state.WallpaperDim) : Localize(Resource.String.ui_wallpaper_off_automatic_theme_and_dimming),
+        SettingRow(customisation, Localize(Resource.String.ui_theme_wallpaper), WallpaperSummary(),
             () => Navigate("Theme & wallpaper"), "photo");
         SettingRow(customisation, Localize(Resource.String.ui_tiles_icons), Localize(Resource.String.ui_value_columns_value, state.Columns, AppearanceValue(state.IconStyle)),
             () => Navigate("Tiles & icons"), "grid");
@@ -612,13 +617,17 @@ public partial class MainActivity
                 {
                     state.LiquidGlassCards = value;
                     Save();
-                    if (IsStyledSettingsPage(page))
+                    if (IsSettingsPage(page))
                         Render();
                 }, Localize(Resource.String.ui_notifications_today_root_app_tiles_search_translucent_refraction_wallpaper));
     }
 
     private void AddAppearanceThemeSettings(LinearLayout parent, Action<Action> go)
     {
+        SettingRow(parent, Localize(Resource.String.wallpaper_title), WallpaperSummary(), () => go(ShowWallpaperChoice), "photo");
+        if (state.BackgroundSource == "Photo")
+            SettingRow(parent, Localize(Resource.String.wallpaper_adjust), Localize(Resource.String.wallpaper_gallery_photo),
+                () => go(EditBackgroundPhoto), "photo");
         SettingRow(parent, Localize(Resource.String.ui_automatic_theme), state.AutomaticLightTheme ? Localize(Resource.String.ui_enabled_light_sensor) : Localize(Resource.String.ui_off_manual_or_system_theme),
             () => go(() => Navigate("Automatic theme")), "sun");
         SettingRow(parent, Localize(Resource.String.ui_theme), state.FollowSystemTheme ? Localize(Resource.String.ui_follow_android) : AppearanceValue(state.Theme),
@@ -631,12 +640,13 @@ public partial class MainActivity
                 Save();
                 Render();
             })), "photo");
-        ToggleRow(parent, Localize(Resource.String.ui_use_system_wallpaper), state.UseWallpaper, value =>
-        {
-            state.UseWallpaper = value;
-            Save();
-            Render();
-        }, Localize(Resource.String.ui_other_screens_2));
+        if (state.BackgroundSource == "System")
+            ToggleRow(parent, Localize(Resource.String.wallpaper_system_on_other_pages), state.UseWallpaper, value =>
+            {
+                state.UseWallpaper = value;
+                Save();
+                Render();
+            });
     }
 
     private void AddAppearanceTileSettings(LinearLayout parent, Action<Action> go)
@@ -936,7 +946,7 @@ public partial class MainActivity
         Paragraph(Localize(Resource.String.ui_hidden_apps_are_removed_from_launcher_tiles_and_search));
         var hidden = apps.Where(a => !a.PrivateProfile && state.Apps[a.Id].Hidden).ToArray();
         if (hidden.Length == 0)
-            Paragraph(Localize(Resource.String.ui_no_hidden_apps_hold_an_app_tile_to_hide));
+            Paragraph(Localize(Resource.String.ui_no_hidden_apps_hold_an_app_tile_to_hide), SettingsRowGroup(body));
         foreach (var app in hidden)
             SettingRow(body, app.Label, Localize(Resource.String.ui_tap_to_show), () => { state.Apps[app.Id].Hidden = false; Save(); Render(); }, "plus");
     }

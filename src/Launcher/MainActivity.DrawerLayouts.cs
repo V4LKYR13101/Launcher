@@ -101,6 +101,7 @@ public partial class MainActivity
         private readonly Java.Lang.Runnable update;
         private readonly List<(LinearLayout Container, List<Row> Rows)> groups = [];
         private bool scheduled;
+        private int minimumScroll = 1, maximumScroll;
 
         public GroupedDrawerRows(MainActivity host, bool showUsage)
         {
@@ -139,7 +140,11 @@ public partial class MainActivity
             groups.Clear();
         }
 
-        private void Scrolled(object? sender, View.ScrollChangeEventArgs e) => Schedule();
+        private void Scrolled(object? sender, View.ScrollChangeEventArgs e)
+        {
+            if (e.ScrollY < minimumScroll || e.ScrollY > maximumScroll)
+                Schedule();
+        }
         private void Relayout(object? sender, View.LayoutChangeEventArgs e) => Schedule();
         private void Schedule()
         {
@@ -155,6 +160,7 @@ public partial class MainActivity
                 !viewport.IsAttachedToWindow || viewport.Height == 0 || host.page != GroupedDrawerPage || host.searching)
                 return;
             int height = viewport.Height, top = viewport.ScrollY, bottom = top + height;
+            int min = int.MinValue, max = int.MaxValue;
             long start = System.Diagnostics.Stopwatch.GetTimestamp();
             foreach (var (container, rows) in groups)
             {
@@ -183,8 +189,24 @@ public partial class MainActivity
                         row.Slot.RemoveAllViews();
                         row.Bound = 0;
                     }
+                    if (!exposed) continue;
+                    // Between these boundaries, a finger scroll cannot change
+                    // the set of rows to populate or release. Layout events
+                    // still recalculate the range when a group opens or folds.
+                    if (row.Bound > 0)
+                    {
+                        min = Math.Max(min, y - height * 2 + 1);
+                        max = Math.Min(max, y + rowHeight + height - 1);
+                    }
+                    if (row.Bound < row.Apps.Length)
+                    {
+                        if (y >= bottom) max = Math.Min(max, y - height);
+                        if (y + rowHeight <= top) min = Math.Max(min, y + rowHeight);
+                    }
                 }
             }
+            minimumScroll = min;
+            maximumScroll = max;
         }
     }
 
@@ -313,7 +335,8 @@ public partial class MainActivity
         controls.AddView(previous);
         controls.AddView(indicator);
         controls.AddView(next);
-        body.AddView(controls, Match(Dp(48)));
+        ApplyGlassCard(controls, 24);
+        body.AddView(controls, new LinearLayout.LayoutParams(-2, Dp(48)) { Gravity = GravityFlags.CenterHorizontal });
 
         int rowsPerPage = 0;
         pager.PageSelected += (_, e) =>

@@ -1,0 +1,25 @@
+<resources>
+    <string name="home_launcher_brightness">Ljusstyrka i Launcher</string>
+    <string name="home_manual_device_brightness">Använd manuell ljusstyrka på enheten</string>
+    <string name="home_brightness_follow">Följ systemet</string>
+    <string name="home_display_connections">Ljusstyrka och anslutningar</string>
+    <string name="wallpaper_title">Bakgrundsbild</string>
+    <string name="wallpaper_system">Systemets bakgrundsbild</string>
+    <string name="wallpaper_solid_colour">Enfärgad bakgrund</string>
+    <string name="wallpaper_choose_gallery">Välj från galleriet</string>
+    <string name="wallpaper_adjust">Justera position och zoom</string>
+    <string name="wallpaper_gallery_photo">Foto från galleriet</string>
+    <string name="wallpaper_colour_value" formatted="false">Enfärgad bakgrund · {0}</string>
+    <string name="wallpaper_system_home">Systemets bakgrundsbild · Bara på startskärmen</string>
+    <string name="wallpaper_system_all_pages">Systemets bakgrundsbild · På alla sidor</string>
+    <string name="wallpaper_system_on_other_pages">Visa systemets bakgrundsbild på andra sidor</string>
+    <string name="wallpaper_colour_code">Hexadecimal färgkod</string>
+    <string name="wallpaper_black">Svart</string>
+    <string name="wallpaper_charcoal">Kolgrå</string>
+    <string name="wallpaper_slate">Skiffergrå</string>
+    <string name="wallpaper_pearl">Pärlgrå</string>
+    <string name="wallpaper_white">Vit</string>
+    <string name="wallpaper_apply">Använd</string>
+    <string name="wallpaper_picker_unavailable">Det finns ingen app som kan välja ett foto.</string>
+    <string name="wallpaper_photo_unreadable">Det gick inte att öppna fotot. Välj en annan bild.</string>
+</resources>
