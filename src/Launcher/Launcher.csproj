@@ -10,7 +10,8 @@
     <ApplicationId Condition="'$(LauncherDistribution)' == 'Kevlog'">com.launcher.home</ApplicationId>
     <ApplicationVersion>60</ApplicationVersion>
     <ApplicationDisplayVersion>2.0.7</ApplicationDisplayVersion>
-    <RuntimeIdentifiers>android-arm64;android-x64</RuntimeIdentifiers>
+    <RuntimeIdentifiers Condition="'$(ApplicationId)' != 'com.kevlog.launcher.volumeqa'">android-arm64;android-x64</RuntimeIdentifiers>
+    <RuntimeIdentifiers Condition="'$(ApplicationId)' == 'com.kevlog.launcher.volumeqa'">android-arm64</RuntimeIdentifiers>
     <!--
       Enables trim analyzers and full trimming during Release mode.
       To learn more, see: https://learn.microsoft.com/dotnet/core/deploying/trimming/trimming-options#trimming-granularity
@@ -20,6 +21,7 @@
     <AndroidPackageFormats Condition="'$(LauncherDistribution)' == 'Kevlog'">apk</AndroidPackageFormats>
     <AndroidManifest Condition="'$(LauncherDistribution)' == 'Play'">AndroidManifest.Play.xml</AndroidManifest>
     <DefineConstants Condition="'$(LauncherDistribution)' == 'Play'">$(DefineConstants);LAUNCHER_PLAY</DefineConstants>
+    <DefineConstants Condition="'$(ApplicationId)' == 'com.kevlog.launcher.volumeqa'">$(DefineConstants);LAUNCHER_VOLUME_QA</DefineConstants>
     <EmbedAssembliesIntoApk>true</EmbedAssembliesIntoApk>
   </PropertyGroup>
   <ItemGroup>

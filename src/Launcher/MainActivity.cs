@@ -21,7 +21,7 @@ using Uri = Android.Net.Uri;
 
 namespace LauncherApp;
 
-[Activity(Name = "com.launcher.home.MainActivity", Label = "Launcher", MainLauncher = true,
+[Activity(Name = "com.launcher.home.MainActivity", Label = LauncherDistribution.ActivityLabel, MainLauncher = true,
     Exported = true, LaunchMode = LaunchMode.SingleTask,
     ConfigurationChanges = ConfigChanges.Orientation | ConfigChanges.ScreenSize | ConfigChanges.KeyboardHidden,
     WindowSoftInputMode = SoftInput.AdjustResize)]
@@ -757,6 +757,8 @@ public partial class MainActivity : Activity
             AddSearchBar();
         if (todayLayoutEditor is null && IsHomePage && !IsDrawerPage(page))
             AddHomeNavigation();
+        if (IsWallpaperHome)
+            AddHomeVolumeShortcut();
         root.RequestApplyInsets();
         RestoreHomeScroll();
         SyncDepthMotion();

@@ -1,0 +1,9 @@
+<resources>
+    <string name="ui_home_volume_shared">Device volume. These sliders affect every app using the same audio channel.</string>
+    <string name="ui_home_volume_fixed">This device does not allow volume changes.</string>
+    <string name="ui_home_volume_alarm">Alarm volume</string>
+    <string name="ui_home_volume_ring">Ringtone volume</string>
+    <string name="ui_home_volume_per_app">Individual app volume</string>
+    <string name="ui_home_volume_system">System volume settings</string>
+    <string name="ui_home_volume_restricted">Android blocked this volume change. Check your sound and Do Not Disturb settings.</string>
+</resources>
