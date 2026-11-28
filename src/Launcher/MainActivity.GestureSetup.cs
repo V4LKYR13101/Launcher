@@ -11,11 +11,14 @@ public partial class MainActivity
     private ISharedPreferences GesturePermissions => GetSharedPreferences("gesture-permissions", FileCreationMode.Private)!;
     private bool HasScreenLockConsent => !LauncherDistribution.IsPlay || GesturePermissions.GetBoolean(ScreenLockConsent, false);
 
+    private void AcceptScreenLockDisclosure() =>
+        GesturePermissions.Edit()!.PutBoolean(ScreenLockConsent, true)!.Apply();
+
     private void ShowScreenLockConsent(int actionLabel, Action accepted) =>
         Confirm(Localize(Resource.String.ui_launcher_accessibility), Localize(Resource.String.gesture_lock_disclosure),
             Localize(actionLabel), () =>
             {
-                GesturePermissions.Edit()!.PutBoolean(ScreenLockConsent, true)!.Apply();
+                AcceptScreenLockDisclosure();
                 accepted();
             });
 
