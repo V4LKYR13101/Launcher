@@ -1566,5 +1566,5 @@
     <string name="ui_home_settings_weather_sample">Vista previa del tiempo</string>
     <string name="ui_home_clock_actions">Abrir el panel rápido. Mantén pulsado para personalizar el reloj</string>
     <string name="ui_home_settings_keywords">fuente tamaño grosor letra fondo reloj inicio accesos favoritos navegación pestañas deslizar vista previa cristal iconos fijados</string>
-    <string name="ui_home_pinned_glass">Cristal detrás de los iconos fijados</string>
+    <string name="ui_home_pinned_glass">Iconos de cristal líquido</string>
 </resources>

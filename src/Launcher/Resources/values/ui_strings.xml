@@ -1565,6 +1565,6 @@
     <string name="ui_home_settings_navigation">Dock and navigation</string>
     <string name="ui_home_settings_weather_sample">Weather preview</string>
     <string name="ui_home_clock_actions">Open quick panel; hold to customise the clock</string>
-    <string name="ui_home_settings_keywords">font size weight typeface wallpaper clock home screen shortcuts favourites favorites navigation tabs swipe preview glass behind pinned icons dock</string>
-    <string name="ui_home_pinned_glass">Glass behind pinned icons</string>
+    <string name="ui_home_settings_keywords">font size weight typeface wallpaper clock home screen shortcuts favourites favorites navigation tabs swipe preview liquid glass icons pinned dock</string>
+    <string name="ui_home_pinned_glass">Liquid glass icons</string>
 </resources>

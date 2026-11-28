@@ -100,8 +100,8 @@ to expose it in the language picker. English supplies any missing strings.
   Android 13 and later. It defaults to on when no preference has been saved.
 - **Settings → Appearance → Home screen** previews clock styles, glow, battery,
   weather and dock changes over your wallpaper. Hold the clock on Home to open
-  this page directly. A tap still opens the quick panel. **Glass behind pinned
-  icons** controls the dock independently of the other liquid glass cards on
+  this page directly. A tap still opens the quick panel. **Liquid glass icons**
+  controls the dock independently of the other liquid glass cards on
   Android 13 and later.
 - Notifications are grouped by app and ordered by the newest item in each group.
   Groups with multiple items show a count and stack beneath the newest preview.
