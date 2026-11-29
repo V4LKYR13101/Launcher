@@ -1567,4 +1567,5 @@
     <string name="ui_home_clock_actions">Abrir el panel rápido. Mantén pulsado para personalizar el reloj</string>
     <string name="ui_home_settings_keywords">fuente tamaño grosor letra fondo reloj inicio accesos favoritos navegación pestañas deslizar vista previa cristal iconos fijados</string>
     <string name="ui_home_pinned_glass">Iconos de cristal líquido</string>
+    <string name="ui_customize_home">Personalizar inicio</string>
 </resources>

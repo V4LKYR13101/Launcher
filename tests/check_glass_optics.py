@@ -125,6 +125,8 @@ def check_material(shaders, name, tint, surface):
 
     black, white, clear = solid((0, 0, 0, 255)), solid((255, 255, 255, 255)), solid((0, 0, 0, 0))
     dark, bright = draw("floating", black), draw("floating", white)
+    if surface < .5:
+        assert bright[CENTRE][:, :, 1].mean() > .65 * 255, f"{name}: bright wallpaper over-darkened"
     bars = black.copy()
     bars[:, :, :3] = (255 * ((X.astype(int) // 3) % 2))[:, :, None]
     response = (draw("floating", bars)[CENTRE][:, :, 1] - dark[CENTRE][:, :, 1]) / (
@@ -173,6 +175,13 @@ def check_material(shaders, name, tint, surface):
     apparent_scale = (rendered_y - middle_y) / (source_y - middle_y)
     minimum_scale = 1.2 if name.endswith("clear") else 1.1
     assert minimum_scale < apparent_scale < 1.58, f"{name}: apparent magnification {apparent_scale:.2f}x"
+    # Track a wallpaper feature well inside a wide modal, away from the bevel.
+    wide = (0, 0, 360, 232, 24)
+    stripe = black.copy()
+    stripe[:, 68:75, :3] = 255
+    profile = (draw("floating", stripe, geometry=wide) - draw("floating", black, geometry=wide))[116, :, 1]
+    offset = np.average(X[116], weights=np.maximum(profile, 0)) - 71.5
+    assert -13 < offset < -3, f"{name}: modal displaced interior feature by {offset:.1f}px"
     movement = positions[2] - positions[1]
     assert 12.5 < movement < 19.8, f"{name}: refracted ridge moved {movement:.2f}px for a 13px source shift"
 
@@ -188,7 +197,7 @@ def check_material(shaders, name, tint, surface):
 
     unlit = draw("floating", clear)
     opacity = unlit[CENTRE][:, :, 3].mean() / 255
-    assert abs(opacity - tint) < .03, f"{name}: clear-scene centre opacity {opacity:.3f}"
+    assert tint < opacity < tint + .12, f"{name}: clear-scene centre opacity {opacity:.3f}"
     rim = (DISTANCE < -1.5) & (DISTANCE > -5)
     assert unlit[rim][:, 3].max() > opacity * 255 + 10, f"{name}: rim vanished on a transparent backdrop"
     wall = solid((86, 86, 86, 255))
@@ -198,18 +207,17 @@ def check_material(shaders, name, tint, surface):
     top = delta[TOP:TOP + 3, 124:242].mean()
     bottom = delta[TOP + PANEL_HEIGHT - 3:TOP + PANEL_HEIGHT, 124:242].mean()
     assert top * bottom < 0 and min(abs(top), abs(bottom)) > 2, f"{name}: edge lighting {top:.1f}/{bottom:.1f}"
-    assert np.abs(delta[CENTRE]).max() <= 3, f"{name}: lighting flooded the centre"
-    # A constant-width bevel also passes a top-vs-bottom lighting check. A finite
-    # reflected source varies along the flat side, and the opposite shoulder has
-    # a distinct second light past the first dark band.
+    assert np.abs(delta[CENTRE]).max() <= 8, f"{name}: lighting flooded the centre"
+    # A finite reflected source varies along the flat side.
     straight = slice(LEFT + RADIUS + 4, LEFT + PANEL_WIDTH - RADIUS - 4)
     top_span = np.ptp(np.percentile(lit[TOP:TOP + 3, straight, 1].mean(axis=0), (10, 90)))
     assert top_span > 40, f"{name}: straight upper edge is uniform ({top_span:.1f}/255)"
-    return_x = LEFT + int(PANEL_WIDTH * .69)
-    bottom_y = TOP + PANEL_HEIGHT - 1
-    underside = lit[bottom_y - 12:bottom_y + 1, return_x:return_x + 10, 1].mean(axis=1)[::-1]
-    return_rise = underside[7:9].mean() - underside[3:5].mean()
-    assert return_rise > 14, f"{name}: missing inner reflection ({return_rise:.1f}/255)"
+    # On a flat backdrop the shaded shoulder should not have a bright inner
+    # stripe, including where the right and bottom edges meet.
+    lower_right = (X > LEFT + PANEL_WIDTH / 2) & (Y > TOP + PANEL_HEIGHT / 2)
+    shoulder = lower_right & (DISTANCE < -3) & (DISTANCE > -14)
+    inner_peak = lit[shoulder, 1].max() - lit[CENTRE][:, :, 1].mean()
+    assert inner_peak <= 2, f"{name}: bright stripe inside the shaded bevel ({inner_peak:.1f}/255)"
 
     # Evaluate the same surface at the size of a phone control. With a uniform,
     # theme-matched backdrop the centre should remain quiet in both themes.
@@ -218,11 +226,16 @@ def check_material(shaders, name, tint, surface):
     profile = compact[70:73, 126:198, 1].mean(axis=0)
     compact_span = np.ptp(np.percentile(profile, (10, 90)))
     assert compact_span > 7, f"{name}: compact flat edge vanished ({compact_span:.1f}/255)"
-    assert abs(compact[94, 162, 1] - tone) <= 2, f"{name}: solid centre shifted"
+    body_lift = compact[94, 162, 1] - tone
+    if surface < .5:
+        minimum_lift = 20 if name.endswith("regular") else 8
+        assert minimum_lift <= body_lift <= 36, f"{name}: dark card face lift {body_lift:.0f}/255"
+    else:
+        assert abs(body_lift) <= 2, f"{name}: pale backdrop washed out"
     print(f"{name}: centre modulation {modulation:.2f}, opacity {opacity:.3f}, "
           f"off-axis magnification {apparent_scale:.2f}x, shoulder bend {bend:.1f}px, "
           f"moving ridge {movement:.1f}px, rim lighting delta {top:.0f}/{bottom:.0f}, "
-          f"straight-edge range {top_span:.0f}, inner reflection rise {return_rise:.0f}, "
+          f"straight-edge range {top_span:.0f}, inner shoulder peak {inner_peak:.0f}, "
           f"compact edge range {compact_span:.0f}/255.")
 
 

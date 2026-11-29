@@ -4,7 +4,9 @@ namespace LauncherApp.UI;
 
 internal static class GlassPhotoFilter
 {
-    private const int MaxEdge = 720;
+    // Only the glass samples this texture. Filtering at this resolution spreads
+    // fine wallpaper detail into a soft colour field when drawn at phone size.
+    private const int MaxEdge = 180;
 
     // Optional worker texture. If Android cannot allocate the copy, keep the
     // original photo available to Home; the caller owns any successful result.

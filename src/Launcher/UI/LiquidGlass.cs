@@ -57,13 +57,23 @@ internal sealed class LiquidGlass : Drawable
             float facePower = mix(0.31, 0.16, smoothstep(0.18, 0.90, radial)) * (1.0 - 0.27 * regular);
             float bevel = clamp(shortSide * 0.34, 0.25 * dp, 22.0 * dp);
             float shoulder = 1.0 - smoothstep(0.0, bevel, edge);
-            float2 bent = pixel - p * facePower - normal * (bevel * 0.78 * shoulder);
+            // A large sheet should still line up with the surrounding photo.
+            // Limit how far its face can pull a feature away from its position.
+            float2 displacement = p * facePower;
+            displacement *= min(1.0, (12.0 * dp) / max(length(displacement), 0.001));
+            float2 bent = pixel - displacement - normal * (bevel * 0.78 * shoulder);
             half4 glass = sampleScene(bent, dp * (1.8 + regular + 0.7 * shoulder));
             float luminance = dot(glass.rgb, half3(0.213, 0.715, 0.072)) / max(glass.a, 0.001);
             float opposing = surface.g < 0.5 ? luminance : 1.0 - luminance;
             float adaptive = smoothstep(0.35, 0.95, opposing) * glass.a
-                           * mix(0.04, 0.40, regular);
+                           * mix(0.04, 0.22, regular);
             glass = mix(glass, half4(surface.rgb, 1.0), tint + (1.0 - tint) * adaptive);
+            // Diffuse light reaches the whole face. Lift deep shadows more than
+            // midtones, and leave headroom for the specular highlight at the rim.
+            float incidence = clamp(0.5 + 0.35 * dot(uv, lighting), 0.0, 1.0);
+            float shadow = 1.0 - smoothstep(0.02, 0.65, luminance);
+            float scatter = mix(0.055, 0.13, regular) * (0.38 + incidence) * shadow;
+            glass = mix(glass, half4(1.0), scatter);
             if (edge >= max(max(bevel, 0.42 * shortSide), 1.35 * dp)) return glass;
 
             // Reflect a finite strip of light in the curved surface. Position
@@ -82,16 +92,12 @@ internal sealed class LiquidGlass : Drawable
             float faceCurve = 1.0 - smoothstep(0.0, 0.42 * shortSide, edge);
             float roll = smoothstep(0.035, 0.24, depth) * (1.0 - smoothstep(0.29, 1.0, depth));
 
-            // The rolled edge reflects a dark band from the surroundings. A
-            // second, softer light concentrates on the inward side of that band.
-            float shade = roll * (0.10 + 0.24 * opposite + 0.10 * key * (1.0 - window))
+            // Keep the reflected light on the outer lip of the shaded bevel.
+            float shade = roll * (0.045 + 0.10 * opposite + 0.05 * key * (1.0 - window))
                         + faceCurve * faceCurve * 0.055 * opposite * (1.0 - returnWindow);
             glass = mix(glass, half4(0.0, 0.0, 0.0, 1.0), shade);
-            float causticDepth = 0.35 + 0.24 * (1.0 - returnWindow);
-            float caustic = 1.0 - smoothstep(0.025, 0.24, abs(depth - causticDepth));
             float reflection = lip * (0.025 + 0.22 * key * window + 0.16 * opposite * returnWindow)
-                + shoulderLight * shoulderLight * (0.018 + key * (0.07 + 0.54 * window))
-                + caustic * opposite * (0.025 + 0.32 * returnWindow)
+                + shoulderLight * shoulderLight * (0.012 + key * (0.04 + 0.30 * window))
                 + faceCurve * faceCurve * 0.095 * key * window;
             glass = mix(glass, half4(1.0), clamp(reflection, 0.0, 1.0));
             return glass;

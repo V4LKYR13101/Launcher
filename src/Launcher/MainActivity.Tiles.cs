@@ -157,17 +157,19 @@ public partial class MainActivity
             if (contents.Length == 0)
                 continue;
             var heading = new FrameLayout(this) { ContentDescription = DrawerName(drawer) + (drawer.Expanded ? Localize(Resource.String.ui_expanded) : Localize(Resource.String.ui_collapsed)) };
-            heading.SetPaddingRelative(Dp(10), 0, Dp(10), 0);
+            heading.SetPaddingRelative(Dp(4), 0, Dp(4), 0);
             if (OperatingSystem.IsAndroidVersionAtLeast(28))
                 heading.AccessibilityHeading = true;
             int detailWidth = (int)(54 + Math.Max(0, FontScale - 1) * 24), headingInset = FontScale > 1.15f ? detailWidth + 8 : 40;
             var name = Text(DrawerName(drawer), state.CenterHeadings ? 21 : 23, true);
             name.Gravity = state.CenterHeadings ? GravityFlags.Center : GravityFlags.CenterVertical;
-            name.SetPadding(state.CenterHeadings ? Dp(headingInset) : Dp(32), 0, state.CenterHeadings ? Dp(headingInset) : Dp(detailWidth + 8), 0);
+            name.SetPaddingRelative(state.CenterHeadings ? Dp(headingInset) : 0, 0, state.CenterHeadings ? Dp(headingInset) : Dp(detailWidth + 28), 0);
             name.SetSingleLine(true);
             name.Ellipsize = Android.Text.TextUtils.TruncateAt.End;
             heading.AddView(name, new FrameLayout.LayoutParams(-1, -1));
-            heading.AddView(DrawerIconView(drawer), new FrameLayout.LayoutParams(Dp(19), Dp(19), GravityFlags.Left | GravityFlags.CenterVertical));
+            var iconPosition = new FrameLayout.LayoutParams(Dp(19), Dp(19), GravityFlags.CenterVertical | (state.CenterHeadings ? GravityFlags.Start : GravityFlags.End));
+            if (!state.CenterHeadings) iconPosition.MarginEnd = Dp(detailWidth);
+            heading.AddView(DrawerIconView(drawer), iconPosition);
             bool showDuration = showUsage;
             var detail = Text(showDuration ? AppOrganization.FormatDuration(contents.Select(a => a.PackageName).Distinct().Sum(p => usage.GetValueOrDefault(p))) : contents.Length.ToString(), showDuration ? 9 : 11, true);
             detail.ContentDescription = showDuration ? Localize(Resource.String.ui_drawer_usage) + detail.Text : Counted(contents.Length, Resource.Plurals.app);
@@ -175,8 +177,8 @@ public partial class MainActivity
                 detail.SetPadding(Dp(6), 0, Dp(6), 0);
             detail.SetSingleLine(true);
             detail.Ellipsize = Android.Text.TextUtils.TruncateAt.End;
-            detail.Gravity = GravityFlags.Right | GravityFlags.CenterVertical;
-            heading.AddView(detail, new FrameLayout.LayoutParams(Dp(detailWidth), showDuration ? -1 : Dp(Math.Max(28, 9 * FontScale * 1.3f + 10)), GravityFlags.Right | GravityFlags.CenterVertical));
+            detail.Gravity = GravityFlags.End | GravityFlags.CenterVertical;
+            heading.AddView(detail, new FrameLayout.LayoutParams(Dp(detailWidth), showDuration ? -1 : Dp(Math.Max(28, 9 * FontScale * 1.3f + 10)), GravityFlags.End | GravityFlags.CenterVertical));
             heading.Selected = drawer.Expanded;
             TouchFeedback(heading, 10);
             var drawerContent = Stack();
@@ -184,7 +186,7 @@ public partial class MainActivity
             void Populate()
             {
                 grouped.Add(drawerContent, contents);
-                Gap(drawerContent, 12);
+                Gap(drawerContent, 2);
             }
             heading.Click += (_, _) => FoldDrawer(drawer, drawerContent, heading, Populate);
             BindHoldHaptics(heading);
@@ -225,7 +227,7 @@ public partial class MainActivity
             section.Tag = "drawer:" + drawer.Id;
             depthHeadings.Add(heading);
             var headingSize = Match(Math.Max(Dp(48), Dp(23 * FontScale * 1.3f)));
-            headingSize.BottomMargin = Dp(4);
+            headingSize.BottomMargin = Dp(1);
             section.AddView(heading, headingSize);
             section.AddView(drawerContent, Match());
             body.AddView(section, Match());
@@ -306,6 +308,7 @@ public partial class MainActivity
         slot.LayoutChange += (_, _) => Resize();
         return value => { desired = value; Resize(); };
     }
+    private int DrawerLabelSize => EffectiveColumns >= 5 ? 12 : 13;
     private float DisplayTileHeight
     {
         get
@@ -313,7 +316,7 @@ public partial class MainActivity
             if (FontScale <= 1.1f)
                 return state.TileHeight;
             int icon = RequestedTileIconSize(100);
-            float text = (state.ShowLabels ? (EffectiveColumns >= 5 ? 10 : 11) * FontScale * 1.2f : 0) + (state.ShowUsage ? 9 * FontScale * 1.2f + 3 : 0);
+            float text = (state.ShowLabels ? DrawerLabelSize * FontScale * 1.2f : 0) + (state.ShowUsage ? 9 * FontScale * 1.2f + 3 : 0);
             return Math.Max(state.TileHeight + (FontScale - 1) * ((state.ShowLabels ? 26 : 0) + (state.ShowUsage ? 12 : 0)), icon + 12 + text);
         }
     }
@@ -470,6 +473,8 @@ public partial class MainActivity
 
     private View AppTile(AppEntry app, bool showUsage, bool recycled)
     {
+        var duration = usage.GetValueOrDefault(app.PackageName);
+        showUsage &= duration > 0;
         var rule = state.Apps[app.Id];
         var colours = TileColours(rule);
         var foreground = colours.Ink;
@@ -505,12 +510,12 @@ public partial class MainActivity
             top.AddView(wideIcon, new LinearLayout.LayoutParams(Dp(RequestedTileIconSize(state.TileIconScale, true)), -1));
             var labels = Stack();
             labels.SetPadding(Dp(10), 0, 0, 0);
-            var label = Text(AppOrganization.DisplayName(state, app), 12, true, foreground);
+            var label = Text(AppOrganization.DisplayName(state, app), 14, true, foreground);
             label.SetSingleLine(true);
             label.Ellipsize = Android.Text.TextUtils.TruncateAt.End;
             labels.AddView(label, Match());
             if (showUsage)
-                labels.AddView(Text(AppOrganization.FormatDuration(usage.GetValueOrDefault(app.PackageName)), 9, color: foreground), Match());
+                labels.AddView(Text(AppOrganization.FormatDuration(duration), 9, color: foreground), Match());
             top.AddView(labels, new LinearLayout.LayoutParams(0, -2, 1));
             tile.AddView(top, new LinearLayout.LayoutParams(-1, 0, 1));
             var actions = Stack(true);
@@ -535,7 +540,7 @@ public partial class MainActivity
             tile.AddView(iconBox, new LinearLayout.LayoutParams(-1, 0, 1));
             if (state.ShowLabels)
             {
-                var label = Text(AppOrganization.DisplayName(state, app), EffectiveColumns >= 5 ? 10 : 11, color: foreground);
+                var label = Text(AppOrganization.DisplayName(state, app), DrawerLabelSize, color: foreground);
                 label.Gravity = GravityFlags.Center;
                 label.SetSingleLine(true);
                 label.Ellipsize = Android.Text.TextUtils.TruncateAt.End;
@@ -543,7 +548,7 @@ public partial class MainActivity
             }
             if (showUsage)
             {
-                var time = Text(AppOrganization.FormatDuration(usage.GetValueOrDefault(app.PackageName)), 9, color: rule.Highlight ? foreground : new Color(foreground.R, foreground.G, foreground.B, (byte)175));
+                var time = Text(AppOrganization.FormatDuration(duration), 9, color: rule.Highlight ? foreground : new Color(foreground.R, foreground.G, foreground.B, (byte)175));
                 time.Gravity = GravityFlags.Center;
                 time.SetPadding(0, Dp(2), 0, 0);
                 tile.AddView(time, Match());
