@@ -252,18 +252,46 @@ public partial class MainActivity
 
     private void QuickControls()
     {
-        Sheet(Localize(Resource.String.ui_launcher), (panel, dialog) =>
+        Sheet(Localize(Resource.String.ui_customize_home), (panel, dialog) =>
         {
-            void Go(Action action)
+            // Keep contrast protection close to the controls so the rest of the
+            // menu can transmit the wallpaper. The whole row is the touch target.
+            var ink = palette.Light ? Color.Black : Color.White;
+            var backing = palette.Light ? new Color(255, 255, 255, 166) : new Color(0, 0, 0, 166);
+            void Row(string title, string glyph, Action action, string? detail = null, Color? swatch = null)
             {
-                dialog.Dismiss();
-                action();
+                var row = Stack(true);
+                row.SetGravity(GravityFlags.CenterVertical);
+                row.SetMinimumHeight(Dp(56));
+                var labels = Stack();
+                labels.SetGravity(GravityFlags.CenterVertical);
+                labels.SetPaddingRelative(0, Dp(6), Dp(10), Dp(6));
+                labels.AddView(Text(title, 16, true, ink), Match());
+                if (!string.IsNullOrEmpty(detail))
+                {
+                    var caption = Text(detail, 12, color: ink);
+                    caption.Background = Background(backing, 6);
+                    caption.SetPaddingRelative(Dp(6), Dp(2), Dp(6), Dp(2));
+                    labels.AddView(caption, new LinearLayout.LayoutParams(-2, -2) { TopMargin = Dp(3) });
+                }
+                row.AddView(labels, new LinearLayout.LayoutParams(0, -2, 1));
+                var indicator = new FrameLayout(this) { Background = Background(backing, 16),
+                    ImportantForAccessibility = ImportantForAccessibility.NoHideDescendants };
+                View mark = swatch is { } color
+                    ? new View(this) { Background = Background(color, 10, ink) }
+                    : new GlyphView(this, glyph, ink);
+                indicator.AddView(mark, new FrameLayout.LayoutParams(Dp(19), Dp(19), GravityFlags.Center));
+                row.AddView(indicator, new LinearLayout.LayoutParams(Dp(30), Dp(30)));
+                TouchFeedback(row);
+                row.Click += (_, _) => { dialog.Dismiss(); action(); };
+                panel.AddView(row, Match());
             }
-            SettingRow(panel, Localize(Resource.String.wallpaper_title), WallpaperSummary(), () => Go(ShowWallpaperChoice), "photo");
-            SettingRow(panel, Localize(Resource.String.ui_accent), state.Accent, () => Go(ShowAccentChoice), "photo");
-            SettingRow(panel, Localize(Resource.String.ui_quick_access), Localize(Resource.String.ui_choose_the_apps_on_your_home_screen), () => Go(ShowQuickAccess), "pin");
-            SettingRow(panel, page == "Root" ? Localize(Resource.String.ui_add_widget) : Localize(Resource.String.ui_add_drawer), "", () => Go(() => { if (page == "Root") AddWidget(); else NewDrawer(); }), "plus");
-            SettingRow(panel, Localize(Resource.String.ui_settings), Localize(Resource.String.ui_make_launcher_your_own), () => Go(() => Navigate("Settings")), "settings");
+            Row(Localize(Resource.String.wallpaper_title), "photo", ShowWallpaperChoice, WallpaperSummary());
+            Row(Localize(Resource.String.ui_accent), "photo", ShowAccentChoice, state.Accent, Color.ParseColor(state.Accent));
+            Row(Localize(Resource.String.ui_quick_access), "pin", ShowQuickAccess);
+            Row(page == "Root" ? Localize(Resource.String.ui_add_widget) : Localize(Resource.String.ui_add_drawer), "plus",
+                () => { if (page == "Root") AddWidget(); else NewDrawer(); });
+            Row(Localize(Resource.String.ui_settings), "settings", () => Navigate("Settings"));
         }, floating: true);
     }
 

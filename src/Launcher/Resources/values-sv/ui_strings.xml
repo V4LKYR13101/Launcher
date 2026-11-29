@@ -1567,4 +1567,5 @@
     <string name="ui_home_clock_actions">Öppna snabbpanelen. Håll ned för att anpassa klockan</string>
     <string name="ui_home_settings_keywords">typsnitt storlek vikt bakgrund klocka startskärm genvägar favoriter navigering flikar svep förhandsvisning Liquid Glass ikoner fäst docka</string>
     <string name="ui_home_pinned_glass">Liquid Glass-ikoner</string>
+    <string name="ui_customize_home">Anpassa hemskärmen</string>
 </resources>
