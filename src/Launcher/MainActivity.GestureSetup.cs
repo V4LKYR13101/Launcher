@@ -7,7 +7,7 @@ namespace LauncherApp;
 public partial class MainActivity
 {
     private bool returnToGestureSettings;
-    private const string ScreenLockConsent = "accepted-screen-lock-disclosure-v1";
+    private const string ScreenLockConsent = "accepted-screen-lock-disclosure-v2";
     private ISharedPreferences GesturePermissions => GetSharedPreferences("gesture-permissions", FileCreationMode.Private)!;
     private bool HasScreenLockConsent => !LauncherDistribution.IsPlay || GesturePermissions.GetBoolean(ScreenLockConsent, false);
 
@@ -15,12 +15,23 @@ public partial class MainActivity
         GesturePermissions.Edit()!.PutBoolean(ScreenLockConsent, true)!.Apply();
 
     private void ShowScreenLockConsent(int actionLabel, Action accepted) =>
-        Confirm(Localize(Resource.String.ui_launcher_accessibility), Localize(Resource.String.gesture_lock_disclosure),
-            Localize(actionLabel), () =>
-            {
-                AcceptScreenLockDisclosure();
-                accepted();
-            });
+        Sheet(Localize(Resource.String.gesture_lock_consent_title), (panel, _) =>
+        {
+            var disclosure = Text(Localize(Resource.String.gesture_lock_disclosure), 13, color: palette.Text);
+            disclosure.SetLineSpacing(Dp(3), 1);
+            disclosure.SetPadding(0, Dp(4), 0, Dp(8));
+            panel.AddView(disclosure, Match());
+        }, (footer, dialog) =>
+        {
+            DialogActions(footer,
+                (Localize(Resource.String.gesture_lock_consent_decline), dialog.Dismiss),
+                (Localize(actionLabel), () =>
+                {
+                    dialog.Dismiss();
+                    AcceptScreenLockDisclosure();
+                    accepted();
+                }));
+        });
 
     private void OpenGestureAccessibilitySettings()
     {
@@ -80,14 +91,14 @@ public partial class MainActivity
 
         void RequestAccess()
         {
-            if (!HasScreenLockConsent)
+            if (LauncherDistribution.IsPlay)
             {
                 dialog.Dismiss();
                 AskForConsent(enableGesture: false);
                 return;
             }
             Confirm(Localize(Resource.String.ui_launcher_accessibility),
-                Localize(LauncherDistribution.IsPlay ? Resource.String.gesture_lock_disclosure : Resource.String.gesture_panel_disclosure),
+                Localize(Resource.String.gesture_panel_disclosure),
                 Localize(Resource.String.gesture_lock_open_settings), () =>
                 {
                     dialog.Dismiss();
