@@ -72,7 +72,7 @@ public partial class MainActivity
                 }));
         if (OperatingSystem.IsAndroidVersionAtLeast(28))
             setupSteps.Add(new(SetupStep.ScreenLock, Resource.String.ui_screen_gestures,
-                LauncherDistribution.IsPlay ? Resource.String.gesture_lock_disclosure : Resource.String.gesture_panel_disclosure,
+                LauncherDistribution.IsPlay ? Resource.String.gesture_lock_setup_intro : Resource.String.gesture_panel_disclosure,
                 () => state.DoubleTapToLock && HasScreenLockConsent && SystemPanelService.IsEnabled(this),
                 RequestSetupScreenLock));
     }
@@ -168,6 +168,7 @@ public partial class MainActivity
             SetupStep.Wifi => (Resource.String.ui_setup_wifi_title, "wifi-high", Resource.String.ui_setup_location_action),
             SetupStep.Files => (Resource.String.ui_setup_files_title, "folder-open", Resource.String.ui_allow_file_access),
             SetupStep.ScreenLock => (Resource.String.ui_double_tap_to_lock_screen, "lock",
+                LauncherDistribution.IsPlay ? Resource.String.gesture_lock_review_access :
                 SystemPanelService.IsEnabled(this) ? Resource.String.gesture_lock_consent_allow : Resource.String.gesture_lock_consent_settings),
             SetupStep.Welcome => (Resource.String.ui_setup_welcome_title, null, Resource.String.ui_setup_review),
             _ => (Resource.String.ui_setup_finish_title, "check", Resource.String.ui_done)
@@ -247,7 +248,8 @@ public partial class MainActivity
 
     private void RequestSetupStep(PermissionStep step)
     {
-        SaveSetupPosition(step.Id, attempted: true);
+        if (!(LauncherDistribution.IsPlay && step.Id == SetupStep.ScreenLock))
+            SaveSetupPosition(step.Id, attempted: true);
         try { step.Request(); }
         catch (Exception e) when (e is ActivityNotFoundException or Java.Lang.SecurityException)
         {
@@ -277,12 +279,25 @@ public partial class MainActivity
 
     private void RequestSetupScreenLock()
     {
-        AcceptScreenLockDisclosure();
-        SetLockGesture(true);
-        if (SystemPanelService.IsEnabled(this))
-            RenderBody();
-        else
-            OpenSetupSettings(Settings.ActionAccessibilitySettings);
+        if (!LauncherDistribution.IsPlay)
+        {
+            EnableScreenLock();
+            return;
+        }
+
+        ShowScreenLockConsent(SystemPanelService.IsEnabled(this)
+            ? Resource.String.gesture_lock_consent_allow
+            : Resource.String.gesture_lock_consent_settings, EnableScreenLock);
+
+        void EnableScreenLock()
+        {
+            SaveSetupPosition(SetupStep.ScreenLock, attempted: true);
+            SetLockGesture(true);
+            if (SystemPanelService.IsEnabled(this))
+                RenderBody();
+            else
+                OpenSetupSettings(Settings.ActionAccessibilitySettings);
+        }
     }
 
     private void RequestSetupAlerts()

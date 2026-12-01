@@ -10,6 +10,7 @@
     <ApplicationId Condition="'$(LauncherDistribution)' == 'Kevlog'">com.launcher.home</ApplicationId>
     <ApplicationVersion>65</ApplicationVersion>
     <ApplicationDisplayVersion>2.0.11</ApplicationDisplayVersion>
+    <ApplicationVersion Condition="'$(LauncherDistribution)' == 'Play'">66</ApplicationVersion>
     <RuntimeIdentifiers Condition="'$(ApplicationId)' != 'com.kevlog.launcher.volumeqa'">android-arm64;android-x64</RuntimeIdentifiers>
     <RuntimeIdentifiers Condition="'$(ApplicationId)' == 'com.kevlog.launcher.volumeqa'">android-arm64</RuntimeIdentifiers>
     <!--

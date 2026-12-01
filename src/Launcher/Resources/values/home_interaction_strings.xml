@@ -5,7 +5,7 @@
     <string name="home_clock_visible">Show home screen clock</string>
     <string name="home_clock_alignment">Clock alignment</string>
     <string name="gesture_lock_service">Launcher screen lock</string>
-    <string name="gesture_lock_disclosure">When you double-tap an empty area in Launcher or tap Test screen lock, this accessibility service asks Android to lock your device. It does not read screen content, observe activity in other apps, or collect or share personal data. You can turn it off in Android accessibility settings.</string>
+    <string name="gesture_lock_disclosure">Launcher uses the Android AccessibilityService API only to ask Android to lock your device when you double-tap an empty area in Launcher or tap Test screen lock. It does not read screen content, observe activity in other apps, or collect or share personal data. You can turn it off in Android accessibility settings.</string>
     <string name="gesture_panel_disclosure">The Launcher system panel accessibility service locks the device when you double-tap an empty area or test the lock. If you also enable the overlay panel, it checks which app is in front to hide the panel on sensitive screens. It does not read screen text or share activity data. You can turn it off in Android accessibility settings.</string>
     <string name="gesture_lock_open_settings">Continue to Android settings</string>
     <string name="gesture_lock_enable_access">Enable accessibility access under Screen gestures to use double-tap to lock.</string>
@@ -15,4 +15,8 @@
     <string name="gesture_lock_consent_settings">Agree and open Android settings</string>
     <string name="gesture_lock_consent_lock_now">Allow and lock now</string>
     <string name="gesture_lock_consent_required">Service connected. Tap here to allow screen locking.</string>
+    <string name="gesture_lock_consent_title">Accessibility access for screen lock</string>
+    <string name="gesture_lock_consent_decline">Not now</string>
+    <string name="gesture_lock_review_access">Review accessibility access</string>
+    <string name="gesture_lock_setup_intro">This gesture is optional. Review how Launcher uses Android accessibility before turning it on.</string>
 </resources>
