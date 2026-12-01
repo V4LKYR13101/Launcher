@@ -326,22 +326,40 @@ public partial class MainActivity
     {
         matchingSettings = 0;
 
-        if (FilteringSettings)
+        LinearLayout Group(int label)
         {
-            RenderSettingsSearchResults();
-            return;
+            if (FilteringSettings)
+                return body;
+            var heading = Text(Localize(label), 16, true);
+            if (OperatingSystem.IsAndroidVersionAtLeast(28))
+                heading.AccessibilityHeading = true;
+            heading.SetPaddingRelative(Dp(14), body.ChildCount == 0 ? 0 : Dp(8), Dp(14), Dp(6));
+            body.AddView(heading, Match());
+            return AddSettingsCard();
         }
 
-        var personal = AddSettingsCard(Localize(Resource.String.ui_make_it_yours));
-        AddLanguageSetting(personal);
-        SettingRow(personal, Localize(Resource.String.ui_appearance), (state.FollowSystemTheme ? Localize(Resource.String.ui_follow_android) : AppearanceValue(state.Theme)) +
-            " · " + PageLabel(HomeSettingsPage), () => Navigate("Appearance"), "sun");
-        SettingRow(personal, Localize(Resource.String.ui_edit_home_layout), Localize(Resource.String.ui_arrange_tiles_and_cards_undo_changes), ShowLayoutEditor, "grid");
+        var personal = Group(Resource.String.settings_personalisation);
+        string theme = state.FollowSystemTheme ? Localize(Resource.String.ui_follow_android) : AppearanceValue(state.Theme);
+        SettingRow(personal, Localize(Resource.String.ui_appearance), Localize(Resource.String.settings_appearance_detail) + " · " + theme,
+            () => Navigate("Appearance"), "sun", Localize(Resource.String.ui_appearance_presets) + " " + Localize(Resource.String.ui_classic_and_studio_theme_and_layout));
+        AddHomeSettingsLink(personal);
         SettingRow(personal, Localize(Resource.String.ui_apps_drawers), Localize(Resource.String.ui_value_value_hidden, Counted(state.Drawers.Count, Resource.Plurals.drawer), HiddenAppCount),
-            () => Navigate("Apps & drawers"), "grid");
+            () => Navigate("Apps & drawers"), "grid", Localize(Resource.String.settings_drawers_detail));
+        if (!FilteringSettings)
+            AddEditLayoutSetting(personal);
+        AddLanguageSetting(personal);
         AddGestureSetting(personal);
 
-        var features = AddSettingsCard(Localize(Resource.String.ui_launcher_features));
+        var device = Group(Resource.String.ui_device_data);
+        if (!LauncherDistribution.IsPlay || FilteringSettings) AddWearSettingsLink(device);
+        SettingRow(device, Localize(Resource.String.ui_setup_permissions), IsDefaultHome() ? Localize(Resource.String.ui_default_home_set_device_access) : Localize(Resource.String.ui_set_default_home_device_access),
+            () => ShowSettingsCategory(Localize(Resource.String.ui_setup_permissions), AddDeviceSettings), "phone");
+        SettingRow(device, Localize(Resource.String.ui_privacy), Localize(Resource.String.ui_protected_previews_and_message_history), ShowPrivacyRecovery, "lock",
+            Localize(Resource.String.ui_privacy_recovery) + " " + Localize(Resource.String.ui_protected_previews_backups_and_data));
+        SettingRow(device, Localize(Resource.String.ui_backup_restore), Localize(Resource.String.ui_export_or_restore_your_layout), () => ShowSettingsCategory(Localize(Resource.String.ui_backup_restore), AddBackupSettings), "file");
+        SettingRow(device, Localize(Resource.String.ui_app_updates), Localize(LauncherDistribution.IsPlay ? Resource.String.ui_play_manages_updates : Resource.String.ui_check_for_a_new_launcher_version), () => Navigate("Updates"), "down");
+
+        var features = Group(Resource.String.ui_launcher_features);
         AddSearchSettingsLink(features);
         AddDownloadsSettingsLink(features);
         SettingRow(features, Localize(Resource.String.ui_cards_feeds_weather), Localize(Resource.String.ui_value_news_sources_today_cards_and_widgets, Sources.Count(s => s.Enabled)),
@@ -350,18 +368,15 @@ public partial class MainActivity
             () => Navigate("Notifications & panels"), "message");
         AddSpeechSettingsLink(features);
 
-        var device = AddSettingsCard(Localize(Resource.String.ui_device_data));
-        if (!LauncherDistribution.IsPlay) AddWearSettingsLink(device);
-        SettingRow(device, Localize(Resource.String.ui_setup_permissions), IsDefaultHome() ? Localize(Resource.String.ui_default_home_set_device_access) : Localize(Resource.String.ui_set_default_home_device_access),
-            () => ShowSettingsCategory(Localize(Resource.String.ui_setup_permissions), AddDeviceSettings), "phone");
-        SettingRow(device, Localize(Resource.String.ui_privacy), Localize(Resource.String.ui_protected_previews_and_message_history), ShowPrivacyRecovery, "lock");
-        SettingRow(device, Localize(Resource.String.ui_backup_restore), Localize(Resource.String.ui_export_or_restore_your_layout), () => ShowSettingsCategory(Localize(Resource.String.ui_backup_restore), AddBackupSettings), "file");
-        SettingRow(device, Localize(Resource.String.ui_app_updates), Localize(LauncherDistribution.IsPlay ? Resource.String.ui_play_manages_updates : Resource.String.ui_check_for_a_new_launcher_version), () => Navigate("Updates"), "down");
-
-        var support = AddSettingsCard(Localize(Resource.String.ui_help));
+        var support = Group(Resource.String.ui_help);
         if (LauncherDistribution.IsPlay)
             SettingRow(support, Localize(Resource.String.ui_play_privacy_policy), Localize(Resource.String.ui_play_privacy_summary), ShowPlayPrivacy, "lock");
         SettingRow(support, Localize(Resource.String.ui_how_to_use_launcher), Localize(Resource.String.ui_gestures_drawers_and_customisation), ShowGuide, "note");
+        if (FilteringSettings)
+        {
+            RenderSettingsSearchResults();
+            return;
+        }
         Gap(body);
         Paragraph(Localize(Resource.String.ui_launcher_3) + InstalledPackage().VersionName + Localize(Resource.String.ui_built_by_kevin), null, TextAlignment.Center);
     }
@@ -403,10 +418,13 @@ public partial class MainActivity
         AddFocusSetting(AddSettingsCard(Localize(Resource.String.ui_focus)));
     }
 
+    private void AddEditLayoutSetting(LinearLayout parent) =>
+        SettingRow(parent, Localize(Resource.String.ui_edit_home_layout), Localize(Resource.String.ui_arrange_tiles_and_cards_undo_changes), ShowLayoutEditor, "grid");
+
     private void AddAppOrganisationSettings(LinearLayout parent)
     {
         AddDrawerLayoutSettings(parent);
-        SettingRow(parent, Localize(Resource.String.ui_edit_home_layout), Localize(Resource.String.ui_arrange_tiles_and_cards_undo_changes), ShowLayoutEditor, "grid");
+        AddEditLayoutSetting(parent);
         SettingRow(parent, Localize(Resource.String.ui_manage_drawers), Counted(state.Drawers.Count, Resource.Plurals.drawer) + Localize(Resource.String.ui_create_rename_or_reorder),
             () => Navigate("Drawers"), "grid");
         SettingRow(parent, Localize(Resource.String.ui_hidden_apps), Counted(HiddenAppCount, Resource.Plurals.app) + Localize(Resource.String.ui_hidden_restore_visibility),
@@ -504,6 +522,8 @@ public partial class MainActivity
 
     private void AddDeviceSettings(LinearLayout parent, Action<Action> go)
     {
+        SettingRow(parent, Localize(Resource.String.ui_run_permission_setup), Localize(Resource.String.ui_default_home_usage_and_notification_access),
+            () => go(StartPermissionSetup), "settings");
         SettingRow(parent, Localize(Resource.String.ui_setup_feature_health), Localize(Resource.String.ui_check_access_compatibility_and_recovery),
             () => go(ShowFeatureHealth), "settings");
         SettingRow(parent, Localize(Resource.String.ui_permissions), Localize(Resource.String.ui_default_home_usage_and_notification_access),
@@ -521,17 +541,6 @@ public partial class MainActivity
         // Desktop companion intentionally remains hidden until it is ready.
     }
 
-    private void AddMaintenanceSettings(LinearLayout parent, Action<Action> go)
-    {
-        SettingRow(parent, Localize(Resource.String.ui_privacy_recovery), Localize(Resource.String.ui_protected_previews_backups_and_data),
-            () => go(ShowPrivacyRecovery), "lock");
-        SettingRow(parent, Localize(Resource.String.ui_app_updates), Localize(LauncherDistribution.IsPlay ? Resource.String.ui_play_manages_updates : Resource.String.ui_check_download_and_install_from_kevlog),
-            () => go(() => Navigate("Updates")), "down");
-        AddBackupSettings(parent, go);
-        SettingRow(parent, Localize(Resource.String.ui_how_to_use_launcher), Localize(Resource.String.ui_gestures_drawers_tiles_and_privacy),
-            () => go(ShowGuide), "note");
-    }
-
     private void AddBackupSettings(LinearLayout parent, Action<Action> go)
     {
         SettingRow(parent, Localize(Resource.String.ui_back_up_layout), Localize(Resource.String.ui_export_settings_as_a_json_file), () => go(ExportBackup), "file", Localize(Resource.String.ui_backup));
@@ -541,11 +550,6 @@ public partial class MainActivity
     private void RenderSettingsSearchResults()
     {
         Action<Action> open = action => action();
-        AddHomeSettingsLink(body);
-        AddLanguageSetting(body);
-        AddGestureSetting(body);
-        SettingRow(body, Localize(Resource.String.ui_appearance_presets), Localize(Resource.String.ui_classic_and_studio_theme_and_layout),
-            () => Navigate("Appearance"), "sun");
         AddGlassSetting(body);
         AddTouchGlowSetting(body);
         AddAppearanceThemeSettings(body, open);
@@ -555,15 +559,12 @@ public partial class MainActivity
         AddAppOrganisationSettings(body);
         AddFocusSetting(body);
         AddContentSettings(body, open);
-        AddSpeechSettingsLink(body);
         AddSpeechActions(body);
         AddImageSearchSetting(body);
         AddDocumentSearchSetting(body);
-        AddDownloadsSettingsLink(body);
         RenderNotificationSettings(body);
         AddDeviceSettings(body, open);
-        AddWearSettingsLink(body);
-        AddMaintenanceSettings(body, open);
+        AddBackupSettings(body, open);
 
         if (matchingSettings == 0)
         {

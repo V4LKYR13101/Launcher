@@ -335,8 +335,7 @@ public partial class MainActivity
                 swipeX = ev.RawX;
                 swipeY = ev.RawY;
                 swipeStarted = ev.EventTime;
-                swipeInQuickPanelScroll = page == "Quick panel" && TouchWithin(scroll, ev)
-                    && (scroll.CanScrollVertically(1) || scroll.CanScrollVertically(-1));
+                swipeInQuickPanelScroll = page == "Quick panel" && QuickPanelShouldScroll(ev);
                 swipeInFilter = page == "Conversations" && TouchWithin(conversationFilterScroll, ev);
                 swipeInDrawerPager = page == AllAppsDrawerPage && TouchWithin(drawerPager, ev);
             }

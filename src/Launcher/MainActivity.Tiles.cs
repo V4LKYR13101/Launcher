@@ -243,7 +243,7 @@ public partial class MainActivity
     private FrameLayout AddFavoritePlate(FrameLayout target, bool persistent = false)
     {
         var plate = new FrameLayout(this);
-        if (OperatingSystem.IsAndroidVersionAtLeast(33)) dockGlass?.AddPanel(plate, 12, persistent: persistent);
+        if (OperatingSystem.IsAndroidVersionAtLeast(33)) dockGlass?.AddPanel(plate, 12, persistent: persistent, appIcon: true);
         target.AddView(plate, new FrameLayout.LayoutParams(Dp(36), Dp(36), GravityFlags.Center));
         TouchFeedback(target, 12);
         return plate;
@@ -484,7 +484,7 @@ public partial class MainActivity
         var surface = colours.Surface;
         var border = outlined && !rule.Highlight ? palette.Muted : (Color?)null;
         bool customTint = rule.TileStyle is "Light" or "Dark" or "Accent" || rule.TileStyle == "Default" && rule.Highlight;
-        bool glass = ApplyGlassCard(tile, state.CornerRadius, customTint && !locked ? surface : null, recycled: recycled);
+        bool glass = ApplyGlassCard(tile, state.CornerRadius, customTint && !locked ? surface : null, recycled: recycled, appIcon: true);
         if (glass && (!customTint || locked))
             foreground = palette.Text;
         tile.Background = locked
@@ -746,7 +746,7 @@ public partial class MainActivity
             // that window so the image stays visible throughout sheet handoff.
             if (OperatingSystem.IsAndroidVersionAtLeast(33) && glass && launcherWallpaperBitmap is { } original)
             {
-                var material = new LiquidGlass(container, palette, separateWindow: true);
+                var material = new LiquidGlass(container, palette);
                 material.SetWallpaper(filteredWallpaper ?? original, IsWallpaperHome ? 0 : state.WallpaperDim, true,
                     root, state.BackgroundZoom, state.BackgroundPositionX, state.BackgroundPositionY, original: original);
                 container.Background = container.ChildGlass = material;

@@ -87,6 +87,7 @@ public partial class MainActivity : Activity
         if (savedInstanceState is not null)
         {
             pendingWidget = savedInstanceState.GetInt("pending-widget", -1);
+            todayNoteId = savedInstanceState.GetString("today-note");
             attachingTicket = savedInstanceState.GetString("attaching-ticket");
             page = savedInstanceState.GetString("page") ?? "Tiles";
             drawerListPosition = savedInstanceState.GetInt("drawer-list-position", 0);
@@ -168,6 +169,7 @@ public partial class MainActivity : Activity
         if (todayLayoutEditor is { } editor)
             outState.PutStringArray("today-edit-order", editor.Order);
         outState.PutInt("pending-widget", pendingWidget);
+        outState.PutString("today-note", todayNoteId);
         outState.PutString("attaching-ticket", attachingTicket);
         outState.PutString("page", pageSlide is { } slide && (pageSwipeActive || slide.ReturnToOrigin) ? slide.Origin : page);
         outState.PutString("last-drawer-page", lastDrawerPage);
@@ -443,6 +445,11 @@ public partial class MainActivity : Activity
             searching = false;
             query = "";
             Render();
+            return;
+        }
+        if (page == "Root" && todayNoteId is not null && !state.CollapsedCards.GetValueOrDefault("notes"))
+        {
+            ShowTodayNoteList();
             return;
         }
         if (ReturnFromSettings())
@@ -756,16 +763,10 @@ public partial class MainActivity : Activity
             setupHeader = Stack(true);
             shell.AddView(setupHeader, Match());
         }
-        else if (!IsHomePage)
+        else if (!IsHomePage && page != "Quick panel")
             AddPageHeader(page);
         if (page == "Settings")
-        {
-            var setup = Stack();
-            setup.SetPadding(Dp(16), 0, Dp(16), Dp(4));
-            setup.AddView(Button(Localize(Resource.String.ui_run_permission_setup), StartPermissionSetup), Match());
-            shell.AddView(setup, Match());
             AddSettingsSearch();
-        }
         if (page == "Root")
             AddTodayLayoutControls();
         body = Stack();

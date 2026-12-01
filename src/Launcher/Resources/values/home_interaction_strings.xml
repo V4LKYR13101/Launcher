@@ -1,4 +1,20 @@
 <resources>
+    <string name="today_note_autosave">Saves as you type</string>
+    <string name="today_no_notes">No notes yet. Tap + to write one.</string>
+    <string name="today_more_notes">Show more notes</string>
+    <string name="today_all_notes">All notes</string>
+    <string name="today_delete_note">Delete note</string>
+    <string name="today_delete_named_note">Delete “{0}”?</string>
+    <plurals name="today_tasks_left">
+        <item quantity="one">{0} task left</item>
+        <item quantity="other">{0} tasks left</item>
+    </plurals>
+    <plurals name="widget_picker_count">
+        <item quantity="one">{0} widget</item>
+        <item quantity="other">{0} widgets</item>
+    </plurals>
+    <string name="widget_picker_cells">{0} × {1} cells</string>
+    <string name="widget_picker_min_size">Minimum {0} × {1} dp</string>
     <string name="home_clock_open_actions">Open clock app. Touch and hold to customise the clock.</string>
     <string name="home_clock_unavailable">No clock app is available to show alarms.</string>
     <string name="home_clock_choose">Choose a clock app</string>
@@ -19,4 +35,7 @@
     <string name="gesture_lock_consent_decline">Not now</string>
     <string name="gesture_lock_review_access">Review accessibility access</string>
     <string name="gesture_lock_setup_intro">This gesture is optional. Review how Launcher uses Android accessibility before turning it on.</string>
+    <string name="settings_personalisation">Personalisation</string>
+    <string name="settings_appearance_detail">Wallpaper, colours and icons</string>
+    <string name="settings_drawers_detail">Groups, app labels and drawer layout</string>
 </resources>

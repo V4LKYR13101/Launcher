@@ -129,15 +129,8 @@ public partial class MainActivity
                 EditReminder(reminder);
             return;
         }
-        string key = "note:" + result.Id;
-        state.NotesVisible = true;
-        state.RootHidden.Remove(key);
-        state.CollapsedCards[key] = false;
-        homeScrollPositions["Root"] = 0;
-        Save();
-        Navigate("Root");
-        var target = scroll;
-        target.Post(() => { if (body.FindViewWithTag(key) is { } card) target.SmoothScrollTo(0, card.Top); else if (body.FindViewWithTag("root-card:" + key) is { } saved) target.SmoothScrollTo(0, saved.Top); });
+        if (state.Notes.FirstOrDefault(n => n.Id == result.Id) is { } note)
+            OpenTodayNote(note);
     }
     private void OpenFirstSearchResult()
     {

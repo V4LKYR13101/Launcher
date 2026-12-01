@@ -68,14 +68,14 @@ public partial class MainActivity
     }
 
     private bool ApplyGlassCard(View card, float cornerDp = 22, Color? surface = null, NotificationGroup.StackDepth? stack = null,
-        bool persistent = false, bool recycled = false)
+        bool persistent = false, bool recycled = false, bool appIcon = false)
     {
         if (!OperatingSystem.IsAndroidVersionAtLeast(33) || liquidGlass is not { } glass)
             return false;
         if (recycled)
-            glass.AddRecycledPanel(card, cornerDp, surface);
+            glass.AddRecycledPanel(card, cornerDp, surface, stack, appIcon);
         else
-            glass.AddPanel(card, cornerDp, surface, stack, persistent);
+            glass.AddPanel(card, cornerDp, surface, stack, persistent, appIcon);
         return true;
     }
 

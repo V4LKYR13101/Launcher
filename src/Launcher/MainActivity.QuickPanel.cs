@@ -269,7 +269,7 @@ public partial class MainActivity
         LiquidGlass? tileGlass = null;
         if (dialog is not null && OperatingSystem.IsAndroidVersionAtLeast(33) && state.LiquidGlassCards)
         {
-            tileGlass = new LiquidGlass(grid, palette, separateWindow: true);
+            tileGlass = new LiquidGlass(grid, palette);
             tileGlass.SetWallpaper(filteredWallpaper ?? launcherWallpaperBitmap, 0, true, root, state.BackgroundZoom,
                 state.BackgroundPositionX, state.BackgroundPositionY, state.BackgroundSource == "Colour" ? Color.ParseColor(state.BackgroundColour) : null, launcherWallpaperBitmap);
             grid.Background = tileGlass;
@@ -353,6 +353,7 @@ public partial class MainActivity
             Gap(body, 8);
         }
         var heading = Stack(true);
+        heading.Tag = QuickPanelNotificationsHeading;
         heading.SetGravity(GravityFlags.CenterVertical);
         heading.AddView(Text(Localize(Resource.String.ui_notifications), 20, true), new LinearLayout.LayoutParams(0, -2, 1));
         heading.AddView(IconButton("filter", Localize(Resource.String.quick_notification_filters), PickQuickPanelSources),
@@ -373,6 +374,27 @@ public partial class MainActivity
         if (notifications.Count == 0)
             Paragraph(Localize(Resource.String.ui_no_current_notifications));
         AddNotificationGroups(body, notifications);
+    }
+
+    private const string QuickPanelNotificationsHeading = "quick-panel-notifications-heading";
+
+    private bool QuickPanelShouldScroll(MotionEvent down)
+    {
+        if (!TouchWithin(scroll, down) || !scroll.CanScrollVertically(1))
+            return false;
+
+        scroll.GetLocationOnScreen(gestureWindowOrigin);
+        int bottom = gestureWindowOrigin[1] + scroll.Height - scroll.PaddingBottom;
+        int dismissStripTop = bottom - Dp(48);
+        if (down.RawY >= dismissStripTop)
+            return false;
+
+        if (body.FindViewWithTag(QuickPanelNotificationsHeading) is not View heading)
+            return true;
+        heading.GetLocationOnScreen(gestureWindowOrigin);
+        int notificationsTop = gestureWindowOrigin[1];
+        // If there is too little feed to begin a drag, let the controls scroll as well.
+        return dismissStripTop - notificationsTop < Dp(48) || down.RawY >= notificationsTop;
     }
 
     private void RequestConnectionDetails() => Confirm(Localize(Resource.String.ui_connection_details), Localize(Resource.String.ui_allow_nearby_device_access_to_display_connected_bluetooth_devices), Localize(Resource.String.ui_continue), () =>

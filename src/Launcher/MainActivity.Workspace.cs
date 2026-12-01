@@ -17,11 +17,10 @@ public partial class MainActivity
         workspaceTimerViews.Clear();
         overviewTimerView = null;
         var cards = new Dictionary<string, Action>();
-        cards["overview"] = () => RootCard("overview", Localize(Resource.String.ui_at_a_glance), "calendar", BuildOverview, DateTime.Today.ToString("dddd, d MMMM", UiCulture));
         if (state.CalendarVisible)
             cards["calendar"] = () => RootCard("calendar", Localize(Resource.String.ui_agenda), "calendar", BuildAgenda, agendaEvents.FirstOrDefault()?.Title ?? Localize(Resource.String.ui_your_upcoming_events));
         if (!string.IsNullOrEmpty(state.Weather.City))
-            cards["weather"] = () => RootCard("weather", Localize(Resource.String.ui_weather), "cloud", BuildForecast, WeatherSummary());
+            cards["weather"] = () => RootCard("weather", Localize(Resource.String.ui_weather), "cloud", panel => BuildForecast(panel, details: true));
         if (state.ShowMediaCard && media.Controller is not null)
             cards["media"] = () => RootCard("media", Localize(Resource.String.ui_now_playing), "music", panel =>
         {
@@ -53,35 +52,11 @@ public partial class MainActivity
                 ));
         }, FocusTime());
         if (state.NotesVisible)
-        {
-            cards["notes"] = () => RootCard("notes", Localize(Resource.String.ui_notes), "note", panel => { Paragraph(Counted(state.Notes.Count, Resource.Plurals.saved_note), panel); panel.AddView(RootAction(Localize(Resource.String.ui_new_note_action), () => CreateNote(""), true), new LinearLayout.LayoutParams(-2, -2)); }, Counted(state.Notes.Count, Resource.Plurals.saved_note));
-            foreach (var note in state.Notes.ToArray())
-            {
-                var item = note;
-                string key = "note:" + item.Id;
-                cards[key] = () => RootCard(key, item.Title, "note", panel =>
-                {
-                    if (item.Checklist)
-                    {
-                        BuildChecklist(panel, item);
-                        return;
-                    }
-                    var input = new EditText(this) { Text = item.Text, Hint = Localize(Resource.String.ui_write_a_note), TextSize = 16, Typeface = regular, Gravity = GravityFlags.Top };
-                    StyleEntry(input);
-                    input.SetMinLines(3);
-                    input.SetMaxLines(10);
-                    input.SetFilters([new Android.Text.InputFilterLengthFilter(20000)]);
-                    input.TextChanged += (_, _) => { item.Text = input.Text ?? ""; item.UpdatedAt = Math.Max(Now, item.UpdatedAt + 1); QueueNoteSave(item); };
-                    input.FocusChange += (_, e) => WorkspaceEditing.NoteId = e.HasFocus ? item.Id : null;
-                    panel.AddView(input, Match());
-                    RootActions(panel, (Localize(Resource.String.ui_rename), () => Prompt(Resource.String.ui_note_title, item.Title, s => { item.Title = LauncherState.CleanName(s, "Note"); item.UpdatedAt = Now; Save(); RenderBody(); })));
-                }, liveSummary: () => item.Checklist ? Counted(Checklist.Read(item.Text).Count(entry => !entry.Done), Resource.Plurals.task) + " left"
-                    : item.Text.Length == 0 ? Localize(Resource.String.interface_empty_note) : item.Text.Split('\n')[0]);
-            }
-        }
+            cards["notes"] = () => RootCard("notes", Localize(Resource.String.ui_notes), "note", BuildTodayNotes,
+                liveSummary: () => Counted(state.Notes.Count, Resource.Plurals.saved_note));
         cards["timers"] = () => RootCard("timers", Localize(Resource.String.ui_timers), "clock", panel =>
         {
-            panel.AddView(RootAction(Localize(Resource.String.ui_new_timer_action), () => Prompt(Resource.String.ui_timer_duration, "10 min", CreateTimer), true), new LinearLayout.LayoutParams(-2, -2));
+            TodayActions(panel, ("plus", Resource.String.ui_new_timer_action, () => Prompt(Resource.String.ui_timer_duration, "10 min", CreateTimer)));
             foreach (var timer in state.Timers.ToArray())
             {
                 var item = timer;
@@ -91,10 +66,10 @@ public partial class MainActivity
                 var label = Text(TimerDisplay(item), 30, true, palette.Accent);
                 workspaceTimerViews.Add((item, label));
                 panel.AddView(label, Match());
-                RootActions(panel, (item.EndsAt > 0 ? Localize(Resource.String.ui_pause) : Localize(Resource.String.ui_start), () => ToggleTimer(item)),
-                    (Localize(Resource.String.ui_reset), () => { TimerAlerts.Cancel(this, item); item.EndsAt = 0; item.RemainingMs = item.DurationMs; Save(); RenderBody(); }
+                TodayActions(panel, (item.EndsAt > 0 ? "pause" : "play", item.EndsAt > 0 ? Resource.String.ui_pause : Resource.String.ui_start, () => ToggleTimer(item)),
+                    ("refresh", Resource.String.ui_reset, () => { TimerAlerts.Cancel(this, item); item.EndsAt = 0; item.RemainingMs = item.DurationMs; Save(); RenderBody(); }
                 ),
-                    (Localize(Resource.String.ui_remove), () => { TimerAlerts.Cancel(this, item); state.Timers.Remove(item); Save(); RenderBody(); }
+                    ("trash", Resource.String.ui_remove, () => { TimerAlerts.Cancel(this, item); state.Timers.Remove(item); Save(); RenderBody(); }
                 ));
             }
         }, Localize(Resource.String.ui_value_running_value_timers, state.Timers.Count(t => t.EndsAt > 0), state.Timers.Count));
@@ -131,10 +106,12 @@ public partial class MainActivity
             editor.Render(cards, order.Where(key => !state.RootHidden.Contains(key)).ToArray());
             return;
         }
+        if (!state.RootHidden.Contains("overview"))
+            AddTodayHeader();
         foreach (string key in order)
         if (!state.RootHidden.Contains(key))
             cards[key]();
-        RootActions(body, (Localize(Resource.String.ui_add_card_action), ShowAddCard), (Localize(Resource.String.ui_arrange), BeginTodayLayout), (Localize(Resource.String.ui_add_widget_action), AddWidget));
+        TodayActions(body, ("plus", Resource.String.ui_add_card_action, ShowAddCard), ("grip", Resource.String.ui_arrange, BeginTodayLayout), ("grid", Resource.String.ui_add_widget_action, AddWidget));
     }
     private void RootOptions(string id, string title) => Choose(title, [state.RootPinned.Contains(id) ? Localize(Resource.String.ui_unpin) : Localize(Resource.String.ui_pin_to_top), Localize(Resource.String.ui_move_earlier), Localize(Resource.String.ui_move_later), Localize(Resource.String.ui_hide_card), Localize(Resource.String.ui_remove_card)], i =>
     {
@@ -155,13 +132,7 @@ public partial class MainActivity
         else
             Confirm(Localize(Resource.String.ui_remove_2) + title + "?", Localize(Resource.String.ui_remove_this_card_and_its_content), Localize(Resource.String.ui_remove), () =>
         {
-            if (id.StartsWith("note:"))
-            {
-                string noteId = id[5..];
-                state.Notes.RemoveAll(n => n.Id == noteId);
-                state.DeletedNoteIds.Add(noteId);
-            }
-            else if (state.ExtraCards.RemoveAll(c => c.Id == id) == 0)
+            if (state.ExtraCards.RemoveAll(c => c.Id == id) == 0)
                 state.RootHidden.Add(id);
             Save();
             RenderBody();
@@ -177,25 +148,6 @@ public partial class MainActivity
         if (page != "Root settings")
             panel.AddView(Button(Localize(Resource.String.ui_today_cards_settings), () => { dialog.Dismiss(); Navigate("Root settings"); }), Match());
     });
-    private void CreateNote(string title)
-    {
-        if (state.Notes.Count >= 200)
-        {
-            Toast(Localize(Resource.String.ui_the_note_limit_is_200));
-            return;
-        }
-        if (title.Length == 0)
-        {
-            Prompt(Resource.String.ui_note_title, "", CreateNote);
-            return;
-        }
-        var note = new WorkspaceNote { Title = LauncherState.CleanName(title, "Note") };
-        state.Notes.Add(note);
-        state.RootOrder.Add("note:" + note.Id);
-        state.CollapsedCards["note:" + note.Id] = false;
-        Save();
-        Navigate("Root");
-    }
     private void CreateTimer(string duration)
     {
         try
@@ -256,7 +208,7 @@ public partial class MainActivity
         RenderBody();
     }
     private string WeatherSummary() => string.IsNullOrEmpty(state.Weather.City) ? Localize(Resource.String.ui_choose_a_city) : state.Weather.City + " · " + Degrees(state.Weather.Temperature) + " · " + WeatherLabel(state.Weather.Code);
-    private void BuildForecast(LinearLayout panel)
+    private void BuildForecast(LinearLayout panel, bool details)
     {
         if (string.IsNullOrEmpty(state.Weather.City))
         {
@@ -264,23 +216,34 @@ public partial class MainActivity
             RootActions(panel, (Localize(Resource.String.ui_set_location), () => Navigate("Weather")));
             return;
         }
-        var city = Text(state.Weather.City, 13, true);
-        city.SetSingleLine(true);
-        city.Ellipsize = Android.Text.TextUtils.TruncateAt.End;
-        panel.AddView(city, Match());
+        string localHour = DateTime.UtcNow.AddSeconds(state.Weather.UtcOffsetSeconds)
+            .ToString("yyyy-MM-ddTHH:00", System.Globalization.CultureInfo.InvariantCulture);
+        var hours = (state.Weather.Hours ?? []).Where(h => string.CompareOrdinal(h.Time, localHour) >= 0).Take(24).ToArray();
+
         var current = Stack(true);
         current.SetGravity(GravityFlags.CenterVertical);
-        current.SetPadding(0, Dp(8), 0, Dp(8));
-        current.AddView(Text(Degrees(state.Weather.Temperature), 42, true, palette.Accent), new LinearLayout.LayoutParams(-2, -2));
+        if (state.Weather.Temperature.HasValue)
+            current.AddView(Text(Degrees(state.Weather.Temperature), 34, true, palette.Accent), new LinearLayout.LayoutParams(-2, -2));
         var condition = Stack();
-        condition.SetPadding(Dp(16), 0, 0, 0);
-        condition.AddView(Text(WeatherLabel(state.Weather.Code), 14, true, palette.Accent), Match());
-        var range = Text(Localize(Resource.String.ui_high) + Degrees(state.Weather.High) + Localize(Resource.String.ui_low) + Degrees(state.Weather.Low), 11, color: palette.Muted);
-        range.SetPadding(0, Dp(6), 0, 0);
-        condition.AddView(range, Match());
+        condition.SetPadding(state.Weather.Temperature.HasValue ? Dp(12) : 0, 0, Dp(6), 0);
+        string status = state.Weather.Temperature.HasValue ? WeatherLabel(state.Weather.Code) :
+            Localize(weatherLoading ? Resource.String.ui_updating : Resource.String.interface_weather_unavailable);
+        condition.AddView(Text(status, 15, true), Match());
+        condition.AddView(Text(state.Weather.City, 13, color: palette.Muted), Match());
         current.AddView(condition, new LinearLayout.LayoutParams(0, -2, 1));
+        if (!details && hours.Length > 1 && FontScale < 1.4f)
+            current.AddView(new ForecastTrend(this, hours.Select(h => (float)h.Temperature).ToArray(), palette.Accent),
+                new LinearLayout.LayoutParams(Dp(60), Dp(26)));
         panel.AddView(current, Match());
-        var hours = (state.Weather.Hours ?? []).Where(h => string.CompareOrdinal(h.Time, DateTime.UtcNow.AddSeconds(state.Weather.UtcOffsetSeconds).ToString("yyyy-MM-ddTHH:00")) >= 0).Take(24).ToArray();
+        if (state.Weather.High.HasValue || state.Weather.Low.HasValue)
+        {
+            var range = Text(Localize(Resource.String.ui_high_value_low_value, Degrees(state.Weather.High), Degrees(state.Weather.Low)), 13, color: palette.Muted);
+            range.SetPadding(0, Dp(6), 0, Dp(12));
+            panel.AddView(range, Match());
+        }
+        if (!details)
+            return;
+
         if (hours.Length > 0)
             panel.AddView(new HistoryChart(this, hours.Select(h => (float)(state.Weather.Fahrenheit ? h.Temperature * 1.8 + 32 : h.Temperature)).ToArray(), hours.Select(h => h.Time.Split('T').Last()).ToArray(), palette.Accent, palette.Text, unit: "°"), Match(Dp(155)));
         foreach (var day in state.Weather.Days ?? [])

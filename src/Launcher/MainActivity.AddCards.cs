@@ -17,7 +17,6 @@ public partial class MainActivity
             (Localize(Resource.String.ui_note),Localize(Resource.String.ui_write_something_down),"note",()=>CreateNote("")),
             (Localize(Resource.String.ui_checklist),Localize(Resource.String.ui_keep_track_of_small_tasks),"note",()=>EditChecklist()),
             (Localize(Resource.String.ui_reminder),Localize(Resource.String.ui_set_a_date_and_time),"clock",()=>EditReminder()),
-            (Localize(Resource.String.ui_at_a_glance),Localize(Resource.String.ui_your_date_and_active_items),"calendar",()=>RestoreBuiltInCard("overview")),
             (Localize(Resource.String.ui_agenda),Localize(Resource.String.ui_your_selected_calendars),"calendar",()=>{state.CalendarVisible=true;RestoreBuiltInCard("calendar");}),
             (Localize(Resource.String.ui_timer),Localize(Resource.String.ui_set_a_duration),"clock",()=>Prompt(Resource.String.ui_timer_duration,"10 min",CreateTimer)),
             (Localize(Resource.String.ui_weather),Localize(Resource.String.ui_your_city_forecast),"cloud",()=>ExecuteRootCommand("weather")),

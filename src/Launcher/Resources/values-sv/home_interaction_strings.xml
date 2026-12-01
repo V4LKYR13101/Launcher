@@ -1,4 +1,20 @@
 <resources>
+    <string name="today_note_autosave">Sparas medan du skriver</string>
+    <string name="today_no_notes">Inga anteckningar än. Tryck på + för att skriva en.</string>
+    <string name="today_more_notes">Visa fler anteckningar</string>
+    <string name="today_all_notes">Alla anteckningar</string>
+    <string name="today_delete_note">Ta bort anteckning</string>
+    <string name="today_delete_named_note">Ta bort ”{0}”?</string>
+    <plurals name="today_tasks_left">
+        <item quantity="one">{0} uppgift kvar</item>
+        <item quantity="other">{0} uppgifter kvar</item>
+    </plurals>
+    <plurals name="widget_picker_count">
+        <item quantity="one">{0} widget</item>
+        <item quantity="other">{0} widgetar</item>
+    </plurals>
+    <string name="widget_picker_cells">{0} × {1} rutor</string>
+    <string name="widget_picker_min_size">Minst {0} × {1} dp</string>
     <string name="home_clock_open_actions">Öppna klockappen. Håll ned för att anpassa klockan.</string>
     <string name="home_clock_unavailable">Det finns ingen klockapp som kan visa alarm.</string>
     <string name="home_clock_choose">Välj klockapp</string>
@@ -19,4 +35,7 @@
     <string name="gesture_lock_consent_decline">Inte nu</string>
     <string name="gesture_lock_review_access">Granska tillgänglighetsåtkomst</string>
     <string name="gesture_lock_setup_intro">Gesten är valfri. Läs hur Launcher använder Androids tillgänglighet innan du aktiverar den.</string>
+    <string name="settings_personalisation">Anpassning</string>
+    <string name="settings_appearance_detail">Bakgrund, färger och ikoner</string>
+    <string name="settings_drawers_detail">Grupper, appetiketter och applådans layout</string>
 </resources>

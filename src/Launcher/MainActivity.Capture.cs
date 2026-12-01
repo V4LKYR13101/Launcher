@@ -18,10 +18,7 @@ public partial class MainActivity
             return;
         var note = new WorkspaceNote { Title = LauncherState.CleanName(value.Split('\n')[0], Localize(Resource.String.interface_captured_note)), Text = value[..Math.Min(value.Length, 20000)] };
         state.Notes.Add(note);
-        state.RootOrder.Add("note:" + note.Id);
-        state.CollapsedCards["note:" + note.Id] = false;
-        Save();
-        Navigate("Root");
+        OpenTodayNote(note, save: true);
     }
     private void HandleSharedContent(Intent? intent)
     {
@@ -56,10 +53,8 @@ public partial class MainActivity
                 }
                 var note = new WorkspaceNote { Title = LauncherState.CleanName(title?.Text, Localize(Resource.String.interface_captured_note)), Text = content?.Text ?? "" };
                 state.Notes.Add(note);
-                state.RootOrder.Add("note:" + note.Id);
-                Save();
                 dialog.Dismiss();
-                Navigate("Root");
+                OpenTodayNote(note, save: true);
             }
             )));
         });

@@ -406,6 +406,23 @@ public sealed class LauncherState
             RootOrder.Insert(0, "overview");
         RootPinned = (RootPinned ?? []).Where(s => !string.IsNullOrWhiteSpace(s)).Distinct().Take(512).ToList();
         RootHidden = (RootHidden ?? []).Where(s => !string.IsNullOrWhiteSpace(s)).Distinct().Take(512).ToList();
+        // Older layouts gave each note its own Today card. Keep the collection and its placement.
+        static bool IsNoteCard(string key) => key.StartsWith("note:", StringComparison.Ordinal);
+        if (RootOrder.Any(IsNoteCard))
+        {
+            if (RootHidden.Contains("notes") && Notes.Any(n => RootOrder.Contains("note:" + n.Id) && !RootHidden.Contains("note:" + n.Id)))
+                RootHidden.Remove("notes");
+            if (!RootOrder.Contains("notes"))
+                RootOrder[RootOrder.FindIndex(IsNoteCard)] = "notes";
+        }
+        if (RootPinned.Any(IsNoteCard) && !RootPinned.Contains("notes"))
+            RootPinned[RootPinned.FindIndex(IsNoteCard)] = "notes";
+        RootOrder.RemoveAll(IsNoteCard);
+        RootPinned.RemoveAll(IsNoteCard);
+        RootHidden.RemoveAll(IsNoteCard);
+        CollapsedCards ??= new();
+        foreach (var key in CollapsedCards.Keys.Where(IsNoteCard).ToArray())
+            CollapsedCards.Remove(key);
         if (RssSources is null)
         {
             var oldFeeds = ExtraCards.Where(c => c.Kind == "rss").ToArray();
@@ -484,7 +501,6 @@ public sealed class LauncherState
             rule.IconResource ??= "";
         }
         Widgets ??= new();
-        CollapsedCards ??= new();
         Widgets = Widgets.Where(w => w is not null && w.Id > 0).DistinctBy(w => w.Id).Take(20).ToList();
         foreach (var w in Widgets)
             w.Height = Math.Clamp(w.Height, 64, 600);

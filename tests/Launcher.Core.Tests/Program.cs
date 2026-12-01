@@ -5,6 +5,14 @@ void Check(bool result, string name) { checks++; if (!result) throw new Exceptio
 void Reject(Action action, string name) { bool rejected = false; try { action(); } catch (Exception e) when (e is InvalidDataException or System.Text.Json.JsonException) { rejected = true; } Check(rejected, name); }
 
 string[] languages = ["en", "es", "sv"];
+var widgetNames = WidgetPickerNames.Resolve([
+    ("search.StocksWidgetReceiver", "Google"), ("search.GoogleSearchWidgetProvider", "Google"),
+    ("one.WidgetProvider", "Clock"), ("two.WidgetProvider", "Clock"), ("search.LocalWeather", "Hourly forecast")], "Google");
+Check(widgetNames["search.StocksWidgetReceiver"] == "Stocks" && widgetNames["search.GoogleSearchWidgetProvider"] == "Google Search",
+    "duplicate app labels expose the specific widget before binding");
+Check(widgetNames["one.WidgetProvider"] == "Clock (1)" && widgetNames["two.WidgetProvider"] == "Clock (2)",
+    "widgets with identical generic provider names stay distinguishable");
+Check(widgetNames["search.LocalWeather"] == "Hourly forecast", "a descriptive widget label survives grouping");
 Check(LauncherLanguages.FirstSupported(["sv-SE", "en"], languages) == "sv-SE", "Swedish in Sweden keeps regional formatting");
 Check(LauncherLanguages.FirstSupported(["sv-FI"], languages) == "sv-FI", "Swedish in Finland resolves through sv resources");
 Check(LauncherLanguages.FirstSupported(["fi-FI", "es-MX", "en"], languages) == "es-MX", "first supported Android preference wins");
@@ -269,9 +277,16 @@ var searchable = new LauncherState { Notes = [new() { Title = "Trip", Text = "Re
 Check(LocalSearch.Find(searchable, "airport shuttle").Single().Kind == "Note", "local search finds note content using all terms");
 Check(LocalSearch.Find(searchable, "ABC123").Single().Kind == "Journey" && LocalSearch.Find(searchable, "garden").Single().Kind == "Saved story" && LocalSearch.Find(searchable, "passport").Single().Kind == "Reminder", "local search includes journeys, saved stories and reminders");
 Check(LocalSearch.Find(searchable, "unrelated").Length == 0, "local search does not return unrelated content");
-var ordered = new LauncherState { RootOrder = Enumerable.Range(0, 250).Select(i => "note:" + i).Prepend("overview").ToList(), RootHidden = ["overview"] };
+var ordered = new LauncherState { RootOrder = Enumerable.Range(0, 250).Select(i => "card-" + i).Prepend("overview").ToList(), RootHidden = ["overview"] };
 var orderedCopy = LauncherState.Deserialize(ordered.Serialize());
 Check(orderedCopy.RootOrder.Count == 251 && orderedCopy.RootHidden.Contains("overview"), "large card orders and removable overview survive reload");
+var legacyNotes = new LauncherState { Notes = [new() { Id = "a", Title = "Trip", Text = "Tickets" }, new() { Id = "b", Checklist = true, Text = "[ ] Pack" }],
+    RootOrder = ["overview", "note:a", "calendar", "note:b"], RootHidden = ["notes", "note:b", "weather"],
+    RootPinned = ["note:a"], CollapsedCards = new() { ["note:a"] = true, ["calendar"] = true } };
+var mergedNotes = LauncherState.Deserialize(legacyNotes.Serialize());
+Check(mergedNotes.RootOrder.SequenceEqual(["overview", "notes", "calendar"]) && mergedNotes.RootPinned.SequenceEqual(["notes"]) &&
+    mergedNotes.RootHidden.SequenceEqual(["weather"]) && mergedNotes.CollapsedCards.Keys.SequenceEqual(["calendar"]), "old individual card layout becomes one visible Notes card");
+Check(mergedNotes.Notes[0].Text == "Tickets" && mergedNotes.Notes[1].Checklist && mergedNotes.Notes[1].Text == "[ ] Pack", "grouping preserves note bodies and checklists");
 var navigation = new LauncherState { HomeNavigationPages = ["Root", "Root", "unknown", "Conversations"] };
 navigation.Normalize();
 Check(navigation.HomeNavigationPages.SequenceEqual(new[] { "Root", "Conversations" }), "page buttons reject unknown destinations and duplicate entries");
