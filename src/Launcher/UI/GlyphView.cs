@@ -362,6 +362,17 @@ public sealed class GlyphView(Context context, string glyph, Color color) : View
                 L(12, 4, 12, 20);
                 L(4, 12, 20, 12);
                 break;
+            case "trash":
+                L(3, 6, 21, 6);
+                Path(9, 6, 9, 3, 15, 3, 15, 6);
+                Path(6, 7, 7, 21, 17, 21, 18, 7);
+                L(10, 10, 10, 17);
+                L(14, 10, 14, 17);
+                break;
+            case "edit":
+                Path(4, 20, 5, 15, 16, 4, 20, 8, 9, 19, 4, 20);
+                L(14, 6, 18, 10);
+                break;
             case "back":
                 Path(14, 4, 6, 12, 14, 20);
                 L(6, 12, 22, 12);

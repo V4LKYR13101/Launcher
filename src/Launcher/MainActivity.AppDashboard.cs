@@ -17,7 +17,7 @@ public partial class MainActivity
             {
                 var identity = Stack(true);
                 identity.SetGravity(Android.Views.GravityFlags.CenterVertical);
-                identity.AddView(AppIcon(app, palette.Text), new LinearLayout.LayoutParams(Dp(36), Dp(36)));
+                identity.AddView(AppIcon(app, PanelAppIconInk), new LinearLayout.LayoutParams(Dp(36), Dp(36)));
                 var details = Stack();
                 details.SetPadding(Dp(12), 0, 0, 0);
                 var package = Text(app.PackageName, 11, color: palette.Muted);

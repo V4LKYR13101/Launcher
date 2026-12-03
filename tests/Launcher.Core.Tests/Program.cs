@@ -5,6 +5,14 @@ void Check(bool result, string name) { checks++; if (!result) throw new Exceptio
 void Reject(Action action, string name) { bool rejected = false; try { action(); } catch (Exception e) when (e is InvalidDataException or System.Text.Json.JsonException) { rejected = true; } Check(rejected, name); }
 
 string[] languages = ["en", "es", "sv"];
+var widgetNames = WidgetPickerNames.Resolve([
+    ("search.StocksWidgetReceiver", "Google"), ("search.GoogleSearchWidgetProvider", "Google"),
+    ("one.WidgetProvider", "Clock"), ("two.WidgetProvider", "Clock"), ("search.LocalWeather", "Hourly forecast")], "Google");
+Check(widgetNames["search.StocksWidgetReceiver"] == "Stocks" && widgetNames["search.GoogleSearchWidgetProvider"] == "Google Search",
+    "duplicate app labels expose the specific widget before binding");
+Check(widgetNames["one.WidgetProvider"] == "Clock (1)" && widgetNames["two.WidgetProvider"] == "Clock (2)",
+    "widgets with identical generic provider names stay distinguishable");
+Check(widgetNames["search.LocalWeather"] == "Hourly forecast", "a descriptive widget label survives grouping");
 Check(LauncherLanguages.FirstSupported(["sv-SE", "en"], languages) == "sv-SE", "Swedish in Sweden keeps regional formatting");
 Check(LauncherLanguages.FirstSupported(["sv-FI"], languages) == "sv-FI", "Swedish in Finland resolves through sv resources");
 Check(LauncherLanguages.FirstSupported(["fi-FI", "es-MX", "en"], languages) == "es-MX", "first supported Android preference wins");
@@ -13,6 +21,20 @@ Check(LauncherLanguages.Match("SV-Fi", languages) == "sv", "language selector ma
 Check(LauncherState.Deserialize("{}").HapticFeedback == "Subtle", "older layouts receive subtle haptics");
 var oldBackdrop = LauncherState.Deserialize("{\"UseWallpaper\":true}");
 Check(oldBackdrop.BackgroundSource == "System" && oldBackdrop.UseWallpaper, "existing system wallpaper preference survives migration");
+Check(!oldBackdrop.WallpaperDepth && LauncherState.Deserialize(new LauncherState { WallpaperDepth = true }.Serialize()).WallpaperDepth,
+    "wallpaper depth defaults off and survives a saved layout");
+var sampleInk = Enumerable.Repeat(unchecked((int)0xff000000), 8).ToArray();
+int[] clockColumns = [0, 0, 1, 1, 2, 2, 3, 3];
+var depthCutoff = WallpaperOcclusion.FindCutoff([3000, 3000, 3000, 52000, 3000, 3000, 52000, 3000], sampleInk, clockColumns);
+Check(depthCutoff is { } cutoff && cutoff.Opacity(52000) == 255 && cutoff.Opacity(3000) == 0,
+    "foreground masks clock strokes above the depth threshold");
+Check(WallpaperOcclusion.FindCutoff([3000, 3000, 52000, 52000, 3000, 3000, 56000, 3000], sampleInk, clockColumns)
+    is { } readable && readable.Opacity(52000) is > 0 and <= 127 && readable.Opacity(56000) == 255,
+    "wallpaper depth adjusts an aggressive cutoff while keeping every digit readable");
+Check(WallpaperOcclusion.FindCutoff([3300, 3400, 3400, 6400, 3500, 3500, 6700, 3400], sampleInk, clockColumns) is not null,
+    "wallpaper depth preserves small but distinct local foreground layers");
+Check(WallpaperOcclusion.FindCutoff([3000, 3000, 2990, 3010, 3000, 3000, 3000, 3000], sampleInk, clockColumns) is null,
+    "wallpaper depth skips flat depth maps");
 var framed = new LauncherState { BackgroundSource = "Photo", BackgroundPhoto = Guid.NewGuid().ToString("N"),
     BackgroundZoom = 2.25f, BackgroundPositionX = .22f, BackgroundPositionY = .79f };
 var savedFrame = LauncherState.Deserialize(framed.Serialize());
@@ -60,6 +82,12 @@ legacyClock.HomeClockAlignment = "Right";
 var restoredClock = LauncherState.Deserialize(legacyClock.Serialize());
 Check(restoredClock.ShowHomeClock && restoredClock.HomeClockAlignment == "Right", "clock visibility and alignment survive a layout restore");
 Check(LauncherState.Deserialize("""{"HomeClockAlignment":"invalid","HomeClockVisible":false}""").HomeClockAlignment == "Center", "unknown clock alignment uses the original centered layout");
+var customClock = new LauncherState { HomeClockPosition = new(.23f, .71f) };
+Check(homeDefaults.HomeClockPosition is null &&
+    LauncherState.Deserialize(customClock.Serialize()).HomeClockPosition == customClock.HomeClockPosition,
+    "custom clock positions survive restore and older layouts keep their alignment");
+Check(LauncherState.Deserialize("""{"HomeClockPosition":{"X":-1,"Y":2}}""").HomeClockPosition == new HomeClockPosition(0, 1),
+    "imported clock positions stay within the screen");
 Check(homeDefaults.LiquidGlassCards && !homeDefaults.SwipeRightOpensDiscover, "glass defaults on and Today remains the default Home swipe");
 var homePreferences = LauncherState.Deserialize("{\"LiquidGlassNotifications\":false,\"SwipeRightOpensDiscover\":true}");
 var restoredHomePreferences = LauncherState.Deserialize(homePreferences.Serialize());
@@ -269,9 +297,16 @@ var searchable = new LauncherState { Notes = [new() { Title = "Trip", Text = "Re
 Check(LocalSearch.Find(searchable, "airport shuttle").Single().Kind == "Note", "local search finds note content using all terms");
 Check(LocalSearch.Find(searchable, "ABC123").Single().Kind == "Journey" && LocalSearch.Find(searchable, "garden").Single().Kind == "Saved story" && LocalSearch.Find(searchable, "passport").Single().Kind == "Reminder", "local search includes journeys, saved stories and reminders");
 Check(LocalSearch.Find(searchable, "unrelated").Length == 0, "local search does not return unrelated content");
-var ordered = new LauncherState { RootOrder = Enumerable.Range(0, 250).Select(i => "note:" + i).Prepend("overview").ToList(), RootHidden = ["overview"] };
+var ordered = new LauncherState { RootOrder = Enumerable.Range(0, 250).Select(i => "card-" + i).Prepend("overview").ToList(), RootHidden = ["overview"] };
 var orderedCopy = LauncherState.Deserialize(ordered.Serialize());
 Check(orderedCopy.RootOrder.Count == 251 && orderedCopy.RootHidden.Contains("overview"), "large card orders and removable overview survive reload");
+var legacyNotes = new LauncherState { Notes = [new() { Id = "a", Title = "Trip", Text = "Tickets" }, new() { Id = "b", Checklist = true, Text = "[ ] Pack" }],
+    RootOrder = ["overview", "note:a", "calendar", "note:b"], RootHidden = ["notes", "note:b", "weather"],
+    RootPinned = ["note:a"], CollapsedCards = new() { ["note:a"] = true, ["calendar"] = true } };
+var mergedNotes = LauncherState.Deserialize(legacyNotes.Serialize());
+Check(mergedNotes.RootOrder.SequenceEqual(["overview", "notes", "calendar"]) && mergedNotes.RootPinned.SequenceEqual(["notes"]) &&
+    mergedNotes.RootHidden.SequenceEqual(["weather"]) && mergedNotes.CollapsedCards.Keys.SequenceEqual(["calendar"]), "old individual card layout becomes one visible Notes card");
+Check(mergedNotes.Notes[0].Text == "Tickets" && mergedNotes.Notes[1].Checklist && mergedNotes.Notes[1].Text == "[ ] Pack", "grouping preserves note bodies and checklists");
 var navigation = new LauncherState { HomeNavigationPages = ["Root", "Root", "unknown", "Conversations"] };
 navigation.Normalize();
 Check(navigation.HomeNavigationPages.SequenceEqual(new[] { "Root", "Conversations" }), "page buttons reject unknown destinations and duplicate entries");

@@ -8,7 +8,7 @@ namespace LauncherApp;
 public partial class MainActivity
 {
     private readonly Stack<string> layoutUndo = [];
-    private List<string> TodayOrder() => state.RootOrder.Concat(new[] { "overview", "calendar", "weather", "media", "focus", "notes", "timers", "reminders", "calculator", "feeds", "tickets", "resources" }).Concat(state.Notes.Select(n => "note:" + n.Id)).Concat(state.ExtraCards.Select(c => c.Id)).Concat(state.Widgets.Select(w => "widget:" + w.Id)).Distinct().ToList();
+    private List<string> TodayOrder() => state.RootOrder.Where(id => id != "overview").Concat(new[] { "calendar", "weather", "media", "focus", "notes", "timers", "reminders", "calculator", "feeds", "tickets", "resources" }).Concat(state.ExtraCards.Select(c => c.Id)).Concat(state.Widgets.Select(w => "widget:" + w.Id)).Distinct().ToList();
     private void MoveTodayCard(string id, int direction)
     {
         var order = TodayOrder();
@@ -52,7 +52,7 @@ public partial class MainActivity
         Render();
         Toast(Localize(Resource.String.ui_layout_change_undone));
     });
-    private string CardLabel(string id) => id.StartsWith("widget:") && int.TryParse(id[7..], out int widget) ? WidgetLabel(widget) : id.StartsWith("note:") ? state.Notes.FirstOrDefault(n => "note:" + n.Id == id)?.Title ?? Localize(Resource.String.ui_note) : state.ExtraCards.FirstOrDefault(c => c.Id == id)?.Title ?? id switch { "overview" => Localize(Resource.String.ui_at_a_glance), "calendar" => Localize(Resource.String.ui_agenda), "media" => Localize(Resource.String.ui_now_playing), "feeds" => Localize(Resource.String.ui_news_feeds), "resources" => Localize(Resource.String.ui_phone_resources), _ => char.ToUpperInvariant(id[0]) + id[1..] };
+    private string CardLabel(string id) => id.StartsWith("widget:") && int.TryParse(id[7..], out int widget) ? WidgetLabel(widget) : state.ExtraCards.FirstOrDefault(c => c.Id == id)?.Title ?? id switch { "notes" => Localize(Resource.String.ui_notes), "overview" => Localize(Resource.String.ui_today), "calendar" => Localize(Resource.String.ui_agenda), "media" => Localize(Resource.String.ui_now_playing), "feeds" => Localize(Resource.String.ui_news_feeds), "resources" => Localize(Resource.String.ui_phone_resources), _ => char.ToUpperInvariant(id[0]) + id[1..] };
     private void ShowLayoutEditor() => Choose(Resource.String.ui_edit_your_layout, [Localize(Resource.String.ui_arrange_app_drawers), Localize(Resource.String.ui_arrange_today_cards), Localize(Resource.String.ui_move_apps_in_bulk), Localize(Resource.String.ui_undo_last_layout_change), Localize(Resource.String.ui_arrange_favorites)], i =>
     {
         if (i == 1)

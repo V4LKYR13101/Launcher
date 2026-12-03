@@ -15,7 +15,8 @@ public partial class MainActivity
 {
     private const string PermissionSetupPage = "Permission setup";
     private const int SetupRuntimeRequest = 943;
-    private enum SetupStep { Welcome, Home, Alerts, Listener, Usage, Calendar, Alarms, Bluetooth, Wifi, Files, ScreenLock, Finish, Closed }
+    // Preserve the saved values after retiring setup step 10.
+    private enum SetupStep { Welcome, Home, Alerts, Listener, Usage, Calendar, Alarms, Bluetooth, Wifi, Files, Finish = 11, Closed }
     private sealed record PermissionStep(SetupStep Id, int Title, int Instructions, Func<bool> Granted, Action Request);
 
     private ISharedPreferences setupPrefs = null!;
@@ -70,11 +71,6 @@ public partial class MainActivity
                     else
                         RequestSetupPermission(Android.Manifest.Permission.ReadExternalStorage);
                 }));
-        if (OperatingSystem.IsAndroidVersionAtLeast(28))
-            setupSteps.Add(new(SetupStep.ScreenLock, Resource.String.ui_screen_gestures,
-                LauncherDistribution.IsPlay ? Resource.String.gesture_lock_setup_intro : Resource.String.gesture_panel_disclosure,
-                () => state.DoubleTapToLock && HasScreenLockConsent && SystemPanelService.IsEnabled(this),
-                RequestSetupScreenLock));
     }
 
     private static bool IsSetupLaunch(Intent? intent) =>
@@ -167,9 +163,6 @@ public partial class MainActivity
             SetupStep.Bluetooth => (Resource.String.ui_setup_bluetooth_title, "bluetooth", Resource.String.ui_allow_nearby_devices),
             SetupStep.Wifi => (Resource.String.ui_setup_wifi_title, "wifi-high", Resource.String.ui_setup_location_action),
             SetupStep.Files => (Resource.String.ui_setup_files_title, "folder-open", Resource.String.ui_allow_file_access),
-            SetupStep.ScreenLock => (Resource.String.ui_double_tap_to_lock_screen, "lock",
-                LauncherDistribution.IsPlay ? Resource.String.gesture_lock_review_access :
-                SystemPanelService.IsEnabled(this) ? Resource.String.gesture_lock_consent_allow : Resource.String.gesture_lock_consent_settings),
             SetupStep.Welcome => (Resource.String.ui_setup_welcome_title, null, Resource.String.ui_setup_review),
             _ => (Resource.String.ui_setup_finish_title, "check", Resource.String.ui_done)
         };
@@ -248,8 +241,7 @@ public partial class MainActivity
 
     private void RequestSetupStep(PermissionStep step)
     {
-        if (!(LauncherDistribution.IsPlay && step.Id == SetupStep.ScreenLock))
-            SaveSetupPosition(step.Id, attempted: true);
+        SaveSetupPosition(step.Id, attempted: true);
         try { step.Request(); }
         catch (Exception e) when (e is ActivityNotFoundException or Java.Lang.SecurityException)
         {
@@ -275,29 +267,6 @@ public partial class MainActivity
         }
         setupPrefs.Edit()!.PutBoolean(key, true)!.Apply();
         RequestPermissions([permission, .. related], SetupRuntimeRequest);
-    }
-
-    private void RequestSetupScreenLock()
-    {
-        if (!LauncherDistribution.IsPlay)
-        {
-            EnableScreenLock();
-            return;
-        }
-
-        ShowScreenLockConsent(SystemPanelService.IsEnabled(this)
-            ? Resource.String.gesture_lock_consent_allow
-            : Resource.String.gesture_lock_consent_settings, EnableScreenLock);
-
-        void EnableScreenLock()
-        {
-            SaveSetupPosition(SetupStep.ScreenLock, attempted: true);
-            SetLockGesture(true);
-            if (SystemPanelService.IsEnabled(this))
-                RenderBody();
-            else
-                OpenSetupSettings(Settings.ActionAccessibilitySettings);
-        }
     }
 
     private void RequestSetupAlerts()

@@ -59,15 +59,14 @@ public partial class MainActivity
     private void RenderHomeSettings()
     {
         RefreshHomePreview();
-        var clock = AddSettingsCard(Localize(Resource.String.ui_home_settings_clock));
-        ToggleRow(clock, Localize(Resource.String.ui_minimal_status_bar), state.MinimalStatusBar, value =>
+        var details = AddSettingsCard(Localize(Resource.String.ui_home_settings_details));
+        SettingRow(details, Localize(Resource.String.ui_home_settings_clock), "", ShowHomeClockSettings, "clock");
+        ToggleRow(details, Localize(Resource.String.ui_minimal_status_bar), state.MinimalStatusBar, value =>
         {
             state.MinimalStatusBar = value;
             Save();
             RenderBody();
         });
-        AddHomeClockSettings(clock);
-        var details = AddSettingsCard(Localize(Resource.String.ui_home_settings_details));
         if (OperatingSystem.IsAndroidVersionAtLeast(33))
             ToggleRow(details, Localize(Resource.String.ui_home_pinned_glass), state.ShowPinnedIconGlass, value =>
             {
@@ -118,7 +117,7 @@ public partial class MainActivity
         var now = DateTime.Now;
         previewMinute = now.Ticks / TimeSpan.TicksPerMinute;
         preview.RemoveAllViews();
-        preview.Background = state.HomeAccentGlow ? new AccentGlowDrawable(Color.ParseColor(state.Accent),
+        preview.Background = state.HomeAccentGlow ? new AccentGlowDrawable(Color.ParseColor(palette.SourceAccent),
             (byte)(palette.Light ? 23 : 40)) : null;
         var caption = Text(Localize(Resource.String.ui_home_settings_preview), 11, true);
         caption.SetPadding(Dp(10), Dp(4), Dp(10), Dp(4));
@@ -176,7 +175,18 @@ public partial class MainActivity
                 center.AddView(battery, new LinearLayout.LayoutParams(-2, -2) { TopMargin = Dp(5) });
             }
         }
-        preview.AddView(center, new FrameLayout.LayoutParams(-1, -2, GravityFlags.Center));
+        if (state.HomeClockPosition is { } position)
+        {
+            preview.AddView(center, new FrameLayout.LayoutParams(-2, -2, GravityFlags.Top | GravityFlags.Left));
+            center.LayoutChange += (_, _) =>
+            {
+                var bounds = ClockDragBounds(preview.Width, preview.Height, center.Width, center.Height, .35f);
+                center.TranslationX = bounds.Left + bounds.Width * position.X - center.Left;
+                center.TranslationY = bounds.Top + bounds.Height * position.Y - center.Top;
+            };
+        }
+        else
+            preview.AddView(center, new FrameLayout.LayoutParams(-1, -2, GravityFlags.Center));
         LinearLayout.LayoutParams AlignedPreviewClock() => new(-2, -2)
         {
             Gravity = state.HomeClockAlignment switch { "Left" => GravityFlags.Left, "Right" => GravityFlags.Right, _ => GravityFlags.CenterHorizontal },
@@ -187,11 +197,11 @@ public partial class MainActivity
         var dock = Stack(true);
         dock.SetGravity(GravityFlags.Center);
         var visible = AppOrganization.Visible(state, apps).Where(a => !a.PrivateProfile).ToArray();
-        var dockInk = AccentGlowDrawable.Blend(palette.Muted, palette.Accent, .42f);
+        var dockInk = FavoriteIconInk;
         foreach (var app in QuickAccessEntries(visible))
         {
             var icon = AppIcon(app, dockInk);
-            if (state.IconStyle == "Monochrome" && icon is ImageView image)
+            if (state.IconStyle == "Monochrome" && !state.AccentAppLabelsAndIcons && icon is ImageView image)
                 image.ImageTintList = Android.Content.Res.ColorStateList.ValueOf(dockInk);
             var tile = new FrameLayout(this);
             if (OperatingSystem.IsAndroidVersionAtLeast(33))

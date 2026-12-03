@@ -35,6 +35,9 @@
     <string name="interface_accent_lilac" formatted="false">"Lila"</string>
     <string name="interface_accent_peach" formatted="false">"Melocotón"</string>
     <string name="interface_accent_forge" formatted="false">"Naranja Forge"</string>
+    <string name="interface_artwork_palette">"Usar la paleta de la imagen"</string>
+    <string name="interface_artwork_palette_detail">"Usa la portada durante la reproducción y el fondo de pantalla el resto del tiempo."</string>
+    <string name="interface_accent_app_ink">"Teñir los nombres de las apps y los iconos monocromos"</string>
     <string name="interface_accent_custom" formatted="false">"Personalizado · {0}"</string>
     <string name="interface_prepare_model" formatted="false">"Preparando la descarga del modelo…"</string>
     <string name="interface_text_in_images" formatted="false">"Texto en imágenes"</string>

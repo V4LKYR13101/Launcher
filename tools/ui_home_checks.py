@@ -13,7 +13,7 @@ CLOCK = "Open clock app. Touch and hold to customise the clock."
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--serial", required=True)
-    parser.add_argument("check", choices=["clock", "clock-launch", "volume", "appearance", "gesture-setup", "gesture-off", "lock-disabled", "lock"])
+    parser.add_argument("check", choices=["clock", "clock-launch", "volume", "appearance"])
     parser.add_argument("--manual-theme", choices=["Dark", "Light"], help="Original manually selected theme, required for appearance checks.")
     args = parser.parse_args()
 
@@ -214,54 +214,6 @@ def main():
             act(find("Clock alignment"))
             act(find(restored))
         print("Alignment and visibility changed on Home and were restored.")
-    elif args.check in ("gesture-setup", "gesture-off"):
-        settings()
-        act(find("Screen gestures", scroll=True))
-        switch = find("Double-tap to lock screen")
-        print("Screen gestures visible, initial toggle " + switch.get("checked"), flush=True)
-        if args.check == "gesture-off":
-            if switch.get("checked") == "true":
-                act(switch)
-            assert find("Double-tap to lock screen").get("checked") == "false"
-            home()
-            print("Restored the original disabled screen-lock gesture.")
-            return
-        connected = PACKAGE + "/com.launcher.home.SystemPanelService" in shell("settings get secure enabled_accessibility_services")
-        if switch.get("checked") == "false":
-            act(switch)
-        elif not connected:
-            act(find("Launcher accessibility"))
-        nodes = tree()
-        consent = next((n for n in nodes if n.get("package") == PACKAGE and
-                        n.get("text") in ("Agree and open Android settings", "Continue to Android settings", "Allow screen locking")), None)
-        if consent is not None:
-            act(consent)
-        if not connected:
-            assert any(n.get("package") == "com.android.settings" for n in tree()), "Android accessibility settings did not open"
-            print("Android accessibility consent screen opened.")
-    elif args.check == "lock-disabled":
-        settings()
-        act(find("Screen gestures", scroll=True))
-        if find("Double-tap to lock screen").get("checked") != "false":
-            raise RuntimeError("The opt-in must be disabled for the negative lock check")
-        home()
-        x, y = int(width*.23), int(height*.64)
-        shell(f"input tap {x} {y}; input tap {x} {y}; sleep 0.5")
-        assert "showing=false" in shell("dumpsys window policy | grep -m1 showing=")
-        print("Double-tapping empty Home with lock disabled left the device unlocked.")
-    else:
-        if PACKAGE + "/com.launcher.home.SystemPanelService" not in shell("settings get secure enabled_accessibility_services"):
-            raise RuntimeError("Enable the test launcher's screen lock service in Android accessibility settings")
-        x, y = int(width*.23), int(height*.64)
-        shell(f"input tap {x} {y}; input tap {x} {y}")
-        for _ in range(8):
-            policy = shell("dumpsys window policy | grep -m1 showing=")
-            sleep = shell("dumpsys power | grep -m1 mWakefulness=")
-            if "showing=true" in policy and ("Dozing" in sleep or "Asleep" in sleep):
-                print("Physical double-tap locked the screen. Android keyguard is showing.")
-                return
-            time.sleep(.3)
-        raise RuntimeError("Android did not lock after a background double tap")
 
 
 if __name__ == "__main__":

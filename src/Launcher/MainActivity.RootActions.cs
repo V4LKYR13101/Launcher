@@ -5,6 +5,25 @@ namespace LauncherApp;
 
 public partial class MainActivity
 {
+    private View TodayIcon(string glyph, int label, Action action)
+    {
+        string name = Localize(label).TrimStart('+', ' ');
+        var button = IconButton(glyph, name, action);
+        if (OperatingSystem.IsAndroidVersionAtLeast(26))
+            button.TooltipText = name;
+        button.LayoutParameters = new LinearLayout.LayoutParams(Dp(48), Dp(48));
+        return button;
+    }
+
+    private void TodayActions(LinearLayout panel, params (string Glyph, int Label, Action Action)[] actions)
+    {
+        var row = Stack(true);
+        row.SetGravity(GravityFlags.End | GravityFlags.CenterVertical);
+        foreach (var action in actions)
+            row.AddView(TodayIcon(action.Glyph, action.Label, action.Action));
+        panel.AddView(row, Match());
+    }
+
     private TextView RootAction(string title, Action action, bool prominent = false)
     {
         var view = Text(title, 13, true, prominent ? palette.Action : palette.Text);

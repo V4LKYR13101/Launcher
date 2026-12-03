@@ -54,7 +54,7 @@ public partial class MainActivity
             more.Click += (_, _) => { if (shown >= items.Length) more.Visibility = Android.Views.ViewStates.Gone; };
             panel.AddView(more, Match());
         }
-        RootActions(panel, (Localize(Resource.String.ui_edit_checklist), () => EditChecklist(note)));
+        TodayActions(panel, ("edit", Resource.String.ui_edit_checklist, () => EditChecklist(note)));
     }
     private void EditChecklist(WorkspaceNote? note = null)
     {
@@ -77,13 +77,9 @@ public partial class MainActivity
             entry.Text = items?.Text ?? "";
             entry.UpdatedAt = Math.Max(Now, entry.UpdatedAt + 1);
             if (note is null)
-            {
                 state.Notes.Add(entry);
-                state.RootOrder.Add("note:" + entry.Id);
-            }
-            Save();
             dialog.Dismiss();
-            Navigate("Root");
+            OpenTodayNote(entry, save: true);
         }
         )));
     }
@@ -95,7 +91,7 @@ public partial class MainActivity
             string detail = item.Completed ? Localize(Resource.String.ui_completed) : DateTimeOffset.FromUnixTimeMilliseconds(item.DueAt).ToLocalTime().ToString("ddd, d MMM · HH:mm", UiCulture) + (item.RepeatDays == 0 ? "" : item.RepeatDays == 1 ? Localize(Resource.String.ui_daily_2) : Localize(Resource.String.ui_weekly_2));
             SettingRow(panel, item.Title, detail, () => EditReminder(item), "clock");
         }
-        RootActions(panel, (Localize(Resource.String.ui_reminder_action), () => EditReminder()));
+        TodayActions(panel, ("plus", Resource.String.ui_reminder_action, () => EditReminder()));
     }
     private void EditReminder(WorkspaceReminder? reminder = null)
     {

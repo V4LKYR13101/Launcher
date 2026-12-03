@@ -4,6 +4,19 @@
     <string name="home_brightness_follow">Usar el del sistema</string>
     <string name="home_display_connections">Brillo y conexiones</string>
     <string name="wallpaper_title">Fondo de pantalla</string>
+    <string name="wallpaper_use_media_artwork">Usar la portada como fondo de pantalla</string>
+    <string name="wallpaper_depth">Profundidad del fondo de pantalla</string>
+    <string name="wallpaper_depth_gallery_required">Elige una foto de la galería para usar la profundidad del fondo de pantalla.</string>
+    <string name="wallpaper_depth_download_title">Descargar el modelo de profundidad</string>
+    <string name="wallpaper_depth_download_prompt">Descarga el modelo de profundidad de 27,3 MB para que los objetos cercanos puedan cubrir parte del reloj de inicio. Las fotos se procesan en este dispositivo.</string>
+    <string name="wallpaper_depth_downloading" formatted="false">Descargando el modelo de profundidad · {0}%</string>
+    <string name="wallpaper_depth_download_failed">No se pudo descargar el modelo de profundidad. Activa la profundidad del fondo para volver a intentarlo.</string>
+    <string name="wallpaper_depth_analyzing">Analizando el fondo de pantalla…</string>
+    <string name="wallpaper_depth_analysis_failed">No se pudo estimar la profundidad de esta foto.</string>
+    <string name="wallpaper_depth_ready">Ya se ha analizado este fondo de pantalla.</string>
+    <string name="wallpaper_depth_applied">Los objetos en primer plano cubren parte del reloj.</string>
+    <string name="wallpaper_depth_no_overlap">No se aprecia ningún objeto delante del reloj en esta posición.</string>
+    <string name="wallpaper_depth_media_paused">La profundidad está en pausa mientras se muestra una portada.</string>
     <string name="wallpaper_system">Fondo de pantalla del sistema</string>
     <string name="wallpaper_solid_colour">Color liso</string>
     <string name="wallpaper_choose_gallery">Elegir de la galería</string>

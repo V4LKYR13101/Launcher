@@ -34,7 +34,8 @@ public partial class MainActivity
                 tile.SetPadding(Dp(12), Dp(12), Dp(12), Dp(12));
                 tile.Background = Background(colours.Surface, 12, selected ? palette.Action : colours.Outline ? palette.Muted : palette.Divider);
                 TouchFeedback(tile);
-                tile.AddView(AppIcon(app, colours.Ink), new LinearLayout.LayoutParams(Dp(30), Dp(30)));
+                var ink = AppInk(colours.Ink, colours.Surface);
+                tile.AddView(AppIcon(app, state.IconStyle == "Monochrome" ? ink : colours.Ink), new LinearLayout.LayoutParams(Dp(30), Dp(30)));
                 var label = Text(style, 12, true, colours.Ink);
                 label.SetPadding(0, Dp(8), 0, 0);
                 tile.AddView(label);

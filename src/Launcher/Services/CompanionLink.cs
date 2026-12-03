@@ -177,8 +177,6 @@ public sealed class CompanionLink(Context context) : IDisposable
                 note.UpdatedAt = Math.Max(DateTimeOffset.UtcNow.ToUnixTimeMilliseconds(), (old?.UpdatedAt ?? 0) + 1);
                 if (old is not null)
                     state.Notes.Remove(old);
-                else
-                    state.RootOrder.Add("note:" + note.Id);
                 state.Notes.Add(note);
             });
             return result;

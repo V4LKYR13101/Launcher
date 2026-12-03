@@ -270,6 +270,8 @@ public partial class MainActivity
             Divider = null, Selector = new ColorDrawable(Color.Transparent), ItemsCanFocus = true,
             VerticalScrollBarEnabled = false, CacheColorHint = Color.Transparent
         };
+        if (liquidGlass is not null)
+            list.ScrollingCacheEnabled = false;
         drawerList = list;
         if (privateSpace.ChildCount > 0)
             list.AddFooterView(privateSpace, null, false);

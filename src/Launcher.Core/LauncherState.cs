@@ -3,6 +3,8 @@ using System.Text.Json.Serialization;
 
 namespace Launcher.Core;
 
+public readonly record struct HomeClockPosition(float X, float Y);
+
 public sealed class Drawer
 {
     public string Id { get; set; } = Guid.NewGuid().ToString("N");
@@ -85,10 +87,6 @@ public sealed class WidgetSlot
 
 public sealed class LauncherState
 {
-    public bool DoubleTapToLock
-    {
-        get; set;
-    }
     public const int MaximumJsonCharacters = 32_000_000;
     public int Version { get; set; } = 1;
     public string Theme { get; set; } = "Dark";
@@ -142,6 +140,8 @@ public sealed class LauncherState
     public double DarkThemeLux { get; set; } = 300;
     public int LightThemeDelaySeconds { get; set; } = 5;
     public string Accent { get; set; } = "#E4FF00";
+    public bool UseArtworkPalette { get; set; }
+    public bool AccentAppLabelsAndIcons { get; set; }
     public int Columns { get; set; } = 4;
     public int TileHeight { get; set; } = 112;
     public int TileIconScale { get; set; } = 100;
@@ -159,6 +159,8 @@ public sealed class LauncherState
         get; set;
     }
     public string BackgroundSource { get; set; } = "System";
+    public bool WallpaperDepth { get; set; }
+    public bool UseMediaArtworkWallpaper { get; set; } = true;
     public string BackgroundColour { get; set; } = "#242424";
     public string BackgroundPhoto { get; set; } = "";
     public float BackgroundZoom { get; set; } = 1;
@@ -168,6 +170,7 @@ public sealed class LauncherState
     public bool TouchGlow { get; set; }
     [JsonPropertyName("LiquidGlassNotifications")]
     public bool LiquidGlassCards { get; set; } = true;
+    public GlassAppearance GlassAppearance { get; set; } = GlassAppearance.Default;
     public bool? PinnedIconGlass { get; set; }
     [JsonIgnore]
     public bool ShowPinnedIconGlass => PinnedIconGlass ?? LiquidGlassCards;
@@ -186,6 +189,7 @@ public sealed class LauncherState
     [JsonIgnore]
     public bool ShowHomeClock => HomeClockVisible ?? MinimalStatusBar;
     public string HomeClockAlignment { get; set; } = "Center";
+    public HomeClockPosition? HomeClockPosition { get; set; }
     public int HomeClockSize { get; set; } = 100;
     public int HomeClockWeight { get; set; } = 100;
     public bool ShowMediaCard { get; set; } = true;
@@ -304,6 +308,7 @@ public sealed class LauncherState
         TileIconScale = Math.Clamp(TileIconScale, 60, 150);
         CornerRadius = Math.Clamp(CornerRadius, 0, 28);
         WallpaperDim = Math.Clamp(WallpaperDim, 20, 90);
+        GlassAppearance = GlassAppearance.Normalized();
         if (BackgroundSource is not ("Photo" or "Colour" or "System")) BackgroundSource = "System";
         if (BackgroundColour is not { Length: 7 } || BackgroundColour[0] != '#' || !BackgroundColour.Skip(1).All(Uri.IsHexDigit))
             BackgroundColour = "#242424";
@@ -340,6 +345,10 @@ public sealed class LauncherState
             StatusPlacement = "Top";
         if (HomeClockAlignment is not ("Left" or "Center" or "Right"))
             HomeClockAlignment = "Center";
+        if (HomeClockPosition is { } position)
+            HomeClockPosition = float.IsFinite(position.X) && float.IsFinite(position.Y)
+                ? new(Math.Clamp(position.X, 0, 1), Math.Clamp(position.Y, 0, 1))
+                : null;
         if (HomeClockFont is not ("Default" or "Sans" or "Serif" or "Mono"))
             HomeClockFont = "Default";
         HomeClockSize = Math.Clamp(HomeClockSize, 70, 130);
@@ -406,6 +415,23 @@ public sealed class LauncherState
             RootOrder.Insert(0, "overview");
         RootPinned = (RootPinned ?? []).Where(s => !string.IsNullOrWhiteSpace(s)).Distinct().Take(512).ToList();
         RootHidden = (RootHidden ?? []).Where(s => !string.IsNullOrWhiteSpace(s)).Distinct().Take(512).ToList();
+        // Older layouts gave each note its own Today card. Keep the collection and its placement.
+        static bool IsNoteCard(string key) => key.StartsWith("note:", StringComparison.Ordinal);
+        if (RootOrder.Any(IsNoteCard))
+        {
+            if (RootHidden.Contains("notes") && Notes.Any(n => RootOrder.Contains("note:" + n.Id) && !RootHidden.Contains("note:" + n.Id)))
+                RootHidden.Remove("notes");
+            if (!RootOrder.Contains("notes"))
+                RootOrder[RootOrder.FindIndex(IsNoteCard)] = "notes";
+        }
+        if (RootPinned.Any(IsNoteCard) && !RootPinned.Contains("notes"))
+            RootPinned[RootPinned.FindIndex(IsNoteCard)] = "notes";
+        RootOrder.RemoveAll(IsNoteCard);
+        RootPinned.RemoveAll(IsNoteCard);
+        RootHidden.RemoveAll(IsNoteCard);
+        CollapsedCards ??= new();
+        foreach (var key in CollapsedCards.Keys.Where(IsNoteCard).ToArray())
+            CollapsedCards.Remove(key);
         if (RssSources is null)
         {
             var oldFeeds = ExtraCards.Where(c => c.Kind == "rss").ToArray();
@@ -484,7 +510,6 @@ public sealed class LauncherState
             rule.IconResource ??= "";
         }
         Widgets ??= new();
-        CollapsedCards ??= new();
         Widgets = Widgets.Where(w => w is not null && w.Id > 0).DistinctBy(w => w.Id).Take(20).ToList();
         foreach (var w in Widgets)
             w.Height = Math.Clamp(w.Height, 64, 600);

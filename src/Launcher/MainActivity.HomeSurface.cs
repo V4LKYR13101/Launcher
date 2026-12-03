@@ -124,15 +124,18 @@ public partial class MainActivity
     }
     private void AddSettingsSearch()
     {
-        var row = Stack(true);
-        row.SetGravity(GravityFlags.CenterVertical);
-        row.SetPadding(Dp(16), Dp(4), Dp(16), Dp(8));
-        var input = new EditText(this) { Text = settingsQuery, Hint = Localize(Resource.String.ui_search_settings), TextSize = 15, ContentDescription = Localize(Resource.String.ui_search_settings) };
+        int inset = Math.Max(16, (Resources!.Configuration!.ScreenWidthDp - 720) / 2);
+        var row = new FrameLayout(this);
+        row.SetPadding(Dp(inset), 0, Dp(inset), Dp(4));
+        var input = new EditText(this) { Text = settingsQuery, Hint = Localize(Resource.String.ui_search_settings), TextSize = 16, ContentDescription = Localize(Resource.String.ui_search_settings) };
         input.SetSingleLine(true);
+        input.SetMinimumHeight(Dp(48));
         input.Background = Surface(palette.Card, 16);
-        input.SetPadding(Dp(16), Dp(10), Dp(16), Dp(10));
+        input.SetPaddingRelative(Dp(44), Dp(10), Dp(16), Dp(10));
         StyleSearchEntry(input, 16);
-        row.AddView(input, new LinearLayout.LayoutParams(0, -2, 1));
+        row.AddView(input, new FrameLayout.LayoutParams(-1, -2));
+        var icon = new GlyphView(this, "search", palette.Muted) { ImportantForAccessibility = ImportantForAccessibility.No };
+        row.AddView(icon, new FrameLayout.LayoutParams(Dp(18), Dp(18), GravityFlags.Start | GravityFlags.CenterVertical) { MarginStart = Dp(15) });
         input.TextChanged += (_, _) =>
         {
             RememberHomeScroll();
@@ -143,38 +146,37 @@ public partial class MainActivity
         };
         shell.AddView(row, Match());
     }
-    private void BuildOverview(LinearLayout hero)
+    private void AddTodayHeader()
     {
-        var scene = new FrameLayout(this);
-        scene.SetMinimumHeight(Dp(128));
-        scene.AddView(new OverviewArtwork(this, palette.Accent) { ImportantForAccessibility = ImportantForAccessibility.No }, new FrameLayout.LayoutParams(Dp(180), -1, GravityFlags.Right));
+        var header = Stack();
+        header.SetPadding(Dp(16), Dp(6), Dp(4), Dp(16));
+        var row = Stack(true);
+        row.SetGravity(GravityFlags.CenterVertical);
+        var title = Text(Localize(Resource.String.ui_today), 28, true);
+        if (OperatingSystem.IsAndroidVersionAtLeast(28))
+            title.AccessibilityHeading = true;
+        row.AddView(title, new LinearLayout.LayoutParams(0, -2, 1));
+        header.AddView(row, Match());
+        header.AddView(Text(DateTime.Today.ToString("dddd, d MMMM", UiCulture), 17), Match());
 
-        var highlight = BuildOverviewHighlight();
-        scene.AddView(highlight ?? BuildOverviewDate(), new FrameLayout.LayoutParams(-1, -2, GravityFlags.CenterVertical));
-        hero.AddView(scene, Match());
-        RootActions(hero, (Localize(Resource.String.ui_capture_action), ShowCapture), (Localize(Resource.String.ui_search), StartSearch), (Localize(Resource.String.ui_arrange), BeginTodayLayout));
+        var actions = Stack(true);
+        actions.SetGravity(GravityFlags.End);
+        actions.AddView(TodayIcon("edit", Resource.String.ui_capture_action, ShowCapture));
+        actions.AddView(TodayIcon("search", Resource.String.ui_search, StartSearch));
+        actions.AddView(TodayIcon("grip", Resource.String.ui_arrange, BeginTodayLayout));
+        if (FontScale >= 1.4f)
+            header.AddView(actions, Match());
+        else
+            row.AddView(actions, new LinearLayout.LayoutParams(-2, -2));
+
+        if (BuildOverviewHighlight() is { } highlight)
+            header.AddView(highlight, Match());
         if (!state.SetupCompleted)
         {
-            Gap(hero, 8);
-            hero.AddView(Button(Localize(Resource.String.ui_set_up_your_home), StartPermissionSetup), Match());
+            Gap(header, 8);
+            header.AddView(Button(Localize(Resource.String.ui_set_up_your_home), StartPermissionSetup), Match());
         }
-    }
-
-    private LinearLayout BuildOverviewDate()
-    {
-        var date = Stack(true);
-        date.SetGravity(GravityFlags.CenterVertical);
-        date.SetPadding(0, Dp(4), 0, Dp(10));
-        date.AddView(Text(DateTime.Today.ToString("dd"), 58, true, palette.Accent));
-        var context = Stack();
-        context.SetPadding(Dp(14), 0, 0, 0);
-        context.AddView(Text(DateTime.Today.ToString("dddd", UiCulture), 21, true), Match());
-        var month = Text(DateTime.Today.ToString("MMMM yyyy", UiCulture).ToUpperInvariant(), 10, true, palette.Muted);
-        month.LetterSpacing = .12f;
-        month.SetPadding(0, Dp(6), 0, 0);
-        context.AddView(month, Match());
-        date.AddView(context, new LinearLayout.LayoutParams(0, -2, 1));
-        return date;
+        body.AddView(header, Match());
     }
 
     private LinearLayout? BuildOverviewHighlight()

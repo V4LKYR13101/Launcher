@@ -21,13 +21,14 @@ public partial class MainActivity
 
     private void RootCard(string id, string title, string glyph, Action<LinearLayout> build, string? summary = null, Func<string>? liveSummary = null, LinearLayout? parent = null)
     {
-        bool collapsed = state.CollapsedCards.GetValueOrDefault(id);
+        bool IsCollapsed() => state.CollapsedCards.GetValueOrDefault(id, id == "weather");
+        bool collapsed = IsCollapsed();
         var card = Stack();
         card.Tag = "root-card:" + id;
         card.SetPadding(Dp(16), Dp(8), Dp(16), Dp(8));
         if (!ApplyGlassCard(card))
         {
-            card.Background = Surface(palette.Card, 22, id == "overview");
+            card.Background = Surface(palette.Card, 22);
             if (LayerMotionEnabled)
                 card.Elevation = Dp(2);
         }
@@ -35,13 +36,19 @@ public partial class MainActivity
         header.SetGravity(GravityFlags.CenterVertical);
         header.ContentDescription = title + (collapsed ? Localize(Resource.String.ui_collapsed) : Localize(Resource.String.ui_expanded));
         header.AddView(new GlyphView(this, glyph, palette.Muted), new LinearLayout.LayoutParams(Dp(16), Dp(16)));
-        bool note = id.StartsWith("note:");
-        var name = Text(note ? title : title.ToUpperInvariant(), note ? 15 : 11, true, note ? palette.Text : palette.Muted);
-        name.LetterSpacing = note ? 0 : .10f;
+        var name = Text(title.ToUpperInvariant(), 11, true, palette.Muted);
+        name.LetterSpacing = .10f;
         name.SetPadding(Dp(10), 0, 0, 0);
         name.SetSingleLine(true);
         name.Ellipsize = Android.Text.TextUtils.TruncateAt.End;
         header.AddView(name, new LinearLayout.LayoutParams(0, -2, 1));
+        View? newNote = null;
+        if (id == "notes")
+        {
+            newNote = TodayIcon("plus", Resource.String.ui_new_note_action, () => CreateNote(""));
+            newNote.Tag = NewTodayNoteTag;
+            header.AddView(newNote);
+        }
         if (id == "feeds")
             header.AddView(FeedRefreshControl(), new LinearLayout.LayoutParams(Dp(44), Dp(44)));
         header.AddView(new GlyphView(this, collapsed ? "down" : "up", palette.Muted), new LinearLayout.LayoutParams(Dp(14), Dp(14)));
@@ -59,11 +66,13 @@ public partial class MainActivity
             inner.SetPadding(0, Dp(4), 0, Dp(4));
             if (!folded)
                 build(inner);
+            else if (id == "weather")
+                BuildForecast(inner, details: false);
             else
             {
                 if ((liveSummary?.Invoke() ?? summary) is { Length: > 0 } summaryText)
                 {
-                    var preview = Text(summaryText, 13, color: id == "weather" ? palette.Accent : palette.Muted);
+                    var preview = Text(summaryText, 13, color: palette.Muted);
                     preview.SetMaxLines(2);
                     inner.AddView(preview, Match());
                 }
@@ -96,12 +105,14 @@ public partial class MainActivity
                     inner.AddView(row, Match());
                 }
             }
+            if (newNote is not null)
+                newNote.Visibility = folded || todayNoteId is null ? ViewStates.Visible : ViewStates.Gone;
             return inner;
         }
         viewport.AddView(Contents(collapsed), new FrameLayout.LayoutParams(-1, -2));
         header.Click += (_, _) =>
         {
-            bool folded = !state.CollapsedCards.GetValueOrDefault(id);
+            bool folded = !IsCollapsed();
             state.CollapsedCards[id] = folded;
             Save();
             if (!LayerMotionEnabled)
@@ -178,24 +189,22 @@ public partial class MainActivity
         try
         {
             var manager = AppWidgetManager.GetInstance(this)!;
-            var choices = new List<(string Label, AppWidgetProviderInfo Info)>();
-            void AddProviders(IEnumerable<AppWidgetProviderInfo> providers, string suffix)
+            var choices = new List<(AppWidgetProviderInfo Info, long Profile, string Suffix)>();
+            void AddProviders(IEnumerable<AppWidgetProviderInfo> providers, long profile, string suffix)
             {
                 foreach (var provider in providers)
-                {
-                    if (provider.Provider is null)
-                        continue;
-                    choices.Add((WidgetLabel(provider) + suffix, provider));
-                }
+                    if (provider.Provider is not null && !(OperatingSystem.IsAndroidVersionAtLeast(28) &&
+                        provider.WidgetFeatures.HasFlag(WidgetFeatures.HideFromPicker)))
+                        choices.Add((provider, profile, suffix));
             }
-            AddProviders(manager.InstalledProviders ?? [], "");
+            AddProviders(manager.GetInstalledProvidersForProfile(Android.OS.Process.MyUserHandle()) ?? [], -1, "");
             foreach (var profile in ProfileCatalog.Profiles(this))
             {
                 if (profile.User.Equals(Android.OS.Process.MyUserHandle()) || !profile.Unlocked || profile.Quiet || profile.Private && !state.ShowPrivateSpace)
                     continue;
                 try
                 {
-                    AddProviders(manager.GetInstalledProvidersForProfile(profile.User) ?? [],
+                    AddProviders(manager.GetInstalledProvidersForProfile(profile.User) ?? [], profile.Serial,
                         " · " + Localize(profile.Private ? Resource.String.ui_private_space : Resource.String.ui_work_profile));
                 }
                 catch (Java.Lang.SecurityException) { /* Profile access can change while the picker opens. */ }
@@ -205,8 +214,15 @@ public partial class MainActivity
                 Toast(Localize(Resource.String.ui_no_widget_providers));
                 return;
             }
-            var ordered = choices.OrderBy(p => p.Label, StringComparer.CurrentCultureIgnoreCase).ToArray();
-            Choose(Localize(Resource.String.ui_add_android_widget), ordered.Select(p => p.Label).ToArray(), index => BindWidget(ordered[index].Info));
+            var groups = choices.GroupBy(p => (p.Profile, p.Info.Provider!.PackageName))
+                .Select(group => (Name: WidgetAppName(group.First().Info, group.Key.Profile), group.First().Suffix,
+                    Providers: group.Select(p => p.Info).DistinctBy(p => p.Provider!.ClassName).ToArray()))
+                .OrderBy(group => group.Name, StringComparer.CurrentCultureIgnoreCase).ThenBy(group => group.Suffix);
+            Sheet(Localize(Resource.String.ui_add_android_widget), (panel, dialog) =>
+            {
+                foreach (var group in groups)
+                    AddWidgetPickerGroup(panel, dialog, group.Name, group.Suffix, group.Providers);
+            });
         }
         catch (Java.Lang.RuntimeException) { Toast(Localize(Resource.String.ui_widget_picker_is_unavailable_on_this_device)); }
     }
@@ -285,7 +301,7 @@ public partial class MainActivity
         header.ContentDescription = name + (slot.Collapsed ? Localize(Resource.String.ui_collapsed) : Localize(Resource.String.ui_expanded));
         header.SetPadding(0, 0, 0, 0);
         var providerApp = apps.FirstOrDefault(a => a.PackageName == info.Provider?.PackageName);
-        header.AddView(providerApp is not null ? AppIcon(providerApp, palette.Text) : new GlyphView(this, "grid", palette.Muted), new LinearLayout.LayoutParams(Dp(19), Dp(19)));
+        header.AddView(providerApp is not null ? AppIcon(providerApp, PanelAppIconInk) : new GlyphView(this, "grid", palette.Muted), new LinearLayout.LayoutParams(Dp(19), Dp(19)));
         var label = Text(name, 15, true);
         label.Gravity = GravityFlags.CenterVertical;
         label.SetPadding(Dp(10), 0, Dp(8), 0);

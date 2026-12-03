@@ -19,6 +19,7 @@ public partial class MainActivity
     {
         photoUnavailable = false;
         launcherWallpaperBitmap = bitmap;
+        photoColours = null;
         launcherWallpaper = bitmap is null ? null : new LauncherWallpaperDrawable(bitmap, state.BackgroundZoom,
             state.BackgroundPositionX, state.BackgroundPositionY);
         appliedBackdropColor = null;

@@ -19,19 +19,28 @@ public partial class MainActivity
     private long mediaDuration;
     private bool mediaSeeking;
     private bool mediaCanSeek;
+    private long homeWaveTime;
     private void MediaChanged() => RunOnUiThread(() =>
     {
-        if (!resumed || page is not ("Tiles" or "Root") || searching)
-            return;
-        if (WorkspaceEditing.NoteId is null)
-            RefreshBodyInPlace();
+        if (!resumed) return;
+        RefreshMediaArtwork();
     });
+    private void RefreshMediaAppearance()
+    {
+        if (!resumed) return;
+        bool editing = page == "Root" && WorkspaceEditing.NoteId is not null;
+        if (state.UseArtworkPalette && palette.SourceAccent != (ArtworkPaletteHex() ?? state.Accent) &&
+            !editing && !searching && CurrentFocus is not EditText && openSheetCount == 0)
+            Render();
+        else if (!editing && !searching && page is "Tiles" or "Root")
+            RefreshBodyInPlace();
+    }
     private static string TrackTime(long milliseconds)
     {
         var span = TimeSpan.FromMilliseconds(Math.Max(0, milliseconds));
         return $"{(int)span.TotalMinutes:00}:{span.Seconds:00}";
     }
-    private void AddMediaCard()
+    private void AddMediaPlayer(bool home = false)
     {
         var controller = media.Controller;
         if (!state.ShowMediaCard || controller is null || controller.PlaybackState?.State is not (PlaybackStateCode.Playing or PlaybackStateCode.Paused or PlaybackStateCode.Buffering or PlaybackStateCode.Connecting))
@@ -42,10 +51,10 @@ public partial class MainActivity
         string artist = metadata?.GetString(MediaMetadata.MetadataKeyArtist) ?? metadata?.GetString(MediaMetadata.MetadataKeyAlbumArtist) ?? "";
         var card = new FrameLayout(this) { ClipToOutline = true };
         // Today already mounts the player inside its Now Playing glass card.
-        bool glass = page == "Root" ? liquidGlass is not null : ApplyGlassCard(card, 24, recycled: true);
-        card.Background = Background(glass ? Color.Transparent : palette.Card, 24);
-        var ink = glass ? palette.Text : Color.White;
-        var mutedInk = glass ? palette.Muted : new Color(190, 190, 190);
+        bool glass = !home && liquidGlass is not null;
+        card.Background = Background(home || glass ? Color.Transparent : palette.Card, 24);
+        var ink = home || glass ? palette.Text : Color.White;
+        var mutedInk = home || glass ? palette.Muted : new Color(190, 190, 190);
         void OpenPlayer() => WithAppUnlock(controller.PackageName!, OpenPlayerUnlocked);
         void OpenPlayerUnlocked()
         {
@@ -78,25 +87,34 @@ public partial class MainActivity
                     OpenIntent(intent);
             }
         }
-        BindTapHaptics(card);
-        card.Click += (_, _) => OpenPlayer();
-        card.ContentDescription = Localize(Resource.String.ui_now_playing_open) + app;
-        var art = metadata?.GetBitmap(MediaMetadata.MetadataKeyAlbumArt) ?? metadata?.GetBitmap(MediaMetadata.MetadataKeyArt) ?? metadata?.GetBitmap(MediaMetadata.MetadataKeyDisplayIcon);
-        if (art is not null)
+        if (!home)
+        {
+            BindTapHaptics(card);
+            card.Click += (_, _) => OpenPlayer();
+            card.ContentDescription = Localize(Resource.String.ui_now_playing_open) + app;
+        }
+        var art = homeMediaArtwork ?? MediaArtwork(metadata);
+        if (!home && art is not null)
         {
             var cover = new ImageView(this) { Alpha = glass ? .20f : .55f };
             cover.SetScaleType(ImageView.ScaleType.CenterCrop);
             cover.SetImageBitmap(art);
             card.AddView(cover, new FrameLayout.LayoutParams(-1, -1));
         }
-        if (!glass)
+        if (!home && !glass)
         {
             var shade = new View(this) { Background = new GradientDrawable(GradientDrawable.Orientation.TlBr, [new Color(0, 0, 0, 180).ToArgb(), new Color(0, 0, 0, 190).ToArgb()]) };
             card.AddView(shade, new FrameLayout.LayoutParams(-1, -1));
         }
         var content = Stack();
+        bool compactLandscape = home && Resources!.Configuration is { ScreenWidthDp: >= 540, ScreenHeightDp: < 480 };
+        if (compactLandscape)
+        {
+            content.Orientation = Android.Widget.Orientation.Horizontal;
+            content.SetGravity(GravityFlags.CenterVertical);
+        }
         content.SetPadding(Dp(14), Dp(8), Dp(14), Dp(7));
-        card.AddView(content, new FrameLayout.LayoutParams(-1, -1));
+        card.AddView(content, new FrameLayout.LayoutParams(-1, home ? -2 : -1));
         var transport = controller.GetTransportControls();
         long supported = controller.PlaybackState?.Actions ?? 0;
         mediaCanSeek = (supported & PlaybackState.ActionSeekTo) != 0;
@@ -121,7 +139,7 @@ public partial class MainActivity
         int routeHeight = (int)Math.Max(48, 11 * FontScale * 1.3f), trackHeight = (int)Math.Max(30, 13 * FontScale * 1.3f), timeHeight = (int)Math.Max(20, 10 * FontScale * 1.3f);
         var route = Stack(true);
         route.SetGravity(GravityFlags.CenterVertical);
-        var output = Text(connections.AudioDeviceName() ?? app, 10, true, glass ? ink : new Color(230, 230, 230));
+        var output = Text(connections.AudioDeviceName() ?? app, 10, true, home || glass ? ink : new Color(230, 230, 230));
         output.SetSingleLine(true);
         output.Ellipsize = Android.Text.TextUtils.TruncateAt.End;
         output.ContentDescription = Localize(Resource.String.ui_choose_media_player);
@@ -131,32 +149,59 @@ public partial class MainActivity
         var repeat = Custom("repeat");
         if (repeat is not null)
             route.AddView(Control("repeat", Localize(Resource.String.ui_repeat), () => transport?.SendCustomAction(repeat, null)));
-        content.AddView(route, Match(Dp(routeHeight)));
+        if (!home) content.AddView(route, Match(Dp(routeHeight)));
         var track = Text(title + (string.IsNullOrEmpty(artist) ? "" : "  ·  " + artist), 13, true, ink);
         track.SetSingleLine(true);
         track.Ellipsize = Android.Text.TextUtils.TruncateAt.Marquee;
         track.Selected = true;
-        content.AddView(track, Match(Dp(trackHeight)));
+        if (home)
+        {
+            route.AddView(track, 0, new LinearLayout.LayoutParams(0, Dp(routeHeight), 2));
+            track.Gravity = GravityFlags.CenterVertical;
+            output.Gravity = GravityFlags.End | GravityFlags.CenterVertical;
+            content.AddView(route, compactLandscape ? new LinearLayout.LayoutParams(0, Dp(routeHeight), 1) : Match(Dp(routeHeight)));
+        }
+        else
+            content.AddView(track, Match(Dp(trackHeight)));
         BindTapHaptics(track);
         track.Click += (_, _) => OpenPlayer();
         mediaDuration = metadata?.GetLong(MediaMetadata.MetadataKeyDuration) ?? 0;
-        var seekAccent = glass ? palette.Action : Color.ParseColor(Launcher.Core.ColorContrast.ForDarkSurface(state.Accent));
-        mediaProgress = new SeekBar(this) { Max = 1000, ProgressTintList = ColorStateList.ValueOf(seekAccent), ProgressBackgroundTintList = ColorStateList.ValueOf(new Color(ink.R, ink.G, ink.B, (byte)80)), SplitTrack = false };
+        var seekAccent = glass ? palette.Action : Color.ParseColor(Launcher.Core.ColorContrast.ForDarkSurface(palette.SourceAccent));
+        mediaProgress = home ? new ArtworkSeekBar(this, mediaColours?.Accent ?? Color.ParseColor(palette.SourceAccent), ink, homeWaveTime) : new SeekBar(this);
+        mediaProgress.Max = 1000;
+        mediaProgress.ProgressTintList = ColorStateList.ValueOf(seekAccent);
+        mediaProgress.SplitTrack = false;
+        mediaProgress.ProgressBackgroundTintList = ColorStateList.ValueOf(new Color(ink.R, ink.G, ink.B, (byte)80));
         mediaProgress.SetPadding(Dp(8), 0, Dp(8), 0);
         var thumb = Background(seekAccent, 12, ink);
         thumb.SetSize(Dp(12), Dp(12));
         mediaProgress.SetThumb(thumb);
         mediaProgress.HapticFeedbackEnabled = false;
-        mediaProgress.StartTrackingTouch += (_, _) => mediaSeeking = true;
-        mediaProgress.StopTrackingTouch += (_, _) => { if (mediaDuration > 0) transport?.SeekTo(mediaDuration * mediaProgress.Progress / 1000); mediaSeeking = false; Haptic(mediaProgress, HapticCue.Selection); };
-        mediaProgress.ProgressChanged += (_, e) => { if (e.FromUser && mediaTime is not null) mediaTime.Text = TrackTime(mediaDuration * e.Progress / 1000); };
-        mediaProgress.ContentDescription = Localize(Resource.String.ui_playback_position);
-        content.AddView(mediaProgress, Match(Dp(48)));
+        var seek = mediaProgress;
+        long duration = mediaDuration;
+        void Seek(int progress)
+        {
+            if (duration <= 0 || !seek.Enabled) return;
+            try { transport?.SeekTo((long)(duration * (progress / 1000d))); }
+            catch (Java.Lang.SecurityException) { Toast(Localize(Resource.String.ui_playback_control_is_unavailable)); }
+        }
+        seek.StartTrackingTouch += (_, _) => mediaSeeking = true;
+        seek.StopTrackingTouch += (_, _) => { Seek(seek.Progress); mediaSeeking = false; Haptic(seek, HapticCue.Selection); };
+        seek.ProgressChanged += (_, e) =>
+        {
+            if (!e.FromUser) return;
+            if (!mediaSeeking) Seek(e.Progress); // Keyboard and accessibility actions have no touch-stop event.
+            if (mediaTime is not null) mediaTime.Text = TrackTime((long)(duration * (e.Progress / 1000d)));
+        };
+        seek.ContentDescription = Localize(Resource.String.ui_playback_position);
+        var timeline = home ? Stack() : content;
+        timeline.AddView(seek, Match(Dp(48)));
         var times = Stack(true);
         mediaTime = Text("00:00", 9, color: mutedInk);
         times.AddView(mediaTime, new LinearLayout.LayoutParams(0, -2, 1));
         times.AddView(Text(mediaDuration > 0 ? TrackTime(mediaDuration) : Localize(Resource.String.ui_live), 9, color: mutedInk));
-        content.AddView(times, Match(Dp(timeHeight)));
+        timeline.AddView(times, Match(Dp(timeHeight)));
+        if (home) AddHomeMediaTimeline(timeline);
         var controls = Stack(true);
         controls.SetGravity(GravityFlags.Center);
         var previous = new LinearLayout.LayoutParams(Dp(48), Dp(48));
@@ -168,9 +213,14 @@ public partial class MainActivity
         var next = new LinearLayout.LayoutParams(Dp(48), Dp(48));
         next.SetMargins(Dp(9), 0, Dp(9), 0);
         controls.AddView(Control("next", Localize(Resource.String.ui_next_track), (supported & PlaybackState.ActionSkipToNext) != 0 ? () => transport?.SkipToNext() : null, true), next);
-        content.AddView(controls, Match(Dp(52)));
+        content.AddView(controls, compactLandscape ? new LinearLayout.LayoutParams(-2, Dp(52)) : Match(Dp(52)));
         UpdateMediaProgress();
-        var lp = Match(Dp(routeHeight + trackHeight + timeHeight + 115));
+        if (home)
+        {
+            homeMediaTransport = card;
+            card.LayoutChange += (_, _) => { PositionHomeBattery(); PositionHomeDownloads(); };
+        }
+        var lp = home ? Match() : Match(Dp(routeHeight + trackHeight + timeHeight + 115));
         lp.SetMargins(0, 0, 0, Dp(16));
         body.AddView(card, lp);
     }
@@ -179,6 +229,8 @@ public partial class MainActivity
         if (mediaProgress is null || mediaSeeking)
             return;
         var playback = media.Controller?.PlaybackState;
+        if (mediaProgress is ArtworkSeekBar wave)
+            wave.SetPlaying(playback?.State == PlaybackStateCode.Playing && playback.PlaybackSpeed != 0);
         double position = playback?.Position ?? 0;
         if (media.Playing && playback is not null)
             position += Math.Max(0, SystemClock.ElapsedRealtime() - playback.LastPositionUpdateTime) * playback.PlaybackSpeed;

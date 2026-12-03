@@ -38,11 +38,13 @@ public partial class MainActivity
                 StyleSheetPlate(card, state.CornerRadius);
                 card.SetGravity(GravityFlags.Center);
                 var slot = new FrameLayout(this);
-                previewSizes.Add(FitTileIcon(slot, AppIcon(app, palette.Text), RequestedTileIconSize(selected)));
+                var ink = AppInk(palette.Text, palette.Card);
+                previewSizes.Add(FitTileIcon(slot, AppIcon(app, state.IconStyle == "Monochrome" ? ink : palette.Text), RequestedTileIconSize(selected)));
                 card.AddView(slot, new LinearLayout.LayoutParams(-1, 0, 1));
                 if (state.ShowLabels)
                 {
                     var label = Text(Launcher.Core.AppOrganization.DisplayName(state, app), 11);
+                    StyleAppLabel(label, ink, state.AccentAppLabelsAndIcons);
                     label.Gravity = GravityFlags.Center;
                     label.SetSingleLine(true);
                     label.Ellipsize = Android.Text.TextUtils.TruncateAt.End;

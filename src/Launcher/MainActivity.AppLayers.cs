@@ -183,10 +183,12 @@ public partial class MainActivity
         card.AddView(viewport, Match());
         var identity = Stack(true);
         identity.SetGravity(GravityFlags.CenterVertical);
-        identity.AddView(AppIcon(app, palette.Text), new LinearLayout.LayoutParams(Dp(40), Dp(40)));
+        var appInk = AppInk(palette.Text, palette.Sheet);
+        identity.AddView(AppIcon(app, state.IconStyle == "Monochrome" ? appInk : palette.Text), new LinearLayout.LayoutParams(Dp(40), Dp(40)));
         var labels = Stack();
         labels.SetPadding(Dp(12), 0, 0, 0);
         var title = Text(AppOrganization.DisplayName(state, app), 16, true);
+        StyleAppLabel(title, appInk, state.AccentAppLabelsAndIcons);
         title.SetMaxLines(2);
         title.Ellipsize = Android.Text.TextUtils.TruncateAt.End;
         labels.AddView(title, Match());

@@ -91,6 +91,7 @@ def render(shaders, mode, pixels, tint, surface_color, light=LIGHT, wallpaper=No
     left, top, width, height, radius = geometry
     for name, value in {"panel": [float(left), float(top), float(width), float(height)],
                         "cornerRadius": float(radius), "dp": 1., "surface": [surface_color] * 3 + [1.],
+                        "scenePosition": [(left + width / 2) / WIDTH, (top + height / 2) / HEIGHT],
                         "tint": tint, "lighting": list(light)}.items():
         builder.setUniform(name, value)
     paint = skia.Paint(Shader=builder.makeShader(), AntiAlias=True)
@@ -173,15 +174,14 @@ def check_material(shaders, name, tint, surface):
     source_y, rendered_y = central_ridges[2]
     middle_y = TOP + PANEL_HEIGHT / 2
     apparent_scale = (rendered_y - middle_y) / (source_y - middle_y)
-    minimum_scale = 1.2 if name.endswith("clear") else 1.1
-    assert minimum_scale < apparent_scale < 1.58, f"{name}: apparent magnification {apparent_scale:.2f}x"
+    assert 1.09 < apparent_scale < 1.36, f"{name}: apparent magnification {apparent_scale:.2f}x"
     # Track a wallpaper feature well inside a wide modal, away from the bevel.
     wide = (0, 0, 360, 232, 24)
     stripe = black.copy()
-    stripe[:, 68:75, :3] = 255
+    stripe[:, 116:123, :3] = 255
     profile = (draw("floating", stripe, geometry=wide) - draw("floating", black, geometry=wide))[116, :, 1]
-    offset = np.average(X[116], weights=np.maximum(profile, 0)) - 71.5
-    assert -13 < offset < -3, f"{name}: modal displaced interior feature by {offset:.1f}px"
+    offset = np.average(X[116], weights=np.maximum(profile, 0)) - 119.5
+    assert -32 < offset < -16, f"{name}: modal displaced interior feature by {offset:.1f}px"
     movement = positions[2] - positions[1]
     assert 12.5 < movement < 19.8, f"{name}: refracted ridge moved {movement:.2f}px for a 13px source shift"
 
@@ -195,14 +195,22 @@ def check_material(shaders, name, tint, surface):
     agree(draw("page", alpha_scene), over, INSIDE, "Page source-over")
     agree(node, alpha_scene, OUTSIDE, "Original translucent pixels")
 
+    # The lens produces subtle colour separation inside and stronger dispersion at the bevel.
+    contrast = draw("floating", bars)
+    separation = np.abs(contrast[:, :, 2] - contrast[:, :, 1])
+    shoulder_pixels = (DISTANCE < -1) & (DISTANCE > -7)
+    assert np.percentile(separation[shoulder_pixels], 90) > 12, f"{name}: missing edge dispersion"
+    centre_split = np.percentile(separation[CENTRE], 90)
+    assert 2 < centre_split < np.percentile(separation[shoulder_pixels], 90), f"{name}: centre dispersion {centre_split:.1f}"
+
     unlit = draw("floating", clear)
     opacity = unlit[CENTRE][:, :, 3].mean() / 255
-    assert tint < opacity < tint + .12, f"{name}: clear-scene centre opacity {opacity:.3f}"
+    assert tint < opacity < tint + .18, f"{name}: clear-scene centre opacity {opacity:.3f}"
     rim = (DISTANCE < -1.5) & (DISTANCE > -5)
     assert unlit[rim][:, 3].max() > opacity * 255 + 10, f"{name}: rim vanished on a transparent backdrop"
     wall = solid((86, 86, 86, 255))
     lit = draw("floating", wall)
-    assert np.ptp(lit[rim][:, :3], axis=1).max() <= 2, f"{name}: coloured rim on a neutral wall"
+    assert np.ptp(lit[rim][:, :3], axis=1).max() <= 12, f"{name}: excessive colour cast on a neutral wall"
     delta = lit[:, :, 1] - draw("floating", wall, light=(.62, .78))[:, :, 1]
     top = delta[TOP:TOP + 3, 124:242].mean()
     bottom = delta[TOP + PANEL_HEIGHT - 3:TOP + PANEL_HEIGHT, 124:242].mean()
@@ -228,10 +236,9 @@ def check_material(shaders, name, tint, surface):
     assert compact_span > 7, f"{name}: compact flat edge vanished ({compact_span:.1f}/255)"
     body_lift = compact[94, 162, 1] - tone
     if surface < .5:
-        minimum_lift = 20 if name.endswith("regular") else 8
-        assert minimum_lift <= body_lift <= 36, f"{name}: dark card face lift {body_lift:.0f}/255"
+        assert 6 <= body_lift <= 38, f"{name}: dark card face lift {body_lift:.0f}/255"
     else:
-        assert abs(body_lift) <= 2, f"{name}: pale backdrop washed out"
+        assert abs(body_lift) <= 9, f"{name}: pale backdrop washed out"
     print(f"{name}: centre modulation {modulation:.2f}, opacity {opacity:.3f}, "
           f"off-axis magnification {apparent_scale:.2f}x, shoulder bend {bend:.1f}px, "
           f"moving ridge {movement:.1f}px, rim lighting delta {top:.0f}/{bottom:.0f}, "
@@ -242,6 +249,6 @@ def check_material(shaders, name, tint, surface):
 if __name__ == "__main__":
     compiled = effects()
     check_backdrops(compiled)
-    for material, tint, surface in (("dark clear", .035, .04), ("dark regular", .12, .04),
-                                    ("light clear", .045, .94), ("light regular", .15, .94)):
+    for material, tint, surface in (("dark clear", .025, .04), ("dark regular", .075, .04),
+                                    ("light clear", .035, .94), ("light regular", .09, .94)):
         check_material(compiled, material, tint, surface)

@@ -15,6 +15,30 @@ namespace LauncherApp;
 public partial class MainActivity
 {
     private View? homeBattery, homeDrawerMarker;
+    private event Action? HomeBackdropChanged;
+    private LauncherWallpaperDrawable? systemStatusWallpaper;
+
+    private void TrackHomeText(TextView label, Color original)
+    {
+        void Update()
+        {
+            if (!IsWallpaperHome || !label.IsAttachedToWindow || label.Width <= 0 || label.Height <= 0) return;
+            var image = HasMediaWallpaper ? homeArtworkWallpaper : HasLocalBackground ? launcherWallpaper : systemStatusWallpaper;
+            Color? surface = null;
+            if (image is not null)
+            {
+                using var area = new Rect(0, 0, label.Width, label.Height);
+                root.OffsetDescendantRectToMyCoords(label, area);
+                surface = image.SampleBehind(area, root.Width, root.Height);
+            }
+            surface ??= HasMediaWallpaper ? GlassAppSurface() : WallpaperColours()?.Dominant;
+            var ink = surface is { } background ? Palette.ReadableOn(original, background) : original;
+            if (label.CurrentTextColor != ink.ToArgb()) label.SetTextColor(ink);
+        }
+        label.ViewAttachedToWindow += (_, _) => { HomeBackdropChanged += Update; label.Post(Update); };
+        label.ViewDetachedFromWindow += (_, _) => HomeBackdropChanged -= Update;
+        label.LayoutChange += (_, _) => Update();
+    }
 
     private int BatteryPercent()
     {
@@ -53,9 +77,10 @@ public partial class MainActivity
         status.SetGravity(centered ? GravityFlags.Center : GravityFlags.CenterVertical);
         status.SetPadding(Dp(12), centered ? 0 : Dp(4), Dp(12), centered ? 0 : Dp(4));
         var clockInk = AccentGlowDrawable.Blend(palette.Text, palette.Accent, palette.Light ? .17f : .3f);
-        statusTime = Text(StatusClockText(DateTime.Now), centered ? (FontScale >= 1.4f ? 40 : 64) * (state.HomeClockSize / 100f) : 10,
-            !centered, centered ? clockInk : palette.Muted);
-        statusTime.SetSingleLine(true);
+        statusTime = centered
+            ? CreateHomeClock(root, clockInk, () => WallpaperDepthSettingsChanged?.Invoke())
+            : Text(StatusClockText(DateTime.Now), 10, true, palette.Muted);
+        if (!centered) statusTime.SetSingleLine(true);
         statusNotificationText = Text("", 10, true, palette.Accent);
         statusNotificationText.SetSingleLine(true);
 
@@ -70,10 +95,9 @@ public partial class MainActivity
 
         if (centered)
         {
-            statusTime.Gravity = GravityFlags.Center;
-            statusTime.SetIncludeFontPadding(false);
-            statusTime.Typeface = CreateHomeClockTypeface();
-            statusTime.TextScaleX = FontScale >= 1.4f ? 1.07f : 1.16f;
+            TrackHomeText(statusTime, clockInk);
+            TrackHomeText(statusNotificationText, palette.Accent);
+            TrackHomeText(batteryPercentText, palette.Muted);
             status.AddView(statusTime, new LinearLayout.LayoutParams(-2, -2));
         }
         else
@@ -90,9 +114,10 @@ public partial class MainActivity
         status.Click += (_, _) => { if (centered) OpenHomeClock(); else Navigate("Quick panel"); };
         if (centered)
         {
+            var clock = (HomeClockDepthText)statusTime;
             BindHoldHaptics(status);
-            status.LongClick += (_, _) => Navigate(HomeSettingsPage);
-            var cluster = new RelativeLayout(this);
+            status.LongClick += (_, _) => ShowHomeClockSettings();
+            var cluster = new HomeClockLayout(this);
             status.Id = View.GenerateViewId();
             var timePosition = new RelativeLayout.LayoutParams(-2, state.ShowHomeClock ? -2 : 1);
             timePosition.AddRule(LayoutRules.CenterVertical);
@@ -104,27 +129,51 @@ public partial class MainActivity
             var details = Stack();
             details.SetGravity(GravityFlags.Center);
             statusDate = Text(HomeStatusDateText(DateTime.Now), 11, color: palette.Muted);
+            TrackHomeText(statusDate, palette.Muted);
             statusDate.SetSingleLine(true);
             statusDate.SetIncludeFontPadding(false);
             statusDate.Gravity = statusNotificationText.Gravity = GravityFlags.Center;
             MatchHomeDateWidth();
             details.AddView(statusDate, new LinearLayout.LayoutParams(-2, -2));
             details.AddView(statusNotificationText, new LinearLayout.LayoutParams(-2, -2));
+            var detailSlot = new HomeClockDepthAttachment(this, root, clock);
+            detailSlot.AddView(details, new FrameLayout.LayoutParams(-2, -2));
             var detailPosition = new RelativeLayout.LayoutParams(-2, -2) { TopMargin = -Dp(4) };
             detailPosition.AddRule(LayoutRules.Below, status.Id);
             AlignHomeClock(detailPosition);
-            cluster.AddView(details, detailPosition);
-            details.LayoutChange += (_, _) =>
+            cluster.AddView(detailSlot, detailPosition);
+            detailSlot.LayoutChange += (_, _) =>
             {
                 PositionHomeBattery();
                 PositionHomeDownloads();
             };
 
-            homeWeatherSlot = new FrameLayout(this);
+            var weatherSlot = new HomeClockDepthAttachment(this, root, clock);
+            homeWeatherSlot = weatherSlot;
             var weatherPosition = new RelativeLayout.LayoutParams(-2, -2);
             weatherPosition.AddRule(LayoutRules.Above, status.Id);
             AlignHomeClock(weatherPosition);
             cluster.AddView(homeWeatherSlot, weatherPosition);
+            homeWeatherSlot.LayoutChange += (_, _) => PositionHomeMediaTimeline();
+            status.LayoutChange += (_, _) => PositionHomeMediaTimeline();
+            if (state.HomeClockPosition is { } position)
+                cluster.AfterLayout = () =>
+                {
+                    var bounds = ClockDragBounds(cluster.Width, cluster.Height, status.Width, status.Height,
+                        companionWidth: Math.Max(weatherSlot.Width, detailSlot.Width), weatherHeight: weatherSlot.Height);
+                    int dx = bounds.Left + (int)MathF.Round(bounds.Width * position.X) - status.Left;
+                    int dy = bounds.Top + (int)MathF.Round(bounds.Height * position.Y) - status.Top;
+                    foreach (var view in new View[] { status, detailSlot, weatherSlot })
+                    {
+                        if (dx != 0) view.OffsetLeftAndRight(dx);
+                        if (dy != 0) view.OffsetTopAndBottom(dy);
+                        if (dx != 0 || dy != 0) view.Invalidate();
+                    }
+                    statusTime?.Invalidate();
+                    PositionHomeBattery();
+                    PositionHomeDownloads();
+                    PositionHomeMediaTimeline();
+                };
 
             if (state.ShowHomeBattery)
             {
@@ -136,6 +185,7 @@ public partial class MainActivity
             }
             scene.AddView(cluster, new FrameLayout.LayoutParams(-1, -1));
             launcherStatusRow = cluster;
+            UpdateHomeClockDepth();
         }
         else
             shell.AddView(status, Match(Dp(30)));
@@ -143,6 +193,11 @@ public partial class MainActivity
 
     private void AlignHomeClock(RelativeLayout.LayoutParams position)
     {
+        if (state.HomeClockPosition.HasValue)
+        {
+            position.AddRule(LayoutRules.CenterHorizontal);
+            return;
+        }
         position.AddRule(state.HomeClockAlignment switch
         {
             "Left" => LayoutRules.AlignParentLeft,
@@ -151,6 +206,29 @@ public partial class MainActivity
         });
         if (state.HomeClockAlignment != "Center")
             position.LeftMargin = position.RightMargin = Dp(16);
+    }
+
+    private HomeClockDepthText CreateHomeClock(View backdrop, Color ink, Action onDepthChanged)
+    {
+        var clock = new HomeClockDepthText(this, backdrop, onDepthChanged);
+        Text(DateTime.Now.ToString("HH:mm", UiCulture), (FontScale >= 1.4f ? 40 : 64) * (state.HomeClockSize / 100f),
+            color: ink, view: clock);
+        clock.SetSingleLine(true);
+        clock.Gravity = GravityFlags.Center;
+        clock.Typeface = CreateHomeClockTypeface();
+        clock.TextScaleX = FontScale >= 1.4f ? 1.07f : 1.16f;
+        return clock;
+    }
+
+    private sealed class HomeClockLayout(Context context) : RelativeLayout(context)
+    {
+        internal Action? AfterLayout { get; set; }
+
+        protected override void OnLayout(bool changed, int left, int top, int right, int bottom)
+        {
+            base.OnLayout(changed, left, top, right, bottom);
+            AfterLayout?.Invoke();
+        }
     }
 
     private void OpenHomeClock()
@@ -205,7 +283,7 @@ public partial class MainActivity
     private void PositionHomeBattery()
     {
         var anchor = statusNotificationText is { Visibility: ViewStates.Visible, Height: > 0 } badge ? badge : statusDate;
-        if (homeBattery is not { Height: > 0 } battery || homeDrawerMarker is not { Height: > 0 } marker
+        if (homeBattery is not { Height: > 0 } battery || (homeMediaTransport ?? homeDrawerMarker) is not { Height: > 0 } marker
             || anchor is not { Height: > 0 } || !marker.IsAttachedToWindow)
             return;
 
@@ -213,7 +291,8 @@ public partial class MainActivity
         using var markerBounds = new Rect(0, 0, marker.Width, marker.Height);
         scene.OffsetDescendantRectToMyCoords(anchor, anchorBounds);
         scene.OffsetDescendantRectToMyCoords(marker, markerBounds);
-        float middle = (anchorBounds.ExactCenterY() + markerBounds.ExactCenterY()) / 2;
+        float middle = homeMediaTransport is null ? (anchorBounds.ExactCenterY() + markerBounds.ExactCenterY()) / 2
+            : (anchorBounds.Bottom + markerBounds.Top) / 2f;
         battery.TranslationY = middle - battery.Top - battery.Height / 2f;
     }
 
@@ -221,6 +300,11 @@ public partial class MainActivity
     {
         if (statusDate is not { } date || statusTime is not { } clock)
             return;
+        MatchDateToClock(clock, date);
+    }
+
+    private static void MatchDateToClock(TextView clock, TextView date)
+    {
         float dateWidth = date.Paint!.MeasureText(date.Text ?? "");
         float timeWidth = clock.Paint!.MeasureText(clock.Text ?? "");
         if (dateWidth > 0 && timeWidth > 0 && Math.Abs(timeWidth - dateWidth) > .5f)
@@ -230,13 +314,15 @@ public partial class MainActivity
 
     private void UpdateStatusNotifications()
     {
-        if (statusNotificationText is null)
-            return;
+        if (statusNotificationText is { } badge) PopulateHomeNotificationBadge(badge);
+    }
 
+    private void PopulateHomeNotificationBadge(TextView badge)
+    {
         // Notification access must be enabled.
         if (!ConversationService.Enabled(this))
         {
-            statusNotificationText.Visibility = ViewStates.Gone;
+            badge.Visibility = ViewStates.Gone;
             return;
         }
 
@@ -244,7 +330,7 @@ public partial class MainActivity
 
         if (count == 0)
         {
-            statusNotificationText.Visibility = ViewStates.Gone;
+            badge.Visibility = ViewStates.Gone;
             return;
         }
 
@@ -253,12 +339,12 @@ public partial class MainActivity
             ? "9+"
             : count.ToString();
 
-        statusNotificationText.Text = $"● {label}";
+        badge.Text = $"● {label}";
 
-        statusNotificationText.ContentDescription =
+        badge.ContentDescription =
             Localize(Resource.String.ui_value_active_notifications, count);
 
-        statusNotificationText.Visibility = ViewStates.Visible;
+        badge.Visibility = ViewStates.Visible;
     }
 
 
@@ -269,9 +355,10 @@ public partial class MainActivity
         LiquidGlass? tileGlass = null;
         if (dialog is not null && OperatingSystem.IsAndroidVersionAtLeast(33) && state.LiquidGlassCards)
         {
-            tileGlass = new LiquidGlass(grid, palette, separateWindow: true);
-            tileGlass.SetWallpaper(filteredWallpaper ?? launcherWallpaperBitmap, 0, true, root, state.BackgroundZoom,
-                state.BackgroundPositionX, state.BackgroundPositionY, state.BackgroundSource == "Colour" ? Color.ParseColor(state.BackgroundColour) : null, launcherWallpaperBitmap);
+            tileGlass = new LiquidGlass(grid, palette);
+            if (!ApplyMediaGlassWallpaper(tileGlass))
+                tileGlass.SetWallpaper(filteredWallpaper ?? launcherWallpaperBitmap, 0, true, root, state.BackgroundZoom,
+                    state.BackgroundPositionX, state.BackgroundPositionY, state.BackgroundSource == "Colour" ? Color.ParseColor(state.BackgroundColour) : null, launcherWallpaperBitmap);
             grid.Background = tileGlass;
         }
         void Pair((string Label, string Glyph, string Detail, bool Active, Action Action) a, (string Label, string Glyph, string Detail, bool Active, Action Action) b)
@@ -353,6 +440,7 @@ public partial class MainActivity
             Gap(body, 8);
         }
         var heading = Stack(true);
+        heading.Tag = QuickPanelNotificationsHeading;
         heading.SetGravity(GravityFlags.CenterVertical);
         heading.AddView(Text(Localize(Resource.String.ui_notifications), 20, true), new LinearLayout.LayoutParams(0, -2, 1));
         heading.AddView(IconButton("filter", Localize(Resource.String.quick_notification_filters), PickQuickPanelSources),
@@ -373,6 +461,27 @@ public partial class MainActivity
         if (notifications.Count == 0)
             Paragraph(Localize(Resource.String.ui_no_current_notifications));
         AddNotificationGroups(body, notifications);
+    }
+
+    private const string QuickPanelNotificationsHeading = "quick-panel-notifications-heading";
+
+    private bool QuickPanelShouldScroll(MotionEvent down)
+    {
+        if (!TouchWithin(scroll, down) || !scroll.CanScrollVertically(1))
+            return false;
+
+        scroll.GetLocationOnScreen(gestureWindowOrigin);
+        int bottom = gestureWindowOrigin[1] + scroll.Height - scroll.PaddingBottom;
+        int dismissStripTop = bottom - Dp(48);
+        if (down.RawY >= dismissStripTop)
+            return false;
+
+        if (body.FindViewWithTag(QuickPanelNotificationsHeading) is not View heading)
+            return true;
+        heading.GetLocationOnScreen(gestureWindowOrigin);
+        int notificationsTop = gestureWindowOrigin[1];
+        // If there is too little feed to begin a drag, let the controls scroll as well.
+        return dismissStripTop - notificationsTop < Dp(48) || down.RawY >= notificationsTop;
     }
 
     private void RequestConnectionDetails() => Confirm(Localize(Resource.String.ui_connection_details), Localize(Resource.String.ui_allow_nearby_device_access_to_display_connected_bluetooth_devices), Localize(Resource.String.ui_continue), () =>

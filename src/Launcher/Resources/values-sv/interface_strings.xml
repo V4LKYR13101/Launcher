@@ -35,6 +35,9 @@
     <string name="interface_accent_lilac" formatted="false">"Lila"</string>
     <string name="interface_accent_peach" formatted="false">"Persika"</string>
     <string name="interface_accent_forge" formatted="false">"Forge-orange"</string>
+    <string name="interface_artwork_palette">"Använd bildens färgpalett"</string>
+    <string name="interface_artwork_palette_detail">"Använder omslaget vid uppspelning och bakgrundsbilden övrig tid."</string>
+    <string name="interface_accent_app_ink">"Färga appetiketter och monokroma ikoner"</string>
     <string name="interface_accent_custom" formatted="false">"Anpassad · {0}"</string>
     <string name="interface_prepare_model" formatted="false">"Förbereder nedladdning av modellen …"</string>
     <string name="interface_text_in_images" formatted="false">"Text i bilder"</string>

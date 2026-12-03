@@ -59,8 +59,10 @@ public partial class MainActivity
             return;
         var latest = store.Load();
         state.SystemPanelEnabled = latest.SystemPanelEnabled;
-        state.Notes = latest.Notes;
         state.DeletedNoteIds = latest.DeletedNoteIds;
+        // A background save can finish while the editor is already on the next keystroke.
+        state.Notes = state.Notes.Concat(latest.Notes).Where(n => !state.DeletedNoteIds.Contains(n.Id))
+            .GroupBy(n => n.Id).Select(g => g.OrderByDescending(n => n.UpdatedAt).First()).ToList();
         state.RootOrder = latest.RootOrder;
         state.Timers = latest.Timers;
         state.Reminders = latest.Reminders;

@@ -4,6 +4,19 @@
     <string name="home_brightness_follow">Följ systemet</string>
     <string name="home_display_connections">Ljusstyrka och anslutningar</string>
     <string name="wallpaper_title">Bakgrundsbild</string>
+    <string name="wallpaper_use_media_artwork">Använd omslagsbilden som bakgrund</string>
+    <string name="wallpaper_depth">Djup i bakgrundsbilden</string>
+    <string name="wallpaper_depth_gallery_required">Välj ett foto från galleriet för att använda bakgrundsdjup.</string>
+    <string name="wallpaper_depth_download_title">Hämta djupmodellen</string>
+    <string name="wallpaper_depth_download_prompt">Hämta djupmodellen på 27,3 MB så att närliggande föremål kan täcka en del av klockan på startskärmen. Foton bearbetas på enheten.</string>
+    <string name="wallpaper_depth_downloading" formatted="false">Hämtar djupmodellen · {0}%</string>
+    <string name="wallpaper_depth_download_failed">Det gick inte att hämta djupmodellen. Slå på bakgrundsdjup för att försöka igen.</string>
+    <string name="wallpaper_depth_analyzing">Analyserar bakgrundsbilden…</string>
+    <string name="wallpaper_depth_analysis_failed">Det gick inte att uppskatta djupet i fotot.</string>
+    <string name="wallpaper_depth_ready">Bakgrundsbilden har analyserats.</string>
+    <string name="wallpaper_depth_applied">Föremål i förgrunden täcker delar av klockan.</string>
+    <string name="wallpaper_depth_no_overlap">Inget tydligt föremål överlappar klockan här.</string>
+    <string name="wallpaper_depth_media_paused">Djupet pausas medan ett omslag visas.</string>
     <string name="wallpaper_system">Systemets bakgrundsbild</string>
     <string name="wallpaper_solid_colour">Enfärgad bakgrund</string>
     <string name="wallpaper_choose_gallery">Välj från galleriet</string>

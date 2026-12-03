@@ -1,0 +1,9 @@
+<resources>
+    <string name="glass_title">Cristal</string>
+    <string name="glass_settings_summary">Profundidad del borde, desenfoque interior, distorsión del color y tinte de fondo</string>
+    <string name="glass_edge_depth">Profundidad del borde</string>
+    <string name="glass_interior_blur">Desenfoque interior</string>
+    <string name="glass_colour_distortion">Distorsión del color</string>
+    <string name="glass_background_tint">Tinte de fondo</string>
+    <string name="glass_reset_defaults">Restablecer valores predeterminados</string>
+</resources>

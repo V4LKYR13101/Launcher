@@ -1,0 +1,9 @@
+<resources>
+    <string name="glass_title">Glas</string>
+    <string name="glass_settings_summary">Kantdjup, inre oskärpa, färgförvrängning och bakgrundston</string>
+    <string name="glass_edge_depth">Kantdjup</string>
+    <string name="glass_interior_blur">Inre oskärpa</string>
+    <string name="glass_colour_distortion">Färgförvrängning</string>
+    <string name="glass_background_tint">Bakgrundston</string>
+    <string name="glass_reset_defaults">Återställ standardvärden</string>
+</resources>

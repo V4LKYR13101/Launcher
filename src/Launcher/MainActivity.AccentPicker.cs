@@ -22,6 +22,7 @@ public partial class MainActivity
     ];
 
     private AccentGlowDrawable? homeAccentGlow;
+    private string AccentChoiceLabel => state.UseArtworkPalette ? Localize(Resource.String.interface_artwork_palette) : state.Accent;
 
     private void ShowAccentChoice()
     {
@@ -33,10 +34,22 @@ public partial class MainActivity
             choices.Add((Localize(Resource.String.interface_accent_custom, state.Accent.ToUpperInvariant()), state.Accent));
         }
 
-        var glow = new AccentGlowDrawable(Color.ParseColor(state.Accent), (byte)(palette.Light ? 46 : 86));
+        var glow = new AccentGlowDrawable(Color.ParseColor(palette.SourceAccent), (byte)(palette.Light ? 46 : 86));
         Sheet(Localize(Resource.String.ui_accent), (panel, dialog) =>
         {
-            AddColourStrip(panel, dialog, choices, selected, hex =>
+            var manual = Stack();
+            manual.Visibility = state.UseArtworkPalette ? ViewStates.Gone : ViewStates.Visible;
+            ToggleRow(panel, Localize(Resource.String.interface_artwork_palette), state.UseArtworkPalette, enabled =>
+            {
+                state.UseArtworkPalette = enabled;
+                manual.Visibility = enabled ? ViewStates.Gone : ViewStates.Visible;
+                Save();
+                Render();
+                glow.Accent = Color.ParseColor(palette.SourceAccent);
+            });
+            panel.AddView(Text(Localize(Resource.String.interface_artwork_palette_detail), 12, color: palette.Muted), Match());
+            panel.AddView(manual, Match());
+            AddColourStrip(manual, dialog, choices, selected, hex =>
             {
                 Color from = glow.Accent, target = Color.ParseColor(hex);
                 Color previous = homeAccentGlow?.Accent ?? from;
@@ -48,17 +61,23 @@ public partial class MainActivity
                         homeGlow.Accent = AccentGlowDrawable.Blend(previous, target, progress);
                 };
             });
-            Gap(panel, 8);
-            panel.AddView(Button(Localize(Resource.String.ui_custom_hex_color), () =>
+            Gap(manual, 8);
+            manual.AddView(Button(Localize(Resource.String.ui_custom_hex_color), () =>
             {
                 dialog.Dismiss();
                 Prompt(Resource.String.ui_accent_rrggbb, state.Accent, value => ApplyAccent(value.Trim()));
             }), Match());
+            ToggleRow(panel, Localize(Resource.String.interface_accent_app_ink), state.AccentAppLabelsAndIcons, enabled =>
+            {
+                state.AccentAppLabelsAndIcons = enabled;
+                Save();
+                Render();
+            });
 
             dialog.DismissEvent += (_, _) =>
             {
                 if (homeAccentGlow is { } homeGlow)
-                    homeGlow.Accent = Color.ParseColor(state.Accent);
+                    homeGlow.Accent = Color.ParseColor(palette.SourceAccent);
             };
         }, backgroundGlow: glow, floating: true);
     }

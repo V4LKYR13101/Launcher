@@ -50,7 +50,7 @@ public partial class MainActivity
             var item = entry;
             SettingRow(panel, item.Title, AgendaTime(item) + (item.Location.Length > 0 ? " · " + item.Location : ""), () => OpenAgendaEvent(item), "calendar");
         }
-        RootActions(panel, (Localize(Resource.String.ui_calendars), ShowCalendarChoices), (Localize(Resource.String.ui_refresh), () => RefreshAgenda(true)));
+        TodayActions(panel, ("calendar", Resource.String.ui_calendars, ShowCalendarChoices), ("refresh", Resource.String.ui_refresh, () => RefreshAgenda(true)));
     }
 
     private string AgendaTime(AgendaEvent item)

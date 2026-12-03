@@ -1,0 +1,9 @@
+<resources>
+    <string name="glass_title">Glass</string>
+    <string name="glass_settings_summary">Edge depth, interior blur, colour distortion and background tint</string>
+    <string name="glass_edge_depth">Edge depth</string>
+    <string name="glass_interior_blur">Interior blur</string>
+    <string name="glass_colour_distortion">Colour distortion</string>
+    <string name="glass_background_tint">Background tint</string>
+    <string name="glass_reset_defaults">Reset to defaults</string>
+</resources>
