@@ -8,7 +8,7 @@ namespace Launcher.Core;
 public sealed record LauncherThemePackage(LauncherTheme Theme, byte[]? Wallpaper)
 {
     public const string FileName = "Launcher setup.launcher";
-    public const string MimeType = "application/octet-stream";
+    public const string MimeType = "application/vnd.kevlog.launcher.setup";
     public const int MaxWallpaperBytes = 16 * 1024 * 1024;
     private const int MaxManifestBytes = 512 * 1024;
     private const int MaxArchiveBytes = MaxWallpaperBytes + MaxManifestBytes + 4096;

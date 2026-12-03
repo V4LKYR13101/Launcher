@@ -27,6 +27,11 @@ namespace LauncherApp;
     WindowSoftInputMode = SoftInput.AdjustResize)]
 [IntentFilter([Intent.ActionMain], Categories = [Intent.CategoryHome, Intent.CategoryDefault])]
 [IntentFilter([Intent.ActionSend], Categories = [Intent.CategoryDefault], DataMimeType = "text/plain")]
+[IntentFilter([Intent.ActionView], Categories = [Intent.CategoryDefault], DataScheme = "content", DataMimeType = LauncherThemePackage.MimeType)]
+[IntentFilter([Intent.ActionView], Categories = [Intent.CategoryDefault], DataScheme = "content", DataHost = "*",
+    DataMimeType = "*/*", DataPathSuffix = ".launcher", DataPathPattern = @".*\\.launcher")]
+[IntentFilter([Intent.ActionView], Categories = [Intent.CategoryDefault], DataScheme = "content", DataHost = "*",
+    DataPathSuffix = ".launcher", DataPathPattern = @".*\\.launcher")]
 [IntentFilter(["android.content.pm.action.CONFIRM_PIN_SHORTCUT", "android.content.pm.action.CONFIRM_PIN_APPWIDGET"], Categories = [Intent.CategoryDefault])]
 public partial class MainActivity : Activity
 {
@@ -153,6 +158,7 @@ public partial class MainActivity : Activity
         HandleSharedContent(Intent);
         HandlePinRequest(Intent);
         HandleSystemPanelIntent(Intent);
+        HandleThemeFileIntent(Intent);
         if (Intent?.GetBooleanExtra("open_system_panel_settings", false) == true)
         {
             Intent.RemoveExtra("open_system_panel_settings");
@@ -370,6 +376,7 @@ public partial class MainActivity : Activity
     protected override void OnNewIntent(Intent? intent)
     {
         base.OnNewIntent(intent);
+        if (HandleThemeFileIntent(intent)) return;
         bool setupLaunch = IsSetupLaunch(intent);
         HandleSystemPanelIntent(intent);
         HandleSharedContent(intent);

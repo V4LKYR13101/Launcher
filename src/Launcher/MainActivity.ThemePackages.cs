@@ -13,29 +13,22 @@ public partial class MainActivity
     private string? pendingThemeExportId;
     private bool themeTransferBusy;
 
-    private void AddThemePackageSettings(Android.Widget.LinearLayout parent)
-    {
-        SettingRow(parent, Localize(Resource.String.setup_export), Localize(Resource.String.setup_export_summary),
-            ExportThemePackage, "file");
-        SettingRow(parent, Localize(Resource.String.setup_import), Localize(Resource.String.setup_import_summary),
-            PickThemePackage, "file");
-    }
-
-    private async void ExportThemePackage()
+    private async void ExportThemePackage(string name)
     {
         if (themeTransferBusy) return;
         themeTransferBusy = true;
         var theme = LauncherTheme.Capture(state, apps);
         string photoKey = state.BackgroundPhoto;
         var context = ApplicationContext!;
-        string id;
+        var library = Studio;
+        StudioSetup setup;
         try
         {
-            id = await Task.Run(() =>
+            setup = await Task.Run(() =>
             {
                 byte[]? photo = theme.BackgroundSource == "Photo"
                     ? LauncherBackgroundPhoto.ReadSetupPhoto(context, photoKey) : null;
-                return ThemeExportFiles.Create(context, new LauncherThemePackage(theme, photo));
+                return library.Save(StudioName(name), new LauncherThemePackage(theme, photo));
             });
         }
         catch (Exception ex) when (IsThemeFileError(ex))
@@ -46,34 +39,62 @@ public partial class MainActivity
         finally { themeTransferBusy = false; }
 
         if (IsDestroyed || IsFinishing) return;
+        RefreshStudioList();
         Sheet(Localize(Resource.String.setup_export), (panel, _) =>
         {
             Paragraph(Localize(Resource.String.setup_ready), panel);
             Paragraph(Localize(Resource.String.setup_contents), panel);
         }, (footer, dialog) => DialogActions(footer,
-            (Localize(Resource.String.setup_save_file), () => { dialog.Dismiss(); ChooseThemeSaveLocation(id); }),
-            (Localize(Resource.String.setup_share_file), () => { dialog.Dismiss(); ShareThemePackage(id); })));
+            (Localize(Resource.String.setup_save_file), () => { dialog.Dismiss(); ExportStudioFile(setup, share: false); }),
+            (Localize(Resource.String.setup_share_file), () => { dialog.Dismiss(); ExportStudioFile(setup, share: true); })));
     }
 
-    private void ShareThemePackage(string id)
+    private async void ExportStudioFile(StudioSetup setup, bool share)
     {
-        using var uri = SharedFileProvider.ThemeUri(id);
+        if (themeTransferBusy) return;
+        themeTransferBusy = true;
+        var context = ApplicationContext!;
+        var library = Studio;
+        string id;
+        try
+        {
+            id = await Task.Run(() =>
+            {
+                using var package = library.Open(setup);
+                return ThemeExportFiles.Stage(context, package);
+            });
+        }
+        catch (Exception ex) when (IsThemeFileError(ex))
+        {
+            if (!IsDestroyed && !IsFinishing) Toast(Localize(Resource.String.setup_export_error));
+            return;
+        }
+        finally { themeTransferBusy = false; }
+
+        if (IsDestroyed || IsFinishing) return;
+        if (share) ShareThemePackage(id, setup.FileName);
+        else ChooseThemeSaveLocation(id, setup.FileName);
+    }
+
+    private void ShareThemePackage(string id, string fileName)
+    {
+        using var uri = SharedFileProvider.ThemeUri(id, fileName);
         using var intent = new Intent(Intent.ActionSend);
         intent.SetType(LauncherThemePackage.MimeType);
         intent.PutExtra(Intent.ExtraStream, uri);
-        intent.ClipData = ClipData.NewRawUri(LauncherThemePackage.FileName, uri);
+        intent.ClipData = ClipData.NewRawUri(fileName, uri);
         intent.AddFlags(ActivityFlags.GrantReadUriPermission);
         using var chooser = Intent.CreateChooser(intent, Localize(Resource.String.setup_share_file));
         try { StartActivity(chooser); }
         catch (Java.Lang.RuntimeException) { Toast(Localize(Resource.String.setup_share_error)); }
     }
 
-    private void ChooseThemeSaveLocation(string id)
+    private void ChooseThemeSaveLocation(string id, string fileName)
     {
         using var intent = new Intent(Intent.ActionCreateDocument);
         intent.AddCategory(Intent.CategoryOpenable);
         intent.SetType(LauncherThemePackage.MimeType);
-        intent.PutExtra(Intent.ExtraTitle, LauncherThemePackage.FileName);
+        intent.PutExtra(Intent.ExtraTitle, fileName);
         pendingThemeExportId = id;
         try { StartActivityForResult(intent, SaveThemePackageRequest); }
         catch (Java.Lang.RuntimeException)
@@ -117,17 +138,79 @@ public partial class MainActivity
         catch (Java.Lang.RuntimeException) { Toast(Localize(Resource.String.setup_import_error)); }
     }
 
+    private bool HandleThemeFileIntent(Intent? intent)
+    {
+        if (intent?.Action != Intent.ActionView || intent.Data is not { Scheme: ContentResolver.SchemeContent } uri ||
+            (intent.Type != LauncherThemePackage.MimeType && uri.Path?.EndsWith(StudioLibrary.Extension, StringComparison.OrdinalIgnoreCase) != true))
+            return false;
+        intent.SetAction(Intent.ActionMain);
+        handler.Post(() => ReadThemePackage(uri));
+        return true;
+    }
+
     private async void ReadThemePackage(Uri uri)
     {
         if (themeTransferBusy) return;
         themeTransferBusy = true;
         var context = ApplicationContext!;
+        (string Name, LauncherThemePackage Package) incoming;
+        try
+        {
+            incoming = await Task.Run(() =>
+            {
+                var resolver = context.ContentResolver!;
+                using var input = resolver.OpenInputStream(uri) ?? throw new IOException("Setup file unavailable.");
+                var package = LauncherThemePackage.Read(input);
+                if (package.Wallpaper is { } photo) LauncherBackgroundPhoto.ValidateSetupPhoto(photo);
+                return (StudioName(StudioFileName(resolver, uri)), package);
+            });
+        }
+        catch (Exception ex) when (IsThemeFileError(ex))
+        {
+            if (!IsDestroyed && !IsFinishing) Toast(Localize(Resource.String.setup_import_error));
+            return;
+        }
+        finally { themeTransferBusy = false; }
+
+        if (IsDestroyed || IsFinishing) return;
+        Sheet(incoming.Name, (panel, _) =>
+        {
+            panel.AddView(CreateStudioPreview(() => incoming.Package, StudioPreviewApps(), 220));
+        }, (footer, dialog) => DialogActions(footer,
+            (Localize(Resource.String.ui_cancel), dialog.Dismiss),
+            (Localize(Resource.String.studio_save_import), () => { dialog.Dismiss(); SaveStudioImport(incoming.Name, incoming.Package); })));
+    }
+
+    private async void SaveStudioImport(string name, LauncherThemePackage package)
+    {
+        if (themeTransferBusy) return;
+        themeTransferBusy = true;
+        var library = Studio;
+        try { await Task.Run(() => library.Save(name, package)); }
+        catch (Exception ex) when (IsThemeFileError(ex))
+        {
+            if (!IsDestroyed && !IsFinishing) Toast(Localize(Resource.String.setup_import_error));
+            return;
+        }
+        finally { themeTransferBusy = false; }
+
+        if (IsDestroyed || IsFinishing) return;
+        if (studioDialog?.IsShowing == true) RefreshStudioList();
+        else ShowStudio();
+        Toast(Localize(Resource.String.studio_imported));
+    }
+
+    private async void SwitchStudioSetup(StudioSetup setup)
+    {
+        if (themeTransferBusy) return;
+        themeTransferBusy = true;
+        var library = Studio;
         LauncherThemePackage package;
         try
         {
             package = await Task.Run(() =>
             {
-                using var input = context.ContentResolver!.OpenInputStream(uri) ?? throw new IOException("Setup file unavailable.");
+                using var input = library.Open(setup);
                 return LauncherThemePackage.Read(input);
             });
         }
@@ -139,13 +222,15 @@ public partial class MainActivity
         finally { themeTransferBusy = false; }
 
         if (IsDestroyed || IsFinishing) return;
-        string message = Localize(Resource.String.setup_apply_description);
         var packs = package.Theme.AppIcons.Select(icon => icon.IconPack).Append(package.Theme.IconPack)
             .Where(pack => pack.Length > 0 && !BuiltinIcons.IsBuiltin(pack)).ToHashSet(StringComparer.Ordinal);
         if (packs.Count > 0 && !packs.IsSubsetOf(IconPacks.Installed(this).Select(pack => pack.Package)))
-            message += "\n\n" + Localize(Resource.String.setup_missing_packs);
-        Confirm(Localize(Resource.String.setup_apply), message, Localize(Resource.String.setup_apply),
-            () => ApplyThemePackage(package));
+        {
+            Confirm(Localize(Resource.String.setup_apply), Localize(Resource.String.setup_missing_packs),
+                Localize(Resource.String.setup_apply), () => ApplyThemePackage(package));
+        }
+        else
+            ApplyThemePackage(package);
     }
 
     private async void ApplyThemePackage(LauncherThemePackage package)
@@ -198,7 +283,10 @@ public partial class MainActivity
         iconQualityCache.Clear();
         SyncSystemTheme();
         SyncAutomaticTheme();
+        bool reopenStudio = studioDialog?.IsShowing == true;
+        if (reopenStudio) studioDialog!.Dismiss();
         Render();
+        if (reopenStudio) ShowStudio();
         if (state.Weather.Enabled) RefreshWeather();
         if (oldPhoto != newPhoto) RemoveUnusedPhoto(oldPhoto);
         Toast(Localize(Resource.String.setup_applied));

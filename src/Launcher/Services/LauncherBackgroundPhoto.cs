@@ -77,14 +77,28 @@ internal static class LauncherBackgroundPhoto
         return bytes;
     }
 
-    internal static (string Key, Bitmap Bitmap) ImportSetupPhoto(Context context, byte[] wallpaper, string? savedPhotoKey)
+    internal static (int Width, int Height) ValidateSetupPhoto(byte[] wallpaper)
     {
         using var options = new BitmapFactory.Options { InJustDecodeBounds = true };
         BitmapFactory.DecodeByteArray(wallpaper, 0, wallpaper.Length, options)?.Dispose();
         if (!Fits(options.OutWidth, options.OutHeight) || options.OutMimeType is not ("image/png" or "image/jpeg"))
             throw new InvalidDataException("Invalid Launcher wallpaper image.");
-        options.InJustDecodeBounds = false;
-        options.InScaled = false;
+        return (options.OutWidth, options.OutHeight);
+    }
+
+    internal static Bitmap? DecodeSetupThumbnail(byte[] wallpaper, int edge)
+    {
+        var (width, height) = ValidateSetupPhoto(wallpaper);
+        int sample = 1;
+        while (Math.Max(width, height) / sample >= 2 * edge) sample *= 2;
+        using var options = new BitmapFactory.Options { InScaled = false, InSampleSize = sample };
+        return BitmapFactory.DecodeByteArray(wallpaper, 0, wallpaper.Length, options);
+    }
+
+    internal static (string Key, Bitmap Bitmap) ImportSetupPhoto(Context context, byte[] wallpaper, string? savedPhotoKey)
+    {
+        ValidateSetupPhoto(wallpaper);
+        using var options = new BitmapFactory.Options { InScaled = false };
         var bitmap = BitmapFactory.DecodeByteArray(wallpaper, 0, wallpaper.Length, options)
             ?? throw new InvalidDataException("Could not decode the wallpaper.");
         try

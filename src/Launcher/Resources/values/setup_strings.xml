@@ -1,9 +1,7 @@
 <resources>
     <string name="setup_export">Export setup</string>
-    <string name="setup_export_summary">Share or save your Launcher theme and wallpaper</string>
     <string name="setup_import">Import setup</string>
-    <string name="setup_import_summary">Apply a shared .launcher file</string>
-    <string name="setup_ready">Your .launcher file is ready.</string>
+    <string name="setup_ready">Saved in Studio. Save or share a .launcher copy.</string>
     <string name="setup_contents">Includes wallpaper, clock, accent, glass, icon, weather and battery display settings. Custom icon choices include the identifiers of those apps.</string>
     <string name="setup_save_file">Save file</string>
     <string name="setup_share_file">Share file</string>
@@ -12,7 +10,22 @@
     <string name="setup_import_error">Couldn’t read or apply this Launcher setup.</string>
     <string name="setup_share_error">Couldn’t open Android sharing.</string>
     <string name="setup_apply">Apply setup</string>
-    <string name="setup_apply_description">Replace your Launcher wallpaper and appearance with this setup.</string>
     <string name="setup_missing_packs">Some custom icons need an icon pack that isn’t installed on this device.</string>
     <string name="setup_applied">Launcher setup applied.</string>
+    <string name="studio_title">Studio</string>
+    <string name="studio_summary">Save, share and switch between Launcher setups</string>
+    <string name="studio_empty">Export your current appearance or import a .launcher file to start your collection.</string>
+    <string name="studio_switch_hint">Tap a setup to apply it.</string>
+    <string name="studio_export_current">Export current setup</string>
+    <string name="studio_setup_name">Setup name</string>
+    <string name="studio_default_setup">Launcher setup</string>
+    <string name="studio_apply_named">Apply {0}</string>
+    <string name="studio_options">Options for {0}</string>
+    <string name="studio_remove">Remove from Studio</string>
+    <string name="studio_remove_detail">Remove {0} from Studio? Copies you saved or shared will still be available.</string>
+    <string name="studio_removed">Setup removed from Studio.</string>
+    <string name="studio_remove_error">Couldn’t remove the setup from Studio.</string>
+    <string name="studio_list_error">Couldn’t load your Studio setups.</string>
+    <string name="studio_imported">Setup added to Studio.</string>
+    <string name="studio_save_import">Save to Studio</string>
 </resources>

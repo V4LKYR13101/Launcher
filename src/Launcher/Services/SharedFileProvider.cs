@@ -24,16 +24,25 @@ internal sealed class SharedFileProvider : ContentProvider
         return MimeTypeMap.Singleton?.GetMimeTypeFromExtension(extension) ?? "application/octet-stream";
     }
 
-    internal static Uri ThemeUri(string id)
+    internal static Uri ThemeUri(string id, string fileName)
     {
         using var builder = new Uri.Builder();
         return builder.Scheme("content")!.Authority(Authority)!.AppendPath("setup")!.AppendPath(id)!
-            .AppendPath(LauncherThemePackage.FileName)!.Build()!;
+            .AppendPath(fileName)!.Build()!;
     }
 
-    private static string? ThemeId(Uri uri) => uri.Authority == Authority &&
-        uri.PathSegments is { Count: 3 } segments && segments[0] == "setup" && segments[2] == LauncherThemePackage.FileName
-        ? segments[1] : null;
+    private static bool TryThemeUri(Uri uri, out string id, out string fileName)
+    {
+        if (uri.Authority == Authority && uri.PathSegments is { Count: 3 } segments &&
+            segments[0] == "setup" && StudioLibrary.IsFileName(segments[2]))
+        {
+            id = segments[1];
+            fileName = segments[2];
+            return true;
+        }
+        id = fileName = "";
+        return false;
+    }
 
     private static string ReadPath(Uri uri) => uri.Authority == Authority && uri.PathSegments is { Count: 1 } segments
         ? segments[0]
@@ -41,7 +50,7 @@ internal sealed class SharedFileProvider : ContentProvider
 
     private Java.IO.File ResolveFile(Uri uri)
     {
-        if (ThemeId(uri) is { } id)
+        if (TryThemeUri(uri, out string id, out _))
         {
             string? setupPath = ThemeExportFiles.PathFor(Context!, id);
             if (setupPath is null || !File.Exists(setupPath)) throw new Java.IO.FileNotFoundException("Launcher setup unavailable.");
@@ -63,7 +72,7 @@ internal sealed class SharedFileProvider : ContentProvider
 
     public override bool OnCreate() => true;
 
-    public override string GetType(Uri uri) => ThemeId(uri) is not null ? LauncherThemePackage.MimeType : MimeType(ReadPath(uri));
+    public override string GetType(Uri uri) => TryThemeUri(uri, out _, out _) ? LauncherThemePackage.MimeType : MimeType(ReadPath(uri));
 
     public override ParcelFileDescriptor? OpenFile(Uri uri, string mode)
     {
@@ -80,10 +89,11 @@ internal sealed class SharedFileProvider : ContentProvider
         var columns = projection ?? ["_display_name", "_size"];
         var cursor = new MatrixCursor(columns);
         var row = cursor.NewRow()!;
+        string name = TryThemeUri(uri, out _, out string setupName) ? setupName : file.Name;
         foreach (var column in columns)
         {
             if (column == "_display_name")
-                row.Add(file.Name);
+                row.Add(name);
             else if (column == "_size")
                 row.Add(Java.Lang.Long.ValueOf(file.Length()));
             else

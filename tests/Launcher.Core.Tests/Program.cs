@@ -166,6 +166,42 @@ using (var zip = new ZipArchive(unexpectedEntry, ZipArchiveMode.Create, leaveOpe
     zip.CreateEntry("unrelated.txt");
 unexpectedEntry.Position = 0;
 Reject(() => LauncherThemePackage.Read(unexpectedEntry), "setup packages reject unexpected contents");
+string studioFolder = Path.Combine(Path.GetTempPath(), "launcher-studio-" + Guid.NewGuid().ToString("N"));
+try
+{
+    var studio = new StudioLibrary(studioFolder);
+    Check(studio.List().Count == 0, "new Studio starts empty");
+    var exported = studio.Save("Blue wallpaper", sharedSetup);
+    var imported = studio.Save("Evening", new LauncherThemePackage(photoTheme with { BackgroundSource = "Colour", Accent = "#FF8800" }, null));
+    var reopenedStudio = new StudioLibrary(studioFolder);
+    Check(reopenedStudio.List().Select(setup => setup.Id).ToHashSet().SetEquals([exported.Id, imported.Id]),
+        "imports and exports remain in Studio after reopening it");
+    using (var first = reopenedStudio.Open(exported))
+    using (var second = reopenedStudio.Open(imported))
+    {
+        Check(LauncherThemePackage.Read(first).Wallpaper!.SequenceEqual(photoBytes) &&
+            LauncherThemePackage.Read(second).Theme.Accent == "#FF8800", "Studio setups open with their own saved appearance");
+    }
+    using var sharedCopy = new MemoryStream();
+    using (var first = reopenedStudio.Open(exported)) first.CopyTo(sharedCopy);
+    reopenedStudio.Remove(exported);
+    Check(reopenedStudio.List().Single().Id == imported.Id, "removal affects only the selected Studio entry");
+    sharedCopy.Position = 0;
+    Check(LauncherThemePackage.Read(sharedCopy).Wallpaper!.SequenceEqual(photoBytes), "removing a Studio entry leaves exported copies usable");
+    Check(StudioLibrary.CleanName(" ../My:setup ") == "Mysetup" &&
+        !StudioLibrary.IsFileName("../outside.launcher") && exported.FileName == "Blue wallpaper.launcher",
+        "Studio preserves friendly names and rejects path separators");
+    Reject(() => studio.Save("Incomplete", new LauncherThemePackage(photoTheme, null)), "failed setup creation is rejected");
+    Check(Directory.EnumerateFiles(studioFolder).Count() == 1, "failed creation leaves no partial Studio entry");
+}
+finally
+{
+    if (Directory.Exists(studioFolder))
+    {
+        foreach (string file in Directory.EnumerateFiles(studioFolder)) File.Delete(file);
+        Directory.Delete(studioFolder);
+    }
+}
 Check(homeDefaults.ShowHomeClock == homeDefaults.MinimalStatusBar && homeDefaults.HomeClockAlignment == "Center", "existing clock follows the original home layout");
 var legacyClock = LauncherState.Deserialize("""{"MinimalStatusBar":false}""");
 Check(!legacyClock.ShowHomeClock, "legacy system status bar keeps its original clock appearance");

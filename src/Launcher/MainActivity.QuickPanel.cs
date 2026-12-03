@@ -52,9 +52,11 @@ public partial class MainActivity
     private string StatusClockText(DateTime now) => now.ToString(page == "Tiles" ? "HH:mm" : "HH:mm   ·   ddd, d MMM", UiCulture);
     private static string HomeStatusDateText(DateTime now) => now.ToString("dddd, dd MMMM", UiCulture);
 
-    private Typeface? CreateHomeClockTypeface()
+    private Typeface? CreateHomeClockTypeface() => CreateHomeClockTypeface(state.HomeClockFont, state.HomeClockWeight);
+
+    private static Typeface? CreateHomeClockTypeface(string font, int weight)
     {
-        string? family = state.HomeClockFont switch
+        string? family = font switch
         {
             "Sans" => "sans-serif",
             "Serif" => "serif",
@@ -63,10 +65,10 @@ public partial class MainActivity
         };
         if (OperatingSystem.IsAndroidVersionAtLeast(28))
             return Typeface.Create(family is null ? Typeface.Default : Typeface.Create(family, TypefaceStyle.Normal),
-                state.HomeClockWeight, false);
-        if (state.HomeClockWeight == 100 && family is null or "sans-serif")
+                weight, false);
+        if (weight == 100 && family is null or "sans-serif")
             return Typeface.Create("sans-serif-thin", TypefaceStyle.Normal);
-        return Typeface.Create(family, state.HomeClockWeight == 700 ? TypefaceStyle.Bold : TypefaceStyle.Normal);
+        return Typeface.Create(family, weight == 700 ? TypefaceStyle.Bold : TypefaceStyle.Normal);
     }
 
     private void AddMinimalStatus()

@@ -303,6 +303,7 @@ public partial class MainActivity
             Row(Localize(Resource.String.ui_accent), "photo", ShowAccentChoice, AccentChoiceLabel, Color.ParseColor(palette.SourceAccent));
             if (OperatingSystem.IsAndroidVersionAtLeast(33))
                 Row(Localize(Resource.String.glass_title), "focus", ShowGlassSettings);
+            Row(Localize(Resource.String.studio_title), "photo", ShowStudio);
             Row(Localize(Resource.String.ui_quick_access), "pin", ShowQuickAccess);
             Row(page == "Root" ? Localize(Resource.String.ui_add_widget) : Localize(Resource.String.ui_add_drawer), "plus",
                 () => { if (page == "Root") AddWidget(); else NewDrawer(); });
@@ -356,7 +357,8 @@ public partial class MainActivity
         var personal = Group(Resource.String.settings_personalisation);
         string theme = state.FollowSystemTheme ? Localize(Resource.String.ui_follow_android) : AppearanceValue(state.Theme);
         SettingRow(personal, Localize(Resource.String.ui_appearance), Localize(Resource.String.settings_appearance_detail) + " · " + theme,
-            () => Navigate("Appearance"), "sun", Localize(Resource.String.ui_appearance_presets) + " " + Localize(Resource.String.ui_classic_and_studio_theme_and_layout));
+            () => Navigate("Appearance"), "sun");
+        AddStudioSetting(personal);
         AddHomeSettingsLink(personal);
         SettingRow(personal, Localize(Resource.String.ui_apps_drawers), Localize(Resource.String.ui_value_value_hidden, Counted(state.Drawers.Count, Resource.Plurals.drawer), HiddenAppCount),
             () => Navigate("Apps & drawers"), "grid", Localize(Resource.String.settings_drawers_detail));
@@ -560,7 +562,6 @@ public partial class MainActivity
         Action<Action> open = action => action();
         AddGlassSetting(body);
         AddTouchGlowSetting(body);
-        AddThemePackageSettings(body);
         AddAppearanceThemeSettings(body, open);
         AddAppearanceTileSettings(body, open);
         AddAppearanceMotionSettings(body, open);
@@ -591,7 +592,6 @@ public partial class MainActivity
         SettingRow(appearance, Localize(Resource.String.ui_accent), AccentChoiceLabel, ShowAccentChoice, "photo");
         AddGlassSetting(appearance);
         AddTouchGlowSetting(appearance);
-        AddThemePackageSettings(appearance);
 
         var customisation = AddSettingsCard(Localize(Resource.String.ui_customise));
         SettingRow(customisation, Localize(Resource.String.ui_theme_wallpaper), WallpaperSummary(),
@@ -603,24 +603,6 @@ public partial class MainActivity
         SettingRow(customisation, Localize(Resource.String.ui_navigation_status), Localize(Resource.String.ui_drawer_alignment) + " · " + Localize(Resource.String.ui_status_row_position),
             () => Navigate("Navigation & status"), "settings");
 
-        var presetCard = AddSettingsCard(Localize(Resource.String.ui_presets));
-        var presets = Stack(true);
-        presets.SetPadding(0, Dp(6), 0, Dp(6));
-        foreach (string preset in new[] { "Classic", "Studio" })
-        {
-            var choice = preset;
-            var button = Button(AppearanceValue(choice), () => Confirm(Localize(Resource.String.ui_apply_value_preset, AppearanceValue(choice)),
-                Localize(Resource.String.ui_this_changes_multiple_appearance_settings), Localize(Resource.String.ui_apply_preset), () =>
-                {
-                    state.AutomaticLightTheme = false;
-                    state.ApplyPreset(choice);
-                    Save();
-                    Render();
-                }));
-            var lp = new LinearLayout.LayoutParams(0, -2, 1) { MarginEnd = preset == "Classic" ? Dp(8) : 0 };
-            presets.AddView(button, lp);
-        }
-        presetCard.AddView(presets, Match());
     }
 
     private void RenderAppearanceSection(Action<LinearLayout, Action<Action>> addRows) =>

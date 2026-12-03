@@ -1,9 +1,7 @@
 <resources>
     <string name="setup_export">Exportera utseende</string>
-    <string name="setup_export_summary">Dela eller spara Launchers tema och bakgrund</string>
     <string name="setup_import">Importera utseende</string>
-    <string name="setup_import_summary">Använd en delad .launcher-fil</string>
-    <string name="setup_ready">Din .launcher-fil är klar.</string>
+    <string name="setup_ready">Sparat i Studio. Spara eller dela en .launcher-kopia.</string>
     <string name="setup_contents">Innehåller inställningar för bakgrund, klocka, accentfärg, glas, ikoner, väder och batterivisning. Anpassade ikonval innehåller de apparnas identifierare.</string>
     <string name="setup_save_file">Spara fil</string>
     <string name="setup_share_file">Dela fil</string>
@@ -12,7 +10,22 @@
     <string name="setup_import_error">Det gick inte att läsa eller använda Launchers utseende.</string>
     <string name="setup_share_error">Det gick inte att öppna Androids delningsmeny.</string>
     <string name="setup_apply">Använd utseende</string>
-    <string name="setup_apply_description">Byt bakgrund och utseende i Launcher till de som finns i filen.</string>
     <string name="setup_missing_packs">Vissa anpassade ikoner kräver ett ikonpaket som inte är installerat på enheten.</string>
     <string name="setup_applied">Launchers utseende har uppdaterats.</string>
+    <string name="studio_title">Studio</string>
+    <string name="studio_summary">Spara, dela och växla mellan utseenden i Launcher</string>
+    <string name="studio_empty">Exportera ditt nuvarande utseende eller importera en .launcher-fil för att börja samla.</string>
+    <string name="studio_switch_hint">Tryck på ett utseende för att använda det.</string>
+    <string name="studio_export_current">Exportera nuvarande utseende</string>
+    <string name="studio_setup_name">Namn på utseendet</string>
+    <string name="studio_default_setup">Launcher-utseende</string>
+    <string name="studio_apply_named">Använd {0}</string>
+    <string name="studio_options">Alternativ för {0}</string>
+    <string name="studio_remove">Ta bort från Studio</string>
+    <string name="studio_remove_detail">Vill du ta bort {0} från Studio? Sparade och delade kopior finns kvar.</string>
+    <string name="studio_removed">Utseendet togs bort från Studio.</string>
+    <string name="studio_remove_error">Det gick inte att ta bort utseendet från Studio.</string>
+    <string name="studio_list_error">Det gick inte att läsa in dina Studio-utseenden.</string>
+    <string name="studio_imported">Utseendet lades till i Studio.</string>
+    <string name="studio_save_import">Spara i Studio</string>
 </resources>

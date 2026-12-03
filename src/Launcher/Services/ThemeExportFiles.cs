@@ -10,7 +10,7 @@ internal static class ThemeExportFiles
             ? Path.Combine(Root(context), id, LauncherThemePackage.FileName)
             : null;
 
-    internal static string Create(Context context, LauncherThemePackage package)
+    internal static string Stage(Context context, Stream package)
     {
         Prune(context);
         string id = Guid.NewGuid().ToString("N");
@@ -20,7 +20,7 @@ internal static class ThemeExportFiles
         try
         {
             using var file = new FileStream(path, FileMode.CreateNew, FileAccess.Write, FileShare.None);
-            package.Write(file);
+            package.CopyTo(file);
             return id;
         }
         catch
