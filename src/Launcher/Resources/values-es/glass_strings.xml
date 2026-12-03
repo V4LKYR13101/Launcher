@@ -5,7 +5,8 @@
     <string name="glass_interior_blur">Desenfoque interior</string>
     <string name="glass_colour_distortion">Distorsión del color</string>
     <string name="glass_background_tint">Tinte de fondo</string>
-    <string name="glass_reset_defaults">Restablecer valores predeterminados</string>
+    <string name="glass_advanced">Ajustes avanzados del cristal</string>
+    <string name="glass_reset_defaults">Restablecer todos los ajustes del cristal</string>
     <string name="glass_background_colour">Color de fondo</string>
     <string name="glass_automatic">Automático</string>
     <string name="glass_expanded">Expandido</string>

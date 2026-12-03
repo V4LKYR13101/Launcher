@@ -3,6 +3,7 @@ using Android.Content.Res;
 using Android.Graphics;
 using Android.Graphics.Drawables;
 using Android.Views;
+using Android.Views.InputMethods;
 using Android.Widget;
 using Launcher.Core;
 using LauncherApp.UI;
@@ -19,12 +20,35 @@ public partial class MainActivity
         Func<bool> validBackground = () => true;
         Sheet(Localize(Resource.String.glass_title), (panel, _) =>
         {
+            var advanced = Stack();
+            var advancedToggle = Stack(true);
+            advancedToggle.SetGravity(GravityFlags.CenterVertical);
+            advancedToggle.SetPaddingRelative(Dp(12), Dp(8), Dp(12), Dp(8));
+            advancedToggle.SetMinimumHeight(Dp(48));
+            string advancedTitle = Localize(Resource.String.glass_advanced);
+            advancedToggle.ContentDescription = advancedTitle;
+            var advancedLabel = Text(advancedTitle, 14, true, palette.Muted);
+            advancedLabel.ImportantForAccessibility = ImportantForAccessibility.No;
+            advancedToggle.AddView(advancedLabel, new LinearLayout.LayoutParams(0, -2, 1));
+            var advancedArrow = new GlyphView(this, "down", palette.Muted);
+            advancedToggle.AddView(advancedArrow, new LinearLayout.LayoutParams(Dp(20), Dp(20)));
+            TouchFeedback(advancedToggle);
+            advancedToggle.Click += (_, _) => ShowAdvanced(advanced.Visibility != ViewStates.Visible);
+            ShowAdvanced(false);
+
             var resetBackground = AddGlassBackground(panel, draft, (colour, opacity) =>
             {
                 draft = colour is null ? draft.ResetBackground() : draft with { BackgroundColour = colour, BackgroundOpacity = opacity };
                 previewGlass.SetAppearance(draft);
+            }, editing =>
+            {
+                if (editing) ShowAdvanced(false);
+                advancedToggle.Visibility = editing ? ViewStates.Gone : ViewStates.Visible;
             }, out validBackground);
             Gap(panel, 8);
+            panel.AddView(advancedToggle, Match());
+            panel.AddView(advanced, Match());
+            Gap(advanced, 8);
 
             var edge = AddSlider(Resource.String.glass_edge_depth, GlassAppearance.MaxStrength, draft.EdgeDepth,
                 value => draft with { EdgeDepth = value });
@@ -35,7 +59,7 @@ public partial class MainActivity
             var tint = AddSlider(Resource.String.glass_background_tint, GlassAppearance.MaxStrength, draft.BackgroundTint,
                 value => draft with { BackgroundTint = value });
 
-            panel.AddView(Button(Localize(Resource.String.glass_reset_defaults), () =>
+            advanced.AddView(GlassTextAction(Resource.String.glass_reset_defaults, () =>
             {
                 var defaults = GlassAppearance.Default;
                 resetBackground();
@@ -46,11 +70,13 @@ public partial class MainActivity
             }), Match());
 
             SeekBar AddSlider(int labelId, int max, int initial, Func<int, GlassAppearance> change)
-                => GlassSlider(panel, labelId, max, initial, value =>
+                => GlassSlider(advanced, labelId, max, initial, value =>
                 {
                     draft = change(value);
                     previewGlass.SetAppearance(draft);
                 });
+
+            void ShowAdvanced(bool open) => UpdateGlassDisclosure(advancedToggle, advancedArrow, advanced, open);
         }, (footer, dialog) => DialogActions(footer,
             (Localize(Resource.String.ui_cancel), dialog.Dismiss),
             (Localize(Resource.String.ui_save), () =>
@@ -81,9 +107,11 @@ public partial class MainActivity
             ProgressTintList = ColorStateList.ValueOf(palette.Action),
             ThumbTintList = ColorStateList.ValueOf(palette.Action)
         };
+        if (OperatingSystem.IsAndroidVersionAtLeast(30)) slider.StateDescription = amount.Text;
         slider.ProgressChanged += (_, e) =>
         {
             amount.Text = Percent(e.Progress);
+            if (OperatingSystem.IsAndroidVersionAtLeast(30)) slider.StateDescription = amount.Text;
             change(e.Progress);
         };
         slider.StopTrackingTouch += (_, _) => Haptic(slider, HapticCue.Selection);
@@ -92,27 +120,43 @@ public partial class MainActivity
         string Percent(int value) => (value / 100d).ToString("P0", UiCulture);
     }
 
+    private TextView GlassTextAction(int labelId, Action action)
+    {
+        var button = Button(Localize(labelId), action);
+        button.Background = null;
+        return button;
+    }
+
+    [SupportedOSPlatform("android30.0")]
+    private static void UpdateGlassDisclosure(View row, View arrow, View content, bool open)
+    {
+        content.Visibility = open ? ViewStates.Visible : ViewStates.Gone;
+        arrow.Rotation = open ? 180 : 0;
+        row.StateDescription = Localize(open ? Resource.String.glass_expanded : Resource.String.glass_collapsed);
+    }
+
     [SupportedOSPlatform("android33.0")]
-    private Action AddGlassBackground(LinearLayout panel, GlassAppearance initial, Action<string?, int> change, out Func<bool> validate)
+    private Action AddGlassBackground(LinearLayout panel, GlassAppearance initial, Action<string?, int> change,
+        Action<bool> editingChanged, out Func<bool> validate)
     {
         string title = Localize(Resource.String.glass_background_colour);
         string automatic = Localize(Resource.String.glass_automatic);
         var row = Stack(true);
         row.SetGravity(GravityFlags.CenterVertical);
-        row.SetPadding(Dp(12), Dp(8), Dp(12), Dp(8));
+        row.SetPaddingRelative(Dp(12), Dp(8), Dp(12), Dp(8));
         row.SetMinimumHeight(Dp(52));
         row.Background = Background(Color.Transparent, 12, palette.Divider);
         TouchFeedback(row);
         var swatch = new View(this);
-        row.AddView(swatch, new LinearLayout.LayoutParams(Dp(26), Dp(26)));
         var labels = Stack();
         labels.ImportantForAccessibility = ImportantForAccessibility.NoHideDescendants;
-        labels.SetPadding(Dp(12), 0, Dp(8), 0);
+        labels.SetPaddingRelative(0, 0, Dp(8), 0);
         labels.AddView(Text(title, 14, true));
         var detail = Text("", 13, color: palette.Muted);
         labels.AddView(detail);
         row.AddView(labels, new LinearLayout.LayoutParams(0, -2, 1));
-        var arrow = new GlyphView(this, "chevron", palette.Muted);
+        row.AddView(swatch, new LinearLayout.LayoutParams(Dp(26), Dp(26)) { MarginEnd = Dp(8) });
+        var arrow = new GlyphView(this, "down", palette.Muted);
         row.AddView(arrow, new LinearLayout.LayoutParams(Dp(20), Dp(20)));
         panel.AddView(row, Match());
 
@@ -133,31 +177,43 @@ public partial class MainActivity
 
         string? selected = initial.BackgroundColour;
         var custom = Stack();
-        editor.AddView(custom, Match());
+        custom.SetPaddingRelative(Dp(12), Dp(8), Dp(12), 0);
+        panel.AddView(custom, Match());
         var opacity = GlassSlider(custom, Resource.String.glass_opacity, 100, initial.BackgroundOpacity,
             value => change(selected, value));
-        var hexGroup = Stack();
-        var hex = FormField(hexGroup, Localize(Resource.String.glass_hex_label), "", "#RRGGBB");
-        hex.ContentDescription = Localize(Resource.String.glass_hex_label);
-        hex.InputType = Android.Text.InputTypes.ClassText | Android.Text.InputTypes.TextFlagNoSuggestions;
-        var hexButtonRow = Stack();
-        hexButtonRow.AddView(Button(Localize(Resource.String.glass_enter_hex), () =>
+        var hex = new EditText(this)
         {
-            hexGroup.Visibility = ViewStates.Visible;
-            hexButtonRow.Visibility = ViewStates.Gone;
+            Hint = "#RRGGBB", TextSize = 16, Typeface = regular,
+            ContentDescription = Localize(Resource.String.glass_hex_label),
+            InputType = Android.Text.InputTypes.ClassText | Android.Text.InputTypes.TextFlagNoSuggestions,
+            ImeOptions = ImeAction.Done, Background = Background(palette.Card, 12, palette.Divider),
+            Visibility = ViewStates.Gone
+        };
+        hex.SetSingleLine();
+        hex.SetSelectAllOnFocus(true);
+        hex.SetPaddingRelative(Dp(14), Dp(10), Dp(14), Dp(10));
+        hex.SetMinimumHeight(Dp(48));
+        StyleEntry(hex);
+        editor.AddView(hex, Match());
+        bool stackedActions = FontScale >= 1.3f;
+        var editActions = Stack(!stackedActions);
+        var enterHexAction = Stack();
+        var enterHex = GlassTextAction(Resource.String.glass_enter_hex, () =>
+        {
+            hex.Visibility = ViewStates.Visible;
+            enterHexAction.Visibility = ViewStates.Gone;
             hex.RequestFocus();
-            var ime = (Android.Views.InputMethods.InputMethodManager?)GetSystemService(InputMethodService);
-            ime?.ShowSoftInput(hex, Android.Views.InputMethods.ShowFlags.Implicit);
-        }), Match());
-        editor.AddView(hexButtonRow, Match());
-        editor.AddView(hexGroup, Match());
-        hexGroup.Visibility = ViewStates.Gone;
-        var resetRow = Stack();
-        resetRow.AddView(Button(Localize(Resource.String.glass_reset_background), Reset), Match());
-        editor.AddView(resetRow, Match());
+            hex.Post(() => Keyboard()?.ShowSoftInput(hex, ShowFlags.Implicit));
+        });
+        enterHexAction.AddView(enterHex, Match());
+        editActions.AddView(enterHexAction, ActionWidth());
+        var resetAction = Stack();
+        resetAction.AddView(GlassTextAction(Resource.String.glass_reset_background, Reset), Match());
+        editActions.AddView(resetAction, ActionWidth());
+        editor.AddView(editActions, Match());
         bool syncing = false;
         SetPicker(selected ?? palette.SourceAccent);
-        hex.Text = selected ?? "";
+        SyncHex();
         Refresh();
         Expand(false);
         row.Click += (_, _) => Expand(editor.Visibility != ViewStates.Visible);
@@ -166,10 +222,7 @@ public partial class MainActivity
         {
             Color colour = plane.Colour;
             selected = $"#{colour.R:X2}{colour.G:X2}{colour.B:X2}";
-            syncing = true;
-            hex.Text = selected;
-            syncing = false;
-            hex.Error = null;
+            SyncHex();
             Refresh();
             change(selected, opacity.Progress);
         };
@@ -180,7 +233,7 @@ public partial class MainActivity
             if (!GlassAppearance.IsRgbHex(value))
             {
                 hex.Error = Localize(Resource.String.glass_hex_error);
-                resetRow.Visibility = ViewStates.Visible;
+                resetAction.Visibility = ViewStates.Visible;
                 return;
             }
             hex.Error = null;
@@ -193,7 +246,6 @@ public partial class MainActivity
         {
             if (hex.Error is null) return true;
             Expand(true);
-            hexGroup.Visibility = ViewStates.Visible;
             hex.RequestFocus();
             return false;
         };
@@ -201,9 +253,27 @@ public partial class MainActivity
 
         void Expand(bool open)
         {
-            editor.Visibility = open ? ViewStates.Visible : ViewStates.Gone;
-            arrow.Rotation = open ? 270 : 90;
-            row.StateDescription = Localize(open ? Resource.String.glass_expanded : Resource.String.glass_collapsed);
+            if (!open && hex.Visibility == ViewStates.Visible)
+            {
+                if (hex.HasFocus) Keyboard()?.HideSoftInputFromWindow(hex.WindowToken, HideSoftInputFlags.None);
+                SyncHex();
+                hex.Visibility = ViewStates.Gone;
+                enterHexAction.Visibility = ViewStates.Visible;
+                Refresh();
+            }
+            UpdateGlassDisclosure(row, arrow, editor, open);
+            editingChanged(open);
+        }
+
+        InputMethodManager? Keyboard() => (InputMethodManager?)GetSystemService(InputMethodService);
+        LinearLayout.LayoutParams ActionWidth() => stackedActions ? Match() : new LinearLayout.LayoutParams(0, -2, 1);
+
+        void SyncHex()
+        {
+            syncing = true;
+            hex.Text = selected ?? "";
+            syncing = false;
+            hex.Error = null;
         }
 
         void SetPicker(string value)
@@ -223,22 +293,17 @@ public partial class MainActivity
             row.ContentDescription = title + ", " + detail.Text;
             swatch.Background = Background(selected is null ? palette.Base : Color.ParseColor(selected), 16, palette.Muted);
             custom.Visibility = selected is null ? ViewStates.Gone : ViewStates.Visible;
-            resetRow.Visibility = selected is null && hex.Error is null ? ViewStates.Gone : ViewStates.Visible;
+            resetAction.Visibility = selected is null && hex.Error is null ? ViewStates.Gone : ViewStates.Visible;
         }
 
         void Reset()
         {
             selected = null;
             opacity.Progress = GlassAppearance.DefaultBackgroundOpacity;
-            syncing = true;
-            hex.Text = "";
-            syncing = false;
-            hex.Error = null;
-            hexGroup.Visibility = ViewStates.Gone;
-            hexButtonRow.Visibility = ViewStates.Visible;
+            Expand(false);
+            SyncHex();
             SetPicker(palette.SourceAccent);
             Refresh();
-            Expand(false);
             change(null, GlassAppearance.DefaultBackgroundOpacity);
         }
     }
@@ -257,15 +322,16 @@ public partial class MainActivity
             brush.SetShader(sky);
             canvas.DrawRect(0, 0, width, height, brush);
             brush.SetShader(null);
-            for (int x = -height; x < width + height; x += 23)
+            using var bands = new Android.Graphics.Path();
+            for (int y = 28; y < height; y += 42)
             {
-                brush.Color = new Color(248, 239, 222, 148);
-                brush.StrokeWidth = 2;
-                canvas.DrawLine(x, 0, x + height * .85f, height, brush);
-                brush.Color = new Color(13, 27, 50, 92);
-                brush.StrokeWidth = 5;
-                canvas.DrawLine(x + 5, 0, x + 5 + height * .85f, height, brush);
+                bands.MoveTo(0, y + 40);
+                bands.CubicTo(width * .33f, y - 52, width * .68f, y + 46, width, y - 28);
             }
+            brush.SetStyle(Paint.Style.Stroke);
+            brush.Color = new Color(248, 239, 222, 110);
+            brush.StrokeWidth = 3;
+            canvas.DrawPath(bands, brush);
         }
         var preview = new FrameLayout(this) { ImportantForAccessibility = ImportantForAccessibility.NoHideDescendants };
         glass = new LiquidGlass(preview, palette);

@@ -5,7 +5,8 @@
     <string name="glass_interior_blur">Inre oskärpa</string>
     <string name="glass_colour_distortion">Färgförvrängning</string>
     <string name="glass_background_tint">Bakgrundston</string>
-    <string name="glass_reset_defaults">Återställ standardvärden</string>
+    <string name="glass_advanced">Avancerade glasinställningar</string>
+    <string name="glass_reset_defaults">Återställ alla glasinställningar</string>
     <string name="glass_background_colour">Bakgrundsfärg</string>
     <string name="glass_automatic">Automatisk</string>
     <string name="glass_expanded">Utfälld</string>
