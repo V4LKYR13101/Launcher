@@ -15,7 +15,8 @@
     <string name="studio_title">Studio</string>
     <string name="studio_summary">Spara, dela och växla mellan utseenden i Launcher</string>
     <string name="studio_empty">Exportera ditt nuvarande utseende eller importera en .launcher-fil för att börja samla.</string>
-    <string name="studio_switch_hint">Tryck på ett utseende för att använda det.</string>
+    <string name="studio_switch_hint">Tryck för att använda. Håll ned för alternativ.</string>
+    <string name="studio_import_preview">Förhandsvisa utseendet</string>
     <string name="studio_export_current">Exportera nuvarande utseende</string>
     <string name="studio_setup_name">Namn på utseendet</string>
     <string name="studio_default_setup">Launcher-utseende</string>
@@ -28,4 +29,6 @@
     <string name="studio_list_error">Det gick inte att läsa in dina Studio-utseenden.</string>
     <string name="studio_imported">Utseendet lades till i Studio.</string>
     <string name="studio_save_import">Spara i Studio</string>
+    <string name="studio_depth_downloading">Hämtar filer för att aktivera bakgrundsdjup</string>
+    <string name="studio_depth_download_failed">Det gick inte att hämta djupfilerna. Tryck på utseendet igen för att försöka igen.</string>
 </resources>

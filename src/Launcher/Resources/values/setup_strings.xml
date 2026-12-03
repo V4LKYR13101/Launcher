@@ -15,7 +15,8 @@
     <string name="studio_title">Studio</string>
     <string name="studio_summary">Save, share and switch between Launcher setups</string>
     <string name="studio_empty">Export your current appearance or import a .launcher file to start your collection.</string>
-    <string name="studio_switch_hint">Tap a setup to apply it.</string>
+    <string name="studio_switch_hint">Tap to apply. Long-press for options.</string>
+    <string name="studio_import_preview">Preview setup</string>
     <string name="studio_export_current">Export current setup</string>
     <string name="studio_setup_name">Setup name</string>
     <string name="studio_default_setup">Launcher setup</string>
@@ -28,4 +29,6 @@
     <string name="studio_list_error">Couldn’t load your Studio setups.</string>
     <string name="studio_imported">Setup added to Studio.</string>
     <string name="studio_save_import">Save to Studio</string>
+    <string name="studio_depth_downloading">Downloading files to activate depth</string>
+    <string name="studio_depth_download_failed">Couldn’t download the depth files. Tap the setup again to retry.</string>
 </resources>

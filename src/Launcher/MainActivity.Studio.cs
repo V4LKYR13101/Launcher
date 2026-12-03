@@ -1,9 +1,12 @@
 using Android.App;
 using Android.Content;
+using Android.Graphics;
+using Android.Graphics.Drawables;
 using Android.Views;
 using Android.Widget;
 using Launcher.Core;
 using LauncherApp.Services;
+using Path = System.IO.Path;
 using Uri = Android.Net.Uri;
 
 namespace LauncherApp;
@@ -28,7 +31,7 @@ public partial class MainActivity
             RefreshStudioList();
         }, (footer, _) => DialogActions(footer,
             (Localize(Resource.String.setup_import), PickThemePackage),
-            (Localize(Resource.String.studio_export_current), NameStudioExport)));
+            (Localize(Resource.String.studio_export_current), ExportCurrentStudioSetup)));
         studioDialog = sheet;
         sheet.DismissEvent += (_, _) =>
         {
@@ -72,30 +75,44 @@ public partial class MainActivity
                     continue;
                 }
                 var setup = setups[i + column];
-                var card = Stack();
-                card.ContentDescription = Localize(Resource.String.studio_apply_named, setup.Name);
+                string name = StudioName(setup.Name);
+                string saved = setup.SavedAtUtc.ToLocalTime().ToString("g", UiCulture);
+                var card = new FrameLayout(this)
+                {
+                    Background = Background(palette.Panel, 12),
+                    OutlineProvider = ViewOutlineProvider.Background,
+                    ClipToOutline = true,
+                    ContentDescription = Localize(Resource.String.studio_apply_named, name + ", " + saved)
+                };
                 TouchFeedback(card);
+                BindHoldHaptics(card);
                 card.Click += (_, _) => SwitchStudioSetup(setup);
-                card.AddView(CreateStudioPreview(() =>
+                card.LongClick += (_, _) => ShowStudioOptions(setup);
+                int height = Dp(columns == 1 ? 234 : 205);
+                card.SetMinimumHeight(height + Dp(38));
+                var preview = CreateStudioPreview(() =>
                 {
                     using var input = library.Open(setup);
                     return LauncherThemePackage.Read(input);
-                }, sample, 150));
-                var details = Stack(true);
-                details.SetGravity(GravityFlags.CenterVertical);
-                var label = Stack();
-                label.ImportantForAccessibility = ImportantForAccessibility.NoHideDescendants;
-                label.SetPaddingRelative(Dp(4), Dp(6), 0, Dp(6));
-                var title = Text(setup.Name, 15, true);
-                title.SetMaxLines(2);
+                }, sample, columns == 1 ? 234 : 205);
+                card.AddView(preview, new FrameLayout.LayoutParams(-1, height));
+                var haze = Stack();
+                haze.ImportantForAccessibility = ImportantForAccessibility.NoHideDescendants;
+                haze.AddView(new View(this)
+                {
+                    Background = new GradientDrawable(GradientDrawable.Orientation.TopBottom,
+                        [Color.Transparent.ToArgb(), Color.Black.ToArgb()])
+                }, Match(Dp(15)));
+                var caption = Stack();
+                caption.Background = new ColorDrawable(Color.Black);
+                caption.SetPaddingRelative(Dp(10), Dp(2), Dp(10), Dp(7));
+                var title = Text(name, 12, true, Color.White);
+                title.SetSingleLine(true);
                 title.Ellipsize = Android.Text.TextUtils.TruncateAt.End;
-                label.AddView(title, Match());
-                string saved = setup.SavedAtUtc.ToLocalTime().ToString("g", UiCulture);
-                label.AddView(Text(saved, 12, color: palette.Muted), Match());
-                details.AddView(label, new LinearLayout.LayoutParams(0, -2, 1));
-                details.AddView(IconButton("more", Localize(Resource.String.studio_options, setup.Name), () => ShowStudioOptions(setup)),
-                    new LinearLayout.LayoutParams(Dp(48), Dp(48)));
-                card.AddView(details, Match());
+                caption.AddView(title, Match());
+                caption.AddView(Text(setup.SavedAtUtc.ToLocalTime().ToString("d", UiCulture), 11, color: Color.White), Match());
+                haze.AddView(caption, Match());
+                card.AddView(haze, new FrameLayout.LayoutParams(-1, -2, GravityFlags.Bottom));
                 row.AddView(card, layout);
             }
             panel.AddView(row, Match());
@@ -103,7 +120,7 @@ public partial class MainActivity
         }
     }
 
-    private void NameStudioExport()
+    private void ExportCurrentStudioSetup()
     {
         if (!themeTransferBusy)
             Prompt(Resource.String.studio_setup_name, Localize(Resource.String.studio_default_setup), ExportThemePackage);
@@ -113,6 +130,8 @@ public partial class MainActivity
     {
         if (name?.EndsWith(StudioLibrary.Extension, StringComparison.OrdinalIgnoreCase) == true)
             name = name[..^StudioLibrary.Extension.Length];
+        if (name?.EndsWith(".bin", StringComparison.OrdinalIgnoreCase) == true)
+            name = null;
         string clean = StudioLibrary.CleanName(name);
         return clean.Length == 0 ? Localize(Resource.String.studio_default_setup) : clean;
     }
@@ -120,11 +139,13 @@ public partial class MainActivity
     private void ShowStudioOptions(StudioSetup setup)
     {
         if (themeTransferBusy) return;
-        Choose(setup.Name, [Localize(Resource.String.setup_share_file), Localize(Resource.String.setup_save_file), Localize(Resource.String.studio_remove)],
+        string saved = setup.SavedAtUtc.ToLocalTime().ToString("g", UiCulture);
+        string name = StudioName(setup.Name);
+        Choose(name, [Localize(Resource.String.setup_share_file), Localize(Resource.String.setup_save_file), Localize(Resource.String.studio_remove)],
             index =>
             {
                 if (index == 2)
-                    Confirm(Localize(Resource.String.studio_remove), Localize(Resource.String.studio_remove_detail, setup.Name),
+                    Confirm(Localize(Resource.String.studio_remove), Localize(Resource.String.studio_remove_detail, name + " · " + saved),
                         Localize(Resource.String.ui_remove), () => RemoveStudioSetup(setup));
                 else
                     ExportStudioFile(setup, share: index == 0);

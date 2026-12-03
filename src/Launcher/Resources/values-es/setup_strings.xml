@@ -15,7 +15,8 @@
     <string name="studio_title">Studio</string>
     <string name="studio_summary">Guarda, comparte y cambia entre diseños de Launcher</string>
     <string name="studio_empty">Exporta tu apariencia actual o importa un archivo .launcher para empezar tu colección.</string>
-    <string name="studio_switch_hint">Toca un diseño para aplicarlo.</string>
+    <string name="studio_switch_hint">Toca para aplicar. Mantén pulsado para ver las opciones.</string>
+    <string name="studio_import_preview">Vista previa del diseño</string>
     <string name="studio_export_current">Exportar diseño actual</string>
     <string name="studio_setup_name">Nombre del diseño</string>
     <string name="studio_default_setup">Diseño de Launcher</string>
@@ -28,4 +29,6 @@
     <string name="studio_list_error">No se pudieron cargar tus diseños de Studio.</string>
     <string name="studio_imported">Diseño añadido a Studio.</string>
     <string name="studio_save_import">Guardar en Studio</string>
+    <string name="studio_depth_downloading">Descargando archivos para activar la profundidad</string>
+    <string name="studio_depth_download_failed">No se pudieron descargar los archivos de profundidad. Toca el diseño de nuevo para reintentar.</string>
 </resources>

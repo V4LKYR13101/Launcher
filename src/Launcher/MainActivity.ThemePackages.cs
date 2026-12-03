@@ -1,5 +1,7 @@
 using Android.Content;
 using Android.Graphics;
+using Android.Views;
+using Android.Widget;
 using Launcher.Core;
 using LauncherApp.Services;
 using Uri = Android.Net.Uri;
@@ -140,8 +142,9 @@ public partial class MainActivity
 
     private bool HandleThemeFileIntent(Intent? intent)
     {
-        if (intent?.Action != Intent.ActionView || intent.Data is not { Scheme: ContentResolver.SchemeContent } uri ||
-            (intent.Type != LauncherThemePackage.MimeType && uri.Path?.EndsWith(StudioLibrary.Extension, StringComparison.OrdinalIgnoreCase) != true))
+        if (intent?.Action != Intent.ActionView || intent.Data is not { Scheme: ContentResolver.SchemeContent } uri)
+            return false;
+        if (intent.Type != LauncherThemePackage.MimeType && uri.Path?.EndsWith(StudioLibrary.Extension, StringComparison.OrdinalIgnoreCase) != true)
             return false;
         intent.SetAction(Intent.ActionMain);
         handler.Post(() => ReadThemePackage(uri));
@@ -173,9 +176,13 @@ public partial class MainActivity
         finally { themeTransferBusy = false; }
 
         if (IsDestroyed || IsFinishing) return;
-        Sheet(incoming.Name, (panel, _) =>
+        Sheet(Localize(Resource.String.studio_import_preview), (panel, _) =>
         {
-            panel.AddView(CreateStudioPreview(() => incoming.Package, StudioPreviewApps(), 220));
+            panel.AddView(CreateStudioPreview(() => incoming.Package, StudioPreviewApps(),
+                Math.Clamp(Resources!.Configuration!.ScreenHeightDp / 2, 200, 420)));
+            var caption = Text(incoming.Name, 13, true, palette.Muted);
+            caption.Gravity = GravityFlags.Center;
+            panel.AddView(caption, Match());
         }, (footer, dialog) => DialogActions(footer,
             (Localize(Resource.String.ui_cancel), dialog.Dismiss),
             (Localize(Resource.String.studio_save_import), () => { dialog.Dismiss(); SaveStudioImport(incoming.Name, incoming.Package); })));
@@ -243,6 +250,9 @@ public partial class MainActivity
         Bitmap? wallpaper = null;
         try
         {
+            if (package.Theme.WallpaperDepth && package.Wallpaper is not null &&
+                !WallpaperDepth.HasModel(context) && !await DownloadStudioDepthModel())
+                return;
             if (package.Wallpaper is { } photo)
             {
                 (newPhoto, wallpaper) = await Task.Run(() => LauncherBackgroundPhoto.ImportSetupPhoto(context, photo, oldPhoto));
@@ -290,6 +300,60 @@ public partial class MainActivity
         if (state.Weather.Enabled) RefreshWeather();
         if (oldPhoto != newPhoto) RemoveUnusedPhoto(oldPhoto);
         Toast(Localize(Resource.String.setup_applied));
+    }
+
+    private async Task<bool> DownloadStudioDepthModel()
+    {
+        using var dismissed = new CancellationTokenSource();
+        var existingDownload = wallpaperDepthDownload;
+        var download = EnsureWallpaperDepthModel();
+        var ownedDownload = existingDownload is null ? wallpaperDepthDownload : null;
+        ProgressBar bar = null!;
+        TextView percentage = null!;
+        var dialog = Sheet(Localize(Resource.String.studio_depth_downloading), (panel, _) =>
+        {
+            bar = ModelProgressBar(panel);
+            bar.ContentDescription = Localize(Resource.String.wallpaper_depth);
+            percentage = Text("", 13, color: palette.Muted);
+            percentage.ImportantForAccessibility = ImportantForAccessibility.No;
+            panel.AddView(percentage, Match());
+        }, (footer, sheet) => footer.AddView(Button(Localize(Resource.String.ui_cancel), sheet.Dismiss), Match()));
+
+        void Update()
+        {
+            if (!dialog.IsShowing) return;
+            UpdateModelProgress(bar, wallpaperDepthPercent);
+            percentage.Text = (wallpaperDepthPercent / 100d).ToString("P0", UiCulture);
+        }
+
+        void Cancel(object? sender, EventArgs args)
+        {
+            if (ownedDownload is not null && ReferenceEquals(wallpaperDepthDownload, ownedDownload))
+                ownedDownload.Cancel();
+            dismissed.Cancel();
+        }
+
+        dialog.DismissEvent += Cancel;
+        WallpaperDepthSettingsChanged += Update;
+        Update();
+        try
+        {
+            bool ready = await download.WaitAsync(dismissed.Token);
+            if (!dialog.IsShowing || IsDestroyed || IsFinishing) return false;
+            if (!ready) Toast(Localize(Resource.String.studio_depth_download_failed));
+            return ready;
+        }
+        catch (OperationCanceledException) when (dismissed.IsCancellationRequested)
+        {
+            if (ownedDownload is not null) await download;
+            return false;
+        }
+        finally
+        {
+            WallpaperDepthSettingsChanged -= Update;
+            dialog.DismissEvent -= Cancel;
+            if (dialog.IsShowing) dialog.Dismiss();
+        }
     }
 
     private static bool IsThemeFileError(Exception ex) =>

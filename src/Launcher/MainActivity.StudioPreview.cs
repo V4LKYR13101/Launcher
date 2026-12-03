@@ -1,5 +1,6 @@
 using Android.Content;
 using Android.Graphics;
+using Android.Graphics.Drawables;
 using Android.Views;
 using Android.Widget;
 using Launcher.Core;
@@ -15,24 +16,40 @@ public partial class MainActivity
     private AppEntry[] StudioPreviewApps() =>
         QuickAccessEntries(AppOrganization.Visible(state, apps)
             .Where(app => app.ProfileSerial < 0 && app.ShortcutId.Length == 0 &&
-                (!state.Apps.TryGetValue(app.Id, out var rule) || !rule.BiometricLocked)).ToArray()).Take(4).ToArray();
+                (!state.Apps.TryGetValue(app.Id, out var rule) || !rule.BiometricLocked)).ToArray()).Take(5).ToArray();
+
+    private sealed record StudioHomeSample(int Width, int Height, float Density, float FontScale, string Time,
+        string Date, string Temperature, string Condition, string WeatherIcon, int Battery);
 
     private View CreateStudioPreview(Func<LauncherThemePackage> load, AppEntry[] sample, int height)
     {
         var context = ApplicationContext!;
-        var preview = new StudioThumbnail(this, studioThumbnailWorker, (width, pixels) =>
-            RenderStudioThumbnail(context, load(), sample, width, pixels))
+        var metrics = Resources!.DisplayMetrics!;
+        var now = DateTime.Now;
+        var weather = state.Weather;
+        bool hasReading = weather.Temperature.HasValue;
+        var home = new StudioHomeSample(Math.Max(1, root.Width > 0 ? root.Width : metrics.WidthPixels),
+            Math.Max(1, root.Height > 0 ? root.Height : metrics.HeightPixels), metrics.Density, FontScale,
+            now.ToString("HH:mm", UiCulture), HomeStatusDateText(now),
+            hasReading ? Degrees(weather.Temperature) + (weather.Fahrenheit ? "F" : "C") : "",
+            string.IsNullOrEmpty(weather.City) ? "" : hasReading ? WeatherLabel(weather.Code) : Localize(Resource.String.interface_weather_unavailable),
+            WeatherCondition.Glyph(weather.Code) switch
+            {
+                "sun" => "sun",
+                "rain" => "cloud-rain",
+                "storm" => "cloud-lightning",
+                _ => "cloud"
+            }, BatteryPercent());
+        var preview = new StudioThumbnail(this, studioThumbnailWorker, home.Width / (float)home.Height,
+            (width, pixels) => RenderStudioThumbnail(context, load(), sample, home, width, pixels))
         {
-            Background = Background(palette.Panel, 12),
-            OutlineProvider = ViewOutlineProvider.Background,
-            ClipToOutline = true,
             LayoutParameters = Match(Dp(height)),
             ImportantForAccessibility = ImportantForAccessibility.No
         };
         return preview;
     }
 
-    private sealed class StudioThumbnail(Context context, SemaphoreSlim worker, Func<int, int, Bitmap> render) : ImageView(context)
+    private sealed class StudioThumbnail(Context context, SemaphoreSlim worker, float aspect, Func<int, int, Bitmap> render) : ImageView(context)
     {
         private CancellationTokenSource? request;
         private Bitmap? image;
@@ -43,9 +60,9 @@ public partial class MainActivity
             base.OnDraw(canvas);
             if (attempted || Width <= 0 || Height <= 0) return;
             attempted = true;
-            SetScaleType(ScaleType.CenterCrop);
-            int width = Math.Min(Width, 256);
-            int height = Math.Max(1, (int)Math.Round(Height * width / (float)Width));
+            SetScaleType(ScaleType.FitCenter);
+            int height = Math.Min(Height, 560);
+            int width = Math.Max(1, (int)Math.Round(height * aspect));
             Load(width, height);
         }
 
@@ -89,7 +106,8 @@ public partial class MainActivity
         }
     }
 
-    private static Bitmap RenderStudioThumbnail(Context context, LauncherThemePackage setup, AppEntry[] sample, int width, int height)
+    private static Bitmap RenderStudioThumbnail(Context context, LauncherThemePackage setup, AppEntry[] sample,
+        StudioHomeSample home, int width, int height)
     {
         var theme = setup.Theme;
         using var photo = setup.Wallpaper is { } wallpaper
@@ -107,84 +125,145 @@ public partial class MainActivity
         try
         {
             using var canvas = new Canvas(bitmap);
-            using var paint = new Paint(PaintFlags.AntiAlias | PaintFlags.FilterBitmap);
+            using var paper = photo is not null
+                ? new LauncherWallpaperDrawable(photo, theme.BackgroundZoom, theme.BackgroundPositionX, theme.BackgroundPositionY) : null;
             canvas.DrawColor(backdrop);
-            if (photo is not null)
+            if (paper is not null)
             {
-                using var area = new RectF();
-                LauncherWallpaperDrawable.Crop(area, photo, width, height, zoom: theme.BackgroundZoom,
-                    positionX: theme.BackgroundPositionX, positionY: theme.BackgroundPositionY);
-                canvas.DrawBitmap(photo, null, area, paint);
-                canvas.DrawColor(Color.Argb(shade.Light ? 30 : 66, 0, 0, 0));
+                paper.SetBounds(0, 0, width, height);
+                paper.Draw(canvas);
             }
-            else if (theme.HomeAccentGlow)
+            if (theme.HomeAccentGlow)
             {
-                using var gradient = new RadialGradient(width * .65f, height * .25f, Math.Max(width, height),
-                    [AccentGlowDrawable.Blend(backdrop, shade.Accent, .25f).ToArgb(), backdrop.ToArgb()], [0f, 1f], Shader.TileMode.Clamp!);
-                paint.SetShader(gradient);
-                canvas.DrawRect(0, 0, width, height, paint);
-                paint.SetShader(null);
+                using var glow = new AccentGlowDrawable(Color.ParseColor(shade.SourceAccent), (byte)(shade.Light ? 23 : 40));
+                glow.SetBounds(0, 0, width, height);
+                glow.Draw(canvas);
             }
 
-            float unit = Math.Min(width / 128f, height / 154f);
-            Color ink = photo is not null ? Color.White : Palette.ReadableOn(shade.Text, backdrop);
-            var action = photo is not null ? Color.ParseColor(shade.SourceAccent) : Palette.ReadableOn(shade.Accent, backdrop);
-            var position = theme.HomeClockPosition;
-            float clockY = height * (.27f + .35f * (position?.Y ?? .5f));
-            if (theme.HomeClockVisible)
-            {
-                paint.Color = ink;
-                paint.TextSize = 29 * unit * theme.HomeClockSize / 100f;
-                using var face = CreateHomeClockTypeface(theme.HomeClockFont, theme.HomeClockWeight);
-                paint.SetTypeface(face);
-                const string time = "09:41";
-                float textWidth = paint.MeasureText(time);
-                float across = position?.X ?? (theme.HomeClockAlignment == "Left" ? 0 : theme.HomeClockAlignment == "Right" ? 1 : .5f);
-                float x = 8 * unit + Math.Max(0, width - textWidth - 16 * unit) * across;
-                if (photo is not null) paint.SetShadowLayer(2 * unit, 0, unit, Color.Black);
-                canvas.DrawText(time, x, clockY, paint);
-                paint.ClearShadowLayer();
-            }
-
-            int statusSize = Math.Max(12, (int)(14 * unit));
-            if (theme.ShowHomeWeather) DrawStudioGlyph(context, canvas, "cloud-sun", ink, (int)(9 * unit), (int)(8 * unit), statusSize);
-            if (theme.ShowHomeBattery) DrawStudioGlyph(context, canvas, "battery-high", ink, width - statusSize - (int)(9 * unit), (int)(8 * unit), statusSize);
-            DrawStudioDock(context, canvas, paint, setup.Theme, sample, shade, backdrop, action, width, height, unit);
+            float dp = home.Density * width / home.Width;
+            using var region = new Rect(0, height / 3, width, height * 2 / 3);
+            Color clockBackdrop = paper?.SampleBehind(region, width, height) ?? backdrop;
+            using var paint = new Paint(PaintFlags.AntiAlias | PaintFlags.FilterBitmap);
+            DrawStudioHomeStatus(context, canvas, paint, theme, home, shade, clockBackdrop, width, height, dp);
+            DrawStudioDock(context, canvas, paint, theme, sample, shade, paper, backdrop, width, height, dp);
+            DrawStudioGlyph(context, canvas, "sliders-horizontal", shade.Accent, (int)(20 * dp), (int)(18 * dp), (int)(20 * dp));
+            DrawStudioGlyph(context, canvas, "speaker-high", shade.Accent, width - (int)(40 * dp), (int)(18 * dp), (int)(20 * dp));
             return bitmap;
         }
         catch { bitmap.Dispose(); throw; }
     }
 
+    private static void DrawStudioHomeStatus(Context context, Canvas canvas, Paint paint, LauncherTheme theme,
+        StudioHomeSample home, Palette shade, Color backdrop, int width, int height, float dp)
+    {
+        using var face = CreateHomeClockTypeface(theme.HomeClockFont, theme.HomeClockWeight);
+        paint.SetTypeface(face);
+        paint.TextSize = HomeClockTextSize(home.FontScale, theme.HomeClockSize) * home.FontScale * dp;
+        paint.TextScaleX = HomeClockTextStretch(home.FontScale);
+        float ascent = paint.Ascent();
+        int clockHeight = Math.Max(1, (int)MathF.Ceiling(paint.Descent() - ascent));
+        int clockWidth = Math.Max(1, (int)MathF.Ceiling(paint.MeasureText(home.Time)));
+        if (clockWidth > width - 2 * dp && width > 2 * dp)
+        {
+            paint.TextScaleX *= (width - 2 * dp) / clockWidth;
+            clockWidth = (int)(width - 2 * dp);
+        }
+        bool showWeather = theme.ShowHomeWeather && home.Condition.Length > 0;
+        int weatherHeight = showWeather ? (int)(dp * (home.Temperature.Length > 0 ? 66 : 42)) : 0;
+        float left = theme.HomeClockAlignment switch
+        {
+            "Left" => 16 * dp,
+            "Right" => width - clockWidth - 16 * dp,
+            _ => (width - clockWidth) / 2f
+        };
+        float top = (height - clockHeight) / 2f;
+        if (theme.HomeClockPosition is { } position)
+        {
+            var bounds = HomeClockBounds(width, height, clockWidth, clockHeight, dp, clockWidth, weatherHeight);
+            left = bounds.Left + bounds.Width * position.X;
+            top = bounds.Top + bounds.Height * position.Y;
+        }
+        left = Math.Clamp(left, 0, Math.Max(0, width - clockWidth));
+        float center = left + clockWidth / 2f;
+        var clockInk = AccentGlowDrawable.Blend(shade.Text, shade.Accent, shade.Light ? .17f : .3f);
+        paint.Color = Palette.ReadableOn(clockInk, backdrop);
+        if (theme.HomeClockVisible) canvas.DrawText(home.Time, left, top - ascent, paint);
+        float bottom = theme.HomeClockVisible ? top + clockHeight : top + clockHeight / 2f;
+
+        paint.SetTypeface(Typeface.Default);
+        paint.TextScaleX = 1;
+        paint.TextAlign = Paint.Align.Center;
+        paint.Color = Palette.ReadableOn(shade.Muted, backdrop);
+        paint.TextSize = 11 * home.FontScale * dp;
+        if (theme.HomeClockVisible)
+        {
+            float dateWidth = paint.MeasureText(home.Date);
+            if (dateWidth > 0) paint.TextSize *= clockWidth / dateWidth;
+            canvas.DrawText(home.Date, center, bottom - paint.Ascent() - 4 * dp, paint);
+        }
+
+        if (showWeather)
+        {
+            int icon = Math.Max(1, (int)(27 * dp));
+            int y = (int)(top - weatherHeight + 4 * dp);
+            DrawStudioGlyph(context, canvas, home.WeatherIcon, shade.Accent, (int)(center - icon / 2f), y, icon);
+            if (home.Temperature.Length > 0)
+            {
+                paint.TextSize = 21 * home.FontScale * dp;
+                paint.Color = Palette.ReadableOn(shade.Text, backdrop);
+                canvas.DrawText(home.Temperature, center, top - 16 * dp, paint);
+            }
+            paint.TextSize = 11 * home.FontScale * dp;
+            paint.Color = Palette.ReadableOn(shade.Muted, backdrop);
+            canvas.DrawText(home.Condition, center, top - 5 * dp, paint);
+        }
+
+        if (theme.ShowHomeBattery)
+        {
+            int icon = Math.Max(1, (int)(17 * dp));
+            var batteryInk = Palette.ReadableOn(shade.Muted, backdrop);
+            float y = (bottom + height - 48 * dp) / 2;
+            DrawStudioGlyph(context, canvas, "battery-high", batteryInk, width / 2 - (int)(20 * dp), (int)(y - 9 * dp), icon);
+            paint.TextSize = 10 * dp;
+            paint.Color = batteryInk;
+            canvas.DrawText(home.Battery + "%", width / 2f + 8 * dp, y + 4 * dp, paint);
+        }
+        paint.TextAlign = Paint.Align.Left;
+    }
+
     private static void DrawStudioDock(Context context, Canvas canvas, Paint paint, LauncherTheme theme, AppEntry[] sample,
-        Palette shade, Color backdrop, Color action, int width, int height, float unit)
+        Palette shade, LauncherWallpaperDrawable? paper, Color backdrop, int width, int height, float dp)
     {
         string[] glyphs = ["phone", "chat-circle", "camera"];
-        int count = sample.Length > 0 ? sample.Length : glyphs.Length;
-        float tile = 23 * unit, size = Math.Clamp(13 * unit * theme.TileIconScale / 100f, 7 * unit, 20 * unit);
-        float step = tile + 4 * unit;
-        float x = (width - (count * step - 4 * unit)) / 2, y = height - tile - 11 * unit;
+        float tile = 36 * dp, size = 20 * dp;
+        float step = Math.Clamp((width / dp - 32) / 5, 40, 54) * dp;
+        float x = (width - ((sample.Length - 1) * step + tile)) / 2, y = height - 90 * dp;
         var custom = theme.GlassAppearance;
-        Color glass = custom.BackgroundColour is { } hex
-            ? AccentGlowDrawable.Blend(backdrop, Color.ParseColor(hex), custom.BackgroundOpacity / 100f)
-            : AccentGlowDrawable.Blend(backdrop, shade.Card, .30f);
-        for (int i = 0; i < count; i++, x += step)
+        for (int i = 0; i < sample.Length; i++, x += step)
         {
+            using var bounds = new Rect((int)x, (int)y, (int)(x + tile), (int)(y + tile));
+            Color behind = paper?.SampleBehind(bounds, width, height) ?? backdrop;
+            Color surface = custom.BackgroundColour is { } hex
+                ? AccentGlowDrawable.Blend(behind, Color.ParseColor(hex), custom.BackgroundOpacity / 100f)
+                : AccentGlowDrawable.Blend(behind, shade.Card, .30f);
             if (theme.PinnedIconGlass)
             {
-                float radius = Math.Clamp(theme.CornerRadius * unit / 2, 2 * unit, tile / 2);
-                paint.Color = glass;
+                float radius = 12 * dp;
+                paint.Color = surface;
                 canvas.DrawRoundRect(x, y, x + tile, y + tile, radius, radius, paint);
-                paint.Color = Color.Argb(Math.Min(120, 18 + custom.EdgeDepth / 2), 255, 255, 255);
+                paint.Color = Color.Argb(Math.Min(176, 24 + custom.EdgeDepth / 2), 255, 255, 255);
                 paint.SetStyle(Paint.Style.Stroke);
-                paint.StrokeWidth = unit;
+                paint.StrokeWidth = dp;
                 canvas.DrawRoundRect(x, y, x + tile, y + tile, radius, radius, paint);
                 paint.SetStyle(Paint.Style.Fill);
             }
             int left = (int)(x + (tile - size) / 2), top = (int)(y + (tile - size) / 2);
-            Color ink = theme.AccentAppLabelsAndIcons || sample.Length == 0 ? action : Palette.ReadableOn(shade.Text, theme.PinnedIconGlass ? glass : backdrop);
-            if (sample.Length == 0 || !DrawStudioAppIcon(context, canvas, theme, sample[i], ink, left, top, (int)size))
+            Color ink = theme.AccentAppLabelsAndIcons && theme.IconStyle == "Monochrome"
+                ? Palette.ReadableOn(shade.Accent, surface) : AccentGlowDrawable.Blend(shade.Muted, shade.Accent, .42f);
+            if (!DrawStudioAppIcon(context, canvas, theme, sample[i], ink, left, top, (int)size))
                 DrawStudioGlyph(context, canvas, glyphs[i % glyphs.Length], ink, left, top, (int)size);
         }
+        DrawStudioGlyph(context, canvas, "caret-up", shade.Muted, width / 2 - (int)(8 * dp), height - (int)(34 * dp), (int)(16 * dp));
     }
 
     private static void DrawStudioGlyph(Context context, Canvas canvas, string name, Color ink, int x, int y, int size)
@@ -206,16 +285,18 @@ public partial class MainActivity
             using var drawable = IconPacks.ForApp(context, choice, app) ?? context.PackageManager?.GetActivityIcon(component);
             if (drawable is null) return false;
             if (drawable is FontIconDrawable glyph) glyph.SetInk(ink);
-            else if (theme.IconStyle == "Monochrome") drawable.SetTint(ink);
-            else if (theme.IconStyle == "Grayscale")
+            Drawable iconSurface = drawable;
+            if (theme.IconStyle == "Monochrome" && OperatingSystem.IsAndroidVersionAtLeast(33) &&
+                drawable is AdaptiveIconDrawable adaptive && adaptive.Monochrome is { } monochrome &&
+                IconQuality.UsableMonochrome(monochrome))
             {
-                using var matrix = new ColorMatrix();
-                matrix.SetSaturation(0);
-                using var filter = new ColorMatrixColorFilter(matrix);
-                drawable.SetColorFilter(filter);
+                iconSurface = monochrome.Mutate()!;
+                iconSurface.SetTint(ink);
             }
-            drawable.SetBounds(x, y, x + size, y + size);
-            drawable.Draw(canvas);
+            else if (drawable is not FontIconDrawable && theme.IconStyle != "Original")
+                drawable.SetColorFilter(AppIconTone(ink, theme.AccentAppLabelsAndIcons && theme.IconStyle == "Monochrome"));
+            iconSurface.SetBounds(x, y, x + size, y + size);
+            iconSurface.Draw(canvas);
             return true;
         }
         catch (Exception ex) when (IsThemeFileError(ex) || ex is Android.Content.PM.PackageManager.NameNotFoundException)

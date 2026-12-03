@@ -481,27 +481,7 @@ public partial class MainActivity
             icon.SetImageDrawable(OpticallySized(app.Id + ":full", actual));
             if (state.IconStyle != "Original")
             {
-                using var matrix = new ColorMatrix();
-                if (state.AccentAppLabelsAndIcons && state.IconStyle == "Monochrome")
-                {
-                    // Preserve the internal shapes of icons that have no themed mask.
-                    var baseInk = ColorContrast.UseDarkText($"#{color.R:X2}{color.G:X2}{color.B:X2}") ? Color.Black : Color.White;
-                    float[] tones = new float[20];
-                    byte[] start = [baseInk.R, baseInk.G, baseInk.B], end = [color.R, color.G, color.B];
-                    for (int channel = 0; channel < 3; channel++)
-                    {
-                        float delta = (end[channel] - start[channel]) / 255f;
-                        int i = 5 * channel;
-                        tones[i] = .2126f * delta;
-                        tones[i + 1] = .7152f * delta;
-                        tones[i + 2] = .0722f * delta;
-                        tones[i + 4] = start[channel];
-                    }
-                    tones[18] = 1;
-                    matrix.Set(tones);
-                }
-                else matrix.SetSaturation(0);
-                icon.SetColorFilter(new ColorMatrixColorFilter(matrix));
+                icon.SetColorFilter(AppIconTone(color, state.AccentAppLabelsAndIcons && state.IconStyle == "Monochrome"));
             }
         }
         catch (Android.Content.PM.PackageManager.NameNotFoundException)
@@ -509,6 +489,31 @@ public partial class MainActivity
             return IconInitials(app, color);
         }
         return icon;
+    }
+
+    private static ColorMatrixColorFilter AppIconTone(Color color, bool accented)
+    {
+        using var matrix = new ColorMatrix();
+        if (accented)
+        {
+            // Preserve the internal shapes of icons that have no themed mask.
+            var baseInk = ColorContrast.UseDarkText($"#{color.R:X2}{color.G:X2}{color.B:X2}") ? Color.Black : Color.White;
+            float[] tones = new float[20];
+            byte[] start = [baseInk.R, baseInk.G, baseInk.B], end = [color.R, color.G, color.B];
+            for (int channel = 0; channel < 3; channel++)
+            {
+                float delta = (end[channel] - start[channel]) / 255f;
+                int i = 5 * channel;
+                tones[i] = .2126f * delta;
+                tones[i + 1] = .7152f * delta;
+                tones[i + 2] = .0722f * delta;
+                tones[i + 4] = start[channel];
+            }
+            tones[18] = 1;
+            matrix.Set(tones);
+        }
+        else matrix.SetSaturation(0);
+        return new ColorMatrixColorFilter(matrix);
     }
 
     private Drawable OpticallySized(string key, Drawable drawable)

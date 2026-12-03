@@ -10,6 +10,7 @@ namespace LauncherApp;
 public partial class MainActivity
 {
     private CancellationTokenSource? wallpaperDepthDownload, wallpaperDepthWork;
+    private Task<bool>? wallpaperDepthDownloadTask;
     private event Action? WallpaperDepthSettingsChanged;
     private int wallpaperDepthPercent;
     private bool wallpaperDepthDownloadFailed, wallpaperDepthFailed;
@@ -115,6 +116,18 @@ public partial class MainActivity
     private async void DownloadWallpaperDepth()
     {
         if (wallpaperDepthDownload is not null) return;
+        if (await EnsureWallpaperDepthModel() && !IsDestroyed && !IsFinishing)
+            SetWallpaperDepth(true);
+    }
+
+    private Task<bool> EnsureWallpaperDepthModel()
+    {
+        if (wallpaperDepthDownloadTask is { IsCompleted: false } pending) return pending;
+        return wallpaperDepthDownloadTask = DownloadWallpaperDepthModel();
+    }
+
+    private async Task<bool> DownloadWallpaperDepthModel()
+    {
         using var lifetime = new CancellationTokenSource();
         wallpaperDepthDownload = lifetime;
         wallpaperDepthPercent = 0;
@@ -126,15 +139,14 @@ public partial class MainActivity
             wallpaperDepthPercent = percent;
             WallpaperDepthSettingsChanged?.Invoke();
         });
-        bool ready = false;
         try
         {
             var context = ApplicationContext!;
             string label = Localize(Resource.String.wallpaper_depth);
             await Task.Run(() => WallpaperDepth.Download(context, progress.Report, label, lifetime.Token));
-            ready = !lifetime.IsCancellationRequested;
+            return !lifetime.IsCancellationRequested;
         }
-        catch (OperationCanceledException) when (lifetime.IsCancellationRequested) { }
+        catch (OperationCanceledException) when (lifetime.IsCancellationRequested) { return false; }
         catch (Exception e) when (e is IOException or InvalidDataException or UnauthorizedAccessException or
             HttpRequestException or OperationCanceledException or Java.Lang.RuntimeException)
         {
@@ -143,15 +155,12 @@ public partial class MainActivity
                 wallpaperDepthDownloadFailed = true;
                 Android.Util.Log.Warn("WallpaperDepth", e.Message);
             }
+            return false;
         }
         finally
         {
             wallpaperDepthDownload = null;
-            if (!IsDestroyed && !IsFinishing)
-            {
-                if (ready) SetWallpaperDepth(true);
-                else WallpaperDepthSettingsChanged?.Invoke();
-            }
+            if (!IsDestroyed && !IsFinishing) WallpaperDepthSettingsChanged?.Invoke();
         }
     }
 

@@ -213,14 +213,17 @@ public partial class MainActivity
     private HomeClockDepthText CreateHomeClock(View backdrop, Color ink, Action onDepthChanged)
     {
         var clock = new HomeClockDepthText(this, backdrop, onDepthChanged);
-        Text(DateTime.Now.ToString("HH:mm", UiCulture), (FontScale >= 1.4f ? 40 : 64) * (state.HomeClockSize / 100f),
+        Text(DateTime.Now.ToString("HH:mm", UiCulture), HomeClockTextSize(FontScale, state.HomeClockSize),
             color: ink, view: clock);
         clock.SetSingleLine(true);
         clock.Gravity = GravityFlags.Center;
         clock.Typeface = CreateHomeClockTypeface();
-        clock.TextScaleX = FontScale >= 1.4f ? 1.07f : 1.16f;
+        clock.TextScaleX = HomeClockTextStretch(FontScale);
         return clock;
     }
+
+    private static float HomeClockTextSize(float fontScale, int size) => (fontScale >= 1.4f ? 40 : 64) * (size / 100f);
+    private static float HomeClockTextStretch(float fontScale) => fontScale >= 1.4f ? 1.07f : 1.16f;
 
     private sealed class HomeClockLayout(Context context) : RelativeLayout(context)
     {
