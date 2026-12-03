@@ -77,7 +77,7 @@ def check_backdrops(shaders):
 
 
 def render(shaders, mode, pixels, tint, surface_color, light=LIGHT, wallpaper=None,
-           geometry=(LEFT, TOP, PANEL_WIDTH, PANEL_HEIGHT, RADIUS)):
+           geometry=(LEFT, TOP, PANEL_WIDTH, PANEL_HEIGHT, RADIUS), fill_opacity=0.):
     # A page draws translucent panels over its scene. A floating render effect replaces
     # each node pixel, leaving the Android compositor to put wallpaper underneath it.
     destination = skia.Surface.MakeRaster(skia.ImageInfo.Make(WIDTH, HEIGHT, RGBA, PREMUL))
@@ -92,7 +92,8 @@ def render(shaders, mode, pixels, tint, surface_color, light=LIGHT, wallpaper=No
     for name, value in {"panel": [float(left), float(top), float(width), float(height)],
                         "cornerRadius": float(radius), "dp": 1., "surface": [surface_color] * 3 + [1.],
                         "scenePosition": [(left + width / 2) / WIDTH, (top + height / 2) / HEIGHT],
-                        "tint": tint, "lighting": list(light)}.items():
+                        "appearance": [1., 1., 1.], "fillColour": [1., 0., 0., 1.],
+                        "fillOpacity": fill_opacity, "tint": tint, "lighting": list(light)}.items():
         builder.setUniform(name, value)
     paint = skia.Paint(Shader=builder.makeShader(), AntiAlias=True)
     if mode == "page":
@@ -125,6 +126,14 @@ def check_material(shaders, name, tint, surface):
         return render(shaders, mode, data, tint, surface, **kw)
 
     black, white, clear = solid((0, 0, 0, 255)), solid((255, 255, 255, 255)), solid((0, 0, 0, 0))
+    for mode in ("page", "live", "wallpaper"):
+        backdrop = {"wallpaper": black} if mode == "wallpaper" else {}
+        levels = [draw(mode, black, fill_opacity=p, **backdrop) for p in (0., .3, 1.)]
+        reds = [image[CENTRE][:, :, 0].mean() for image in levels]
+        assert reds[2] > 225 and abs(reds[1] - (.7 * reds[0] + .3 * reds[2])) < 2, (mode, reds)
+        agree(levels[0], levels[2], OUTSIDE, "Custom fill stays inside glass")
+        rim = (DISTANCE < -1) & (DISTANCE > -4)
+        assert levels[2][rim, 1].max() > levels[2][CENTRE][:, :, 1].mean() + 15, "Opaque fill lost highlights"
     dark, bright = draw("floating", black), draw("floating", white)
     if surface < .5:
         assert bright[CENTRE][:, :, 1].mean() > .65 * 255, f"{name}: bright wallpaper over-darkened"

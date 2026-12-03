@@ -74,6 +74,19 @@ Check(LauncherState.Deserialize("{\"QuickPanelExcludedApps\":null}").ShowsQuickP
     "null imported notification filter repairs to show all");
 Check(LauncherState.Deserialize("{}").TileIconScale == 100, "existing layouts keep their default icon size");
 var homeDefaults = LauncherState.Deserialize("{}");
+var legacyGlass = LauncherState.Deserialize("""{"GlassAppearance":{"EdgeDepth":70,"InteriorBlur":12,"ColourDistortion":120,"BackgroundTint":55}}""").GlassAppearance;
+Check(legacyGlass == new GlassAppearance(70, 12, 120, 55), "legacy glass keeps its optics and automatic background");
+foreach (int opacity in new[] { 0, 30, 100 })
+{
+    var custom = legacyGlass with { BackgroundColour = "#42aabb", BackgroundOpacity = opacity };
+    var restoredGlass = LauncherState.Deserialize(new LauncherState { GlassAppearance = custom }.Serialize()).GlassAppearance;
+    Check(restoredGlass == (custom with { BackgroundColour = "#42AABB" }), "custom glass colour and opacity survive restart");
+    Check(restoredGlass.ResetBackground() == legacyGlass, "reset background preserves the other glass settings");
+}
+Check((legacyGlass with { BackgroundColour = "#broken", BackgroundOpacity = 88 }).Normalized() == legacyGlass,
+    "invalid imported glass colours restore automatic");
+Check((legacyGlass with { BackgroundColour = "#112233", BackgroundOpacity = 300 }).Normalized().BackgroundOpacity == 100,
+    "imported opacity remains in range");
 Check(homeDefaults.ShowHomeClock == homeDefaults.MinimalStatusBar && homeDefaults.HomeClockAlignment == "Center", "existing clock follows the original home layout");
 var legacyClock = LauncherState.Deserialize("""{"MinimalStatusBar":false}""");
 Check(!legacyClock.ShowHomeClock, "legacy system status bar keeps its original clock appearance");
