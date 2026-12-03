@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="grayscale_description">Använder ditt val av gråskala när en app hamnar i förgrunden och återställer skärmens inställningar när du lämnar appen. Tjänsten känner bara av byten av appfönster. Den läser inte skärmtext eller skickar uppgifter om din aktivitet.</string>
-    <string name="system_panel_description">Visar Launchers valfria statusrad och snabbpanel ovanpå appar. Tjänsten känner av byten av appfönster för att dölja panelen på låsskärmen och i systemets behörighetsvyer. Den läser inte skärmtext, registrerar inte gester utanför handtaget och skickar inte uppgifter om din aktivitet. Stäng av Systempanel i Launchers inställningar för att ta bort panelen. Om du aktiverar dubbeltryck för att låsa kan tjänsten också låsa skärmen på din begäran.</string>
+    <string name="system_panel_description">Visar Launchers valfria statusrad och snabbpanel ovanpå appar. Tjänsten känner av byten av appfönster för att dölja panelen på låsskärmen och i systemets behörighetsvyer. Den läser inte skärmtext, registrerar inte gester utanför handtaget och skickar inte uppgifter om din aktivitet. Stäng av Systempanel i Launchers inställningar för att ta bort panelen.</string>
 </resources>

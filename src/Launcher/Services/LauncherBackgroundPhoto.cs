@@ -22,8 +22,7 @@ internal static class LauncherBackgroundPhoto
         Bitmap bitmap;
         try
         {
-            bitmap = OperatingSystem.IsAndroidVersionAtLeast(28)
-                ? DecodeModern(resolver, uri) : DecodeLegacy(resolver, uri);
+            bitmap = Decode(resolver, uri);
         }
         catch (Exception e) when (e is Java.IO.IOException or Java.Lang.RuntimeException)
         {
@@ -59,14 +58,17 @@ internal static class LauncherBackgroundPhoto
         finally { if (created && File.Exists(temporary)) File.Delete(temporary); }
     }
 
-    internal static Bitmap? Read(Context context, string? key)
+    internal static Bitmap? Read(Context context, string? key, int sampleToEdge = MaxEdge)
     {
         string? path = PhotoPath(context, key);
         if (path is null || !File.Exists(path)) return null;
         using var bounds = new BitmapFactory.Options { InJustDecodeBounds = true };
         BitmapFactory.DecodeFile(path, bounds)?.Dispose();
         if (!Fits(bounds.OutWidth, bounds.OutHeight)) return null;
-        using var options = new BitmapFactory.Options { InScaled = false, InPreferredConfig = Bitmap.Config.Argb8888 };
+        int sample = 1;
+        while (Math.Max(bounds.OutWidth, bounds.OutHeight) / sample >= 2 * sampleToEdge)
+            sample *= 2;
+        using var options = new BitmapFactory.Options { InScaled = false, InPreferredConfig = Bitmap.Config.Argb8888, InSampleSize = sample };
         var bitmap = BitmapFactory.DecodeFile(path, options);
         if (bitmap is not null) bitmap.Density = Bitmap.DensityNone;
         return bitmap;
@@ -109,6 +111,9 @@ internal static class LauncherBackgroundPhoto
 
     private static bool Fits(int width, int height) =>
         width > 0 && height > 0 && Math.Max(width, height) <= MaxEdge && (long)width * height <= MaxPixels;
+
+    internal static Bitmap Decode(ContentResolver resolver, Uri uri) =>
+        OperatingSystem.IsAndroidVersionAtLeast(28) ? DecodeModern(resolver, uri) : DecodeLegacy(resolver, uri);
 
     private static double ScaleFor(int width, int height) => Math.Min(1d,
         Math.Min((double)MaxEdge / Math.Max(width, height), Math.Sqrt((double)MaxPixels / ((long)width * height))));

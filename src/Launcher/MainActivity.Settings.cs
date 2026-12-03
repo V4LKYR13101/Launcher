@@ -78,10 +78,10 @@ public partial class MainActivity
         parent.AddView(row, Match());
     }
 
-    private void ToggleRow(LinearLayout parent, string title, bool value, Action<bool> action, string searchTerms = "")
+    private Switch? ToggleRow(LinearLayout parent, string title, bool value, Action<bool> action, string searchTerms = "")
     {
         if (ReferenceEquals(parent, body) && !SettingMatches(title + " " + searchTerms))
-            return;
+            return null;
         if (ReferenceEquals(parent, body))
             matchingSettings++;
         parent = SettingsRowGroup(parent);
@@ -94,6 +94,7 @@ public partial class MainActivity
         BindToggleHaptics(toggle);
         toggle.CheckedChange += (_, e) => action(e.IsChecked);
         parent.AddView(toggle, Match());
+        return toggle;
     }
 
     private int SelectedChoice(int title) => title switch
@@ -114,7 +115,8 @@ public partial class MainActivity
     private void Choose(int title, string[] options, Action<int> action, int selected = -1, bool floating = false) =>
         Choose(Localize(title), options, action, selected >= 0 ? selected : SelectedChoice(title), floating);
 
-    private void Choose(string title, string[] options, Action<int> action, int selected = -1, bool floating = false) => Sheet(title, (panel, dialog) =>
+    private void Choose(string title, string[] options, Action<int> action, int selected = -1, bool floating = false,
+        Action<LinearLayout, Dialog>? footer = null) => Sheet(title, (panel, dialog) =>
     {
         for (int i = 0; i < options.Length; i++)
         {
@@ -134,7 +136,7 @@ public partial class MainActivity
             if (i < options.Length - 1)
                 panel.AddView(new View(this) { Background = new ColorDrawable(palette.Divider) }, Match(Dp(1)));
         }
-    }, floating: floating);
+    }, footer, floating: floating);
 
     private void Prompt(int title, string initial, Action<string> action)
     {
@@ -283,11 +285,24 @@ public partial class MainActivity
                 indicator.AddView(mark, new FrameLayout.LayoutParams(Dp(19), Dp(19), GravityFlags.Center));
                 row.AddView(indicator, new LinearLayout.LayoutParams(Dp(30), Dp(30)));
                 TouchFeedback(row);
-                row.Click += (_, _) => { dialog.Dismiss(); action(); };
+                row.Click += (_, _) =>
+                {
+                    // Let the outgoing sheet release its glass before choosing the next backdrop.
+                    dialog.DismissEvent += OpenAfterDismiss;
+                    dialog.Dismiss();
+                };
                 panel.AddView(row, Match());
+
+                void OpenAfterDismiss(object? sender, EventArgs args)
+                {
+                    dialog.DismissEvent -= OpenAfterDismiss;
+                    action();
+                }
             }
             Row(Localize(Resource.String.wallpaper_title), "photo", ShowWallpaperChoice, WallpaperSummary());
-            Row(Localize(Resource.String.ui_accent), "photo", ShowAccentChoice, state.Accent, Color.ParseColor(state.Accent));
+            Row(Localize(Resource.String.ui_accent), "photo", ShowAccentChoice, AccentChoiceLabel, Color.ParseColor(palette.SourceAccent));
+            if (OperatingSystem.IsAndroidVersionAtLeast(33))
+                Row(Localize(Resource.String.glass_title), "focus", ShowGlassSettings);
             Row(Localize(Resource.String.ui_quick_access), "pin", ShowQuickAccess);
             Row(page == "Root" ? Localize(Resource.String.ui_add_widget) : Localize(Resource.String.ui_add_drawer), "plus",
                 () => { if (page == "Root") AddWidget(); else NewDrawer(); });
@@ -348,7 +363,6 @@ public partial class MainActivity
         if (!FilteringSettings)
             AddEditLayoutSetting(personal);
         AddLanguageSetting(personal);
-        AddGestureSetting(personal);
 
         var device = Group(Resource.String.ui_device_data);
         if (!LauncherDistribution.IsPlay || FilteringSettings) AddWearSettingsLink(device);
@@ -379,12 +393,6 @@ public partial class MainActivity
         }
         Gap(body);
         Paragraph(Localize(Resource.String.ui_launcher_3) + InstalledPackage().VersionName + Localize(Resource.String.ui_built_by_kevin), null, TextAlignment.Center);
-    }
-
-    private void AddGestureSetting(LinearLayout parent)
-    {
-        SettingRow(parent, Localize(Resource.String.ui_screen_gestures), Localize(Resource.String.ui_double_tap_to_lock) + (state.DoubleTapToLock ? Localize(Resource.String.ui_on_2) : Localize(Resource.String.ui_off_2)),
-            ShowGestureSetup, "phone", Localize(Resource.String.ui_screen_lock_tap_double_tap_accessibility));
     }
 
     private void AddWearSettingsLink(LinearLayout parent) =>
@@ -579,7 +587,7 @@ public partial class MainActivity
         AddHomeSettingsLink(AddSettingsCard());
         var appearance = AddSettingsCard(Localize(Resource.String.ui_theme_effects));
         SettingRow(appearance, Localize(Resource.String.ui_theme), state.FollowSystemTheme ? Localize(Resource.String.ui_follow_android) : AppearanceValue(state.Theme), ShowThemeChoice, "sun");
-        SettingRow(appearance, Localize(Resource.String.ui_accent), state.Accent, ShowAccentChoice, "photo");
+        SettingRow(appearance, Localize(Resource.String.ui_accent), AccentChoiceLabel, ShowAccentChoice, "photo");
         AddGlassSetting(appearance);
         AddTouchGlowSetting(appearance);
 
@@ -641,6 +649,8 @@ public partial class MainActivity
     private void AddGlassSetting(LinearLayout parent)
     {
         if (OperatingSystem.IsAndroidVersionAtLeast(33))
+        {
+            SettingRow(parent, Localize(Resource.String.glass_title), Localize(Resource.String.glass_settings_summary), ShowGlassSettings, "focus");
             ToggleRow(parent, Localize(Resource.String.ui_liquid_glass_cards), state.LiquidGlassCards,
                 value =>
                 {
@@ -649,6 +659,7 @@ public partial class MainActivity
                     if (IsSettingsPage(page))
                         Render();
                 }, Localize(Resource.String.ui_notifications_today_root_app_tiles_search_translucent_refraction_wallpaper));
+        }
     }
 
     private void AddAppearanceThemeSettings(LinearLayout parent, Action<Action> go)
@@ -661,7 +672,7 @@ public partial class MainActivity
             () => go(() => Navigate("Automatic theme")), "sun");
         SettingRow(parent, Localize(Resource.String.ui_theme), state.FollowSystemTheme ? Localize(Resource.String.ui_follow_android) : AppearanceValue(state.Theme),
             () => go(ShowThemeChoice), "sun");
-        SettingRow(parent, Localize(Resource.String.ui_accent), state.Accent, () => go(ShowAccentChoice), "photo");
+        SettingRow(parent, Localize(Resource.String.ui_accent), AccentChoiceLabel, () => go(ShowAccentChoice), "photo");
         SettingRow(parent, Localize(Resource.String.ui_wallpaper_dimming), state.WallpaperDim + Localize(Resource.String.ui_other_screens),
             () => go(() => Choose(Resource.String.ui_wallpaper_dimming, [Localize(Resource.String.ui_subtle_35), Localize(Resource.String.ui_balanced_50), Localize(Resource.String.ui_deep_65), Localize(Resource.String.ui_strong_80)], index =>
             {
@@ -815,24 +826,53 @@ public partial class MainActivity
             })));
     }
 
-    private void AddHomeClockSettings(LinearLayout parent)
+    private void ShowHomeClockSettings() =>
+        Sheet(Localize(Resource.String.ui_home_settings_clock), (panel, dialog) =>
+        {
+            void Refresh()
+            {
+                panel.RemoveAllViews();
+                AddHomeClockSettings(panel, Refresh, () =>
+                {
+                    dialog.DismissEvent += (_, _) => ShowHomeClockPositionEditor(ShowHomeClockSettings);
+                    dialog.Dismiss();
+                });
+            }
+            Refresh();
+        }, floating: true);
+
+    private void RefreshHomeClockSurface()
     {
+        if (IsWallpaperHome) Render();
+        else if (page == HomeSettingsPage) RefreshHomePreview();
+    }
+
+    private void AddHomeClockSettings(LinearLayout parent, Action refresh, Action reposition)
+    {
+        void Apply()
+        {
+            Save();
+            RefreshHomeClockSurface();
+            refresh();
+        }
         ToggleRow(parent, Localize(Resource.String.home_clock_visible), state.ShowHomeClock, visible =>
         {
             state.HomeClockVisible = visible;
-            Save();
-            RefreshHomePreview();
+            Apply();
         });
+        SettingRow(parent, Localize(Resource.String.home_clock_position), state.HomeClockPosition.HasValue
+            ? Localize(Resource.String.home_clock_custom_position) : "", reposition, "clock");
         string[] alignments = ["Left", "Center", "Right"];
         string[] alignmentLabels = [Localize(Resource.String.ui_left), Localize(Resource.String.ui_center), Localize(Resource.String.ui_right)];
         int currentAlignment = Array.IndexOf(alignments, state.HomeClockAlignment);
-        SettingRow(parent, Localize(Resource.String.home_clock_alignment), alignmentLabels[Math.Max(0, currentAlignment)], () =>
+        SettingRow(parent, Localize(Resource.String.home_clock_alignment), state.HomeClockPosition.HasValue
+            ? Localize(Resource.String.home_clock_custom_position) : alignmentLabels[Math.Max(0, currentAlignment)], () =>
             Choose(Resource.String.home_clock_alignment, alignmentLabels, i =>
             {
                 state.HomeClockAlignment = alignments[i];
-                Save();
-                RenderBody();
-            }, currentAlignment), "clock");
+                state.HomeClockPosition = null;
+                Apply();
+            }, state.HomeClockPosition.HasValue ? -1 : currentAlignment, floating: true), "clock");
         string[] fonts = ["Default", "Sans", "Serif", "Mono"];
         string[] fontLabels = [Localize(Resource.String.ui_system_default),
             Localize(Resource.String.ui_clock_sans_serif), Localize(Resource.String.ui_clock_serif),
@@ -844,11 +884,14 @@ public partial class MainActivity
             Localize(Resource.String.ui_clock_bold)];
 
         SettingRow(parent, Localize(Resource.String.ui_home_clock_font), fontLabels[Math.Max(0, Array.IndexOf(fonts, state.HomeClockFont))],
-            () => Choose(Resource.String.ui_home_clock_font, fontLabels, index => { state.HomeClockFont = fonts[index]; Save(); RenderBody(); }, Array.IndexOf(fonts, state.HomeClockFont)), "typeface");
+            () => Choose(Resource.String.ui_home_clock_font, fontLabels, index => { state.HomeClockFont = fonts[index]; Apply(); },
+                Array.IndexOf(fonts, state.HomeClockFont), floating: true), "typeface");
         SettingRow(parent, Localize(Resource.String.ui_home_clock_size), Percent(state.HomeClockSize),
-            () => Choose(Resource.String.ui_home_clock_size, sizeLabels, index => { state.HomeClockSize = sizes[index]; Save(); RenderBody(); }, Array.IndexOf(sizes, state.HomeClockSize)), "type-size");
+            () => Choose(Resource.String.ui_home_clock_size, sizeLabels, index => { state.HomeClockSize = sizes[index]; Apply(); },
+                Array.IndexOf(sizes, state.HomeClockSize), floating: true), "type-size");
         SettingRow(parent, Localize(Resource.String.ui_home_clock_weight), weightLabels[Math.Max(0, Array.IndexOf(weights, state.HomeClockWeight))],
-            () => Choose(Resource.String.ui_home_clock_weight, weightLabels, index => { state.HomeClockWeight = weights[index]; Save(); RenderBody(); }, Array.IndexOf(weights, state.HomeClockWeight)), "type-weight");
+            () => Choose(Resource.String.ui_home_clock_weight, weightLabels, index => { state.HomeClockWeight = weights[index]; Apply(); },
+                Array.IndexOf(weights, state.HomeClockWeight), floating: true), "type-weight");
 
         static string Percent(int size) => (size / 100d).ToString("P0", UiCulture);
     }

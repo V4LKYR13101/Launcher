@@ -42,23 +42,8 @@ public partial class MainActivity
     private void RenderHomeWeather()
     {
         homeWeatherSlot?.RemoveAllViews();
-        var weather = state.Weather;
-        if (!weather.Enabled || string.IsNullOrEmpty(weather.City))
-            return;
-
-        bool hasReading = weather.Temperature.HasValue;
-        string temperature = hasReading ? Degrees(weather.Temperature) + (weather.Fahrenheit ? "F" : "C") : "";
-        string condition = hasReading ? WeatherLabel(weather.Code) : weatherLoading ? Localize(Resource.String.ui_updating) : Localize(Resource.String.interface_weather_unavailable);
-        string freshness = weather.UpdatedAt > 0 && Now - weather.UpdatedAt > 3 * 60 * 60_000L ? Localize(Resource.String.interface_cached_weather) : "";
-        var indicator = Stack();
-        indicator.SetGravity(GravityFlags.Center);
-        indicator.SetPadding(Dp(14), Dp(4), Dp(14), Dp(5));
-        indicator.ContentDescription = Localize(Resource.String.ui_weather_settings_value_value_valuevalue, weather.City, temperature, condition, freshness);
-        var icon = new GlyphView(this, hasReading ? WeatherCondition.Glyph(weather.Code) : "cloud", palette.Accent);
-        indicator.AddView(icon, new LinearLayout.LayoutParams(Dp(27), Dp(27)));
-        if (hasReading)
-            indicator.AddView(Text(temperature, 21), new LinearLayout.LayoutParams(-2, -2));
-        indicator.AddView(Text(condition, 11, color: palette.Muted), new LinearLayout.LayoutParams(-2, -2));
+        var indicator = CreateHomeWeatherIndicator(TrackHomeText);
+        if (indicator is null) return;
         TouchFeedback(indicator, 14);
         indicator.Click += (_, _) => Navigate("Weather");
         BindHoldHaptics(indicator);
@@ -72,6 +57,34 @@ public partial class MainActivity
             row.AddView(indicator, position);
             body.AddView(row, Match());
         }
+    }
+
+    private LinearLayout? CreateHomeWeatherIndicator(Action<TextView, Color> trackText)
+    {
+        var weather = state.Weather;
+        if (!weather.Enabled || string.IsNullOrEmpty(weather.City))
+            return null;
+
+        bool hasReading = weather.Temperature.HasValue;
+        string temperature = hasReading ? Degrees(weather.Temperature) + (weather.Fahrenheit ? "F" : "C") : "";
+        string condition = hasReading ? WeatherLabel(weather.Code) : weatherLoading ? Localize(Resource.String.ui_updating) : Localize(Resource.String.interface_weather_unavailable);
+        string freshness = weather.UpdatedAt > 0 && Now - weather.UpdatedAt > 3 * 60 * 60_000L ? Localize(Resource.String.interface_cached_weather) : "";
+        var indicator = Stack();
+        indicator.SetGravity(GravityFlags.Center);
+        indicator.SetPadding(Dp(14), Dp(4), Dp(14), Dp(5));
+        indicator.ContentDescription = Localize(Resource.String.ui_weather_settings_value_value_valuevalue, weather.City, temperature, condition, freshness);
+        var icon = new GlyphView(this, hasReading ? WeatherCondition.Glyph(weather.Code) : "cloud", palette.Accent);
+        indicator.AddView(icon, new LinearLayout.LayoutParams(Dp(27), Dp(27)));
+        if (hasReading)
+        {
+            var reading = Text(temperature, 21);
+            trackText(reading, palette.Text);
+            indicator.AddView(reading, new LinearLayout.LayoutParams(-2, -2));
+        }
+        var description = Text(condition, 11, color: palette.Muted);
+        trackText(description, palette.Muted);
+        indicator.AddView(description, new LinearLayout.LayoutParams(-2, -2));
+        return indicator;
     }
     private async void RefreshWeather(bool force = false)
     {

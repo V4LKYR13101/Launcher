@@ -22,6 +22,13 @@ public final class GlassInk {
     private static final int DARK = 0xb0000000;
     private static final int LIGHT = 0x68ffffff;
     private static final WeakHashMap<TextView, int[]> captions = new WeakHashMap<>();
+    private static final Set<TextView> accentedLabels = Collections.newSetFromMap(new WeakHashMap<>());
+
+    public static void accented(TextView label, boolean enabled) {
+        if (enabled) accentedLabels.add(label);
+        else if (!accentedLabels.remove(label)) return;
+        apply(label, onGlass(label));
+    }
 
     public static void caption(TextView label, int glassColor) {
         captions.put(label, new int[]{label.getCurrentTextColor(), glassColor});
@@ -93,6 +100,12 @@ public final class GlassInk {
             if (tone != label.getCurrentTextColor()) label.setTextColor(tone);
         }
         int previous = label.getShadowColor();
+        if (glass && accentedLabels.contains(label)) {
+            float dp = label.getResources().getDisplayMetrics().density;
+            label.setShadowLayer(1.35f * dp, 0, 0, Color.luminance(label.getCurrentTextColor()) > .179f ? Color.BLACK : Color.WHITE);
+            return;
+        }
+        if (previous == Color.BLACK || previous == Color.WHITE) label.setShadowLayer(0, 0, 0, Color.TRANSPARENT);
         if (!glass || hasSolidFill(label)) {
             if (previous == DARK || previous == LIGHT) label.setShadowLayer(0, 0, 0, Color.TRANSPARENT);
             return;

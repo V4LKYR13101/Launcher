@@ -239,9 +239,12 @@ public partial class MainActivity
                 row.ContentDescription = holder.Label.Text;
             }
             holder.Art.RemoveAllViews();
+            var appInk = host.state.AccentAppLabelsAndIcons && app is not null
+                ? host.AppInk(host.palette.Text, host.GlassAppSurface()) : host.palette.Text;
+            host.StyleAppLabel(holder.Label, app is null ? host.palette.Text : appInk, app is not null && host.state.AccentAppLabelsAndIcons);
             int binding = ++holder.ArtBinding;
             string glyph = hit.File is not null || hit.Local?.Kind == "Journey" ? "file" : hit.Local?.Kind == "Saved story" ? "rss" : "note";
-            holder.Art.AddView(app is not null ? host.DrawerAppIcon(app, host.palette.Text) : new GlyphView(host, glyph, host.palette.Accent), new FrameLayout.LayoutParams(host.Dp(28), host.Dp(28), GravityFlags.Center));
+            holder.Art.AddView(app is not null ? host.DrawerAppIcon(app, host.state.IconStyle == "Monochrome" ? appInk : host.palette.Text) : new GlyphView(host, glyph, host.palette.Accent), new FrameLayout.LayoutParams(host.Dp(28), host.Dp(28), GravityFlags.Center));
             if (fileResults && holder.Art.Parent is View frame && frame.LayoutParameters is { } size)
             {
                 bool image = hit.File?.IsImage == true;

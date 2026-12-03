@@ -26,7 +26,7 @@ public partial class MainActivity
         {
             var old = body;
             body = panel;
-            AddMediaCard();
+            AddMediaPlayer();
             body = old;
             if (panel.ChildCount == 0)
                 Paragraph(Localize(Resource.String.ui_start_playback_in_a_media_app_to_show_its), panel);

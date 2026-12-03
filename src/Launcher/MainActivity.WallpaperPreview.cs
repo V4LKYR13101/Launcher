@@ -73,24 +73,6 @@ public partial class MainActivity
         var placement = new FrameLayout.LayoutParams(controlsWidth, -2, GravityFlags.Bottom | GravityFlags.CenterHorizontal)
             { BottomMargin = Dp(12) };
         controls.AddView(plate, placement);
-        IDisposable? lens = null;
-        LiquidGlass? optics = null;
-        bool dismissed = false;
-        void AttachGlass()
-        {
-            if (!OperatingSystem.IsAndroidVersionAtLeast(33) || !state.LiquidGlassCards || dismissed || optics is not null ||
-                !plate.IsAttachedToWindow || !crop.IsAttachedToWindow || !crop.IsHardwareAccelerated ||
-                plate.Width <= 0 || plate.Height <= 0 || crop.Width <= 0 || crop.Height <= 0)
-                return;
-            // Sample the live crop render node. A separate sibling contains the
-            // sharp controls, so dragging the photo can refract it under them.
-            optics = new LiquidGlass(crop, palette);
-            lens = optics.AddFloatingPanel(plate, radius, null);
-            plate.LayoutChange -= PlateLaidOut;
-        }
-        void PlateLaidOut(object? sender, View.LayoutChangeEventArgs e) => AttachGlass();
-        if (OperatingSystem.IsAndroidVersionAtLeast(33) && state.LiquidGlassCards)
-            plate.LayoutChange += PlateLaidOut;
         controls.LayoutChange += (_, e) =>
         {
             int available = e.Right - e.Left - controls.PaddingLeft - controls.PaddingRight - Dp(32);
@@ -112,11 +94,52 @@ public partial class MainActivity
         }
         UpdateControls();
         crop.FramingChanged += UpdateControls;
+        ShowWallpaperEditorWindow(dialog, screen, controls);
+        BindWallpaperEditorGlass(dialog, crop, plate, radius);
+        dialog.DismissEvent += (_, _) =>
+        {
+            crop.FramingChanged -= UpdateControls;
+            if (!accepted) cancel();
+        };
+    }
+
+    private void BindWallpaperEditorGlass(Dialog dialog, View backdrop, View plate, int radius)
+    {
+        if (!OperatingSystem.IsAndroidVersionAtLeast(33) || !state.LiquidGlassCards) return;
+        IDisposable? lens = null;
+        LiquidGlass? optics = null;
+        void Attach()
+        {
+            if (!OperatingSystem.IsAndroidVersionAtLeast(33) || !dialog.IsShowing || optics is not null ||
+                !plate.IsAttachedToWindow || !backdrop.IsAttachedToWindow || !backdrop.IsHardwareAccelerated ||
+                plate.Width <= 0 || plate.Height <= 0 || backdrop.Width <= 0 || backdrop.Height <= 0)
+                return;
+            // Sample a separate wallpaper view so the controls are never part of the refraction.
+            optics = new LiquidGlass(backdrop, palette);
+            lens = optics.AddFloatingPanel(plate, radius, null);
+            plate.LayoutChange -= LaidOut;
+        }
+        void LaidOut(object? sender, View.LayoutChangeEventArgs e) => Attach();
+        plate.LayoutChange += LaidOut;
+        plate.Post(Attach);
+        dialog.DismissEvent += (_, _) =>
+        {
+            plate.LayoutChange -= LaidOut;
+            lens?.Dispose();
+            optics?.Dispose();
+        };
+    }
+
+    private void ShowWallpaperEditorWindow(Dialog dialog, View screen, View controls, bool showSystemWallpaper = false,
+        bool hideStatusBar = false)
+    {
         dialog.SetContentView(screen);
         dialog.SetCanceledOnTouchOutside(false);
         var window = dialog.Window!;
         window.SetBackgroundDrawable(new ColorDrawable(Color.Transparent));
         window.ClearFlags(WindowManagerFlags.DimBehind);
+        if (showSystemWallpaper)
+            window.AddFlags(WindowManagerFlags.ShowWallpaper);
         if (OperatingSystem.IsAndroidVersionAtLeast(30) && !OperatingSystem.IsAndroidVersionAtLeast(35))
             window.SetDecorFitsSystemWindows(false);
         if (OperatingSystem.IsAndroidVersionAtLeast(28) && Window?.Attributes is { } home && window.Attributes is { } attributes)
@@ -136,20 +159,12 @@ public partial class MainActivity
         dialog.Show();
         window.DecorView.SetPadding(0, 0, 0, 0);
         window.SetLayout(-1, -1);
-        if (OperatingSystem.IsAndroidVersionAtLeast(30))
-            window.InsetsController?.SetSystemBarsAppearance(palette.Light ? 24 : 0, 24);
+        if (OperatingSystem.IsAndroidVersionAtLeast(30) && window.InsetsController is { } bars)
+        {
+            bars.SetSystemBarsAppearance(palette.Light ? 24 : 0, 24);
+            if (hideStatusBar) bars.Hide(WindowInsets.Type.StatusBars());
+        }
         controls.RequestApplyInsets();
         TrackOpenSheet(dialog);
-        if (OperatingSystem.IsAndroidVersionAtLeast(33) && state.LiquidGlassCards)
-            plate.Post(AttachGlass);
-        dialog.DismissEvent += (_, _) =>
-        {
-            dismissed = true;
-            plate.LayoutChange -= PlateLaidOut;
-            lens?.Dispose();
-            optics?.Dispose();
-            crop.FramingChanged -= UpdateControls;
-            if (!accepted) cancel();
-        };
     }
 }

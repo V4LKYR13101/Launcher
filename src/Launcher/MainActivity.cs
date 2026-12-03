@@ -215,11 +215,6 @@ public partial class MainActivity : Activity
             refreshPrivateSurface = false;
             RenderBody();
         }
-        if (returnToGestureSettings)
-        {
-            returnToGestureSettings = false;
-            handler.Post(ShowGestureSetup);
-        }
         if (page == PermissionSetupPage)
             RenderBody();
         _ = CheckWatchFaceUpdateAsync();
@@ -234,7 +229,9 @@ public partial class MainActivity : Activity
         RefreshLiquidGlassWallpaper();
         UpdateStatusNotifications();
         connections.Start();
+        systemWallpaperColours = null;
         media.Start();
+        if (media.Controller is null && (homeMediaTransport is not null || homeMediaArtwork is not null || pendingCover is not null || state.UseArtworkPalette)) MediaChanged();
         StartBatteryUpdates();
         RefreshApps();
         RefreshWeather();
@@ -311,7 +308,6 @@ public partial class MainActivity : Activity
         StopRootFolds();
         StopAppLayer();
         resumed = false;
-        lastEmptyTapAt = 0;
         ambient.Stop();
         lightCandidate = null;
         WorkspaceEditing.NoteId = null;
@@ -325,6 +321,8 @@ public partial class MainActivity : Activity
     }
     protected override void OnDestroy()
     {
+        wallpaperDepthDownload?.Cancel();
+        wallpaperDepthWork?.Cancel();
         DisposeGoogleDiscover();
         FlushNoteSaves();
         ResetFileSearch();
@@ -619,9 +617,12 @@ public partial class MainActivity : Activity
     private Android.Content.Res.ColorStateList SwitchTrackTint() => new(
         [new[] { -Android.Resource.Attribute.StateEnabled }, new[] { Android.Resource.Attribute.StateChecked }, Array.Empty<int>()],
         [new Color(palette.Muted.R, palette.Muted.G, palette.Muted.B, (byte)35).ToArgb(), new Color(palette.Accent.R, palette.Accent.G, palette.Accent.B, (byte)85).ToArgb(), new Color(palette.Muted.R, palette.Muted.G, palette.Muted.B, (byte)65).ToArgb()]);
-    private TextView Text(string value, float size = 14, bool strong = false, Color? color = null)
+    private TextView Text(string value, float size = 14, bool strong = false, Color? color = null, TextView? view = null)
     {
-        var view = new TextView(this) { Text = value, TextSize = size, Typeface = strong ? bold : regular };
+        view ??= new TextView(this);
+        view.Text = value;
+        view.TextSize = size;
+        view.Typeface = strong ? bold : regular;
         view.SetTextColor(color ?? palette.Text);
         view.SetIncludeFontPadding(false);
         if (state.LiquidGlassCards) Com.Kevlog.Launcher.Glass.GlassInk.Watch(view);
@@ -709,6 +710,7 @@ public partial class MainActivity : Activity
     private void Render(bool pageTransition)
     {
         RefreshLauncherWallpaper();
+        SyncWallpaperDepth();
         ClearDrawerDrag();
         if (pageSlide is { } slide && (pageSwipeActive || slide.ReturnToOrigin))
             page = slide.Origin;
@@ -720,7 +722,7 @@ public partial class MainActivity : Activity
         depthMotion.Stop();
         ResetDeviceDepth();
         StopAppLayer();
-        palette = new(state);
+        palette = new(state, ArtworkPaletteHex());
         timerText = null;
         statusTime = null;
         statusDate = null;
@@ -734,12 +736,12 @@ public partial class MainActivity : Activity
         batteryPercentText = null;
         root.RemoveAllViews();
         ApplyWallpaperVisibility(pageTransition);
-        ApplyBackdrop(IsWallpaperHome || page == HomeSettingsPage ? 0 : 1);
+        ApplyBackdrop(PageDimming);
         ApplySystemBars();
         homeAccentGlow = null;
         if (IsHomePage && !searching && (!IsWallpaperHome || state.HomeAccentGlow || pageTransition))
         {
-            homeAccentGlow = new AccentGlowDrawable(Color.ParseColor(state.Accent), (byte)(palette.Light ? 23 : 40));
+            homeAccentGlow = new AccentGlowDrawable(Color.ParseColor(palette.SourceAccent), (byte)(palette.Light ? 23 : 40));
             var accentLighting = new View(this)
             {
                 Background = homeAccentGlow,
@@ -772,9 +774,6 @@ public partial class MainActivity : Activity
         body = Stack();
         int side = Math.Max(16, (Resources!.Configuration!.ScreenWidthDp - 720) / 2);
         body.SetPadding(Dp(side), Dp(12), Dp(side), page == "Quick panel" ? 0 : Dp(12));
-
-        if (page is "Tiles" or "Root")
-            AttachScreenLockGesture(body);
 
         body.HapticFeedbackEnabled = false;
         body.LongClick += (_, _) => { if (page == "Tiles" && !searching) { Haptic(body, HapticCue.Hold); QuickControls(); } };
@@ -835,9 +834,18 @@ public partial class MainActivity : Activity
 
     private void ApplyBackdrop(float dimmingFraction)
     {
+        UpdateHomeClockDepth();
         var color = palette.Base;
         int dimming = ShowPageBackground ? state.WallpaperDim : 100;
         color = new Color(color.R, color.G, color.B, (byte)(dimming * 255 * dimmingFraction / 100));
+        if (HasMediaWallpaper && homeArtworkWallpaper is { } artwork)
+        {
+            int shade = MediaArtworkShade(dimmingFraction);
+            artwork.SetShade(new Color(palette.Base.R, palette.Base.G, palette.Base.B, (byte)shade));
+            if (!ReferenceEquals(root.Background, artwork)) root.Background = artwork;
+            appliedBackdropColor = null;
+            return;
+        }
         if (launcherWallpaper is { } image && color.A < 255)
         {
             image.SetShade(color);
@@ -920,6 +928,11 @@ public partial class MainActivity : Activity
         badgeViews.Clear();
         drawerBadgeUpdates.Clear();
         timerText = null;
+        if (homeMediaTimeline?.Parent == scene) scene.RemoveView(homeMediaTimeline);
+        homeMediaTimeline = null;
+        homeMediaTransport = null;
+        mediaSeeking = false;
+        if (mediaProgress is ArtworkSeekBar oldWave) homeWaveTime = oldWave.FlowTime;
         mediaProgress = null;
         mediaTime = null;
         body.SetGravity(GravityFlags.Top);
@@ -1212,10 +1225,7 @@ public partial class MainActivity : Activity
         else if (ev?.ActionMasked is MotionEventActions.Up or MotionEventActions.Cancel)
             depthTouchActive = false;
         if (ev?.ActionMasked == MotionEventActions.Down)
-        {
-            homeTouchSequence++;
             drawerTouchActive = false;
-        }
         if (appLayer is null && ev is not null && HandlePageSwipe(ev))
             return true;
         return base.DispatchTouchEvent(ev);

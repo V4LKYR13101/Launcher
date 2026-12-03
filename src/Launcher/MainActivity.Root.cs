@@ -301,7 +301,7 @@ public partial class MainActivity
         header.ContentDescription = name + (slot.Collapsed ? Localize(Resource.String.ui_collapsed) : Localize(Resource.String.ui_expanded));
         header.SetPadding(0, 0, 0, 0);
         var providerApp = apps.FirstOrDefault(a => a.PackageName == info.Provider?.PackageName);
-        header.AddView(providerApp is not null ? AppIcon(providerApp, palette.Text) : new GlyphView(this, "grid", palette.Muted), new LinearLayout.LayoutParams(Dp(19), Dp(19)));
+        header.AddView(providerApp is not null ? AppIcon(providerApp, PanelAppIconInk) : new GlyphView(this, "grid", palette.Muted), new LinearLayout.LayoutParams(Dp(19), Dp(19)));
         var label = Text(name, 15, true);
         label.Gravity = GravityFlags.CenterVertical;
         label.SetPadding(Dp(10), 0, Dp(8), 0);

@@ -93,7 +93,6 @@ public partial class MainActivity
     {
         homeFavoritesDock = null;
         RenderHomeWeather();
-        AddMediaCard();
         if (state.Focus)
         {
             var focus = Button(Localize(Resource.String.ui_ii_focus_is_on), () => { state.Focus = false; state.FocusEndsAt = 0; Save(); Render(); });
@@ -102,6 +101,7 @@ public partial class MainActivity
         }
 
         body.AddView(new Space(this), new LinearLayout.LayoutParams(-1, 0, 1));
+        AddMediaPlayer(home: true);
         var visible = AppOrganization.Visible(state, apps).Where(a => !a.PrivateProfile).ToArray();
         AddHomeDock(QuickAccessEntries(visible));
         var open = IconButton("up", Localize(Resource.String.ui_open_app_drawer), () => Navigate(DrawerOpenPage));
@@ -238,7 +238,34 @@ public partial class MainActivity
         }
     }
 
-    private Color FavoriteIconInk => AccentGlowDrawable.Blend(palette.Muted, palette.Accent, .42f);
+    private Color AppInk(Color normal, Color surface) => state.AccentAppLabelsAndIcons
+        ? Palette.ReadableOn(Color.ParseColor(palette.SourceAccent), surface) : normal;
+
+    private Color PanelAppIconInk => state.AccentAppLabelsAndIcons && state.IconStyle == "Monochrome"
+        ? AppInk(palette.Text, liquidGlass is null ? palette.Card : GlassAppSurface()) : palette.Text;
+
+    private Color FavoriteIconInk => state.AccentAppLabelsAndIcons && state.IconStyle == "Monochrome"
+        ? AppInk(palette.Text, GlassAppSurface()) : AccentGlowDrawable.Blend(palette.Muted, palette.Accent, .42f);
+
+    private void StyleAppLabel(TextView label, Color ink, bool accented)
+    {
+        label.SetTextColor(ink);
+        Com.Kevlog.Launcher.Glass.GlassInk.Accented(label, accented);
+    }
+
+    private void EdgeAppIcon(ImageView icon, Color ink)
+    {
+        if (!state.AccentAppLabelsAndIcons || state.IconStyle != "Monochrome" ||
+            !OperatingSystem.IsAndroidVersionAtLeast(31) || !(state.LiquidGlassCards || state.ShowPinnedIconGlass || IsWallpaperHome)) return;
+        var opposite = ColorContrast.UseDarkText($"#{ink.R:X2}{ink.G:X2}{ink.B:X2}") ? Color.Black : Color.White;
+        using var filter = new BlendModeColorFilter(opposite, BlendMode.SrcIn!);
+        using var tint = RenderEffect.CreateColorFilterEffect(filter);
+        float radius = Resources!.DisplayMetrics!.Density * 1.4f;
+        using var halo = RenderEffect.CreateBlurEffect(radius, radius, tint!, Shader.TileMode.Decal!);
+        using var original = RenderEffect.CreateOffsetEffect(0, 0);
+        using var combined = RenderEffect.CreateBlendModeEffect(halo!, original!, BlendMode.SrcOver!);
+        icon.SetRenderEffect(combined);
+    }
 
     private FrameLayout AddFavoritePlate(FrameLayout target, bool persistent = false)
     {
@@ -270,7 +297,7 @@ public partial class MainActivity
                 if (dockGlass is not null && PackageLocked(app.PackageName))
                     tile.Background = new FingerprintDrawable(Color.Transparent, palette.Accent, Dp(12));
                 var art = AppIcon(app, ink);
-                if (state.IconStyle == "Monochrome" && art is ImageView image)
+                if (state.IconStyle == "Monochrome" && !state.AccentAppLabelsAndIcons && art is ImageView image)
                     image.ImageTintList = Android.Content.Res.ColorStateList.ValueOf(ink);
                 tile.AddView(art, new FrameLayout.LayoutParams(Dp(20), Dp(20), GravityFlags.Center));
                 AddBadge(tile, app.PackageName, compact: true);
@@ -414,6 +441,7 @@ public partial class MainActivity
     {
         string letters = string.Concat(app.Label.Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(2).Select(w => w[0])).ToUpperInvariant();
         var fallback = Text(letters, size, true, color);
+        if (state.AccentAppLabelsAndIcons && state.IconStyle == "Monochrome") StyleAppLabel(fallback, color, true);
         fallback.Gravity = GravityFlags.Center;
         return fallback;
     }
@@ -422,6 +450,7 @@ public partial class MainActivity
     {
         var icon = new ImageView(this);
         icon.SetScaleType(ImageView.ScaleType.FitCenter);
+        EdgeAppIcon(icon, color);
         try
         {
             if (!iconCache.TryGetValue(app.Id, out var cached))
@@ -453,7 +482,25 @@ public partial class MainActivity
             if (state.IconStyle != "Original")
             {
                 using var matrix = new ColorMatrix();
-                matrix.SetSaturation(0);
+                if (state.AccentAppLabelsAndIcons && state.IconStyle == "Monochrome")
+                {
+                    // Preserve the internal shapes of icons that have no themed mask.
+                    var baseInk = ColorContrast.UseDarkText($"#{color.R:X2}{color.G:X2}{color.B:X2}") ? Color.Black : Color.White;
+                    float[] tones = new float[20];
+                    byte[] start = [baseInk.R, baseInk.G, baseInk.B], end = [color.R, color.G, color.B];
+                    for (int channel = 0; channel < 3; channel++)
+                    {
+                        float delta = (end[channel] - start[channel]) / 255f;
+                        int i = 5 * channel;
+                        tones[i] = .2126f * delta;
+                        tones[i + 1] = .7152f * delta;
+                        tones[i + 2] = .0722f * delta;
+                        tones[i + 4] = start[channel];
+                    }
+                    tones[18] = 1;
+                    matrix.Set(tones);
+                }
+                else matrix.SetSaturation(0);
                 icon.SetColorFilter(new ColorMatrixColorFilter(matrix));
             }
         }
@@ -487,6 +534,9 @@ public partial class MainActivity
         bool glass = ApplyGlassCard(tile, state.CornerRadius, customTint && !locked ? surface : null, recycled: recycled, appIcon: true);
         if (glass && (!customTint || locked))
             foreground = palette.Text;
+        Color appInk = state.AccentAppLabelsAndIcons
+            ? AppInk(foreground, glass ? GlassAppSurface(customTint && !locked ? surface : null) : surface) : foreground;
+        Color iconInk = state.IconStyle == "Monochrome" ? appInk : foreground;
         tile.Background = locked
             ? new FingerprintDrawable(glass ? Color.Transparent : surface,
                 glass || !rule.Highlight ? palette.Accent : palette.OnAccent, Dp(state.CornerRadius), border)
@@ -506,11 +556,12 @@ public partial class MainActivity
             var top = Stack(true);
             top.SetGravity(GravityFlags.CenterVertical);
             var wideIcon = new FrameLayout(this);
-            FitTileIcon(wideIcon, DrawerAppIcon(app, foreground), RequestedTileIconSize(state.TileIconScale, true));
+            FitTileIcon(wideIcon, DrawerAppIcon(app, iconInk), RequestedTileIconSize(state.TileIconScale, true));
             top.AddView(wideIcon, new LinearLayout.LayoutParams(Dp(RequestedTileIconSize(state.TileIconScale, true)), -1));
             var labels = Stack();
             labels.SetPadding(Dp(10), 0, 0, 0);
             var label = Text(AppOrganization.DisplayName(state, app), 14, true, foreground);
+            StyleAppLabel(label, appInk, state.AccentAppLabelsAndIcons);
             label.SetSingleLine(true);
             label.Ellipsize = Android.Text.TextUtils.TruncateAt.End;
             labels.AddView(label, Match());
@@ -536,11 +587,12 @@ public partial class MainActivity
         {
             var iconBox = new FrameLayout(this);
             int iconSize = TileIconSize;
-            FitTileIcon(iconBox, DrawerAppIcon(app, foreground), iconSize);
+            FitTileIcon(iconBox, DrawerAppIcon(app, iconInk), iconSize);
             tile.AddView(iconBox, new LinearLayout.LayoutParams(-1, 0, 1));
             if (state.ShowLabels)
             {
                 var label = Text(AppOrganization.DisplayName(state, app), DrawerLabelSize, color: foreground);
+                StyleAppLabel(label, appInk, state.AccentAppLabelsAndIcons);
                 label.Gravity = GravityFlags.Center;
                 label.SetSingleLine(true);
                 label.Ellipsize = Android.Text.TextUtils.TruncateAt.End;
@@ -567,7 +619,7 @@ public partial class MainActivity
     {
         var app = apps.FirstOrDefault(a => a.PackageName == package);
         if (app is not null)
-            return AppIcon(app, palette.Text);
+            return AppIcon(app, PanelAppIconInk);
         try
         {
             var raw = PackageManager!.GetApplicationIcon(package);
@@ -576,8 +628,10 @@ public partial class MainActivity
             if (state.IconStyle == "Monochrome" && OperatingSystem.IsAndroidVersionAtLeast(33) && raw is AdaptiveIconDrawable adaptive && adaptive.Monochrome is { } mono)
             {
                 var drawable = mono.Mutate()!;
-                drawable.SetTint(palette.Text);
+                var ink = PanelAppIconInk;
+                drawable.SetTint(ink);
                 icon.SetImageDrawable(OpticallySized(package + ":notification-mono", drawable));
+                EdgeAppIcon(icon, ink);
             }
             else
             {

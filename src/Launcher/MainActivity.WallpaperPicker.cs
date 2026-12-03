@@ -26,7 +26,7 @@ public partial class MainActivity
             Localize(Resource.String.wallpaper_choose_gallery)];
         if (state.BackgroundSource == "Photo")
             choices = [.. choices, Localize(Resource.String.wallpaper_adjust)];
-        Choose(Resource.String.wallpaper_title, choices, index =>
+        Choose(Localize(Resource.String.wallpaper_title), choices, index =>
         {
             switch (index)
             {
@@ -35,7 +35,17 @@ public partial class MainActivity
                 case 2: PickBackgroundPhoto(); break;
                 case 3: EditBackgroundPhoto(); break;
             }
-        }, state.BackgroundSource switch { "Colour" => 1, "Photo" => 2, _ => 0 }, floating: true);
+        }, state.BackgroundSource switch { "Colour" => 1, "Photo" => 2, _ => 0 }, floating: true, footer: (panel, dialog) =>
+        {
+            ToggleRow(panel, Localize(Resource.String.wallpaper_use_media_artwork), state.UseMediaArtworkWallpaper, enabled =>
+            {
+                state.UseMediaArtworkWallpaper = enabled;
+                Save();
+                ApplyBackdrop(PageDimming);
+                RefreshLiquidGlassWallpaper();
+            });
+            AddWallpaperDepthSetting(panel, dialog);
+        });
     }
 
     private void PickBackgroundPhoto()

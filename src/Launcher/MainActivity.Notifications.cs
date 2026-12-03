@@ -35,7 +35,11 @@ public partial class MainActivity
             Android.OS.Environment.IsExternalStorageManager)
         {
             int? id = WallpaperManager.GetInstance(this)?.GetWallpaperId(WallpaperManagerFlags.System);
-            if (readableWallpaperId != id) glassWallpaper = null;
+            if (readableWallpaperId != id)
+            {
+                glassWallpaper = null;
+                systemStatusWallpaper = null;
+            }
             readableWallpaperId = id;
         }
         if (OperatingSystem.IsAndroidVersionAtLeast(33) && (liquidGlass ?? dockGlass) is { } glass)
@@ -43,10 +47,19 @@ public partial class MainActivity
     }
 
     [System.Runtime.Versioning.SupportedOSPlatform("android33.0")]
+    private bool ApplyMediaGlassWallpaper(LiquidGlass glass)
+    {
+        if (!HasMediaWallpaper || homeMediaArtwork is not { } cover) return false;
+        glass.SetWallpaper(cover, MediaArtworkShade(PageDimming) * 100 / 255, true, root);
+        return true;
+    }
+
+    [System.Runtime.Versioning.SupportedOSPlatform("android33.0")]
     private async void LoadGlassWallpaper(LiquidGlass glass)
     {
         int dim = IsWallpaperHome ? 0 : ShowPageBackground ? state.WallpaperDim : 100;
         bool visible = ShowPageBackground || IsWallpaperHome || page == HomeSettingsPage;
+        if (ApplyMediaGlassWallpaper(glass)) return;
         if (HasLocalBackground)
         {
             glass.SetWallpaper(filteredWallpaper ?? launcherWallpaperBitmap, dim, true, root, state.BackgroundZoom, state.BackgroundPositionX,
@@ -63,8 +76,15 @@ public partial class MainActivity
         }
         var task = glassWallpaper ??= Task.Run(ReadGlassWallpaper);
         var image = await task;
-        if (!IsDestroyed && ReferenceEquals(task, glassWallpaper) && ReferenceEquals(glass, liquidGlass ?? dockGlass))
+        if (!IsDestroyed && !HasMediaWallpaper && ReferenceEquals(task, glassWallpaper) && ReferenceEquals(glass, liquidGlass ?? dockGlass))
+        {
             glass.SetWallpaper(image, dim, visible, root);
+            if (systemStatusWallpaper is null && image is not null)
+            {
+                systemStatusWallpaper = new LauncherWallpaperDrawable(image);
+                HomeBackdropChanged?.Invoke();
+            }
+        }
     }
 
     private bool ApplyGlassCard(View card, float cornerDp = 22, Color? surface = null, NotificationGroup.StackDepth? stack = null,

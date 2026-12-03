@@ -4,6 +4,19 @@
     <string name="home_brightness_follow">Follow system</string>
     <string name="home_display_connections">Brightness and connections</string>
     <string name="wallpaper_title">Wallpaper</string>
+    <string name="wallpaper_use_media_artwork">Use media artwork as wallpaper</string>
+    <string name="wallpaper_depth">Wallpaper Depth</string>
+    <string name="wallpaper_depth_gallery_required">Choose a gallery photo to use Wallpaper Depth.</string>
+    <string name="wallpaper_depth_download_title">Download depth model</string>
+    <string name="wallpaper_depth_download_prompt">Download the 27.3 MB depth model so nearby objects can partly cover the home clock. Photos are processed on this device.</string>
+    <string name="wallpaper_depth_downloading" formatted="false">Downloading depth model · {0}%</string>
+    <string name="wallpaper_depth_download_failed">Couldn’t download the depth model. Turn on Wallpaper Depth to retry.</string>
+    <string name="wallpaper_depth_analyzing">Analyzing wallpaper…</string>
+    <string name="wallpaper_depth_analysis_failed">Couldn’t read depth for this photo.</string>
+    <string name="wallpaper_depth_ready">This wallpaper has been analyzed.</string>
+    <string name="wallpaper_depth_applied">Foreground objects overlap the clock.</string>
+    <string name="wallpaper_depth_no_overlap">No clear foreground overlap at this clock position.</string>
+    <string name="wallpaper_depth_media_paused">Depth is paused while media artwork is shown.</string>
     <string name="wallpaper_system">System wallpaper</string>
     <string name="wallpaper_solid_colour">Solid colour</string>
     <string name="wallpaper_choose_gallery">Choose from gallery</string>

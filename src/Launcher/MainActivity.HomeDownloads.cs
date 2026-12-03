@@ -136,7 +136,7 @@ public partial class MainActivity
     {
         if (page != "Tiles" || searching || homeDownloadRegion is not { Visibility: ViewStates.Visible } region || region.Parent != scene)
             return;
-        var lower = homeFavoritesDock is { IsAttachedToWindow: true, Height: > 0 } dock ? dock : homeDrawerMarker;
+        var lower = homeMediaTransport ?? (homeFavoritesDock is { IsAttachedToWindow: true, Height: > 0 } dock ? dock : homeDrawerMarker);
         if (lower is not { IsAttachedToWindow: true, Height: > 0 })
             return;
         var upper = statusNotificationText is { IsShown: true, Height: > 0 } marker ? marker : statusDate;

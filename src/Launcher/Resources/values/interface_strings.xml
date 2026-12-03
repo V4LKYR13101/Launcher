@@ -35,6 +35,9 @@
     <string name="interface_accent_lilac" formatted="false">"Lilac"</string>
     <string name="interface_accent_peach" formatted="false">"Peach"</string>
     <string name="interface_accent_forge" formatted="false">"Forge Orange"</string>
+    <string name="interface_artwork_palette">"Use artwork palette"</string>
+    <string name="interface_artwork_palette_detail">"Uses the album cover during playback and the wallpaper at other times."</string>
+    <string name="interface_accent_app_ink">"Tint app labels and monochrome icons"</string>
     <string name="interface_accent_custom" formatted="false">"Custom · {0}"</string>
     <string name="interface_prepare_model" formatted="false">"Preparing model download…"</string>
     <string name="interface_text_in_images" formatted="false">"Text in images"</string>

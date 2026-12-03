@@ -76,7 +76,6 @@
     <string name="ui_android_could_not_add_this_widget" formatted="false">"Android could not add this widget."</string>
     <string name="ui_android_could_not_change_this_profile_check_that_launcher" formatted="false">"Android could not change this profile. Check that Launcher is your default home."</string>
     <string name="ui_android_could_not_list_calendars" formatted="false">"Android could not list calendars."</string>
-    <string name="ui_android_could_not_lock_the_screen" formatted="false">"Android could not lock the screen. "</string>
     <string name="ui_android_could_not_pin_this_shortcut" formatted="false">"Android could not pin this shortcut."</string>
     <string name="ui_android_could_not_remove_this_shortcut_try_again" formatted="false">"Android could not remove this shortcut. Try again."</string>
     <string name="ui_android_could_not_snooze_this_notification" formatted="false">"Android could not snooze this notification."</string>
@@ -196,7 +195,6 @@
     <string name="ui_check_for_a_new_launcher_version" formatted="false">"Check for a new Launcher version"</string>
     <string name="ui_check_for_updates" formatted="false">"Check for updates"</string>
     <string name="ui_check_for_watch_face_updates" formatted="false">"Check for watch face updates"</string>
-    <string name="ui_check_that_launcher_accessibility_is_connected" formatted="false">"Check that Launcher accessibility is connected."</string>
     <string name="ui_check_your_connection_and_the_link_then_try_again" formatted="false">"Check your connection and the link, then try again."</string>
     <string name="ui_checking_for_updates" formatted="false">"Checking for updates…"</string>
     <string name="ui_checking_kevlog_for_launcher_roll" formatted="false">"Checking Kevlog for Launcher Roll…"</string>
@@ -271,7 +269,6 @@
     <string name="ui_connect_the_phone_to_your_computer_with_usb_debugging" formatted="false">"Connect the phone to your computer with USB debugging enabled. Run this command once:"</string>
     <string name="ui_connected" formatted="false">"Connected"</string>
     <string name="ui_connected_choose_calendars" formatted="false">"Connected · choose calendars"</string>
-    <string name="ui_connected_screen_locking_available" formatted="false">"Connected · screen locking available"</string>
     <string name="ui_connected_while_launcher_is_open" formatted="false">"Connected while Launcher is open"</string>
     <string name="ui_connecting_to_your_watch" formatted="false">"Connecting to your watch…"</string>
     <string name="ui_connection" formatted="false">"Connection"</string>
@@ -357,9 +354,6 @@
     <string name="ui_documents" formatted="false">"Documents"</string>
     <string name="ui_documents_semantic_embeddings_embeddinggemma_files_pdf_docx_txt_model" formatted="false">"documents semantic embeddings EmbeddingGemma files PDF DOCX TXT model"</string>
     <string name="ui_done" formatted="false">"Done"</string>
-    <string name="ui_double_tap_an_empty_area_on_the_today_or" formatted="false">"Double-tap an *empty area* on the Today or Apps screen to lock your phone. "</string>
-    <string name="ui_double_tap_to_lock" formatted="false">"Double-tap to lock "</string>
-    <string name="ui_double_tap_to_lock_screen" formatted="false">"Double-tap to lock screen"</string>
     <string name="ui_download" formatted="false">"Download"</string>
     <string name="ui_download_and_install" formatted="false">"Download and install"</string>
     <string name="ui_download_and_update" formatted="false">"Download and update"</string>
@@ -604,7 +598,6 @@
     <string name="ui_launcher" formatted="false">"Launcher"</string>
     <string name="ui_launcher_2" formatted="false">"Launcher "</string>
     <string name="ui_launcher_3" formatted="false">"Launcher · "</string>
-    <string name="ui_launcher_accessibility" formatted="false">"Launcher accessibility"</string>
     <string name="ui_launcher_can_request_android_to_lock_the_screen_using" formatted="false">"Launcher can request Android to lock the screen using its existing accessibility service."</string>
     <string name="ui_launcher_couldn_t_reach_its_watch_companion_install_or" formatted="false">"Launcher couldn\'t reach its watch companion. Install or update Launcher for Wear OS, open it on your watch, then try again."</string>
     <string name="ui_launcher_couldn_t_send_the_watch_face_reconnect_your" formatted="false">"Launcher couldn\'t send the watch face. Reconnect your watch and try again."</string>
@@ -669,7 +662,7 @@
     <string name="ui_master_switch_for_app_expansion_page_and_drawer_transitions" formatted="false">"Master switch for app expansion, page and drawer transitions, scrolling effects and device tilt."</string>
     <string name="ui_matches" formatted="false">"Matches"</string>
     <string name="ui_matching_your_search" formatted="false">" · matching your search"</string>
-    <string name="ui_media_playback_card" formatted="false">"Media playback card"</string>
+    <string name="ui_media_playback_card" formatted="false">"Media playback"</string>
     <string name="ui_media_player" formatted="false">"Media player"</string>
     <string name="ui_media_volume" formatted="false">"Media volume"</string>
     <string name="ui_media_volume_upper" formatted="false">"MEDIA VOLUME"</string>
@@ -759,7 +752,6 @@
     <string name="ui_none_shown" formatted="false">"None shown"</string>
     <string name="ui_not_collecting" formatted="false">"Not collecting"</string>
     <string name="ui_not_configured" formatted="false">"Not configured"</string>
-    <string name="ui_not_connected_required_for_screen_locking" formatted="false">"Not connected · required for screen locking"</string>
     <string name="ui_not_paired" formatted="false">"Not paired"</string>
     <string name="ui_note" formatted="false">"Note"</string>
     <string name="ui_note_title" formatted="false">"Note title"</string>
@@ -785,7 +777,6 @@
     <string name="ui_now_playing_open" formatted="false">"Now playing · open "</string>
     <string name="ui_of" formatted="false">" of "</string>
     <string name="ui_off" formatted="false">"Off"</string>
-    <string name="ui_off_2" formatted="false">"off"</string>
     <string name="ui_off_choose_apps_and_senders" formatted="false">"Off · choose apps and senders"</string>
     <string name="ui_off_controls_across_apps" formatted="false">"Off · controls across apps"</string>
     <string name="ui_off_enable_to_show_notifications_in_launcher" formatted="false">"Off · enable to show notifications in Launcher"</string>
@@ -799,7 +790,6 @@
     <string name="ui_off_while_battery_saver_is_active" formatted="false">"Off while battery saver is active"</string>
     <string name="ui_offline_voice_ready_playback_and_news" formatted="false">"Offline voice ready · playback and news"</string>
     <string name="ui_on" formatted="false">"On"</string>
-    <string name="ui_on_2" formatted="false">"on"</string>
     <string name="ui_on_3" formatted="false">" on"</string>
     <string name="ui_on_app_display_not_icon_colour" formatted="false">"On · app display, not icon colour"</string>
     <string name="ui_on_authenticate_to_open" formatted="false">"On · authenticate to open"</string>
@@ -981,7 +971,6 @@
     <string name="ui_reply_sent" formatted="false">"Reply sent"</string>
     <string name="ui_reply_to" formatted="false">"Reply to "</string>
     <string name="ui_reply_unavailable_open_the_app_to_continue" formatted="false">"Reply unavailable. Open the app to continue."</string>
-    <string name="ui_required_access" formatted="false">"Required access"</string>
     <string name="ui_required_enable_launcher_system_panel" formatted="false">"Required · enable Launcher system panel"</string>
     <string name="ui_required_for_notifications_and_media" formatted="false">"Required for notifications and media"</string>
     <string name="ui_reset" formatted="false">"Reset"</string>
@@ -1030,10 +1019,8 @@
     <string name="ui_saves_replace_the_state_file_atomically_and_keep_a" formatted="false">"Saves replace the state file atomically and keep a previous valid copy. Layout backups exclude API keys, pairing credentials and message history."</string>
     <string name="ui_scan_to_open_the_app_on_google_play_apps" formatted="false">"Scan to open the app on Google Play. Apps installed from other sources may not have a listing."</string>
     <string name="ui_screen_brightness" formatted="false">"Screen brightness"</string>
-    <string name="ui_screen_gestures" formatted="false">"Screen gestures"</string>
     <string name="ui_screen_lock_authentication_available" formatted="false">"Screen-lock authentication available"</string>
     <string name="ui_screen_lock_authentication_is_unavailable" formatted="false">"Screen lock authentication is unavailable."</string>
-    <string name="ui_screen_lock_tap_double_tap_accessibility" formatted="false">"screen lock tap double tap accessibility"</string>
     <string name="ui_screen_locking" formatted="false">"Screen locking"</string>
     <string name="ui_screen_time" formatted="false">"screen time"</string>
     <string name="ui_search" formatted="false">"Search"</string>
@@ -1165,10 +1152,8 @@
     <string name="ui_tap_a_face_to_name_the_person_then_use" formatted="false">"Tap a face to name the person. Then use that name in Files."</string>
     <string name="ui_tap_an_app_to_open_it_hold_an_app" formatted="false">"Tap an app to open it. Hold an app to move, rename, pin, highlight, expand, hide or set a daily usage goal."</string>
     <string name="ui_tap_to_show" formatted="false">"Tap to show"</string>
-    <string name="ui_tapping_app_icons_widgets_and_other_controls_will_continue" formatted="false">"Tapping app icons, widgets and other controls will continue working normally."</string>
     <string name="ui_temperature_is_reported_by_the_battery_sensor_it_is" formatted="false">"Temperature is reported by the battery sensor. It is not a CPU temperature reading."</string>
     <string name="ui_temperature_units" formatted="false">"Temperature units"</string>
-    <string name="ui_test_screen_lock" formatted="false">"Test screen lock"</string>
     <string name="ui_the_feed_returned_invalid_xml_check_its_address_or" formatted="false">"The feed returned invalid XML. Check its address or try again later."</string>
     <string name="ui_the_feed_server_returned_value_try_again_later_or" formatted="false">"The feed server returned {0}. Try again later or edit the address."</string>
     <string name="ui_the_first_five_visible_favorites_appear_in_the_dock" formatted="false">"The first five visible favorites appear in the dock. Pinning also brings apps to the top of their drawer."</string>

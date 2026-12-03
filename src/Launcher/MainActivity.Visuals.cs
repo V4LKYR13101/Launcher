@@ -4,6 +4,7 @@ using Android.Graphics.Drawables;
 using Android.Views;
 using Android.Widget;
 using LauncherApp.UI;
+using LauncherApp.Services;
 namespace LauncherApp;
 
 public partial class MainActivity
@@ -139,6 +140,12 @@ public partial class MainActivity
                 return;
             }
             pendingBodyRefresh = null;
+            if (state.UseArtworkPalette && palette.SourceAccent != (ArtworkPaletteHex() ?? state.Accent) &&
+                !searching && CurrentFocus is not EditText && !(page == "Root" && WorkspaceEditing.NoteId is not null))
+            {
+                Render();
+                return;
+            }
             if (!ReferenceEquals(ContentViewport, target))
             {
                 // Native drawer lists and pages restore their own item/offset anchors.

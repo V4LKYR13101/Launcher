@@ -76,7 +76,6 @@
     <string name="ui_android_could_not_add_this_widget" formatted="false">"Android no pudo añadir este widget."</string>
     <string name="ui_android_could_not_change_this_profile_check_that_launcher" formatted="false">"Android no podía cambiar este perfil. Compruebe que el lanzador es su hogar predeterminado."</string>
     <string name="ui_android_could_not_list_calendars" formatted="false">"Android no podía listar calendarios."</string>
-    <string name="ui_android_could_not_lock_the_screen" formatted="false">"Android no pudo bloquear la pantalla. "</string>
     <string name="ui_android_could_not_pin_this_shortcut" formatted="false">"Android no podía marcar este atajo."</string>
     <string name="ui_android_could_not_remove_this_shortcut_try_again" formatted="false">"Android no pudo eliminar este atajo. Inténtelo de nuevo."</string>
     <string name="ui_android_could_not_snooze_this_notification" formatted="false">"Android no pudo snooze esta notificación."</string>
@@ -196,7 +195,6 @@
     <string name="ui_check_for_a_new_launcher_version" formatted="false">"Busca una nueva versión de Launcher"</string>
     <string name="ui_check_for_updates" formatted="false">"Buscar actualizaciones"</string>
     <string name="ui_check_for_watch_face_updates" formatted="false">"Buscar actualizaciones de Launcher Roll"</string>
-    <string name="ui_check_that_launcher_accessibility_is_connected" formatted="false">"Comprueba que la accesibilidad de Launcher está conectada."</string>
     <string name="ui_check_your_connection_and_the_link_then_try_again" formatted="false">"Comprueba tu conexión y el enlace, y luego vuelve a intentarlo."</string>
     <string name="ui_checking_for_updates" formatted="false">"Comprobando actualizaciones..."</string>
     <string name="ui_checking_kevlog_for_launcher_roll" formatted="false">"Comprobando Kevlog para Roller Roll..."</string>
@@ -271,7 +269,6 @@
     <string name="ui_connect_the_phone_to_your_computer_with_usb_debugging" formatted="false">"Conecte el teléfono a su computadora con USB depuración activada. Ejecute este comando una vez:"</string>
     <string name="ui_connected" formatted="false">"Conectado"</string>
     <string name="ui_connected_choose_calendars" formatted="false">"Conectado · elegir calendarios"</string>
-    <string name="ui_connected_screen_locking_available" formatted="false">"Conexión · bloqueo de pantalla disponible"</string>
     <string name="ui_connected_while_launcher_is_open" formatted="false">"Conectado mientras el lanzador está abierto"</string>
     <string name="ui_connecting_to_your_watch" formatted="false">"Conectando a tu reloj..."</string>
     <string name="ui_connection" formatted="false">"Conexión"</string>
@@ -357,9 +354,6 @@
     <string name="ui_documents" formatted="false">"Documentos"</string>
     <string name="ui_documents_semantic_embeddings_embeddinggemma_files_pdf_docx_txt_model" formatted="false">"documentos incrustaciones semánticas EmbeddingGemma ficheros PDF DOCX TXT modelo"</string>
     <string name="ui_done" formatted="false">"Listo"</string>
-    <string name="ui_double_tap_an_empty_area_on_the_today_or" formatted="false">"Doble punción de una *zona vacía* en la pantalla de hoy o aplicaciones para bloquear su teléfono. "</string>
-    <string name="ui_double_tap_to_lock" formatted="false">"Bloqueo con doble toque: "</string>
-    <string name="ui_double_tap_to_lock_screen" formatted="false">"Toca dos veces para bloquear la pantalla"</string>
     <string name="ui_download" formatted="false">"Descargar"</string>
     <string name="ui_download_and_install" formatted="false">"Descargar e instalar"</string>
     <string name="ui_download_and_update" formatted="false">"Descargar y actualizar"</string>
@@ -604,7 +598,6 @@
     <string name="ui_launcher" formatted="false">"Launcher"</string>
     <string name="ui_launcher_2" formatted="false">"Lanzador "</string>
     <string name="ui_launcher_3" formatted="false">"Lanzamiento · "</string>
-    <string name="ui_launcher_accessibility" formatted="false">"Accesibilidad de Launcher"</string>
     <string name="ui_launcher_can_request_android_to_lock_the_screen_using" formatted="false">"El lanzador puede solicitar a Android para bloquear la pantalla utilizando su servicio de accesibilidad existente."</string>
     <string name="ui_launcher_couldn_t_reach_its_watch_companion_install_or" formatted="false">"El lanzador no pudo llegar a su compañero de reloj. Instalar o actualizar el lanzador para Wear OS, abrirlo en su reloj, y luego intentarlo de nuevo."</string>
     <string name="ui_launcher_couldn_t_send_the_watch_face_reconnect_your" formatted="false">"El lanzador no pudo enviar la cara del reloj. Reconecte su reloj y vuelva a intentarlo."</string>
@@ -669,7 +662,7 @@
     <string name="ui_master_switch_for_app_expansion_page_and_drawer_transitions" formatted="false">"Interruptor maestro para la expansión de aplicaciones, transiciones de página y cajón, efectos de desplazamiento y inclinación del dispositivo."</string>
     <string name="ui_matches" formatted="false">"Coincide"</string>
     <string name="ui_matching_your_search" formatted="false">" · emparejando su búsqueda"</string>
-    <string name="ui_media_playback_card" formatted="false">"Tarjeta de reproducción de medios"</string>
+    <string name="ui_media_playback_card" formatted="false">"Reproducción multimedia"</string>
     <string name="ui_media_player" formatted="false">"Reproductor multimedia"</string>
     <string name="ui_media_volume" formatted="false">"Volumen multimedia"</string>
     <string name="ui_media_volume_upper" formatted="false">"VOLUMEN DE MEDIOS"</string>
@@ -759,7 +752,6 @@
     <string name="ui_none_shown" formatted="false">"Ninguno."</string>
     <string name="ui_not_collecting" formatted="false">"No coleccionar"</string>
     <string name="ui_not_configured" formatted="false">"No configurado"</string>
-    <string name="ui_not_connected_required_for_screen_locking" formatted="false">"No conectado · requerido para el bloqueo de pantalla"</string>
     <string name="ui_not_paired" formatted="false">"No emparejado"</string>
     <string name="ui_note" formatted="false">"Nota"</string>
     <string name="ui_note_title" formatted="false">"Título de la nota"</string>
@@ -785,7 +777,6 @@
     <string name="ui_now_playing_open" formatted="false">"Ahora jugando · abierto "</string>
     <string name="ui_of" formatted="false">" of of "</string>
     <string name="ui_off" formatted="false">"Desactivado"</string>
-    <string name="ui_off_2" formatted="false">"desactivado"</string>
     <string name="ui_off_choose_apps_and_senders" formatted="false">"· Elija aplicaciones y envíos"</string>
     <string name="ui_off_controls_across_apps" formatted="false">"· Controles a través de aplicaciones"</string>
     <string name="ui_off_enable_to_show_notifications_in_launcher" formatted="false">"Off · habilitar para mostrar notificaciones en el lanzador"</string>
@@ -799,7 +790,6 @@
     <string name="ui_off_while_battery_saver_is_active" formatted="false">"Apagado mientras que el guardabotas está activo"</string>
     <string name="ui_offline_voice_ready_playback_and_news" formatted="false">"Voz Offline lista · reproducción y noticias"</string>
     <string name="ui_on" formatted="false">"Activado"</string>
-    <string name="ui_on_2" formatted="false">"activado"</string>
     <string name="ui_on_3" formatted="false">" activado"</string>
     <string name="ui_on_app_display_not_icon_colour" formatted="false">"En · pantalla de aplicaciones, no color icono"</string>
     <string name="ui_on_authenticate_to_open" formatted="false">"On · autenticar para abrir"</string>
@@ -981,7 +971,6 @@
     <string name="ui_reply_sent" formatted="false">"Respuesta enviada"</string>
     <string name="ui_reply_to" formatted="false">"Responder a "</string>
     <string name="ui_reply_unavailable_open_the_app_to_continue" formatted="false">"Responder indisponible. Abra la aplicación para continuar."</string>
-    <string name="ui_required_access" formatted="false">"Acceso requerido"</string>
     <string name="ui_required_enable_launcher_system_panel" formatted="false">"Panel de sistema de arranque"</string>
     <string name="ui_required_for_notifications_and_media" formatted="false">"Necesidad para notificaciones y medios de comunicación"</string>
     <string name="ui_reset" formatted="false">"Restablecer"</string>
@@ -1030,10 +1019,8 @@
     <string name="ui_saves_replace_the_state_file_atomically_and_keep_a" formatted="false">"Guarda reemplazar el archivo de estado atómico y mantener una copia válida anterior. Las copias de seguridad de diseño excluyen las claves de API, emparejando las credenciales e historial de mensajes."</string>
     <string name="ui_scan_to_open_the_app_on_google_play_apps" formatted="false">"Escaneo para abrir la aplicación en Google Play. Las aplicaciones instaladas de otras fuentes pueden no tener un listado."</string>
     <string name="ui_screen_brightness" formatted="false">"Brillo de la pantalla"</string>
-    <string name="ui_screen_gestures" formatted="false">"Gestos de pantalla"</string>
     <string name="ui_screen_lock_authentication_available" formatted="false">"Autenticación de bloqueo de pantalla disponible"</string>
     <string name="ui_screen_lock_authentication_is_unavailable" formatted="false">"La autenticación de cerradura de pantalla no está disponible."</string>
-    <string name="ui_screen_lock_tap_double_tap_accessibility" formatted="false">"bloqueo de pantalla tocar doble toque accesibilidad"</string>
     <string name="ui_screen_locking" formatted="false">"Lotería de pantalla"</string>
     <string name="ui_screen_time" formatted="false">"tiempo de pantalla"</string>
     <string name="ui_search" formatted="false">"Buscar"</string>
@@ -1165,10 +1152,8 @@
     <string name="ui_tap_a_face_to_name_the_person_then_use" formatted="false">"Toca una cara para llamar a la persona y luego usa ese nombre en Archivos."</string>
     <string name="ui_tap_an_app_to_open_it_hold_an_app" formatted="false">"Toque una aplicación para abrirlo. Sostenga una aplicación para mover, renombrar, pin, resaltar, expandir, ocultar o establecer un objetivo de uso diario."</string>
     <string name="ui_tap_to_show" formatted="false">"Pulse para mostrar"</string>
-    <string name="ui_tapping_app_icons_widgets_and_other_controls_will_continue" formatted="false">"Tapping app iconos, widgets y otros controles continuarán funcionando normalmente."</string>
     <string name="ui_temperature_is_reported_by_the_battery_sensor_it_is" formatted="false">"La temperatura es reportada por el sensor de batería. No es una lectura de temperatura de CPU."</string>
     <string name="ui_temperature_units" formatted="false">"Unidades de temperatura"</string>
-    <string name="ui_test_screen_lock" formatted="false">"Cerradura de prueba"</string>
     <string name="ui_the_feed_returned_invalid_xml_check_its_address_or" formatted="false">"La alimentación devolvió XML inválido. Revise su dirección o inténtelo de nuevo más tarde."</string>
     <string name="ui_the_feed_server_returned_value_try_again_later_or" formatted="false">"El servidor de alimentación devolvió {0}. Inténtelo de nuevo más tarde o edita la dirección."</string>
     <string name="ui_the_first_five_visible_favorites_appear_in_the_dock" formatted="false">"Los primeros cinco favoritos visibles aparecen en el muelle. Pinning también trae aplicaciones a la parte superior de su cajón."</string>

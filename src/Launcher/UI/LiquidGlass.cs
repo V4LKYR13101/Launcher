@@ -3,16 +3,25 @@ using Com.Kevlog.Launcher.Glass;
 using Android.Graphics;
 using Android.Graphics.Drawables;
 using Android.Views;
+using Launcher.Core;
 
 namespace LauncherApp.UI;
 
 [SupportedOSPlatform("android33.0")]
 internal sealed class LiquidGlass : Drawable
 {
-    private const string BackdropInput = "uniform shader backdrop;";
+    private const string BackdropInput = "uniform shader backdrop; uniform float extraBlur;";
     // Page cards share the gallery's prefiltered texture. A dialog can also
     // refract live text and icons, which have to be softened at composition time.
-    private const string DirectSample = "half4 sampleScene(float2 p, float spread) { return backdrop.eval(p); }";
+    private const string DirectSample = """
+        half4 sampleScene(float2 p, float spread) {
+            half4 centre = backdrop.eval(p);
+            if (extraBlur <= 0.0) return centre;
+            float2 offset = float2(extraBlur, 0.0);
+            return centre * 0.4 + (backdrop.eval(p + offset) + backdrop.eval(p - offset)
+                + backdrop.eval(p + offset.yx) + backdrop.eval(p - offset.yx)) * 0.15;
+        }
+        """;
     private const string BlurLive = """
         half4 softScene(float2 p, float spread) {
             float2 u = float2(spread, 0.0), v = u.yx;
@@ -28,7 +37,13 @@ internal sealed class LiquidGlass : Drawable
         uniform shader wallpaper;
         half4 sampleScene(float2 p, float spread) {
             half4 home = softScene(p, spread);
-            return home + (1.0 - home.a) * wallpaper.eval(p);
+            half4 paper = wallpaper.eval(p);
+            if (extraBlur > 0.0) {
+                float2 offset = float2(extraBlur, 0.0);
+                paper = paper * 0.4 + (wallpaper.eval(p + offset) + wallpaper.eval(p - offset)
+                    + wallpaper.eval(p + offset.yx) + wallpaper.eval(p - offset.yx)) * 0.15;
+            }
+            return home + (1.0 - home.a) * paper;
         }
         """;
     private const string Optics = """
@@ -37,6 +52,7 @@ internal sealed class LiquidGlass : Drawable
         uniform float tint;
         uniform float cornerRadius;
         uniform float appIcon;
+        uniform float3 appearance;
         uniform float2 lighting;
         uniform float2 scenePosition;
         layout(color) uniform half4 surface;
@@ -63,8 +79,10 @@ internal sealed class LiquidGlass : Drawable
             float bevel = appIcon > 0.5
                 ? min(shortSide * 0.64, 32.0 * dp)
                 : clamp(shortSide * mix(0.34, 0.68, cardScale), 0.25 * dp, mix(22.0, 80.0, cardScale) * dp);
-            float shoulder = 1.0 - smoothstep(0.0, bevel, edge);
-            float2 bend = normal * min(bevel, mix(34.0, 44.0, cardScale) * dp) * shoulder * (0.95 + 0.34 * max(normal.y, 0.0));
+            float bevelDepth = max(0.001, bevel * appearance.x);
+            float shoulder = 1.0 - smoothstep(0.0, bevelDepth, edge);
+            float2 bend = normal * min(bevelDepth, mix(34.0, 44.0, cardScale) * dp * appearance.x)
+                * shoulder * (0.95 + 0.34 * max(normal.y, 0.0));
             float dome = 1.0 / (1.0 + 1.35 * dot(uv, uv));
             float faceDepth = min(shortSide * 0.25, 20.0 * dp);
             // Give each axis its own curvature so a long sheet still magnifies
@@ -72,11 +90,12 @@ internal sealed class LiquidGlass : Drawable
             float2 axisDepth = mix(float2(faceDepth), min(halfSize * 0.36, float2(68.0 * dp)), cardScale);
             float2 faceBend = (uv * axisDepth + lighting * (3.5 * dp * cardScale)) * dome;
             float2 bent = pixel - faceBend - bend;
-            float spread = dp * (1.05 + 0.40 * regular);
+            float spread = extraBlur + dp * (1.05 + 0.40 * regular);
             // Split red and blue around the green midpoint. Reusing the two
             // transmitted samples bounds the cost when the live backdrop is blurred.
             float2 dispersion = 0.085 * faceBend + 0.095 * bend;
             dispersion *= min(1.0, (1.8 * dp) / max(length(dispersion), 0.001));
+            dispersion *= appearance.y;
             half4 redRay = sampleScene(bent + 0.5 * dispersion, spread);
             half4 blueRay = sampleScene(bent - 0.5 * dispersion, spread);
             half4 glass = (redRay + blueRay) * 0.5;
@@ -89,7 +108,7 @@ internal sealed class LiquidGlass : Drawable
             float adaptive = smoothstep(0.35, 0.95, opposing) * glass.a
                            * mix(0.035, 0.13, regular);
             float bodyTint = tint + (1.0 - tint) * 0.085 * cardScale * dome;
-            glass = mix(glass, half4(surface.rgb, 1.0), bodyTint + (1.0 - bodyTint) * adaptive);
+            glass = mix(glass, half4(surface.rgb, 1.0), clamp((bodyTint + (1.0 - bodyTint) * adaptive) * appearance.z, 0.0, 1.0));
             // Diffuse light reaches the whole face. Lift deep shadows more than
             // midtones, and leave headroom for the specular highlight at the rim.
             float incidence = clamp(0.5 + 0.35 * dot(uv, lighting), 0.0, 1.0);
@@ -103,7 +122,7 @@ internal sealed class LiquidGlass : Drawable
             float faceLight = (0.014 + 0.070 * reflectionBand) * dome;
             faceLight += cardScale * dome * (0.022 + 0.055 * reflectionBand);
             glass = mix(glass, half4(0.84, 0.93, 1.0, 1.0), scatter + faceLight);
-            if (edge >= max(max(bevel, 0.42 * shortSide), 1.35 * dp)) return glass;
+            if (appearance.x <= 0.0 || edge >= max(max(bevelDepth, 0.42 * shortSide), 1.35 * dp)) return glass;
 
             // Reflect a finite strip of light in the curved surface. Position
             // along the tangent matters even on a card's straight sides.
@@ -115,7 +134,7 @@ internal sealed class LiquidGlass : Drawable
             float opposite = smoothstep(-0.12, 0.96, -facing);
             float window = 1.0 - smoothstep(0.04, 0.81, abs(along - 0.66 * lightAlong));
             float returnWindow = 1.0 - smoothstep(0.02, 0.72, abs(along + 0.64 * lightAlong));
-            float depth = edge / bevel;
+            float depth = edge / bevelDepth;
             float lip = 1.0 - smoothstep(0.18 * dp, 1.45 * dp, edge);
             float shoulderLight = 1.0 - smoothstep(0.0, 0.52, depth);
             float faceCurve = 1.0 - smoothstep(0.0, 0.42 * shortSide, edge);
@@ -124,11 +143,12 @@ internal sealed class LiquidGlass : Drawable
             // Keep the reflected light on the outer lip of the shaded bevel.
             float shade = roll * (0.045 + 0.10 * opposite + 0.05 * key * (1.0 - window))
                         + faceCurve * faceCurve * 0.055 * opposite * (1.0 - returnWindow);
-            glass = mix(glass, half4(0.0, 0.0, 0.0, 1.0), shade);
+            float edgeStrength = min(1.0, appearance.x);
+            glass = mix(glass, half4(0.0, 0.0, 0.0, 1.0), shade * edgeStrength);
             float reflection = lip * (0.12 + 0.54 * key * window + 0.36 * opposite * returnWindow)
                 + shoulderLight * shoulderLight * (0.008 + key * (0.025 + 0.23 * window))
                 + faceCurve * faceCurve * 0.04 * key * window;
-            glass = mix(glass, half4(1.0), clamp(reflection, 0.0, 1.0));
+            glass = mix(glass, half4(1.0), clamp(reflection * edgeStrength, 0.0, 1.0));
             return glass;
         }
         """;
@@ -199,6 +219,7 @@ internal sealed class LiquidGlass : Drawable
     private readonly Point anchor = new();
     private readonly Paint paint = new(PaintFlags.AntiAlias | PaintFlags.FilterBitmap);
     private readonly RuntimeShader? lens;
+    private GlassAppearance appearance;
     private float lastRadius = -1, lastTint = -1;
     private Color? lastSurface;
     private bool? lastAppIcon;
@@ -227,6 +248,21 @@ internal sealed class LiquidGlass : Drawable
     }
     private int materialVersion;
 
+    private void SetAppearanceUniforms(RuntimeShader shader)
+    {
+        shader.SetFloatUniform("appearance", appearance.EdgeDepth / 100f, appearance.ColourDistortion / 100f, appearance.BackgroundTint / 100f);
+        shader.SetFloatUniform("extraBlur", density * 8f * appearance.InteriorBlur / GlassAppearance.MaxBlur);
+    }
+
+    public void SetAppearance(GlassAppearance value)
+    {
+        if (appearance == value) return;
+        appearance = value;
+        if (lens is not null) SetAppearanceUniforms(lens);
+        materialVersion++;
+        InvalidateSelf();
+    }
+
     public void SetTilt(float x, float y)
     {
         if (lightX == x && lightY == y) return;
@@ -244,10 +280,12 @@ internal sealed class LiquidGlass : Drawable
         light = palette.Light;
         alpha = 255;
         density = owner.Resources!.DisplayMetrics!.Density;
+        appearance = palette.GlassAppearance;
         try
         {
             lens = new RuntimeShader(Refraction);
             lens.SetFloatUniform("dp", density);
+            SetAppearanceUniforms(lens);
             if (pageLighting)
             {
                 pageLight = new RuntimeShader(PageBackdrop);
@@ -427,7 +465,7 @@ internal sealed class LiquidGlass : Drawable
         {
             paint.SetShader(null);
             paint.Color = surface;
-            paint.Alpha = (int)(alpha * (.15f + tint));
+            paint.Alpha = (int)(alpha * Math.Min(1f, (.15f + tint) * appearance.BackgroundTint / 100f));
         }
         canvas.DrawRoundRect(x, y, x + width, y + height, radius, radius, paint);
         if (!canvas.IsHardwareAccelerated || lens is null)
@@ -598,6 +636,7 @@ internal sealed class LiquidGlass : Drawable
                 }
                 if (glass.HasOwnedBackdrop) glass.BindWallpaper(shader);
                 sampledBackdrop = glass.HasOwnedBackdrop;
+                glass.SetAppearanceUniforms(shader);
                 glass.SetOptics(shader, x, y, card.Width, card.Height, radius, surface, glass.GlassTint(card.Height));
                 using var effect = RenderEffect.CreateRuntimeShaderEffect(shader, "backdrop");
                 source.SetRenderEffect(effect);

@@ -76,7 +76,6 @@
     <string name="ui_android_could_not_add_this_widget" formatted="false">"Android kunde inte lägga till widgeten."</string>
     <string name="ui_android_could_not_change_this_profile_check_that_launcher" formatted="false">"Android kunde inte ändra profilen. Kontrollera att Launcher är förvald startapp."</string>
     <string name="ui_android_could_not_list_calendars" formatted="false">"Android kunde inte hämta kalendrarna."</string>
-    <string name="ui_android_could_not_lock_the_screen" formatted="false">"Android kunde inte låsa skärmen. "</string>
     <string name="ui_android_could_not_pin_this_shortcut" formatted="false">"Android kunde inte fästa genvägen."</string>
     <string name="ui_android_could_not_remove_this_shortcut_try_again" formatted="false">"Android kunde inte ta bort genvägen. Försök igen."</string>
     <string name="ui_android_could_not_snooze_this_notification" formatted="false">"Android kunde inte skjuta upp aviseringen."</string>
@@ -196,7 +195,6 @@
     <string name="ui_check_for_a_new_launcher_version" formatted="false">"Sök efter en ny version av Launcher"</string>
     <string name="ui_check_for_updates" formatted="false">"Sök efter uppdateringar"</string>
     <string name="ui_check_for_watch_face_updates" formatted="false">"Sök efter uppdateringar för urtavlan"</string>
-    <string name="ui_check_that_launcher_accessibility_is_connected" formatted="false">"Kontrollera att Launchers tillgänglighetstjänst är ansluten."</string>
     <string name="ui_check_your_connection_and_the_link_then_try_again" formatted="false">"Kontrollera anslutningen och länken och försök igen."</string>
     <string name="ui_checking_for_updates" formatted="false">"Söker efter uppdateringar …"</string>
     <string name="ui_checking_kevlog_for_launcher_roll" formatted="false">"Söker efter Launcher Roll på Kevlog …"</string>
@@ -271,7 +269,6 @@
     <string name="ui_connect_the_phone_to_your_computer_with_usb_debugging" formatted="false">"Anslut telefonen till datorn med USB-felsökning aktiverad. Kör följande kommando en gång:"</string>
     <string name="ui_connected" formatted="false">"Ansluten"</string>
     <string name="ui_connected_choose_calendars" formatted="false">"Ansluten · välj kalendrar"</string>
-    <string name="ui_connected_screen_locking_available" formatted="false">"Ansluten · skärmlås tillgängligt"</string>
     <string name="ui_connected_while_launcher_is_open" formatted="false">"Ansluten medan Launcher är öppen"</string>
     <string name="ui_connecting_to_your_watch" formatted="false">"Ansluter till klockan …"</string>
     <string name="ui_connection" formatted="false">"Anslutning"</string>
@@ -357,9 +354,6 @@
     <string name="ui_documents" formatted="false">"Dokument"</string>
     <string name="ui_documents_semantic_embeddings_embeddinggemma_files_pdf_docx_txt_model" formatted="false">"dokument semantisk sökning vektorer EmbeddingGemma filer PDF DOCX TXT modell"</string>
     <string name="ui_done" formatted="false">"Klar"</string>
-    <string name="ui_double_tap_an_empty_area_on_the_today_or" formatted="false">"Dubbeltryck på en *tom yta* i I dag eller Appar för att låsa telefonen. "</string>
-    <string name="ui_double_tap_to_lock" formatted="false">"Dubbeltryck för att låsa "</string>
-    <string name="ui_double_tap_to_lock_screen" formatted="false">"Dubbeltryck för att låsa skärmen"</string>
     <string name="ui_download" formatted="false">"Hämta"</string>
     <string name="ui_download_and_install" formatted="false">"Hämta och installera"</string>
     <string name="ui_download_and_update" formatted="false">"Hämta och uppdatera"</string>
@@ -604,7 +598,6 @@
     <string name="ui_launcher" formatted="false">"Launcher"</string>
     <string name="ui_launcher_2" formatted="false">"Launcher "</string>
     <string name="ui_launcher_3" formatted="false">"Launcher · "</string>
-    <string name="ui_launcher_accessibility" formatted="false">"Launchers tillgänglighetstjänst"</string>
     <string name="ui_launcher_can_request_android_to_lock_the_screen_using" formatted="false">"Launcher kan be Android att låsa skärmen med hjälp av sin befintliga tillgänglighetstjänst."</string>
     <string name="ui_launcher_couldn_t_reach_its_watch_companion_install_or" formatted="false">"Launcher fick inte kontakt med klockappen. Installera eller uppdatera Launcher för Wear OS, öppna appen på klockan och försök igen."</string>
     <string name="ui_launcher_couldn_t_send_the_watch_face_reconnect_your" formatted="false">"Launcher kunde inte skicka urtavlan. Anslut klockan igen och försök på nytt."</string>
@@ -669,7 +662,7 @@
     <string name="ui_master_switch_for_app_expansion_page_and_drawer_transitions" formatted="false">"Huvudreglage för appöppning, sid- och applådeövergångar, rullningseffekter och lutningsstyrning."</string>
     <string name="ui_matches" formatted="false">"Träffar"</string>
     <string name="ui_matching_your_search" formatted="false">" · matchar din sökning"</string>
-    <string name="ui_media_playback_card" formatted="false">"Mediespelarkort"</string>
+    <string name="ui_media_playback_card" formatted="false">"Medieuppspelning"</string>
     <string name="ui_media_player" formatted="false">"Mediespelare"</string>
     <string name="ui_media_volume" formatted="false">"Medievolym"</string>
     <string name="ui_media_volume_upper" formatted="false">"MEDIEVOLYM"</string>
@@ -759,7 +752,6 @@
     <string name="ui_none_shown" formatted="false">"Inga visas"</string>
     <string name="ui_not_collecting" formatted="false">"Sparar inget"</string>
     <string name="ui_not_configured" formatted="false">"Inte konfigurerad"</string>
-    <string name="ui_not_connected_required_for_screen_locking" formatted="false">"Inte ansluten · krävs för skärmlås"</string>
     <string name="ui_not_paired" formatted="false">"Inte parkopplad"</string>
     <string name="ui_note" formatted="false">"Anteckning"</string>
     <string name="ui_note_title" formatted="false">"Anteckningens rubrik"</string>
@@ -785,7 +777,6 @@
     <string name="ui_now_playing_open" formatted="false">"Spelas nu · öppna "</string>
     <string name="ui_of" formatted="false">" av "</string>
     <string name="ui_off" formatted="false">"Av"</string>
-    <string name="ui_off_2" formatted="false">"av"</string>
     <string name="ui_off_choose_apps_and_senders" formatted="false">"Av · välj appar och avsändare"</string>
     <string name="ui_off_controls_across_apps" formatted="false">"Av · kontroller ovanpå andra appar"</string>
     <string name="ui_off_enable_to_show_notifications_in_launcher" formatted="false">"Av · aktivera för att visa aviseringar i Launcher"</string>
@@ -799,7 +790,6 @@
     <string name="ui_off_while_battery_saver_is_active" formatted="false">"Av medan batterisparläget är aktivt"</string>
     <string name="ui_offline_voice_ready_playback_and_news" formatted="false">"Offlineröst klar · uppspelning och nyheter"</string>
     <string name="ui_on" formatted="false">"På"</string>
-    <string name="ui_on_2" formatted="false">"på"</string>
     <string name="ui_on_3" formatted="false">" på"</string>
     <string name="ui_on_app_display_not_icon_colour" formatted="false">"På · appens visningsfärg, inte ikonens"</string>
     <string name="ui_on_authenticate_to_open" formatted="false">"På · verifiera identiteten för att öppna"</string>
@@ -981,7 +971,6 @@
     <string name="ui_reply_sent" formatted="false">"Svar skickat"</string>
     <string name="ui_reply_to" formatted="false">"Svara till "</string>
     <string name="ui_reply_unavailable_open_the_app_to_continue" formatted="false">"Det går inte att svara här. Öppna appen för att fortsätta."</string>
-    <string name="ui_required_access" formatted="false">"Behörighet som krävs"</string>
     <string name="ui_required_enable_launcher_system_panel" formatted="false">"Krävs · aktivera Launchers systempanel"</string>
     <string name="ui_required_for_notifications_and_media" formatted="false">"Krävs för aviseringar och medier"</string>
     <string name="ui_reset" formatted="false">"Återställ"</string>
@@ -1030,10 +1019,8 @@
     <string name="ui_saves_replace_the_state_file_atomically_and_keep_a" formatted="false">"Vid sparning ersätts tillståndsfilen i ett enda steg. En tidigare giltig kopia behålls. API-nycklar, parkopplingsuppgifter och meddelandehistorik ingår inte i layoutsäkerhetskopior."</string>
     <string name="ui_scan_to_open_the_app_on_google_play_apps" formatted="false">"Skanna för att öppna appen i Google Play. Appar från andra källor kanske saknar en sida där."</string>
     <string name="ui_screen_brightness" formatted="false">"Skärmens ljusstyrka"</string>
-    <string name="ui_screen_gestures" formatted="false">"Skärmgester"</string>
     <string name="ui_screen_lock_authentication_available" formatted="false">"Identifiering med skärmlås är tillgänglig"</string>
     <string name="ui_screen_lock_authentication_is_unavailable" formatted="false">"Identifiering med skärmlås är inte tillgänglig."</string>
-    <string name="ui_screen_lock_tap_double_tap_accessibility" formatted="false">"skärmlås tryck dubbeltryck tillgänglighet"</string>
     <string name="ui_screen_locking" formatted="false">"Skärmlås"</string>
     <string name="ui_screen_time" formatted="false">"skärmtid"</string>
     <string name="ui_search" formatted="false">"Sök"</string>
@@ -1165,10 +1152,8 @@
     <string name="ui_tap_a_face_to_name_the_person_then_use" formatted="false">"Tryck på ett ansikte för att namnge personen. Använd sedan namnet i Filer."</string>
     <string name="ui_tap_an_app_to_open_it_hold_an_app" formatted="false">"Tryck på en app för att öppna den. Håll ned för att flytta, byta namn, fästa, framhäva, förstora, dölja eller ange ett dagligt användningsmål."</string>
     <string name="ui_tap_to_show" formatted="false">"Tryck för att visa"</string>
-    <string name="ui_tapping_app_icons_widgets_and_other_controls_will_continue" formatted="false">"Du kan fortfarande trycka på appikoner, widgetar och andra kontroller som vanligt."</string>
     <string name="ui_temperature_is_reported_by_the_battery_sensor_it_is" formatted="false">"Temperaturen kommer från batteriets sensor och anger inte processorns temperatur."</string>
     <string name="ui_temperature_units" formatted="false">"Temperaturenheter"</string>
-    <string name="ui_test_screen_lock" formatted="false">"Testa skärmlås"</string>
     <string name="ui_the_feed_returned_invalid_xml_check_its_address_or" formatted="false">"Flödet innehåller ogiltig XML. Kontrollera adressen eller försök igen senare."</string>
     <string name="ui_the_feed_server_returned_value_try_again_later_or" formatted="false">"Flödesservern svarade med {0}. Försök igen senare eller redigera adressen."</string>
     <string name="ui_the_first_five_visible_favorites_appear_in_the_dock" formatted="false">"De fem första synliga favoriterna visas i dockan. Fästa appar hamnar också högst upp i sin applåda."</string>

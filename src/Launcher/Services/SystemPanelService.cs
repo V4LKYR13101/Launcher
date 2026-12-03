@@ -19,14 +19,11 @@ using Uri = Android.Net.Uri;
 namespace LauncherApp.Services;
 
 // A separate, opt-in service. It never reads view hierarchies or intercepts global gestures.
-#if LAUNCHER_PLAY
-[Service(Name = "com.launcher.home.SystemPanelService", Label = "@string/gesture_lock_service", Permission = "android.permission.BIND_ACCESSIBILITY_SERVICE", Exported = true)]
-[MetaData("android.accessibilityservice", Resource = "@xml/screen_lock_service")]
-#else
+#if !LAUNCHER_PLAY
 [Service(Name = "com.launcher.home.SystemPanelService", Label = "@string/ui_launcher_system_panel", Permission = "android.permission.BIND_ACCESSIBILITY_SERVICE", Exported = true)]
 [MetaData("android.accessibilityservice", Resource = "@xml/system_panel_service")]
-#endif
 [IntentFilter(["android.accessibilityservice.AccessibilityService"])]
+#endif
 public sealed class SystemPanelService : AccessibilityService
 {
     private static SystemPanelService? current;
@@ -1047,28 +1044,4 @@ public sealed class SystemPanelService : AccessibilityService
         }
     }
 
-    public static bool TryLockScreen()
-    {
-        if (!OperatingSystem.IsAndroidVersionAtLeast(28))
-            return false;
-
-        var service = current;
-
-        if (service is null || service.dead)
-            return false;
-
-        try
-        {
-            return service.PerformGlobalAction(
-                GlobalAction.LockScreen);
-        }
-        catch (Java.Lang.RuntimeException ex)
-        {
-            Android.Util.Log.Warn(
-                "LauncherScreenLock",
-                ex.ToString());
-
-            return false;
-        }
-    }
 }

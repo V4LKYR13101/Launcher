@@ -125,6 +125,7 @@ public partial class MainActivity
         string origin = page;
         var previous = scene;
         var previousStatus = launcherStatusRow;
+        (statusTime as UI.HomeClockDepthText)?.SetDepth(null, null);
         page = route.Target;
         bool homeBackdrop = origin == "Tiles" || page == "Tiles";
         Render(pageTransition: homeBackdrop);
@@ -133,6 +134,7 @@ public partial class MainActivity
         int index = closingPanel ? root.ChildCount : root.IndexOfChild(scene);
         root.AddView(previous, index, new FrameLayout.LayoutParams(-1, -1));
         pageSlide = new PageSlide(origin, route, previous, origin == "Tiles" ? previousStatus : launcherStatusRow, travel);
+        UpdateHomeClockDepth();
         PaintPageSlide(pageSlide, 0);
         return true;
     }
@@ -182,6 +184,7 @@ public partial class MainActivity
     {
         var home = scene;
         trackingDrawerHome = home;
+        UpdateHomeClockDepth();
         trackingDrawerReveal = 0;
         // Submit the first finger-tracked home frame before constructing drawer
         // controls. The callback also covers a fast reversal or interrupted gesture.
@@ -200,6 +203,7 @@ public partial class MainActivity
         if (trackingDrawerHome is not { } home) return;
         trackingDrawerHome = null;
         PaintHomeReveal(home, launcherStatusRow, 1, 0, home.Height);
+        UpdateHomeClockDepth();
     }
 
     private void FinishPageSlide(bool commit, bool focusDrawerSearch = false)
@@ -250,7 +254,7 @@ public partial class MainActivity
         if (pageSlide is not { } slide)
             return;
         pageSlide = null;
-        ApplyBackdrop(IsWallpaperHome ? 0 : 1);
+        ApplyBackdrop(PageDimming);
         ApplyWallpaperVisibility();
         homeAccentGlow?.SetAlpha(IsWallpaperHome && !state.HomeAccentGlow ? 0 : 255);
         scene.TranslationX = scene.TranslationY = 0;
@@ -329,7 +333,7 @@ public partial class MainActivity
         {
             swipeOnNotification = false;
             EndPageSlideForInterruption();
-            swipePending = todayLayoutEditor is null && !searching && openSheetCount == 0 && (IsHomePage || page == "Quick panel");
+            swipePending = !TouchWithin(mediaProgress, ev) && todayLayoutEditor is null && !searching && openSheetCount == 0 && (IsHomePage || page == "Quick panel");
             if (swipePending)
             {
                 swipeX = ev.RawX;
