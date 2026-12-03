@@ -1,4 +1,5 @@
 using Launcher.Core;
+using System.IO.Compression;
 
 int checks = 0;
 void Check(bool result, string name) { checks++; if (!result) throw new Exception("FAIL: " + name); }
@@ -87,6 +88,84 @@ Check((legacyGlass with { BackgroundColour = "#broken", BackgroundOpacity = 88 }
     "invalid imported glass colours restore automatic");
 Check((legacyGlass with { BackgroundColour = "#112233", BackgroundOpacity = 300 }).Normalized().BackgroundOpacity == 100,
     "imported opacity remains in range");
+var setupApps = new[]
+{
+    new AppEntry("example.maps/.Map", "example.maps", ".Map", "Maps"),
+    new AppEntry("example.private/.Start", "example.private", ".Start", "Private"),
+    new AppEntry("example.work/.Start@profile:19", "example.work", ".Start", "Work", ProfileSerial: 19)
+};
+var sourceSetup = new LauncherState
+{
+    BackgroundSource = "Photo", BackgroundPhoto = Guid.NewGuid().ToString("N"),
+    BackgroundZoom = 2.25f, BackgroundPositionX = .28f, BackgroundPositionY = .7f,
+    WallpaperDepth = true, WallpaperDim = 42, UseMediaArtworkWallpaper = false,
+    HomeClockPosition = new(.71f, .23f), HomeClockFont = "Mono", HomeClockSize = 118, HomeClockWeight = 700,
+    HomeClockVisible = false, ShowHomeBattery = false, Weather = new() { Enabled = false, City = "private city" },
+    Accent = "#BADA55", UseArtworkPalette = true, AccentAppLabelsAndIcons = true,
+    GlassAppearance = legacyGlass with { BackgroundColour = "#42ABAC", BackgroundOpacity = 0 },
+    PinnedIconGlass = false, IconPack = "example.icons", IconStyle = "Grayscale", TileIconScale = 123,
+    Note = "private note that must not be exported"
+};
+sourceSetup.Apps[setupApps[0].Id] = new() { IconPackage = "example.icons", IconResource = "maps_alt", SearchAliases = "private alias" };
+sourceSetup.Apps[setupApps[1].Id] = new() { UseOriginalIcon = true, BiometricLocked = true };
+sourceSetup.Apps[setupApps[2].Id] = new() { UseOriginalIcon = true };
+var photoTheme = LauncherTheme.Capture(sourceSetup, setupApps);
+byte[] photoBytes = [137, 80, 78, 71, 13, 10, 26, 10];
+using var setupArchive = new MemoryStream();
+new LauncherThemePackage(photoTheme, photoBytes).Write(setupArchive);
+setupArchive.Position = 0;
+using (var zip = new ZipArchive(setupArchive, ZipArchiveMode.Read, leaveOpen: true))
+{
+    Check(zip.Entries.Select(entry => entry.FullName).SequenceEqual(["setup.json", "wallpaper.image"]), "photo setup contains only its manifest and wallpaper");
+    using var manifest = new StreamReader(zip.GetEntry("setup.json")!.Open());
+    string settings = manifest.ReadToEnd();
+    Check(!settings.Contains("private", StringComparison.Ordinal) && !settings.Contains("example.work", StringComparison.Ordinal) &&
+        !settings.Contains(sourceSetup.BackgroundPhoto, StringComparison.Ordinal), "the setup excludes private content, work apps and local photo IDs");
+}
+setupArchive.Position = 0;
+var sharedSetup = LauncherThemePackage.Read(setupArchive);
+string importedPhoto = Guid.NewGuid().ToString("N");
+var recipient = new LauncherState
+{
+    SetupCompleted = true, SystemPanelEnabled = true, Notes = [new WorkspaceNote { Text = "keep this note" }],
+    Weather = new() { Enabled = true, City = "Recipient City", Fahrenheit = true }
+};
+recipient.Apps[setupApps[0].Id] = new() { Pinned = true, DrawerId = "essentials", SearchAliases = "keep this alias" };
+var appliedSetup = sharedSetup.Theme.ApplyTo(recipient, setupApps, importedPhoto);
+Check(sharedSetup.Wallpaper!.SequenceEqual(photoBytes) && appliedSetup.BackgroundPhoto == importedPhoto &&
+    appliedSetup.BackgroundZoom == sourceSetup.BackgroundZoom && appliedSetup.BackgroundPositionX == sourceSetup.BackgroundPositionX &&
+    appliedSetup.BackgroundPositionY == sourceSetup.BackgroundPositionY && appliedSetup.WallpaperDepth &&
+    appliedSetup.WallpaperDim == 42 && !appliedSetup.UseMediaArtworkWallpaper, "the wallpaper bytes and framing round trip exactly");
+Check(appliedSetup.HomeClockPosition == sourceSetup.HomeClockPosition && appliedSetup.HomeClockFont == "Mono" &&
+    appliedSetup.HomeClockSize == 118 && appliedSetup.HomeClockWeight == 700 && appliedSetup.Accent == "#BADA55" &&
+    appliedSetup.UseArtworkPalette && appliedSetup.AccentAppLabelsAndIcons && appliedSetup.GlassAppearance == sourceSetup.GlassAppearance &&
+    !appliedSetup.ShowPinnedIconGlass && appliedSetup.IconStyle == "Grayscale" && appliedSetup.TileIconScale == 123, "visual settings transfer together");
+Check(appliedSetup.SetupCompleted && appliedSetup.SystemPanelEnabled && appliedSetup.Notes.Single().Text == "keep this note" &&
+    appliedSetup.Apps[setupApps[0].Id].Pinned && appliedSetup.Apps[setupApps[0].Id].DrawerId == "essentials" &&
+    appliedSetup.Apps[setupApps[0].Id].SearchAliases == "keep this alias" && appliedSetup.Apps[setupApps[0].Id].IconResource == "maps_alt",
+    "import changes only appearance and keeps existing app organisation and device settings");
+Check(appliedSetup.Apps.Count == 1, "theme icon choices apply only to matching personal apps");
+Check(!appliedSetup.ShowHomeClock && !appliedSetup.ShowHomeBattery && !appliedSetup.Weather.Enabled &&
+    appliedSetup.Weather.City == "Recipient City" && appliedSetup.Weather.Fahrenheit,
+    "clock, battery and weather visibility transfer while the recipient keeps their weather location and units");
+foreach (string mode in new[] { "Colour", "System" })
+{
+    using var noPhoto = new MemoryStream();
+    var theme = photoTheme with { BackgroundSource = mode, BackgroundColour = "#112233", UseWallpaper = true };
+    new LauncherThemePackage(theme, null).Write(noPhoto);
+    noPhoto.Position = 0;
+    var restoredTheme = LauncherThemePackage.Read(noPhoto);
+    Check(restoredTheme.Wallpaper is null && restoredTheme.Theme.BackgroundSource == mode &&
+        restoredTheme.Theme.BackgroundColour == "#112233" && restoredTheme.Theme.UseWallpaper,
+        "solid and Follow Android settings travel without an image attachment");
+}
+Reject(() => new LauncherThemePackage(photoTheme, null).Write(Stream.Null), "photo setups require an embedded image");
+Reject(() => LauncherThemePackage.Read(new MemoryStream([1, 2, 3])), "a corrupt setup is rejected");
+using var unexpectedEntry = new MemoryStream();
+using (var zip = new ZipArchive(unexpectedEntry, ZipArchiveMode.Create, leaveOpen: true))
+    zip.CreateEntry("unrelated.txt");
+unexpectedEntry.Position = 0;
+Reject(() => LauncherThemePackage.Read(unexpectedEntry), "setup packages reject unexpected contents");
 Check(homeDefaults.ShowHomeClock == homeDefaults.MinimalStatusBar && homeDefaults.HomeClockAlignment == "Center", "existing clock follows the original home layout");
 var legacyClock = LauncherState.Deserialize("""{"MinimalStatusBar":false}""");
 Check(!legacyClock.ShowHomeClock, "legacy system status bar keeps its original clock appearance");

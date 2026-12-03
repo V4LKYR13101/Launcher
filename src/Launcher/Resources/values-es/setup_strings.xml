@@ -1,0 +1,18 @@
+<resources>
+    <string name="setup_export">Exportar diseño</string>
+    <string name="setup_export_summary">Comparte o guarda el tema y el fondo de Launcher</string>
+    <string name="setup_import">Importar diseño</string>
+    <string name="setup_import_summary">Aplica un archivo .launcher compartido</string>
+    <string name="setup_ready">Tu archivo .launcher está listo.</string>
+    <string name="setup_contents">Incluye los ajustes del fondo, reloj, color de acento, cristal, iconos, tiempo y batería. Las opciones de iconos personalizados incluyen los identificadores de esas aplicaciones.</string>
+    <string name="setup_save_file">Guardar archivo</string>
+    <string name="setup_share_file">Compartir archivo</string>
+    <string name="setup_saved">Diseño de Launcher guardado.</string>
+    <string name="setup_export_error">No se pudo crear ni guardar el diseño de Launcher.</string>
+    <string name="setup_import_error">No se pudo leer ni aplicar este diseño de Launcher.</string>
+    <string name="setup_share_error">No se pudo abrir el menú para compartir de Android.</string>
+    <string name="setup_apply">Aplicar diseño</string>
+    <string name="setup_apply_description">Cambia el fondo y la apariencia de Launcher a los de este diseño.</string>
+    <string name="setup_missing_packs">Algunos iconos personalizados requieren un paquete de iconos que no está instalado en este dispositivo.</string>
+    <string name="setup_applied">Diseño de Launcher aplicado.</string>
+</resources>

@@ -560,6 +560,7 @@ public partial class MainActivity
         Action<Action> open = action => action();
         AddGlassSetting(body);
         AddTouchGlowSetting(body);
+        AddThemePackageSettings(body);
         AddAppearanceThemeSettings(body, open);
         AddAppearanceTileSettings(body, open);
         AddAppearanceMotionSettings(body, open);
@@ -590,6 +591,7 @@ public partial class MainActivity
         SettingRow(appearance, Localize(Resource.String.ui_accent), AccentChoiceLabel, ShowAccentChoice, "photo");
         AddGlassSetting(appearance);
         AddTouchGlowSetting(appearance);
+        AddThemePackageSettings(appearance);
 
         var customisation = AddSettingsCard(Localize(Resource.String.ui_customise));
         SettingRow(customisation, Localize(Resource.String.ui_theme_wallpaper), WallpaperSummary(),

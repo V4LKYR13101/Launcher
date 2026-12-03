@@ -3,6 +3,7 @@ using Android.Database;
 using Android.OS;
 using Android.Webkit;
 using Uri = Android.Net.Uri;
+using Launcher.Core;
 
 namespace LauncherApp.Services;
 
@@ -23,12 +24,29 @@ internal sealed class SharedFileProvider : ContentProvider
         return MimeTypeMap.Singleton?.GetMimeTypeFromExtension(extension) ?? "application/octet-stream";
     }
 
+    internal static Uri ThemeUri(string id)
+    {
+        using var builder = new Uri.Builder();
+        return builder.Scheme("content")!.Authority(Authority)!.AppendPath("setup")!.AppendPath(id)!
+            .AppendPath(LauncherThemePackage.FileName)!.Build()!;
+    }
+
+    private static string? ThemeId(Uri uri) => uri.Authority == Authority &&
+        uri.PathSegments is { Count: 3 } segments && segments[0] == "setup" && segments[2] == LauncherThemePackage.FileName
+        ? segments[1] : null;
+
     private static string ReadPath(Uri uri) => uri.Authority == Authority && uri.PathSegments is { Count: 1 } segments
         ? segments[0]
         : throw new Java.IO.FileNotFoundException("Unknown file.");
 
     private Java.IO.File ResolveFile(Uri uri)
     {
+        if (ThemeId(uri) is { } id)
+        {
+            string? setupPath = ThemeExportFiles.PathFor(Context!, id);
+            if (setupPath is null || !File.Exists(setupPath)) throw new Java.IO.FileNotFoundException("Launcher setup unavailable.");
+            return new Java.IO.File(setupPath);
+        }
         string path = ReadPath(uri);
         var context = Context!;
         if (!DownloadHistory.IsSavedLegacyFile(context, path) &&
@@ -45,7 +63,7 @@ internal sealed class SharedFileProvider : ContentProvider
 
     public override bool OnCreate() => true;
 
-    public override string GetType(Uri uri) => MimeType(ReadPath(uri));
+    public override string GetType(Uri uri) => ThemeId(uri) is not null ? LauncherThemePackage.MimeType : MimeType(ReadPath(uri));
 
     public override ParcelFileDescriptor? OpenFile(Uri uri, string mode)
     {

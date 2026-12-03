@@ -437,6 +437,16 @@ public partial class MainActivity
     protected override void OnActivityResult(int requestCode, Result resultCode, Intent? data)
     {
         base.OnActivityResult(requestCode, resultCode, data);
+        if (requestCode == SaveThemePackageRequest)
+        {
+            SaveThemePackage(resultCode == Result.Ok ? data?.Data : null);
+            return;
+        }
+        if (requestCode == OpenThemePackageRequest)
+        {
+            if (resultCode == Result.Ok && data?.Data is { } setup) ReadThemePackage(setup);
+            return;
+        }
         if (requestCode == WallpaperPhotoRequest)
         {
             if (resultCode == Result.Ok && data?.Data is { } photo)

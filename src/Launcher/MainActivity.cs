@@ -86,6 +86,7 @@ public partial class MainActivity : Activity
         depthMotion = new(this, ApplyDeviceDepth);
         if (savedInstanceState is not null)
         {
+            pendingThemeExportId = savedInstanceState.GetString("pending-theme-export");
             pendingWidget = savedInstanceState.GetInt("pending-widget", -1);
             todayNoteId = savedInstanceState.GetString("today-note");
             attachingTicket = savedInstanceState.GetString("attaching-ticket");
@@ -171,6 +172,7 @@ public partial class MainActivity : Activity
         outState.PutInt("pending-widget", pendingWidget);
         outState.PutString("today-note", todayNoteId);
         outState.PutString("attaching-ticket", attachingTicket);
+        outState.PutString("pending-theme-export", pendingThemeExportId);
         outState.PutString("page", pageSlide is { } slide && (pageSwipeActive || slide.ReturnToOrigin) ? slide.Origin : page);
         outState.PutString("last-drawer-page", lastDrawerPage);
         outState.PutInt("drawer-list-position", drawerListPosition);

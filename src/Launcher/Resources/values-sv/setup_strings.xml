@@ -1,0 +1,18 @@
+<resources>
+    <string name="setup_export">Exportera utseende</string>
+    <string name="setup_export_summary">Dela eller spara Launchers tema och bakgrund</string>
+    <string name="setup_import">Importera utseende</string>
+    <string name="setup_import_summary">Använd en delad .launcher-fil</string>
+    <string name="setup_ready">Din .launcher-fil är klar.</string>
+    <string name="setup_contents">Innehåller inställningar för bakgrund, klocka, accentfärg, glas, ikoner, väder och batterivisning. Anpassade ikonval innehåller de apparnas identifierare.</string>
+    <string name="setup_save_file">Spara fil</string>
+    <string name="setup_share_file">Dela fil</string>
+    <string name="setup_saved">Launchers utseende sparades.</string>
+    <string name="setup_export_error">Det gick inte att skapa eller spara Launchers utseende.</string>
+    <string name="setup_import_error">Det gick inte att läsa eller använda Launchers utseende.</string>
+    <string name="setup_share_error">Det gick inte att öppna Androids delningsmeny.</string>
+    <string name="setup_apply">Använd utseende</string>
+    <string name="setup_apply_description">Byt bakgrund och utseende i Launcher till de som finns i filen.</string>
+    <string name="setup_missing_packs">Vissa anpassade ikoner kräver ett ikonpaket som inte är installerat på enheten.</string>
+    <string name="setup_applied">Launchers utseende har uppdaterats.</string>
+</resources>
