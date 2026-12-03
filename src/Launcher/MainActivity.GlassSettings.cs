@@ -40,10 +40,6 @@ public partial class MainActivity
             {
                 draft = colour is null ? draft.ResetBackground() : draft with { BackgroundColour = colour, BackgroundOpacity = opacity };
                 previewGlass.SetAppearance(draft);
-            }, editing =>
-            {
-                if (editing) ShowAdvanced(false);
-                advancedToggle.Visibility = editing ? ViewStates.Gone : ViewStates.Visible;
             }, out validBackground);
             Gap(panel, 8);
             panel.AddView(advancedToggle, Match());
@@ -136,8 +132,7 @@ public partial class MainActivity
     }
 
     [SupportedOSPlatform("android33.0")]
-    private Action AddGlassBackground(LinearLayout panel, GlassAppearance initial, Action<string?, int> change,
-        Action<bool> editingChanged, out Func<bool> validate)
+    private Action AddGlassBackground(LinearLayout panel, GlassAppearance initial, Action<string?, int> change, out Func<bool> validate)
     {
         string title = Localize(Resource.String.glass_background_colour);
         string automatic = Localize(Resource.String.glass_automatic);
@@ -262,7 +257,6 @@ public partial class MainActivity
                 Refresh();
             }
             UpdateGlassDisclosure(row, arrow, editor, open);
-            editingChanged(open);
         }
 
         InputMethodManager? Keyboard() => (InputMethodManager?)GetSystemService(InputMethodService);
