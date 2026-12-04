@@ -1,0 +1,34 @@
+<resources>
+    <string name="setup_export">Exportar diseño</string>
+    <string name="setup_import">Importar diseño</string>
+    <string name="setup_ready">Guardado en Studio. Guarda o comparte una copia .launcher.</string>
+    <string name="setup_contents">Incluye los ajustes del fondo, reloj, color de acento, cristal, iconos, tiempo y batería. El archivo también puede incluir una imagen de tu pantalla de inicio con los iconos de la barra inferior. Las opciones de iconos personalizados incluyen los identificadores de esas aplicaciones.</string>
+    <string name="setup_save_file">Guardar archivo</string>
+    <string name="setup_share_file">Compartir archivo</string>
+    <string name="setup_saved">Diseño de Launcher guardado.</string>
+    <string name="setup_export_error">No se pudo crear ni guardar el diseño de Launcher.</string>
+    <string name="setup_import_error">No se pudo leer ni aplicar este diseño de Launcher.</string>
+    <string name="setup_share_error">No se pudo abrir el menú para compartir de Android.</string>
+    <string name="setup_apply">Aplicar diseño</string>
+    <string name="setup_missing_packs">Algunos iconos personalizados requieren un paquete de iconos que no está instalado en este dispositivo.</string>
+    <string name="setup_applied">Diseño de Launcher aplicado.</string>
+    <string name="studio_title">Studio</string>
+    <string name="studio_summary">Guarda, comparte y cambia entre diseños de Launcher</string>
+    <string name="studio_empty">Exporta tu apariencia actual o importa un archivo .launcher para empezar tu colección.</string>
+    <string name="studio_switch_hint">Toca para aplicar. Mantén pulsado para ver las opciones.</string>
+    <string name="studio_import_preview">Vista previa del diseño</string>
+    <string name="studio_export_current">Exportar diseño actual</string>
+    <string name="studio_setup_name">Nombre del diseño</string>
+    <string name="studio_default_setup">Diseño de Launcher</string>
+    <string name="studio_apply_named">Aplicar {0}</string>
+    <string name="studio_options">Opciones para {0}</string>
+    <string name="studio_remove">Eliminar de Studio</string>
+    <string name="studio_remove_detail">¿Eliminar {0} de Studio? Las copias guardadas o compartidas seguirán disponibles.</string>
+    <string name="studio_removed">Diseño eliminado de Studio.</string>
+    <string name="studio_remove_error">No se pudo eliminar el diseño de Studio.</string>
+    <string name="studio_list_error">No se pudieron cargar tus diseños de Studio.</string>
+    <string name="studio_imported">Diseño añadido a Studio.</string>
+    <string name="studio_save_import">Guardar en Studio</string>
+    <string name="studio_depth_downloading">Descargando archivos para activar la profundidad</string>
+    <string name="studio_depth_download_failed">No se pudieron descargar los archivos de profundidad. Toca el diseño de nuevo para reintentar.</string>
+</resources>

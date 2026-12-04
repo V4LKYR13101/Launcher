@@ -7,6 +7,7 @@ using Android.Widget;
 using Launcher.Core;
 using LauncherApp.Services;
 using LauncherApp.UI;
+using System.Runtime.Versioning;
 using Uri = Android.Net.Uri;
 
 namespace LauncherApp;
@@ -93,7 +94,7 @@ public partial class MainActivity
     {
         homeFavoritesDock = null;
         RenderHomeWeather();
-        if (state.Focus)
+        if (!capturingStudioHome && state.Focus)
         {
             var focus = Button(Localize(Resource.String.ui_ii_focus_is_on), () => { state.Focus = false; state.FocusEndsAt = 0; Save(); Render(); });
             body.AddView(focus, Match());
@@ -101,7 +102,7 @@ public partial class MainActivity
         }
 
         body.AddView(new Space(this), new LinearLayout.LayoutParams(-1, 0, 1));
-        AddMediaPlayer(home: true);
+        if (!capturingStudioHome) AddMediaPlayer(home: true);
         var visible = AppOrganization.Visible(state, apps).Where(a => !a.PrivateProfile).ToArray();
         AddHomeDock(QuickAccessEntries(visible));
         var open = IconButton("up", Localize(Resource.String.ui_open_app_drawer), () => Navigate(DrawerOpenPage));
@@ -116,11 +117,15 @@ public partial class MainActivity
         var dockHandle = new FrameLayout(this);
         dockHandle.AddView(open, new FrameLayout.LayoutParams(Dp(56), Dp(48), GravityFlags.Center));
         body.AddView(dockHandle, Match());
-        AddHomeDownloads();
+        if (!capturingStudioHome) AddHomeDownloads();
+        ScheduleDrawerIconWarmup();
     }
+
+    private AppEntry[] VisibleDrawerApps() => AppOrganization.Visible(state, apps).Where(a => !a.PrivateProfile).ToArray();
 
     private void RenderAppDrawer()
     {
+        drawerUsageDirty = false;
         if (page == GroupedDrawerPage)
             body.SetGravity(state.Alignment switch
             {
@@ -134,7 +139,7 @@ public partial class MainActivity
             Paragraph(loading ? Localize(Resource.String.ui_finding_your_apps) : Localize(Resource.String.ui_installed_apps_will_appear_here));
             return;
         }
-        var visible = AppOrganization.Visible(state, apps).Where(a => !a.PrivateProfile).ToArray();
+        var visible = VisibleDrawerApps();
         if (visible.Length == 0)
             Paragraph(Localize(Resource.String.ui_no_apps_are_visible_restore_hidden_apps_in_settings));
         if (page == AllAppsDrawerPage)
@@ -253,17 +258,25 @@ public partial class MainActivity
         Com.Kevlog.Launcher.Glass.GlassInk.Accented(label, accented);
     }
 
+    [SupportedOSPlatform("android31.0")]
+    private Dictionary<(float Radius, Color Outline), RenderEffect>? appIconEdges;
+
     private void EdgeAppIcon(ImageView icon, Color ink)
     {
         if (!state.AccentAppLabelsAndIcons || state.IconStyle != "Monochrome" ||
-            !OperatingSystem.IsAndroidVersionAtLeast(31) || !(state.LiquidGlassCards || state.ShowPinnedIconGlass || IsWallpaperHome)) return;
+            !OperatingSystem.IsAndroidVersionAtLeast(31) || !(state.LiquidGlassCards || IsWallpaperHome)) return;
         var opposite = ColorContrast.UseDarkText($"#{ink.R:X2}{ink.G:X2}{ink.B:X2}") ? Color.Black : Color.White;
-        using var filter = new BlendModeColorFilter(opposite, BlendMode.SrcIn!);
-        using var tint = RenderEffect.CreateColorFilterEffect(filter);
         float radius = Resources!.DisplayMetrics!.Density * 1.4f;
-        using var halo = RenderEffect.CreateBlurEffect(radius, radius, tint!, Shader.TileMode.Decal!);
-        using var original = RenderEffect.CreateOffsetEffect(0, 0);
-        using var combined = RenderEffect.CreateBlendModeEffect(halo!, original!, BlendMode.SrcOver!);
+        var key = (radius, opposite);
+        var effects = appIconEdges ??= new();
+        if (!effects.TryGetValue(key, out var combined))
+        {
+            using var filter = new BlendModeColorFilter(opposite, BlendMode.SrcIn!);
+            using var tint = RenderEffect.CreateColorFilterEffect(filter);
+            using var halo = RenderEffect.CreateBlurEffect(radius, radius, tint!, Shader.TileMode.Decal!);
+            using var original = RenderEffect.CreateOffsetEffect(0, 0);
+            effects[key] = combined = RenderEffect.CreateBlendModeEffect(halo!, original!, BlendMode.SrcOver!)!;
+        }
         icon.SetRenderEffect(combined);
     }
 
@@ -300,7 +313,7 @@ public partial class MainActivity
                 if (state.IconStyle == "Monochrome" && !state.AccentAppLabelsAndIcons && art is ImageView image)
                     image.ImageTintList = Android.Content.Res.ColorStateList.ValueOf(ink);
                 tile.AddView(art, new FrameLayout.LayoutParams(Dp(20), Dp(20), GravityFlags.Center));
-                AddBadge(tile, app.PackageName, compact: true);
+                if (!capturingStudioHome) AddBadge(tile, app.PackageName, compact: true);
                 BindHoldHaptics(icon);
                 icon.Click += (_, _) => Launch(app);
                 icon.LongClick += (_, _) => InspectAppTile(app, icon);
@@ -356,6 +369,8 @@ public partial class MainActivity
 
     private readonly SemaphoreSlim drawerIconWorkers = new(2);
     private readonly Queue<string> cachedIconOrder = new();
+    private Action? drawerIconWarmup;
+    private int drawerIconWarmupGeneration;
     private sealed record PreparedIcon(Drawable Drawable, bool HasMonochrome, bool Blank, bool UsesMonochrome, IconGeometry? Geometry);
 
     private AppIconChoice IconChoice(AppEntry app)
@@ -398,59 +413,142 @@ public partial class MainActivity
             iconGeometryCache[id + (item.UsesMonochrome ? ":mono" : ":full")] = bounds;
     }
 
-    private View DrawerAppIcon(AppEntry app, Color color)
+    private void ScheduleDrawerIconWarmup()
     {
-        if (iconCache.ContainsKey(app.Id)) return AppIcon(app, color);
-        var slot = new FrameLayout(this);
-        var owner = body;
+        if (!resumed || !catalogLoaded || page != "Tiles" || searching || capturingStudioHome)
+            return;
+
+        CancelDrawerIconWarmup();
+        int generation = drawerIconWarmupGeneration;
         int revision = catalogRevision;
-        var choice = IconChoice(app);
-        bool monochrome = state.IconStyle == "Monochrome";
-        bool pending = false;
-        bool Current() => !IsDestroyed && ReferenceEquals(body, owner) && revision == catalogRevision && slot.IsAttachedToWindow;
-        slot.ViewAttachedToWindow += async (_, _) =>
+        bool Current() => generation == drawerIconWarmupGeneration && revision == catalogRevision && resumed &&
+            !IsDestroyed && page == "Tiles" && !searching && !capturingStudioHome && openSheetCount == 0 &&
+            !swipePending && !pageSwipeActive && pageSlide is null;
+        drawerIconWarmup = async () =>
         {
-            if (pending || slot.ChildCount > 0) return;
-            pending = true;
-            await drawerIconWorkers.WaitAsync();
-            try
+            drawerIconWarmup = null;
+            if (!Current()) return;
+            var visible = VisibleDrawerApps();
+            int rows = Math.Clamp(body.Height / Dp(DisplayTileHeight + 8), 1, 6);
+            AppEntry[] upcoming;
+            if (DrawerOpenPage == GroupedDrawerPage)
+            {
+                var groups = visible.ToLookup(app => state.Apps[app.Id].DrawerId);
+                upcoming = state.Drawers.Where(drawer => drawer.Expanded)
+                    .SelectMany(drawer => AppOrganization.TileRows(state, groups[drawer.Id], EffectiveColumns))
+                    .Take(rows).SelectMany(row => row).Take(24).ToArray();
+            }
+            else
+            {
+                int anchor = state.DrawerLayout == "Horizontal" ? firstPagedRow : drawerListPosition;
+                upcoming = AllAppsRows(visible).Skip(anchor).Take(rows).SelectMany(row => row.Apps).Take(24).ToArray();
+            }
+
+            // Warm one icon at a time so a newly opened drawer can use the other worker.
+            foreach (var app in upcoming)
             {
                 if (!Current()) return;
-                if (!iconCache.ContainsKey(app.Id))
-                {
-                    var result = await Task.Run(() => PrepareIcon(app, choice, monochrome));
-                    if (!Current()) return;
-                    CacheIcon(app.Id, result);
-                }
-                slot.AddView(AppIcon(app, color), new FrameLayout.LayoutParams(-1, -1));
+                await LoadDrawerIcon(app, Current);
             }
-            catch (Exception e) when (e is Java.Lang.RuntimeException or Android.Content.PM.PackageManager.NameNotFoundException)
+        };
+        handler.PostDelayed(drawerIconWarmup, 350);
+    }
+
+    private void CancelDrawerIconWarmup()
+    {
+        if (drawerIconWarmup is not null)
+            handler.RemoveCallbacks(drawerIconWarmup);
+        drawerIconWarmup = null;
+        drawerIconWarmupGeneration++;
+    }
+
+    private async Task<bool> LoadDrawerIcon(AppEntry app, Func<bool> current)
+    {
+        if (iconCache.ContainsKey(app.Id)) return true;
+        var choice = IconChoice(app);
+        bool monochrome = state.IconStyle == "Monochrome";
+        await drawerIconWorkers.WaitAsync();
+        try
+        {
+            if (!current()) return false;
+            if (iconCache.ContainsKey(app.Id)) return true;
+            var result = await Task.Run(() => PrepareIcon(app, choice, monochrome));
+            if (!current()) return false;
+            CacheIcon(app.Id, result);
+            return true;
+        }
+        catch (Exception e) when (e is Java.Lang.RuntimeException or Android.Content.PM.PackageManager.NameNotFoundException)
+        {
+            return false;
+        }
+        finally
+        {
+            drawerIconWorkers.Release();
+        }
+    }
+
+    private View DrawerAppIcon(AppEntry app, Color color)
+    {
+        var icon = CreateAppIconView(color);
+        if (iconCache.TryGetValue(app.Id, out var cached) && SetAppIcon(icon, app.Id, cached, color))
+            return icon;
+
+        var initials = new FontIconDrawable(bold, AppIconLetters(app), .5f);
+        initials.SetInk(color);
+        icon.SetImageDrawable(initials);
+        if (cached is not null) return icon;
+
+        var owner = body;
+        int revision = catalogRevision;
+        bool binding = false;
+        bool Current() => !IsDestroyed && ReferenceEquals(body, owner) && revision == catalogRevision && icon.IsAttachedToWindow;
+        icon.ViewAttachedToWindow += Bind;
+        async void Bind(object? sender, View.ViewAttachedToWindowEventArgs e)
+        {
+            if (binding || !Current()) return;
+            binding = true;
+            try
             {
-                if (Current()) slot.AddView(IconInitials(app, color), new FrameLayout.LayoutParams(-1, -1));
+                if (await LoadDrawerIcon(app, Current) && Current() && iconCache.TryGetValue(app.Id, out var drawable))
+                {
+                    SetAppIcon(icon, app.Id, drawable, color);
+                    icon.ViewAttachedToWindow -= Bind;
+                }
+            }
+            catch (Exception error) when (error is Java.Lang.RuntimeException or Android.Content.PM.PackageManager.NameNotFoundException)
+            {
+                icon.ViewAttachedToWindow -= Bind;
             }
             finally
             {
-                pending = false;
-                drawerIconWorkers.Release();
+                binding = false;
             }
-        };
-        return slot;
+        }
+        return icon;
     }
+
+    private static string AppIconLetters(AppEntry app) =>
+        string.Concat(app.Label.Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(2).Select(word => word[0])).ToUpperInvariant();
 
     private TextView IconInitials(AppEntry app, Color color, int size = 16)
     {
-        string letters = string.Concat(app.Label.Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(2).Select(w => w[0])).ToUpperInvariant();
-        var fallback = Text(letters, size, true, color);
+        var fallback = Text(AppIconLetters(app), size, true, color);
         if (state.AccentAppLabelsAndIcons && state.IconStyle == "Monochrome") StyleAppLabel(fallback, color, true);
         fallback.Gravity = GravityFlags.Center;
         return fallback;
     }
 
-    private View AppIcon(AppEntry app, Color color)
+    private ImageView CreateAppIconView(Color color)
     {
         var icon = new ImageView(this);
         icon.SetScaleType(ImageView.ScaleType.FitCenter);
         EdgeAppIcon(icon, color);
+        return icon;
+    }
+
+    private View AppIcon(AppEntry app, Color color)
+    {
+        var icon = CreateAppIconView(color);
         try
         {
             if (!iconCache.TryGetValue(app.Id, out var cached))
@@ -459,56 +557,62 @@ public partial class MainActivity
                 CacheIcon(app.Id, result);
                 cached = result.Drawable;
             }
-            var actual = cached.GetConstantState()?.NewDrawable(Resources)?.Mutate() ?? cached.Mutate();
-            if (actual is FontIconDrawable fontIcon)
-            {
-                fontIcon.SetInk(color);
-                icon.SetImageDrawable(fontIcon);
-                return icon;
-            }
-            if (state.IconStyle == "Monochrome" && OperatingSystem.IsAndroidVersionAtLeast(33)
-                && actual is AdaptiveIconDrawable adaptive && adaptive.Monochrome is { } monochrome && iconQualityCache.GetValueOrDefault(app.Id).Mono)
-            {
-                var drawable = monochrome.Mutate()!;
-                drawable.SetTint(color);
-                icon.SetImageDrawable(OpticallySized(app.Id + ":mono", drawable));
-                return icon;
-            }
-            if (iconQualityCache.GetValueOrDefault(app.Id).Blank)
-            {
-                return IconInitials(app, color, 23);
-            }
-            icon.SetImageDrawable(OpticallySized(app.Id + ":full", actual));
-            if (state.IconStyle != "Original")
-            {
-                using var matrix = new ColorMatrix();
-                if (state.AccentAppLabelsAndIcons && state.IconStyle == "Monochrome")
-                {
-                    // Preserve the internal shapes of icons that have no themed mask.
-                    var baseInk = ColorContrast.UseDarkText($"#{color.R:X2}{color.G:X2}{color.B:X2}") ? Color.Black : Color.White;
-                    float[] tones = new float[20];
-                    byte[] start = [baseInk.R, baseInk.G, baseInk.B], end = [color.R, color.G, color.B];
-                    for (int channel = 0; channel < 3; channel++)
-                    {
-                        float delta = (end[channel] - start[channel]) / 255f;
-                        int i = 5 * channel;
-                        tones[i] = .2126f * delta;
-                        tones[i + 1] = .7152f * delta;
-                        tones[i + 2] = .0722f * delta;
-                        tones[i + 4] = start[channel];
-                    }
-                    tones[18] = 1;
-                    matrix.Set(tones);
-                }
-                else matrix.SetSaturation(0);
-                icon.SetColorFilter(new ColorMatrixColorFilter(matrix));
-            }
+            return SetAppIcon(icon, app.Id, cached, color) ? icon : IconInitials(app, color, 23);
         }
         catch (Android.Content.PM.PackageManager.NameNotFoundException)
         {
             return IconInitials(app, color);
         }
-        return icon;
+    }
+
+    private bool SetAppIcon(ImageView icon, string id, Drawable cached, Color color)
+    {
+        var actual = cached.GetConstantState()?.NewDrawable(Resources)?.Mutate() ?? cached.Mutate();
+        if (actual is FontIconDrawable fontIcon)
+        {
+            fontIcon.SetInk(color);
+            icon.SetImageDrawable(fontIcon);
+            return true;
+        }
+        var quality = iconQualityCache.GetValueOrDefault(id);
+        if (state.IconStyle == "Monochrome" && OperatingSystem.IsAndroidVersionAtLeast(33) && quality.Mono &&
+            actual is AdaptiveIconDrawable adaptive && adaptive.Monochrome is { } monochrome)
+        {
+            var drawable = monochrome.Mutate()!;
+            drawable.SetTint(color);
+            icon.SetImageDrawable(OpticallySized(id + ":mono", drawable));
+            return true;
+        }
+        if (quality.Blank) return false;
+        icon.SetImageDrawable(OpticallySized(id + ":full", actual));
+        if (state.IconStyle != "Original")
+            icon.SetColorFilter(AppIconTone(color, state.AccentAppLabelsAndIcons && state.IconStyle == "Monochrome"));
+        return true;
+    }
+
+    private static ColorMatrixColorFilter AppIconTone(Color color, bool accented)
+    {
+        using var matrix = new ColorMatrix();
+        if (accented)
+        {
+            // Preserve the internal shapes of icons that have no themed mask.
+            var baseInk = ColorContrast.UseDarkText($"#{color.R:X2}{color.G:X2}{color.B:X2}") ? Color.Black : Color.White;
+            float[] tones = new float[20];
+            byte[] start = [baseInk.R, baseInk.G, baseInk.B], end = [color.R, color.G, color.B];
+            for (int channel = 0; channel < 3; channel++)
+            {
+                float delta = (end[channel] - start[channel]) / 255f;
+                int i = 5 * channel;
+                tones[i] = .2126f * delta;
+                tones[i + 1] = .7152f * delta;
+                tones[i + 2] = .0722f * delta;
+                tones[i + 4] = start[channel];
+            }
+            tones[18] = 1;
+            matrix.Set(tones);
+        }
+        else matrix.SetSaturation(0);
+        return new ColorMatrixColorFilter(matrix);
     }
 
     private Drawable OpticallySized(string key, Drawable drawable)
@@ -531,7 +635,8 @@ public partial class MainActivity
         var surface = colours.Surface;
         var border = outlined && !rule.Highlight ? palette.Muted : (Color?)null;
         bool customTint = rule.TileStyle is "Light" or "Dark" or "Accent" || rule.TileStyle == "Default" && rule.Highlight;
-        bool glass = ApplyGlassCard(tile, state.CornerRadius, customTint && !locked ? surface : null, recycled: recycled, appIcon: true);
+        bool glass = state.DrawerIconGlass && ApplyGlassCard(tile, state.CornerRadius,
+            customTint && !locked ? surface : null, recycled: recycled, appIcon: true);
         if (glass && (!customTint || locked))
             foreground = palette.Text;
         Color appInk = state.AccentAppLabelsAndIcons
@@ -615,11 +720,12 @@ public partial class MainActivity
         return wrapped;
     }
 
-    private View NotificationIcon(string package)
+    private View NotificationIcon(string package, Color? iconInk = null)
     {
+        var ink = iconInk ?? PanelAppIconInk;
         var app = apps.FirstOrDefault(a => a.PackageName == package);
         if (app is not null)
-            return AppIcon(app, PanelAppIconInk);
+            return AppIcon(app, ink);
         try
         {
             var raw = PackageManager!.GetApplicationIcon(package);
@@ -628,7 +734,6 @@ public partial class MainActivity
             if (state.IconStyle == "Monochrome" && OperatingSystem.IsAndroidVersionAtLeast(33) && raw is AdaptiveIconDrawable adaptive && adaptive.Monochrome is { } mono)
             {
                 var drawable = mono.Mutate()!;
-                var ink = PanelAppIconInk;
                 drawable.SetTint(ink);
                 icon.SetImageDrawable(OpticallySized(package + ":notification-mono", drawable));
                 EdgeAppIcon(icon, ink);
@@ -647,7 +752,7 @@ public partial class MainActivity
         }
         catch (Android.Content.PM.PackageManager.NameNotFoundException)
         {
-            var initial = Text(package.Split('.').Last()[..1].ToUpperInvariant(), 12, true, palette.Muted);
+            var initial = Text(package.Split('.').Last()[..1].ToUpperInvariant(), 12, true, iconInk ?? palette.Muted);
             initial.Gravity = GravityFlags.Center;
             return initial;
         }
@@ -732,7 +837,8 @@ public partial class MainActivity
     private void AppInfo(AppEntry app) => OpenIntent(new Intent(Android.Provider.Settings.ActionApplicationDetailsSettings, Uri.Parse("package:" + app.PackageName)));
 
     private Dialog Sheet(string title, Action<LinearLayout, Dialog> build, Action<LinearLayout, Dialog>? footer = null,
-        Action<LinearLayout, Dialog>? fixedHeader = null, AccentGlowDrawable? backgroundGlow = null, bool floating = false)
+        Action<LinearLayout, Dialog>? fixedHeader = null, AccentGlowDrawable? backgroundGlow = null, bool floating = false,
+        bool allowSceneGlass = false, Func<ScrollView>? createScroller = null)
     {
         var dialog = floating ? new TouchGlowDialog(this, Resource.Style.VolumeGlassDialog) : new TouchGlowDialog(this);
         var overlay = new FrameLayout(this);
@@ -781,7 +887,10 @@ public partial class MainActivity
         }
         var content = Stack();
         build(content, dialog);
-        var scroller = new ScrollView(this) { VerticalScrollBarEnabled = false, FillViewport = false, OverScrollMode = OverScrollMode.Never };
+        var scroller = createScroller?.Invoke() ?? new ScrollView(this);
+        scroller.VerticalScrollBarEnabled = false;
+        scroller.FillViewport = false;
+        scroller.OverScrollMode = OverScrollMode.Never;
         scroller.AddView(content);
         container.AddView(scroller, new LinearLayout.LayoutParams(-1, 0, 1));
         if (footer is not null)
@@ -811,7 +920,7 @@ public partial class MainActivity
             return dialog;
         }
         overlay.AddView(plate, new FrameLayout.LayoutParams(-2, -2, GravityFlags.Bottom | GravityFlags.CenterHorizontal));
-        ShowModalOverlay(dialog, overlay, plate);
+        ShowModalOverlay(dialog, overlay, plate, allowSceneGlass);
         if (LayerMotionEnabled)
         {
             plate.TranslationY = Dp(32);
@@ -821,7 +930,7 @@ public partial class MainActivity
         return dialog;
     }
 
-    private void ShowModalOverlay(Dialog dialog, FrameLayout overlay, View plate)
+    private void ShowModalOverlay(Dialog dialog, FrameLayout overlay, View plate, bool allowSceneGlass = false)
     {
         dialog.SetContentView(overlay);
         dialog.Window!.SetBackgroundDrawable(new ColorDrawable(Color.Transparent));
@@ -831,7 +940,7 @@ public partial class MainActivity
         dialog.Window.SetLayout(-1, -1);
         dialog.Window.SetGravity(GravityFlags.Fill);
         dialog.Window.AddFlags(WindowManagerFlags.DimBehind);
-        bool glass = BindDialogGlass(dialog, overlay, plate, 24);
+        bool glass = BindDialogGlass(dialog, overlay, plate, 24, allowSceneGlass);
         dialog.Window.SetDimAmount(glass ? .12f : .4f);
         TrackOpenSheet(dialog);
         if (OperatingSystem.IsAndroidVersionAtLeast(30))

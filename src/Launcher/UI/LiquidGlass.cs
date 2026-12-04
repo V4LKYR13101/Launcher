@@ -56,6 +56,8 @@ internal sealed class LiquidGlass : Drawable
         uniform float2 lighting;
         uniform float2 scenePosition;
         layout(color) uniform half4 surface;
+        layout(color) uniform half4 fillColour;
+        uniform float fillOpacity;
 
         half4 refractPanel(float2 pixel) {
             float2 halfSize = panel.zw * 0.5;
@@ -109,6 +111,7 @@ internal sealed class LiquidGlass : Drawable
                            * mix(0.035, 0.13, regular);
             float bodyTint = tint + (1.0 - tint) * 0.085 * cardScale * dome;
             glass = mix(glass, half4(surface.rgb, 1.0), clamp((bodyTint + (1.0 - bodyTint) * adaptive) * appearance.z, 0.0, 1.0));
+            glass = mix(glass, half4(fillColour.rgb, 1.0), fillOpacity);
             // Diffuse light reaches the whole face. Lift deep shadows more than
             // midtones, and leave headroom for the specular highlight at the rim.
             float incidence = clamp(0.5 + 0.35 * dot(uv, lighting), 0.0, 1.0);
@@ -220,6 +223,7 @@ internal sealed class LiquidGlass : Drawable
     private readonly Paint paint = new(PaintFlags.AntiAlias | PaintFlags.FilterBitmap);
     private readonly RuntimeShader? lens;
     private GlassAppearance appearance;
+    private Color? fillColour;
     private float lastRadius = -1, lastTint = -1;
     private Color? lastSurface;
     private bool? lastAppIcon;
@@ -250,6 +254,8 @@ internal sealed class LiquidGlass : Drawable
 
     private void SetAppearanceUniforms(RuntimeShader shader)
     {
+        shader.SetColorUniform("fillColour", fillColour ?? Color.Black);
+        shader.SetFloatUniform("fillOpacity", fillColour.HasValue ? appearance.BackgroundOpacity / 100f : 0f);
         shader.SetFloatUniform("appearance", appearance.EdgeDepth / 100f, appearance.ColourDistortion / 100f, appearance.BackgroundTint / 100f);
         shader.SetFloatUniform("extraBlur", density * 8f * appearance.InteriorBlur / GlassAppearance.MaxBlur);
     }
@@ -257,6 +263,8 @@ internal sealed class LiquidGlass : Drawable
     public void SetAppearance(GlassAppearance value)
     {
         if (appearance == value) return;
+        if (appearance.BackgroundColour != value.BackgroundColour)
+            fillColour = value.BackgroundColour is { } hex ? Color.ParseColor(hex) : null;
         appearance = value;
         if (lens is not null) SetAppearanceUniforms(lens);
         materialVersion++;
@@ -281,6 +289,7 @@ internal sealed class LiquidGlass : Drawable
         alpha = 255;
         density = owner.Resources!.DisplayMetrics!.Density;
         appearance = palette.GlassAppearance;
+        fillColour = appearance.BackgroundColour is { } hex ? Color.ParseColor(hex) : null;
         try
         {
             lens = new RuntimeShader(Refraction);
@@ -470,6 +479,12 @@ internal sealed class LiquidGlass : Drawable
         canvas.DrawRoundRect(x, y, x + width, y + height, radius, radius, paint);
         if (!canvas.IsHardwareAccelerated || lens is null)
         {
+            if (fillColour is { } colour && appearance.BackgroundOpacity > 0)
+            {
+                paint.Color = colour;
+                paint.Alpha = alpha * appearance.BackgroundOpacity / 100;
+                canvas.DrawRoundRect(x, y, x + width, y + height, radius, radius, paint);
+            }
             float line = Math.Min(density, Math.Min(width, height) * .5f);
             float inset = line * .5f;
             float r = Math.Max(0, radius - inset);

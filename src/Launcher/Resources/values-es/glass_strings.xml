@@ -1,9 +1,29 @@
 <resources>
     <string name="glass_title">Cristal</string>
-    <string name="glass_settings_summary">Profundidad del borde, desenfoque interior, distorsión del color y tinte de fondo</string>
+    <string name="glass_enable">Activar el cristal</string>
+    <string name="glass_drawer_icons">Marcos de cristal en el cajón de apps</string>
+    <string name="glass_favourites_icons">Cristal en los favoritos de Inicio</string>
+    <string name="glass_settings_summary">Color de fondo, opacidad, desenfoque y efectos de borde</string>
     <string name="glass_edge_depth">Profundidad del borde</string>
     <string name="glass_interior_blur">Desenfoque interior</string>
     <string name="glass_colour_distortion">Distorsión del color</string>
     <string name="glass_background_tint">Tinte de fondo</string>
-    <string name="glass_reset_defaults">Restablecer valores predeterminados</string>
+    <string name="glass_advanced">Ajustes avanzados del cristal</string>
+    <string name="glass_reset_defaults">Restablecer todos los ajustes del cristal</string>
+    <string name="glass_background_colour">Color de fondo</string>
+    <string name="glass_automatic">Automático</string>
+    <string name="glass_expanded">Expandido</string>
+    <string name="glass_collapsed">Contraído</string>
+    <string name="glass_plane">Saturación y brillo</string>
+    <string name="glass_plane_state">Saturación {0:P0}, brillo {1:P0}</string>
+    <string name="glass_hue">Tono</string>
+    <string name="glass_more_saturation">Aumentar la saturación</string>
+    <string name="glass_less_saturation">Reducir la saturación</string>
+    <string name="glass_more_brightness">Aumentar el brillo</string>
+    <string name="glass_less_brightness">Reducir el brillo</string>
+    <string name="glass_opacity">Opacidad</string>
+    <string name="glass_enter_hex">Introducir código hex</string>
+    <string name="glass_hex_label">Color hexadecimal</string>
+    <string name="glass_hex_error">Usa el formato #RRGGBB con seis dígitos hexadecimales</string>
+    <string name="glass_reset_background">Restablecer fondo</string>
 </resources>

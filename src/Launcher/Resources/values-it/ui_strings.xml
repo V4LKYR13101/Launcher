@@ -1,0 +1,1563 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ui_10_seconds" formatted="false">"10 secondi"</string>
+    <string name="ui_120_minutes" formatted="false">"120 minuti"</string>
+    <string name="ui_15_minutes" formatted="false">"15 minuti"</string>
+    <string name="ui_1_foreground_app_detection" formatted="false">"1. Rilevamento delle app di primo piano"</string>
+    <string name="ui_1_hour" formatted="false">"1 ora"</string>
+    <string name="ui_20_seconds" formatted="false">"20 secondi"</string>
+    <string name="ui_2_display_permission" formatted="false">"2. Mostrare il permesso"</string>
+    <string name="ui_30_minutes" formatted="false">"30 minuti"</string>
+    <string name="ui_3_hours" formatted="false">"3 ore"</string>
+    <string name="ui_3_seconds" formatted="false">"3 secondi"</string>
+    <string name="ui_3d_perspective_card_reveal_parallax_animations" formatted="false">"3d scheda di prospettiva rivelano animazioni parallasse"</string>
+    <string name="ui_45_minutes" formatted="false">"45 minuti"</string>
+    <string name="ui_5_seconds" formatted="false">"5 secondi"</string>
+    <string name="ui_60_minutes" formatted="false">"60 minuti"</string>
+    <string name="ui_64_bit_android_build_access_and_device_capabilities_are" formatted="false">" · Compilazione Android a 64 bit. Le funzionalità di accesso e dispositivo vengono nuovamente controllate quando Launcher riprende."</string>
+    <string name="ui_6_hours" formatted="false">"6 ore"</string>
+    <string name="ui_90_minutes" formatted="false">"90 minuti"</string>
+    <string name="ui_a_matching_status_strip_and_quick_panel_across_your" formatted="false">"Una striscia di stato corrispondente e pannello rapido attraverso le vostre applicazioni. Scorri verso il basso sul piccolo bordo maniglia per aprirlo. Il pannello Android nativo rimane disponibile."</string>
+    <string name="ui_a_recovery_copy_is_retained_on_this_phone" formatted="false">"Una copia di recupero è conservato su questo telefono"</string>
+    <string name="ui_a_recovery_point_is_created_after_saving" formatted="false">"Un punto di recupero viene creato dopo aver salvato"</string>
+    <string name="ui_accent" formatted="false">"Colore d’accento"</string>
+    <string name="ui_accent_color_colour_finger_tap_ripple" formatted="false">"accento colore dito tocco onda effetto feedback"</string>
+    <string name="ui_accent_color_colour_theme_columns_page_tabs_navigation_icons" formatted="false">"accento colore tema colonne schede navigazione icone sfondo tipografia angoli movimento"</string>
+    <string name="ui_accent_rrggbb" formatted="false">"Colore d’accento · #RRGGBB"</string>
+    <string name="ui_access_denied" formatted="false">"Accesso negato."</string>
+    <string name="ui_access_is_optional_and_used_by_the_features_you" formatted="false">"L\'accesso è opzionale e utilizzato dalle funzioni che abiliti. App Grayscale utilizza un servizio di accessibilità e un permesso di visualizzazione una tantum. La condivisione dei file utilizza una cartella selezionata. I nomi delle connessioni possono richiedere l\'accesso ai dispositivi e alla posizione nelle vicinanze; il meteo utilizza la città di ingresso. Profili di lavoro e Android 15+ Spazio privato richiedono Launcher come casa predefinita. Android controlla quali profili sono accessibili."</string>
+    <string name="ui_accessibility_access" formatted="false">"Accesso all\'accessibilità"</string>
+    <string name="ui_accessibility_settings_to_lock_the_screen" formatted="false">"Impostazioni di accessibilità per bloccare lo schermo."</string>
+    <string name="ui_activity_recorded_by_android_hourly_bars_and_today_s" formatted="false">"Attività registrata da Android. Barre orarie e l\'uso totale di oggi la stessa timeline di attività. Android può mantenere meno la cronologia degli eventi rispetto ai record di utilizzo aggregati."</string>
+    <string name="ui_adaptive_settings" formatted="false">"Adattiva · impostazioni"</string>
+    <string name="ui_adb_shell_pm_grant_com_launcher_home_android_permission" formatted="false">"adb shell pm grant com.launcher.home android.permission.WRITE_SECURE_SETTINGS"</string>
+    <string name="ui_add_a_card" formatted="false">"Aggiunge una carta"</string>
+    <string name="ui_add_android_widget" formatted="false">"Aggiungi widget Android?"</string>
+    <string name="ui_add_android_widget_action" formatted="false">"+ Aggiungi widget Android"</string>
+    <string name="ui_add_card_action" formatted="false">"+ Aggiungere la carta"</string>
+    <string name="ui_add_drawer" formatted="false">"Aggiungi cassetto"</string>
+    <string name="ui_add_feed_action" formatted="false">"+ Aggiungi alimentazione"</string>
+    <string name="ui_add_journey_action" formatted="false">"+ Aggiungi viaggio"</string>
+    <string name="ui_add_rss_feed" formatted="false">"Aggiungi feed RSS"</string>
+    <string name="ui_add_rss_feed_action" formatted="false">"+ Aggiungi feed RSS"</string>
+    <string name="ui_add_shortcut" formatted="false">"Aggiunge scorciatoia"</string>
+    <string name="ui_add_to_your_home" formatted="false">"Aggiungi a casa tua?"</string>
+    <string name="ui_add_widget" formatted="false">"Aggiungi widget"</string>
+    <string name="ui_add_widget_action" formatted="false">"+ Aggiungi oggetto"</string>
+    <string name="ui_added_to_kokoro_speech_queue" formatted="false">"Aggiunta alla coda vocale Kokoro."</string>
+    <string name="ui_added_to_speech_queue" formatted="false">"Aggiunta alla coda vocale"</string>
+    <string name="ui_address_upper" formatted="false">"INDIRIZZO"</string>
+    <string name="ui_agenda" formatted="false">"Ordine del giorno"</string>
+    <string name="ui_ai_semantic_files_photos_ocr_faces_embedding_clip_model" formatted="false">"AI file semantici foto OCR facce incorporando modello CLIP download storage"</string>
+    <string name="ui_alerts" formatted="false">"Avvisi"</string>
+    <string name="ui_alerts_are_ready" formatted="false">"Gli avvisi sono pronti."</string>
+    <string name="ui_alerts_enabled_exact_timing_needs_access" formatted="false">"Avvisi attivati · tempistiche esatte esigenze di accesso"</string>
+    <string name="ui_all" formatted="false">"Tutti"</string>
+    <string name="ui_all_apps" formatted="false">"Tutte le app"</string>
+    <string name="ui_all_apps_grid" formatted="false">"Griglia di tutte le app"</string>
+    <string name="ui_all_caught_up" formatted="false">"Tutti presi"</string>
+    <string name="ui_all_notification_types_choose_apps" formatted="false">"Tutti i tipi di notifica · scegli app"</string>
+    <string name="ui_allow" formatted="false">"Permetti"</string>
+    <string name="ui_allow_access_to_search_your_devices_shared_storage" formatted="false">"Permetti l\'accesso per cercare nel tuo dispositivo il archiviazione condivisa."</string>
+    <string name="ui_allow_desktop_uploads" formatted="false">"Consenti l\'upload del desktop"</string>
+    <string name="ui_allow_file_access" formatted="false">"Permetti l\'accesso ai file"</string>
+    <string name="ui_allow_launcher_to_install_updates_then_return_here" formatted="false">"Permettere a Launcher di installare gli aggiornamenti, quindi tornare qui."</string>
+    <string name="ui_allow_launcher_to_show_current_notifications_and_message_previews" formatted="false">"Permetti a Launcher di mostrare le notifiche correnti e le anteprime dei messaggi. La cronologia dei messaggi è opzionale e memorizzata su questo telefono."</string>
+    <string name="ui_allow_nearby_device_access_to_display_connected_bluetooth_devices" formatted="false">"Consenti l\'accesso ai dispositivi nelle vicinanze per visualizzare i dispositivi Bluetooth collegati e l\'accesso preciso alla posizione per visualizzare il nome di rete Wi-Fi. Launcher non analizza la tua posizione o non carica questi dettagli."</string>
+    <string name="ui_allowed" formatted="false">"Permesso"</string>
+    <string name="ui_ambient_theme" formatted="false">"Tema ambiente"</string>
+    <string name="ui_an_unreadable_state_copy_is_preserved_in_launcher_s" formatted="false">"Una copia di stato illeggibile è conservata nello storage privato di Launcher. Esporta il tuo attuale contenuto recuperato prima di apportare ulteriori modifiche."</string>
+    <string name="ui_android" formatted="false">"Android"</string>
+    <string name="ui_android_2" formatted="false">"Android "</string>
+    <string name="ui_android_app_info" formatted="false">"Informazioni app Android"</string>
+    <string name="ui_android_app_information" formatted="false">"Informazioni sull\'app Android"</string>
+    <string name="ui_android_can_reclaim_cached_memory_when_apps_need_it" formatted="false">"Android può recuperare la memoria in cache quando le applicazioni ne hanno bisogno. Una percentuale di utilizzo elevata non significa che il telefono stia lottando. Il totale esclude la memoria riservata dal dispositivo."</string>
+    <string name="ui_android_colour_correction" formatted="false">"Correzione colore Android"</string>
+    <string name="ui_android_could_not_add_this_widget" formatted="false">"Android non può aggiungere questo widget."</string>
+    <string name="ui_android_could_not_change_this_profile_check_that_launcher" formatted="false">"Android non ha potuto cambiare questo profilo. Controllare che Launcher sia la vostra casa predefinita."</string>
+    <string name="ui_android_could_not_list_calendars" formatted="false">"Android non può elencare i calendari."</string>
+    <string name="ui_android_could_not_pin_this_shortcut" formatted="false">"Android non è riuscito a bloccare questa scorciatoia."</string>
+    <string name="ui_android_could_not_remove_this_shortcut_try_again" formatted="false">"Android non è riuscito a rimuovere questa scorciatoia. Riprovare."</string>
+    <string name="ui_android_could_not_snooze_this_notification" formatted="false">"Android non è riuscito a snooze questa notifica."</string>
+    <string name="ui_android_has_restricted_this_control" formatted="false">"Android ha limitato questo controllo"</string>
+    <string name="ui_android_is_set_to_hide_this_space_while_locked" formatted="false">"Android è impostato per nascondere questo spazio quando è bloccato. Puoi cambiare questa preferenza nelle impostazioni dello Spazio privato di Android."</string>
+    <string name="ui_android_keeps_this_notification_while_its_service_is_active" formatted="false">"Android mantiene questa notifica mentre il suo servizio è attivo."</string>
+    <string name="ui_android_may_delay_this_alert_until_exact_alarm_access" formatted="false">"Android può ritardare questa segnalazione fino a quando l\'accesso all\'allarme esatto è abilitato."</string>
+    <string name="ui_android_notifications_and_exact_alarm_access" formatted="false">"Avvisi Android e accesso esatto all\'allarme"</string>
+    <string name="ui_android_requires_accessibility_access_to_lock_the_screen" formatted="false">"Android richiede l\'accesso all\'accessibilità per bloccare lo schermo. "</string>
+    <string name="ui_android_widget" formatted="false">"Widget Android"</string>
+    <string name="ui_android_widgets_permissions_message_history_consent_and_system_panel" formatted="false">"Su questo dispositivo rimangono widget Android, autorizzazioni, consenso alla storia dei messaggi e accesso al pannello di sistema."</string>
+    <string name="ui_animation_switching_pages" formatted="false">"animazione pagine di commutazione"</string>
+    <string name="ui_announce_sender_only" formatted="false">"Solo il mittente dell\'annuncio"</string>
+    <string name="ui_any_sender_or_title" formatted="false">"Qualsiasi mittente o titolo"</string>
+    <string name="ui_api_key_upper" formatted="false">"CHIAVE API"</string>
+    <string name="ui_app" formatted="false">"App"</string>
+    <string name="ui_app_2" formatted="false">"app"</string>
+    <string name="ui_app_behaviour" formatted="false">"Comportamento delle app"</string>
+    <string name="ui_app_box" formatted="false">"Altre app"</string>
+    <string name="ui_app_controls" formatted="false">"Controlli app"</string>
+    <string name="ui_app_dashboard" formatted="false">"Cruscotto app"</string>
+    <string name="ui_app_display_colour" formatted="false">"Colore del display dell\'app"</string>
+    <string name="ui_app_drawer" formatted="false">"Cassetto delle app"</string>
+    <string name="ui_app_grayscale" formatted="false">"Scala di grigi app"</string>
+    <string name="ui_app_icon" formatted="false">"Icona app"</string>
+    <string name="ui_app_information_is_unavailable_open_android_app_information_instead" formatted="false">"Le informazioni dell\'app non sono disponibili. Aprire le informazioni dell\'app Android."</string>
+    <string name="ui_app_labels" formatted="false">"Etichette app"</string>
+    <string name="ui_app_lock_protects_launches_and_app_editing_through_launcher" formatted="false">"App lock protegge i lanci e la modifica delle app tramite Launcher. Le notifiche Android, Recenti e altri lancier rimangono controllate da Android."</string>
+    <string name="ui_app_name" formatted="false">"Nome dell\'applicazione"</string>
+    <string name="ui_app_name_or_package" formatted="false">"Nome o pacchetto dell\'app"</string>
+    <string name="ui_app_organisation" formatted="false">"Organizzazione app"</string>
+    <string name="ui_app_protection" formatted="false">"Protezione delle app"</string>
+    <string name="ui_app_qr_code" formatted="false">"Codice App QR"</string>
+    <string name="ui_app_updates" formatted="false">"Aggiornamenti app"</string>
+    <string name="ui_appearance" formatted="false">"Aspetto"</string>
+    <string name="ui_appearance_presets" formatted="false">"Preimpostazioni dell’aspetto"</string>
+    <string name="ui_apply_filters" formatted="false">"Applica filtri"</string>
+    <string name="ui_apply_preset" formatted="false">"Applica preimpostato"</string>
+    <string name="ui_apply_value_preset" formatted="false">"Applicare il preset {0}?"</string>
+    <string name="ui_apps" formatted="false">"App"</string>
+    <string name="ui_apps_drawers" formatted="false">"App e cassetti"</string>
+    <string name="ui_apps_move_to_app_box" formatted="false">"App passare alla casella App"</string>
+    <string name="ui_apps_own_icon" formatted="false">"Icona propria dell\'app"</string>
+    <string name="ui_apps_own_icons" formatted="false">"Icone proprie delle applicazioni"</string>
+    <string name="ui_arrange" formatted="false">"Organizza"</string>
+    <string name="ui_arrange_app_drawers" formatted="false">"Organizzare cassetti app"</string>
+    <string name="ui_arrange_drawers" formatted="false">"Distribuisci cassetti"</string>
+    <string name="ui_arrange_favorites" formatted="false">"Organizzare i preferiti"</string>
+    <string name="ui_arrange_tiles_and_cards_undo_changes" formatted="false">"Organizzare tessere e carte · annullare le modifiche"</string>
+    <string name="ui_arrange_today" formatted="false">"Organizza oggi"</string>
+    <string name="ui_arrange_today_cards" formatted="false">"Organizza oggi carte"</string>
+    <string name="ui_article_image" formatted="false">"Immagine articolo"</string>
+    <string name="ui_articles_to_display" formatted="false">"Articoli da visualizzare"</string>
+    <string name="ui_at_a_glance" formatted="false">"A colpo d\'occhio"</string>
+    <string name="ui_at_or_above_value_lux" formatted="false">"Al di sopra di {0:0.#} lux"</string>
+    <string name="ui_at_or_below_value_lux" formatted="false">"Al o sotto {0:0.#} lux"</string>
+    <string name="ui_attach_boarding_pass" formatted="false">"Allega carta d\'imbarco"</string>
+    <string name="ui_authenticate_to_continue_in_launcher" formatted="false">"Autentica per continuare in Launcher."</string>
+    <string name="ui_automatic_light_dark" formatted="false">"Luce / scura automatica"</string>
+    <string name="ui_automatic_refresh" formatted="false">"Aggiornamento automatico"</string>
+    <string name="ui_automatic_theme" formatted="false">"Tema automatico"</string>
+    <string name="ui_available" formatted="false">"Disponibile"</string>
+    <string name="ui_available_2" formatted="false">" disponibile"</string>
+    <string name="ui_available_tap_to_lock_or_pause" formatted="false">"Disponibile · sfiorare per bloccare o fermare"</string>
+    <string name="ui_available_to_apps" formatted="false">"Disponibile per le applicazioni"</string>
+    <string name="ui_back" formatted="false">"Indietro"</string>
+    <string name="ui_back_up_layout" formatted="false">"Layout di backup"</string>
+    <string name="ui_backup" formatted="false">"backup"</string>
+    <string name="ui_backup_restore" formatted="false">"Backup e ripristino"</string>
+    <string name="ui_balanced_100" formatted="false">"Bilanciato · 100"</string>
+    <string name="ui_balanced_50" formatted="false">"Bilanciato · 50%"</string>
+    <string name="ui_battery" formatted="false">"Batteria"</string>
+    <string name="ui_battery_2" formatted="false">"Batteria"</string>
+    <string name="ui_battery_memory_storage" formatted="false">"Batteria, memoria e memoria"</string>
+    <string name="ui_battery_percentage_indicator" formatted="false">"indicatore della percentuale della batteria"</string>
+    <string name="ui_battery_remaining" formatted="false">"Batteria rimanente: "</string>
+    <string name="ui_battery_temperature" formatted="false">"Temperatura della batteria"</string>
+    <string name="ui_battery_value_percent" formatted="false">"Batteria {0} per cento"</string>
+    <string name="ui_battery_valuec" formatted="false">"Batteria {0:0.#} °C · "</string>
+    <string name="ui_below_camera_cutout" formatted="false">"Sotto il ritaglio della fotocamera"</string>
+    <string name="ui_biometric_lock" formatted="false">"Blocco biometrico"</string>
+    <string name="ui_bluetooth" formatted="false">"Bluetooth"</string>
+    <string name="ui_booking_reference" formatted="false">"Riferimento di prenotazione"</string>
+    <string name="ui_both_setup_steps_are_needed_before_a_saved_grayscale" formatted="false">"Entrambi i passaggi di configurazione sono necessari prima che una scelta in scala di grigi salvata possa influenzare il display."</string>
+    <string name="ui_bottom" formatted="false">"In basso"</string>
+    <string name="ui_brave_api_account" formatted="false">"Account API coraggioso"</string>
+    <string name="ui_brave_search_api_key" formatted="false">"Chiave API di ricerca coraggiosa"</string>
+    <string name="ui_brightness_access" formatted="false">"Accesso alla luminosità"</string>
+    <string name="ui_brightness_upper" formatted="false">"ORIENTAMENTO"</string>
+    <string name="ui_browse_and_name_detected_face_groups" formatted="false">"Sfoglia e nomi dei gruppi di volti rilevati"</string>
+    <string name="ui_browse_icon_libraries" formatted="false">"Sfoglia le librerie delle icone"</string>
+    <string name="ui_build" formatted="false">" · build "</string>
+    <string name="ui_built_by_kevin" formatted="false">"\nSviluppato da *Kevin*."</string>
+    <string name="ui_built_in_libraries" formatted="false">"Librerie integrate"</string>
+    <string name="ui_calculator" formatted="false">"Calcolatore"</string>
+    <string name="ui_calculator_card" formatted="false">"Scheda calcolatrice"</string>
+    <string name="ui_calendar_card" formatted="false">"Carta calendario"</string>
+    <string name="ui_calendar_is_unavailable_check_calendar_access_and_try_again" formatted="false">"Il calendario non è disponibile. Controlla l\'accesso al calendario e riprova."</string>
+    <string name="ui_calendars" formatted="false">"Calendari"</string>
+    <string name="ui_calendars_in_your_agenda" formatted="false">"Calendari nella tua agenda"</string>
+    <string name="ui_cancel" formatted="false">"Annulla"</string>
+    <string name="ui_cancel_download" formatted="false">"Annulla download"</string>
+    <string name="ui_capture_action" formatted="false">"+ Cattura"</string>
+    <string name="ui_capture_in_launcher" formatted="false">"Cattura in Launcher"</string>
+    <string name="ui_capture_something" formatted="false">"Cattura qualcosa"</string>
+    <string name="ui_cards_feeds_weather" formatted="false">"Carte, feed e meteo"</string>
+    <string name="ui_cards_journeys_and_timers" formatted="false">"Carte, viaggi e timer"</string>
+    <string name="ui_celsius_c" formatted="false">"Celsius · °C"</string>
+    <string name="ui_center" formatted="false">"Al centro"</string>
+    <string name="ui_centered_drawer_headings" formatted="false">"Intestazioni centralizzate dei cassetti"</string>
+    <string name="ui_changes_are_kept_in_this_session_could_not_save" formatted="false">"Le modifiche vengono mantenute in questa sessione. Impossibile salvare; controllare l\'archiviazione gratuita."</string>
+    <string name="ui_charging" formatted="false">", carica"</string>
+    <string name="ui_charging_2" formatted="false">" · ricarica"</string>
+    <string name="ui_check_access_compatibility_and_recovery" formatted="false">"Controllare l\'accesso, la compatibilità e il recupero"</string>
+    <string name="ui_check_available_storage_and_try_again" formatted="false">"Controllare l\'archiviazione disponibile e riprovare."</string>
+    <string name="ui_check_download_and_install_from_kevlog" formatted="false">"Controllare, scaricare e installare da Kevlog"</string>
+    <string name="ui_check_for_a_new_launcher_version" formatted="false">"Controllare la nuova versione Launcher"</string>
+    <string name="ui_check_for_updates" formatted="false">"Controlla gli aggiornamenti"</string>
+    <string name="ui_check_for_watch_face_updates" formatted="false">"Cerca aggiornamenti del quadrante"</string>
+    <string name="ui_check_your_connection_and_the_link_then_try_again" formatted="false">"Controllare la connessione e il link, quindi riprovare."</string>
+    <string name="ui_checking_for_updates" formatted="false">"Controllo degli aggiornamenti..."</string>
+    <string name="ui_checking_kevlog_for_launcher_roll" formatted="false">"Controllo Kevlog per Launcher Roll..."</string>
+    <string name="ui_checking_your_watch_try_again_in_a_moment" formatted="false">"Sto controllando l\'orologio."</string>
+    <string name="ui_checklist" formatted="false">"Lista di controllo"</string>
+    <string name="ui_choose_a_card_or_type_a_command" formatted="false">"Scegli una carta o digita un comando."</string>
+    <string name="ui_choose_a_card_or_type_a_command_below" formatted="false">"Scegli una carta o digita un comando qui sotto."</string>
+    <string name="ui_choose_a_city" formatted="false">"Scegli una città"</string>
+    <string name="ui_choose_a_city_to_show_the_forecast" formatted="false">"Scegli una città per mostrare le previsioni."</string>
+    <string name="ui_choose_a_date_within_the_next_ten_years" formatted="false">"Scegli una data entro i prossimi dieci anni."</string>
+    <string name="ui_choose_a_future_time" formatted="false">"Scegli un tempo futuro."</string>
+    <string name="ui_choose_a_number_from_1_to_50" formatted="false">"Scegli un numero da 1 a 50."</string>
+    <string name="ui_choose_a_surface_for_this_app_focus_and_sun" formatted="false">"Scegli una superficie per questa applicazione. Focus e Sun possono applicare il loro trattamento delineato."</string>
+    <string name="ui_choose_a_symbol_for_this_drawer" formatted="false">"Scegli un simbolo per questo cassetto."</string>
+    <string name="ui_choose_an_apps_display_colour_by_holding_its_tile" formatted="false">"Tieni premuta la tessera di un’app per scegliere i colori di visualizzazione. Questa scelta riguarda l’app aperta ed è indipendente dalla sua icona."</string>
+    <string name="ui_choose_an_icon_from_any_library_or_installed_pack" formatted="false">"Scegliere un\'icona da qualsiasi libreria o pacchetto installato. La selezione si applica solo a questa applicazione."</string>
+    <string name="ui_choose_any_city_launcher_sends_the_city_search_and" formatted="false">"Scegli una città. Launcher invia la ricerca della città e le coordinate selezionate a Open-Meteo per il meteo; non utilizza il GPS o traccia la tua posizione."</string>
+    <string name="ui_choose_any_glyph_for_this_drawer" formatted="false">"Scegli un glifo per questo cassetto."</string>
+    <string name="ui_choose_apps" formatted="false">"Scegliere le applicazioni"</string>
+    <string name="ui_choose_at_least_one_category" formatted="false">"Scegli almeno una categoria."</string>
+    <string name="ui_choose_city_and_units" formatted="false">"Scegli città e unità"</string>
+    <string name="ui_choose_how_launcher_feels_when_you_tap_controls_switch" formatted="false">"Scegli come si sente Launcher quando tocchi i comandi, commuta le pagine, piega i cassetti o scarta gli articoli. Il telefono controlla la resistenza alle vibrazioni."</string>
+    <string name="ui_choose_how_many_stories_appear_initially_from_1_to" formatted="false">"Scegli quante storie appaiono inizialmente, da 1 a 50."</string>
+    <string name="ui_choose_launcher_in_android_settings" formatted="false">"Scegliere Launcher nelle impostazioni Android"</string>
+    <string name="ui_choose_launcher_in_androids_chooser" formatted="false">"Scegli Launcher nel selettore Android"</string>
+    <string name="ui_choose_media_player" formatted="false">"Scegli lettore multimediale"</string>
+    <string name="ui_choose_one_folder_for_photos_and_files" formatted="false">"Scegliere una cartella per foto e file"</string>
+    <string name="ui_choose_the_apps_for_this_drawer" formatted="false">"Scegli le app per questo cassetto."</string>
+    <string name="ui_choose_the_apps_on_your_home_screen" formatted="false">"Scegli le app della schermata Home"</string>
+    <string name="ui_choose_the_calendars_to_show_clearing_every_selection_returns" formatted="false">"Scegliere i calendari da mostrare. Cancellare ogni selezione ritorna a tutti i calendari visibili."</string>
+    <string name="ui_choose_up_to_five_apps_for_the_home_dock" formatted="false">"Scegli fino a cinque app per il dock Home"</string>
+    <string name="ui_choose_what_belongs_in_your_workspace" formatted="false">"Scegli cosa appartiene al tuo spazio di lavoro."</string>
+    <string name="ui_choose_which_apps_appear_in_conversations_this_doesnt_change" formatted="false">"Scegliere quali app appaiono nelle conversazioni. Questo non cambia le impostazioni di notifica Android."</string>
+    <string name="ui_choose_which_buttons_appear_below_home_swipe_between_pages" formatted="false">"Scegliere quali pulsanti appaiono sotto casa. Passare tra le pagine o utilizzare il menu Launcher per raggiungere una pagina il cui pulsante è nascosto."</string>
+    <string name="ui_choose_your_sources_in_settings_news_feeds" formatted="false">"Scegli le sorgenti nelle impostazioni · Notizie &amp; feed."</string>
+    <string name="ui_city_upper" formatted="false">"CITTÀ"</string>
+    <string name="ui_classic" formatted="false">"Classico"</string>
+    <string name="ui_classic_112" formatted="false">"Classico · 112"</string>
+    <string name="ui_classic_and_studio_theme_and_layout" formatted="false">"Classic e Studio · tema e layout"</string>
+    <string name="ui_clear" formatted="false">"Cancella"</string>
+    <string name="ui_clear_history" formatted="false">"Pulisci cronologia"</string>
+    <string name="ui_clear_saved_history" formatted="false">"Pulisci cronologia salvata"</string>
+    <string name="ui_clear_saved_history_2" formatted="false">"Cancellare la cronologia salvata?"</string>
+    <string name="ui_clock_battery_status" formatted="false">"stato della batteria di orologio"</string>
+    <string name="ui_close" formatted="false">"Chiudi"</string>
+    <string name="ui_close_2" formatted="false">"Chiudi "</string>
+    <string name="ui_close_app_actions" formatted="false">"Chiudere le azioni dell\'app"</string>
+    <string name="ui_close_app_drawer" formatted="false">"Chiudi il cassetto delle app"</string>
+    <string name="ui_close_search" formatted="false">"Chiudi la ricerca"</string>
+    <string name="ui_collapsed" formatted="false">", compresso"</string>
+    <string name="ui_collecting_30_days_or_5_000_messages" formatted="false">"Raccolta · 30 giorni o 5.000 messaggi"</string>
+    <string name="ui_colour" formatted="false">"Colore"</string>
+    <string name="ui_colour_correction_applies_to_the_whole_display_while_the" formatted="false">"La correzione del colore si applica all\'intero display mentre l\'app selezionata è davanti. Le finestre dello schermo diviso condividono lo stato del colore. Launcher ripristina l\'impostazione precedente quando si lascia. Il comportamento dello schermo Samsung ha ancora bisogno del test."</string>
+    <string name="ui_columns" formatted="false">"Colonne"</string>
+    <string name="ui_command_copied" formatted="false">"Comando copiato."</string>
+    <string name="ui_common_choices_first" formatted="false">" · scelte comuni prima"</string>
+    <string name="ui_compact_72_dp" formatted="false">"Compatto · 72 dp"</string>
+    <string name="ui_compact_88" formatted="false">"Compatto · 88"</string>
+    <string name="ui_compare_fingerprints" formatted="false">"Confronta le impronte digitali"</string>
+    <string name="ui_complete_both_setup_steps_first" formatted="false">"Completa prima entrambi i passaggi di configurazione."</string>
+    <string name="ui_complete_the_android_unlock_screen_to_continue" formatted="false">"Completa la schermata di sblocco Android per continuare."</string>
+    <string name="ui_complete_the_update_in_androids_installer" formatted="false">"Completa l\'aggiornamento nell\'installatore Android"</string>
+    <string name="ui_completed" formatted="false">"Completato"</string>
+    <string name="ui_completed_2" formatted="false">" completato"</string>
+    <string name="ui_computer_paired" formatted="false">"Computer abbinato."</string>
+    <string name="ui_configure_how_launcher_responds_to_gestures_on_your_home" formatted="false">"Configura come Launcher risponde ai gesti sulla schermata Home. "</string>
+    <string name="ui_configure_your_api_key_for_inline_results_or_open" formatted="false">"Configurare la chiave API per i risultati in linea, o aprire questa ricerca nel browser."</string>
+    <string name="ui_configured" formatted="false">"Configurato"</string>
+    <string name="ui_confirm_your_screen_lock_to_continue" formatted="false">"Confermare il blocco dello schermo per continuare."</string>
+    <string name="ui_connect_calendar" formatted="false">"Connetti calendario"</string>
+    <string name="ui_connect_notification_access_to_show_your_current_notifications_here" formatted="false">"Connetti l\'accesso alla notifica per visualizzare qui le notifiche correnti."</string>
+    <string name="ui_connect_the_phone_to_your_computer_with_usb_debugging" formatted="false">"Collegare il telefono al computer con il debug USB abilitato. Eseguire questo comando una volta:"</string>
+    <string name="ui_connected" formatted="false">"Collegato"</string>
+    <string name="ui_connected_choose_calendars" formatted="false">"Connesso · scegli calendari"</string>
+    <string name="ui_connected_while_launcher_is_open" formatted="false">"Connesso mentre Launcher è aperto"</string>
+    <string name="ui_connecting_to_your_watch" formatted="false">"Collegamento al tuo orologio..."</string>
+    <string name="ui_connection" formatted="false">"Connessione"</string>
+    <string name="ui_connection_details" formatted="false">"Dettagli della connessione"</string>
+    <string name="ui_connection_names" formatted="false">"Nomi di connessione"</string>
+    <string name="ui_connection_stopped_check_the_desktop_address_and_reconnect" formatted="false">"Connessione interrotta. Controllare l\'indirizzo del desktop e riconnettersi."</string>
+    <string name="ui_connection_timed_out_stop_and_connect_again" formatted="false">"Tempo scaduto, fermati e connettiti di nuovo."</string>
+    <string name="ui_connections_first" formatted="false">"Prima le connessioni"</string>
+    <string name="ui_content" formatted="false">"Contenuto"</string>
+    <string name="ui_continue" formatted="false">"Continua"</string>
+    <string name="ui_continue_to_speech" formatted="false">"Continua a parlare"</string>
+    <string name="ui_control_order" formatted="false">"Ordine di controllo"</string>
+    <string name="ui_conversation_history" formatted="false">"Storia della conversazione"</string>
+    <string name="ui_conversations_messages_filters" formatted="false">"conversazioni messaggi filtri notifiche"</string>
+    <string name="ui_copy_command" formatted="false">"Copia comando"</string>
+    <string name="ui_core_launching_works_without_optional_access_enable_only_the" formatted="false">"Il lancio del core funziona senza accesso opzionale. Abilita solo le funzioni desiderate. Le restrizioni hardware e di risparmio batteria non disponibili spengono automaticamente gli effetti di profondità."</string>
+    <string name="ui_could_not_add_this_widget" formatted="false">"Impossibile aggiungere questo widget."</string>
+    <string name="ui_could_not_check_for_updates_check_your_connection_and" formatted="false">"Impossibile controllare gli aggiornamenti. Controllare la connessione e riprovare."</string>
+    <string name="ui_could_not_connect_check_the_address_wi_fi_and" formatted="false">"Impossibile connettersi. Controllare l\'indirizzo, il firewall Wi-Fi e Windows."</string>
+    <string name="ui_could_not_connect_to_the_watch_or_check_kevlog" formatted="false">"Impossibile connettersi all\'orologio o controllare Kevlog. Riprovare."</string>
+    <string name="ui_could_not_follow_this_feed_address" formatted="false">"Impossibile seguire questo indirizzo di feed."</string>
+    <string name="ui_could_not_install_the_update" formatted="false">"Impossibile installare l\'aggiornamento. "</string>
+    <string name="ui_could_not_open_the_update" formatted="false">"Impossibile aprire l\'aggiornamento. "</string>
+    <string name="ui_could_not_read_or_write_this_backup_choose_a" formatted="false">"Impossibile leggere o scrivere questo backup. Scegliere un file Launcher JSON valido."</string>
+    <string name="ui_could_not_refresh_apps_reopen_launcher_to_retry" formatted="false">"Impossibile aggiornare le app. Riaprire Launcher per riprovare."</string>
+    <string name="ui_could_not_restore_your_current_content_is_kept" formatted="false">"Impossibile ripristinare. Il contenuto corrente viene mantenuto."</string>
+    <string name="ui_couldn_t_load_face_groups_reopen_people_to_retry" formatted="false">"Impossibile caricare i gruppi di volti. Riapri Persone per riprovare."</string>
+    <string name="ui_couldn_t_remove_the_document_search_files_try_again" formatted="false">"Impossibile rimuovere i file di ricerca dei documenti. Riprovare."</string>
+    <string name="ui_couldn_t_remove_the_image_search_data_try_again" formatted="false">"Impossibile rimuovere i dati di ricerca delle immagini. Riprovare."</string>
+    <string name="ui_couldn_t_remove_the_model_files_try_again" formatted="false">"Impossibile rimuovere i file modello. Riprovare."</string>
+    <string name="ui_couldn_t_save_this_name_try_again" formatted="false">"Impossibile salvare questo nome. Riprova."</string>
+    <string name="ui_couldnt_read_shared_storage_try_reopening_file_search" formatted="false">"Impossibile leggere l\'archiviazione condivisa. Prova a riaprire la ricerca dei file."</string>
+    <string name="ui_couldnt_search_locations_check_your_connection_and_try_again" formatted="false">"Impossibile effettuare la ricerca. Controllare la connessione e riprovare."</string>
+    <string name="ui_create_drawer" formatted="false">"Crea cassetto"</string>
+    <string name="ui_create_rename_or_reorder" formatted="false">" · creare, rinominare o riordinare"</string>
+    <string name="ui_creativity" formatted="false">"Creatività"</string>
+    <string name="ui_current_light_value_lux" formatted="false">"Luce corrente · {0:0.#} lux"</string>
+    <string name="ui_custom_hex_color" formatted="false">"Colore esadecimale personalizzato"</string>
+    <string name="ui_customise" formatted="false">"Personalizza"</string>
+    <string name="ui_daily" formatted="false">"Giornaliero"</string>
+    <string name="ui_daily_2" formatted="false">" · tutti i giorni"</string>
+    <string name="ui_daily_goal" formatted="false">"Obiettivo giornaliero"</string>
+    <string name="ui_daily_goal_2" formatted="false">"Obiettivo giornaliero · "</string>
+    <string name="ui_daily_goal_value_minutes" formatted="false">"Obiettivo giornaliero · minuti {0}"</string>
+    <string name="ui_daily_usage_goal" formatted="false">"Obiettivo di utilizzo giornaliero"</string>
+    <string name="ui_dark" formatted="false">"Scuro"</string>
+    <string name="ui_dark_theme" formatted="false">"Tema scuro"</string>
+    <string name="ui_dark_threshold_lux" formatted="false">"Soglia scura (lusso)"</string>
+    <string name="ui_data_volume_total" formatted="false">"Volume totale dei dati"</string>
+    <string name="ui_date" formatted="false">"Data"</string>
+    <string name="ui_date_2" formatted="false">"Data · "</string>
+    <string name="ui_date_departure" formatted="false">"Data/partenza"</string>
+    <string name="ui_deep_65" formatted="false">"Profondità · 65%"</string>
+    <string name="ui_default" formatted="false">" Predefinito"</string>
+    <string name="ui_default_100" formatted="false">"Predefinito · 100%"</string>
+    <string name="ui_default_home" formatted="false">"Home predefinita"</string>
+    <string name="ui_default_home_app" formatted="false">"App home predefinita"</string>
+    <string name="ui_default_home_set_device_access" formatted="false">"Impostazione Home predefinita · accesso dispositivo"</string>
+    <string name="ui_default_home_usage_and_notification_access" formatted="false">"Accesso predefinito a casa, utilizzo e notifica"</string>
+    <string name="ui_delete" formatted="false">"Elimina"</string>
+    <string name="ui_delete_all_messages_saved_by_launcher_messages_in_the" formatted="false">"Eliminare tutti i messaggi salvati da Launcher? I messaggi nelle applicazioni originali sono immutati."</string>
+    <string name="ui_delete_reminder" formatted="false">"Elimina promemoria"</string>
+    <string name="ui_delete_reminder_2" formatted="false">"Cancellare promemoria?"</string>
+    <string name="ui_depth_motion" formatted="false">"Profondità e movimento"</string>
+    <string name="ui_desktop" formatted="false">"Desktop"</string>
+    <string name="ui_desktop_can_read_files_inside_the_selected_folder_and" formatted="false">"Il desktop può leggere i file all\'interno della cartella selezionata e modificare le note. I caricamenti creano nuovi file. Non è possibile eliminare i file. Accoppiare le reset quando si chiude e riavviare il programma desktop."</string>
+    <string name="ui_desktop_companion" formatted="false">"App companion per computer"</string>
+    <string name="ui_desktop_companion_address" formatted="false">"Indirizzo dell’app companion per computer"</string>
+    <string name="ui_destination_drawer" formatted="false">"Cassetto destinazione"</string>
+    <string name="ui_details" formatted="false">"Dettagli"</string>
+    <string name="ui_device_data" formatted="false">"Dispositivo e dati"</string>
+    <string name="ui_disable" formatted="false">"Disabilita"</string>
+    <string name="ui_disable_accessibility_service" formatted="false">"Disabilita il servizio di accessibilità"</string>
+    <string name="ui_disconnected" formatted="false">"Disconnessi"</string>
+    <string name="ui_dismiss" formatted="false">"Rigetto"</string>
+    <string name="ui_dismiss_layout_confirmation" formatted="false">"Rifiuta conferma del layout"</string>
+    <string name="ui_display_first" formatted="false">"Mostra per primo"</string>
+    <string name="ui_display_permission" formatted="false">"Mostra il permesso"</string>
+    <string name="ui_display_permission_and_foreground_detection" formatted="false">"Visualizza il permesso e il rilevamento di primo piano"</string>
+    <string name="ui_display_settings" formatted="false">"Impostazioni di visualizzazione"</string>
+    <string name="ui_document_indexing_failed_try_indexing_again" formatted="false">"Indexing del documento non riuscito. Prova di nuovo indexing."</string>
+    <string name="ui_document_search" formatted="false">"Ricerca documenti"</string>
+    <string name="ui_documents" formatted="false">"Documenti"</string>
+    <string name="ui_documents_semantic_embeddings_embeddinggemma_files_pdf_docx_txt_model" formatted="false">"documenti semantici embeddings file EmbeddingGemma modello PDF DOCX TXT"</string>
+    <string name="ui_done" formatted="false">"Fine"</string>
+    <string name="ui_download" formatted="false">"Scarica"</string>
+    <string name="ui_download_and_install" formatted="false">"Scaricare e installare"</string>
+    <string name="ui_download_and_update" formatted="false">"Scaricare e aggiornare"</string>
+    <string name="ui_download_canceled" formatted="false">"Scaricamento annullato"</string>
+    <string name="ui_download_cancelled" formatted="false">"Scaricamento annullato."</string>
+    <string name="ui_download_enable" formatted="false">"Scarica &amp; abilita"</string>
+    <string name="ui_download_failed" formatted="false">"Scaricamento non riuscito"</string>
+    <string name="ui_download_failed_check_your_connection_and_available_storage_then" formatted="false">"Scaricare non riuscito. Controllare la connessione e l\'archiviazione disponibile, quindi riprovare."</string>
+    <string name="ui_download_failed_check_your_connection_and_free_storage_then" formatted="false">"Scaricare non riuscito. Controllare la connessione e l\'archiviazione gratuita, quindi riprovare."</string>
+    <string name="ui_download_file" formatted="false">"Scarica file"</string>
+    <string name="ui_download_history" formatted="false">"Cronologia dei download"</string>
+    <string name="ui_download_image_search_model" formatted="false">"Scaricare il modello di ricerca delle immagini?"</string>
+    <string name="ui_download_it_again_to_use_kokoro_offline_speech" formatted="false">"Scaricarlo di nuovo per utilizzare Kokoro discorso offline."</string>
+    <string name="ui_download_model" formatted="false">"Scarica modello"</string>
+    <string name="ui_download_model_files" formatted="false">"Scarica file modello"</string>
+    <string name="ui_download_started" formatted="false">"Il download è iniziato."</string>
+    <string name="ui_download_the_document_search_model" formatted="false">"Scaricare il modello di ricerca del documento?"</string>
+    <string name="ui_download_value_models" formatted="false">"Scaricare i modelli {0}?"</string>
+    <string name="ui_download_version_value_value_mb_your_layout_and_settings" formatted="false">"Scarica la versione {0} ({1:0.0} MB)? Il layout e le impostazioni sono mantenute."</string>
+    <string name="ui_download_with_launcher" formatted="false">"Scarica con Launcher"</string>
+    <string name="ui_downloading_embeddinggemma_2_value" formatted="false">"Scaricamento EmbeddingGemma 2 · {0}%"</string>
+    <string name="ui_downloading_launcher_roll" formatted="false">"Scaricare Launcher Roll..."</string>
+    <string name="ui_downloading_openclip_fast_value" formatted="false">"Scaricamento OpenCLIP veloce · {0}%"</string>
+    <string name="ui_downloading_to_downloads" formatted="false">"Scaricamento ai download"</string>
+    <string name="ui_downloading_update_value" formatted="false">"Scaricamento aggiornamento... {0}%"</string>
+    <string name="ui_downloads" formatted="false">"Scaricamenti"</string>
+    <string name="ui_downloads_are_off_in_launcher_settings" formatted="false">"I download sono disattivati nelle impostazioni Launcher."</string>
+    <string name="ui_dp" formatted="false">" dp"</string>
+    <string name="ui_dp_below_androids_status_bar" formatted="false">" dp sotto la barra di stato Android"</string>
+    <string name="ui_drag" formatted="false">"Trascinare "</string>
+    <string name="ui_drag_down_to_close_sheet" formatted="false">"Trascina fino a chiudere il foglio"</string>
+    <string name="ui_drag_headings_to_fold" formatted="false">"Trascinare le intestazioni da piegare"</string>
+    <string name="ui_drawer" formatted="false">"Cassetto"</string>
+    <string name="ui_drawer_alignment" formatted="false">"Allineamento cassetto"</string>
+    <string name="ui_drawer_icon" formatted="false">"Icona del cassetto"</string>
+    <string name="ui_drawer_name" formatted="false">"Nome cassetto"</string>
+    <string name="ui_drawer_symbol" formatted="false">"Simbolo del cassetto: "</string>
+    <string name="ui_drawer_title_placement" formatted="false">"posizionamento del titolo del cassetto"</string>
+    <string name="ui_drawer_usage" formatted="false">"Tempo di utilizzo del cassetto: "</string>
+    <string name="ui_drawers" formatted="false">"Cassetti"</string>
+    <string name="ui_duration_upper" formatted="false">"DURATA"</string>
+    <string name="ui_e_g_18_nov_14_30" formatted="false">"ad esempio 18 novembre, 14:30"</string>
+    <string name="ui_e_g_cape_town_south_africa" formatted="false">"Ad esempio Città del Capo, Sudafrica"</string>
+    <string name="ui_e_g_collect_the_parcel" formatted="false">"Ad esempio, raccogliere il pacco"</string>
+    <string name="ui_e_g_daily_essentials" formatted="false">"Ad es. essenziali quotidiani"</string>
+    <string name="ui_e_g_danielle" formatted="false">"Ad es. Danielle"</string>
+    <string name="ui_e_g_flight_home" formatted="false">"Ad esempio, il volo di ritorno"</string>
+    <string name="ui_e_g_johannesburg_to_cape_town" formatted="false">"Ad esempio, Johannesburg a Città del Capo"</string>
+    <string name="ui_edit" formatted="false">"Modifica"</string>
+    <string name="ui_edit_2" formatted="false">"  · Modifica"</string>
+    <string name="ui_edit_3" formatted="false">"Modifica "</string>
+    <string name="ui_edit_checklist" formatted="false">"Modifica lista di controllo"</string>
+    <string name="ui_edit_home_layout" formatted="false">"Modifica configurazione home"</string>
+    <string name="ui_edit_reminder" formatted="false">"Modifica promemoria"</string>
+    <string name="ui_edit_rss_feed" formatted="false">"Modifica feed RSS"</string>
+    <string name="ui_edit_your_layout" formatted="false">"Modifica il layout"</string>
+    <string name="ui_embeddinggemma_2_about_165_mb" formatted="false">"EmbeddingGemma 2 · circa 165 MB"</string>
+    <string name="ui_embeddinggemma_2_needs_about_165_mb_launcher_reads_and" formatted="false">"EmbeddingGemma 2 ha bisogno di circa 165 MB. Launcher legge e indicizza i passaggi su questo dispositivo."</string>
+    <string name="ui_enable" formatted="false">"Abilita "</string>
+    <string name="ui_enable_downloads" formatted="false">"Abilita gli scaricamenti"</string>
+    <string name="ui_enable_launcher_accessibility_access_to_use_screen_locking" formatted="false">"Abilita l\'accesso all\'accessibilità Launcher per utilizzare il blocco dello schermo."</string>
+    <string name="ui_enable_launcher_app_grayscale_in_android_accessibility_settings" formatted="false">"Abilita la scala di grigi dell\'app Launcher nelle impostazioni di accessibilità Android"</string>
+    <string name="ui_enable_launcher_system_panel_in_android" formatted="false">"Abilita il pannello di sistema Launcher in Android "</string>
+    <string name="ui_enable_local_message_history" formatted="false">"Abilita la cronologia dei messaggi locali"</string>
+    <string name="ui_enable_notification_access" formatted="false">"Abilita accesso alla notifica"</string>
+    <string name="ui_enable_notification_access_in_launcher_settings_to_show_notifications" formatted="false">"Abilita l\'accesso alla notifica in Impostazioni Launcher per visualizzare le notifiche qui."</string>
+    <string name="ui_enable_notification_whispers" formatted="false">"Attiva la lettura discreta delle notifiche"</string>
+    <string name="ui_enable_system_panel" formatted="false">"Abilita pannello di sistema"</string>
+    <string name="ui_enable_system_panel_and_its_accessibility_access_first" formatted="false">"Abilita prima il pannello di sistema e la sua accessibilità di accesso"</string>
+    <string name="ui_enable_usage_access" formatted="false">"Abilita l\'accesso all\'uso"</string>
+    <string name="ui_enabled" formatted="false">"Attivato"</string>
+    <string name="ui_enabled_light_sensor" formatted="false">"Abilitato · sensore di luce"</string>
+    <string name="ui_enabled_sources_appear_together_in_one_root_card_newest" formatted="false">"Le sorgenti abilitate appaiono insieme in una Root card, la più recente. Gli elementi non aggiornati appaiono per ultimi. Non è necessaria alcuna chiave API."</string>
+    <string name="ui_end_focus" formatted="false">"Focus finale"</string>
+    <string name="ui_enter_a_city_or_town_name" formatted="false">"Inserisci un nome della città o della città."</string>
+    <string name="ui_enter_a_full_http_or_https_link" formatted="false">"Inserire un link completo http://o https://link."</string>
+    <string name="ui_enter_a_light_level_from_0_to_200000_lux" formatted="false">"Inserire un livello di luce da 0 a 200000 lux."</string>
+    <string name="ui_enter_a_name_below" formatted="false">"Inserire un nome qui sotto."</string>
+    <string name="ui_enter_a_reminder" formatted="false">"Inserire un promemoria."</string>
+    <string name="ui_enter_a_value_before_saving" formatted="false">"Inserisci un valore prima di salvare."</string>
+    <string name="ui_enter_at_least_two_characters" formatted="false">"Inserire almeno due caratteri."</string>
+    <string name="ui_enter_some_text_to_speak" formatted="false">"Inserisci un testo per parlare."</string>
+    <string name="ui_enter_text_to_speak" formatted="false">"Inserisci un testo per parlare..."</string>
+    <string name="ui_enter_the_address_shown_by_launcher_companion" formatted="false">"Inserire l\'indirizzo mostrato da Launcher Companion."</string>
+    <string name="ui_enter_the_eight_digit_code_shown_on_the_computer" formatted="false">"Inserire il codice a otto cifre mostrato sul computer."</string>
+    <string name="ui_enter_the_eight_digit_code_shown_on_your_computer" formatted="false">"Inserisci il codice a otto cifre mostrato sul tuo computer."</string>
+    <string name="ui_enter_the_search_or_value_for_this_card" formatted="false">"Inserisci la ricerca o il valore di questa carta."</string>
+    <string name="ui_enter_the_sensor_level_in_lux_the_light_threshold" formatted="false">"Inserisci il livello del sensore in lux. La soglia di luce deve essere superiore alla soglia di buio."</string>
+    <string name="ui_entertainment" formatted="false">"Intrattenimento"</string>
+    <string name="ui_essentials" formatted="false">"Essenziali"</string>
+    <string name="ui_every_value_minutes_while_launcher_is_open" formatted="false">"Ogni minuti {0} mentre Launcher è aperto"</string>
+    <string name="ui_expand_text" formatted="false">"Espandi testo"</string>
+    <string name="ui_expanded" formatted="false">", espanso"</string>
+    <string name="ui_expanded_2" formatted="false">"Espanso"</string>
+    <string name="ui_expanded_tile" formatted="false">"Tessere espanse"</string>
+    <string name="ui_export_a_backup" formatted="false">"Esporta un backup"</string>
+    <string name="ui_export_or_restore_your_layout" formatted="false">"Esporta o ripristina il tuo layout"</string>
+    <string name="ui_export_settings_as_a_json_file" formatted="false">"Esporta le impostazioni come file JSON"</string>
+    <string name="ui_fahrenheit_f" formatted="false">"Fahrenheit · °F"</string>
+    <string name="ui_favorites_favourites_pinned_apps" formatted="false">"preferiti preferiti app puntate"</string>
+    <string name="ui_feed_address_upper" formatted="false">"INDIRIZZO DEGLI ALIMENTI"</string>
+    <string name="ui_fetching_your_first_stories" formatted="false">"Raccogliendo le tue prime storie..."</string>
+    <string name="ui_file_downloads" formatted="false">"Download di file"</string>
+    <string name="ui_files" formatted="false">"File"</string>
+    <string name="ui_files_downloaded_with_launcher_will_appear_here" formatted="false">"I file scaricati con Launcher appariranno qui."</string>
+    <string name="ui_files_image_search_and_document_search" formatted="false">"File, ricerca immagini e ricerca documenti"</string>
+    <string name="ui_filter_apps" formatted="false">"Filtro apps"</string>
+    <string name="ui_filter_notification_apps" formatted="false">"Filtra notifiche per app"</string>
+    <string name="ui_filter_so_only_matching_notifications_are_whispered" formatted="false">"filtro in modo che solo le notifiche corrispondenti sono sussurrate."</string>
+    <string name="ui_finance" formatted="false">"Finanza"</string>
+    <string name="ui_find_a_notification" formatted="false">"Trovate una notifica."</string>
+    <string name="ui_find_an_app" formatted="false">"Trova un\'app"</string>
+    <string name="ui_find_an_app_by_name" formatted="false">"Trova un\'app per nome."</string>
+    <string name="ui_find_apps" formatted="false">"Trova applicazioni"</string>
+    <string name="ui_find_people_in_shared_photos" formatted="false">"Trova persone nelle foto condivise"</string>
+    <string name="ui_find_photos_by_description_text_or_people" formatted="false">"Trova foto per descrizione, testo o persone"</string>
+    <string name="ui_find_something_online" formatted="false">"Trova qualcosa online"</string>
+    <string name="ui_find_this_app_using_your_own_words" formatted="false">"Trova questa app usando le tue parole"</string>
+    <string name="ui_find_words_in_screenshots_receipts_and_other_photos_from" formatted="false">"Trova parole in screenshot, ricevute e altre foto da File. Usa citazioni per una frase."</string>
+    <string name="ui_finding_your_apps" formatted="false">"Ricerca delle app…"</string>
+    <string name="ui_finished_value" formatted="false">"Finito: {0}"</string>
+    <string name="ui_fit_widget_automatically" formatted="false">"Adatta automaticamente il widget"</string>
+    <string name="ui_focus" formatted="false">"Focus"</string>
+    <string name="ui_focus_card" formatted="false">"Scheda di messa a fuoco"</string>
+    <string name="ui_focus_gives_your_app_tiles_a_quieter_outlined_look" formatted="false">"Focus dà le tessere app un aspetto più tranquillo delineato."</string>
+    <string name="ui_focus_mode" formatted="false">"Modalità messa a fuoco"</string>
+    <string name="ui_folder_access_was_not_granted" formatted="false">"L\'accesso alla cartella non è stato concesso."</string>
+    <string name="ui_follow_android" formatted="false">"Segui Android"</string>
+    <string name="ui_follow_launcher" formatted="false">"Segui Launcher"</string>
+    <string name="ui_follow_the_global_selection" formatted="false">"Seguire la selezione globale"</string>
+    <string name="ui_follow_the_light" formatted="false">"Segui la luce."</string>
+    <string name="ui_follows_android_touch_vibration" formatted="false">" · segue la vibrazione touch Android"</string>
+    <string name="ui_forecast_and_location_data_attribution" formatted="false">"Dati relativi alle previsioni e alla localizzazione · attribuzione"</string>
+    <string name="ui_foreground_app_detection" formatted="false">"Rilevamento app di primo piano"</string>
+    <string name="ui_forget_computer" formatted="false">"Dimentica il computer"</string>
+    <string name="ui_free_document_search_storage" formatted="false">"Libera lo spazio della ricerca documenti"</string>
+    <string name="ui_free_model_and_index_storage" formatted="false">"Libera lo spazio del modello e dell’indice"</string>
+    <string name="ui_free_offline_speech_storage" formatted="false">"Libera lo spazio della sintesi vocale offline"</string>
+    <string name="ui_free_text_model_and_index_storage" formatted="false">"Libera lo spazio del modello di testo e dell’indice"</string>
+    <string name="ui_from_your_sources" formatted="false">" Dalle tue fonti?"</string>
+    <string name="ui_generated_value_value" formatted="false">"Generato {0} / {1}"</string>
+    <string name="ui_gestures" formatted="false">"Gesti"</string>
+    <string name="ui_gestures_drawers_and_customisation" formatted="false">"Gesti, cassetti e personalizzazioni"</string>
+    <string name="ui_gestures_drawers_tiles_and_privacy" formatted="false">"Gesti, cassetti, tessere e privacy"</string>
+    <string name="ui_gestures_only_work_within_launcher_and_do_not_interfere" formatted="false">"I gesti funzionano solo all\'interno di Launcher e non interferiscono con i gesti di sistema di Android."</string>
+    <string name="ui_get_launcher_for_wear_os" formatted="false">"Ottieni Launcher for Wear OS"</string>
+    <string name="ui_google_discover_feed_today_root_gestures" formatted="false">"feed Google Discover Oggi gesti root"</string>
+    <string name="ui_google_news_south_africa_is_enabled_initially_the_other" formatted="false">"Google News Sud Africa è abilitato inizialmente. Gli altri preset sono opzionali. È possibile modificare, rimuovere o aggiungere sorgenti."</string>
+    <string name="ui_got_it" formatted="false">"Capito."</string>
+    <string name="ui_granted" formatted="false">"Concesso"</string>
+    <string name="ui_grayscale" formatted="false">"Scala di grigi"</string>
+    <string name="ui_grayscale_setup" formatted="false">"Configurazione scala di grigi"</string>
+    <string name="ui_grayscale_whole_display" formatted="false">"Visualizzazione intera scala di grigi"</string>
+    <string name="ui_group_similar_faces_on_this_device_name_a_group" formatted="false">"Raggruppa facce simili su questo dispositivo. Nomi un gruppo per trovare le sue foto in File."</string>
+    <string name="ui_grouped_apps" formatted="false">"App raggruppate"</string>
+    <string name="ui_gyroscope_rotation_sensor_motion" formatted="false">"movimento del sensore di rotazione giroscopio"</string>
+    <string name="ui_handle_distance" formatted="false">"Distanza di gestione"</string>
+    <string name="ui_handle_position" formatted="false">"Posizione della maniglia"</string>
+    <string name="ui_haptic_feedback" formatted="false">"Feedback haptico"</string>
+    <string name="ui_help" formatted="false">"Aiuto"</string>
+    <string name="ui_hex_colour_upper" formatted="false">"COLORE ESADECIMALE"</string>
+    <string name="ui_hidden" formatted="false">"Nascosto"</string>
+    <string name="ui_hidden_2" formatted="false">" (Nascosto)"</string>
+    <string name="ui_hidden_apps" formatted="false">"App nascoste"</string>
+    <string name="ui_hidden_apps_are_removed_from_launcher_tiles_and_search" formatted="false">"Le app nascoste vengono rimosse dalle tessere Launcher e ricercate. Questo non le protegge o le disabilita."</string>
+    <string name="ui_hidden_restore_visibility" formatted="false">" nascosta · ripristinare la visibilità"</string>
+    <string name="ui_hidden_spaces_can_be_opened_here_through_setup_feature" formatted="false">"Qui gli spazi nascosti possono essere aperti tramite Setup &amp; feature health. Le app private rimangono al di fuori dei cassetti e della ricerca globale."</string>
+    <string name="ui_hide_card" formatted="false">"Nascondi scheda"</string>
+    <string name="ui_hide_from_launcher" formatted="false">"Nascondi da Launcher"</string>
+    <string name="ui_hide_private_space_when_locked" formatted="false">"Nascondi Spazio privato quando bloccato"</string>
+    <string name="ui_hide_protected_app_previews" formatted="false">"Nasconde le anteprime delle app protette"</string>
+    <string name="ui_high" formatted="false">"Alto "</string>
+    <string name="ui_high_contrast_outdoors" formatted="false">"Alto contrasto, all\'aperto"</string>
+    <string name="ui_high_value_low_value" formatted="false">"Alta {0} · Bassa {1}"</string>
+    <string name="ui_history" formatted="false">"Cronologia"</string>
+    <string name="ui_hold_a_drawer_heading_on_the_home_screen_to" formatted="false">"Tenere un cassetto in testa sulla schermata Home per modificarlo. App in un cassetto rimosso tornare alla casella App."</string>
+    <string name="ui_hold_a_grip_and_drag_a_row_into_place" formatted="false">"Tenere una presa e trascinare una riga in posizione. I pulsanti freccia offrono gli stessi controlli. Le modifiche si applicano quando si salva."</string>
+    <string name="ui_hold_a_grip_to_drag_a_card_or_use" formatted="false">"Tenere una presa per trascinare una carta, o utilizzare le frecce. Le carte appuntate rimangono in alto."</string>
+    <string name="ui_hold_a_story_in_news_feeds_and_choose_save" formatted="false">"Tieni una storia in News &amp; feed e scegli Salva per dopo. I titoli salvati e i link rimangono su questo dispositivo."</string>
+    <string name="ui_hold_an_app_and_choose_pin_to_favorites_to" formatted="false">"Tenere un app e scegliere Pin per i preferiti per aggiungerlo qui."</string>
+    <string name="ui_hold_any_card_header_to_pin_move_hide_or" formatted="false">"Tenere qualsiasi intestazione della carta per pin, spostare, nascondere o rimuoverlo. Ripristinare le carte nascoste qui sotto."</string>
+    <string name="ui_hold_for_app_actions" formatted="false">", tieni premuto per le azioni dell’app"</string>
+    <string name="ui_hold_the_grip_to_drag_or_use_the_arrows" formatted="false">"Tenere la presa per trascinare, o utilizzare le frecce."</string>
+    <string name="ui_hold_the_grip_to_drag_this_card" formatted="false">"Tieni la presa per trascinare questa carta."</string>
+    <string name="ui_hold_the_search_icon_or_tap_the_three_dots" formatted="false">"Tieni premuta l’icona di ricerca o tocca i tre puntini per accedere alle opzioni del tema e di Focus. Focus usa tessere con solo il contorno per ridurre le distrazioni."</string>
+    <string name="ui_hold_to_customize" formatted="false">", tieni premuto per personalizzare"</string>
+    <string name="ui_hold_to_drag" formatted="false">"Tieni premuto il trascinamento "</string>
+    <string name="ui_home_accent_glow" formatted="false">"Bagliore del colore d’accento sulla Home"</string>
+    <string name="ui_home_cards_widgets" formatted="false">"Carte Home e widget"</string>
+    <string name="ui_home_navigation_buttons" formatted="false">"pulsanti di navigazione home"</string>
+    <string name="ui_how_to_use_launcher" formatted="false">"Come usare Launcher"</string>
+    <string name="ui_icon_pack" formatted="false">"Pacchetto icone"</string>
+    <string name="ui_icon_style" formatted="false">"Stile icona"</string>
+    <string name="ui_icons" formatted="false">" icone"</string>
+    <string name="ui_icons_common_choices_first" formatted="false">" icone · scelte comuni prima"</string>
+    <string name="ui_if_android_blocks_access_for_an_apk_installed_through" formatted="false">"Se Android blocca l\'accesso per un APK installato attraverso il browser, aprire Launcher"</string>
+    <string name="ui_if_you_feel_nothing_check_android_s_touch_vibration" formatted="false">"Se non si sente nulla, controllare le impostazioni di vibrazione touch di Android. Alcuni dispositivi forniscono effetti tattili limitati. Launcher non sovrascrive mai l\'impostazione del sistema."</string>
+    <string name="ui_ii_focus_is_on" formatted="false">"Il focus è su:"</string>
+    <string name="ui_image_indexing_failed_try_indexing_again" formatted="false">"Indexing dell\'immagine non riuscito. Provare ancora indexing."</string>
+    <string name="ui_image_search" formatted="false">"Ricerca immagine"</string>
+    <string name="ui_images" formatted="false">"Immagini"</string>
+    <string name="ui_images_appear_when_supplied_by_the_publisher_stories_without" formatted="false">"Le immagini appaiono quando fornite dall\'editore. Le storie senza immagine usano la larghezza totale. Spegnere le immagini interrompe il download delle miniature."</string>
+    <string name="ui_import_a_previously_saved_layout" formatted="false">"Importa un layout precedentemente salvato"</string>
+    <string name="ui_includes_notes_and_journeys_as_readable_json_keep_it" formatted="false">"Include note e viaggi come leggibile JSON. Mantenetelo in un luogo privato."</string>
+    <string name="ui_index_documents_now" formatted="false">"Indice dei documenti ora"</string>
+    <string name="ui_index_images_now" formatted="false">"Immagini indicizzate ora"</string>
+    <string name="ui_indexing_documents_value_of_value" formatted="false">"Documenti di indicizzazione · {0:N0} di {1:N0}"</string>
+    <string name="ui_indexing_images_value_of_value_processed" formatted="false">"Immagini di indicizzazione · {0:N0} di {1:N0} elaborate"</string>
+    <string name="ui_install_launcher_roll" formatted="false">"Installa Launcher Roll"</string>
+    <string name="ui_installation_failed" formatted="false">"Installazione non riuscita. "</string>
+    <string name="ui_installation_permission_was_not_granted_check_for_updates_to" formatted="false">"Il permesso di installazione non è stato concesso. Controllare gli aggiornamenti da riprovare."</string>
+    <string name="ui_installed_adw_nova_or_go_compatible_packs_appear_here" formatted="false">"Installato ADW, Nova o Go-compatibile pacchetti appaiono qui. Riaprire questo raccoglitore dopo l\'installazione di un pacchetto."</string>
+    <string name="ui_installed_apps_will_appear_here" formatted="false">"Le app installate appariranno qui."</string>
+    <string name="ui_installed_icon_packs" formatted="false">"Pacchetti icone installati"</string>
+    <string name="ui_installing_from_launcher_requires_wear_os_6_or_later" formatted="false">"L\'installazione da Launcher richiede Wear OS 6 o successivo."</string>
+    <string name="ui_integrations" formatted="false">"Integrazioni"</string>
+    <string name="ui_is_available" formatted="false">" è disponibile."</string>
+    <string name="ui_is_up_to_date" formatted="false">" e\' aggiornato."</string>
+    <string name="ui_items_one_per_line" formatted="false">"Elementi · uno per riga"</string>
+    <string name="ui_its_apps_will_move_to_app_box" formatted="false">"Le sue applicazioni si muoveranno nella casella App."</string>
+    <string name="ui_journey" formatted="false">"Viaggio"</string>
+    <string name="ui_keep_a_journey_and_its_boarding_pass_together_tickets" formatted="false">"Mantenere un viaggio e la sua carta d\'imbarco insieme. I biglietti sono inseriti qui; Launcher non legge il tuo account di posta elettronica o di prenotazione."</string>
+    <string name="ui_keep_a_ticket_handy" formatted="false">"Tenere un biglietto a portata di mano"</string>
+    <string name="ui_keep_completed_model_files" formatted="false">"Mantieni i file di modello completati"</string>
+    <string name="ui_keep_launcher_visible_while_using_the_companion_the_connection" formatted="false">"Lascia Launcher in primo piano mentre usi l’app companion. La connessione si sospende ogni volta che esci da Launcher. I trasferimenti sono limitati a 16 MB per file."</string>
+    <string name="ui_keep_messages_made_available_by_notifications_on_this_phone" formatted="false">"Mantieni i messaggi resi disponibili dalle notifiche su questo telefono. La cronologia è riservata a Launcher, mantenuta per 30 giorni o 5.000 messaggi ed esclusa dai backup del layout. Non può importare conversazioni private precedenti da un\'altra app."</string>
+    <string name="ui_keep_track_of_small_tasks" formatted="false">"Tenere traccia di piccoli compiti"</string>
+    <string name="ui_keys_enable_inline_search_results_rss_feeds_do_not" formatted="false">"I feed RSS non hanno bisogno di una chiave. I tasti rimangono su questo telefono e sono esclusi dai backup del layout."</string>
+    <string name="ui_kokoro_model_files" formatted="false">"File di modello Kokoro"</string>
+    <string name="ui_kokoro_model_files_voice_speech_download_storage" formatted="false">"Kokoro modello di file voce discorso download storage"</string>
+    <string name="ui_kokoro_multilingual_about_350_mb" formatted="false">"Kokoro multilingue · circa 350 MB"</string>
+    <string name="ui_kokoro_reads_articles_notifications_and_other_text_aloud_on" formatted="false">"Kokoro legge articoli, notifiche e altri testi ad alta voce su questo dispositivo."</string>
+    <string name="ui_kokoro_ready_value_voices" formatted="false">"Kokoro pronto: voci {0}"</string>
+    <string name="ui_kokoro_speech" formatted="false">"Discorso Kokoro"</string>
+    <string name="ui_kokoro_speech_2" formatted="false">"Discorso Kokoro"</string>
+    <string name="ui_language" formatted="false">"Lingua"</string>
+    <string name="ui_language_search_terms" formatted="false">"lingua traduzione italiano inglese spagnolo svedese sistema"</string>
+    <string name="ui_large_152" formatted="false">"Grande · 152"</string>
+    <string name="ui_large_320_dp" formatted="false">"Grande · 320 dp"</string>
+    <string name="ui_last_7_days" formatted="false">"Ultimi 7 giorni"</string>
+    <string name="ui_last_seven_days_upper" formatted="false">"Ultimi sette giorni"</string>
+    <string name="ui_launcher" formatted="false">"Launcher"</string>
+    <string name="ui_launcher_2" formatted="false">"Launcher "</string>
+    <string name="ui_launcher_3" formatted="false">"Launcher · "</string>
+    <string name="ui_launcher_can_request_android_to_lock_the_screen_using" formatted="false">"Launcher può richiedere Android per bloccare lo schermo utilizzando il suo servizio di accessibilità esistente."</string>
+    <string name="ui_launcher_couldn_t_reach_its_watch_companion_install_or" formatted="false">"Launcher non riesce a comunicare con l’app companion dell’orologio. Installa o aggiorna Launcher per Wear OS, aprilo sull’orologio e riprova."</string>
+    <string name="ui_launcher_couldn_t_send_the_watch_face_reconnect_your" formatted="false">"Impossibile inviare il quadrante. Ricollega l’orologio e riprova."</string>
+    <string name="ui_launcher_displays_current_notifications_optional_local_history_can_save" formatted="false">"Launcher visualizza le notifiche correnti. La cronologia locale opzionale può salvare le nuove notifiche dei messaggi dopo averlo abilitato."</string>
+    <string name="ui_launcher_features" formatted="false">"Caratteristiche Launcher"</string>
+    <string name="ui_launcher_is_your_home" formatted="false">"Launcher è la tua casa"</string>
+    <string name="ui_launcher_roll_installed_select_it_in_your_watch_face" formatted="false">"Launcher Roll è installato. Selezionalo nel selettore dei quadranti dell’orologio."</string>
+    <string name="ui_launcher_roll_is_already_installed_select_it_in_your" formatted="false">"Launcher Roll è già installato. Selezionalo nel selettore dei quadranti dell’orologio."</string>
+    <string name="ui_launcher_roll_is_already_up_to_date" formatted="false">"Launcher Roll è già aggiornato."</string>
+    <string name="ui_launcher_roll_is_available_for_first_time_setup_tap" formatted="false">"Launcher Roll è disponibile per la prima installazione. Tocca Installa Launcher Roll."</string>
+    <string name="ui_launcher_roll_is_up_to_date" formatted="false">"Launcher Roll è aggiornato."</string>
+    <string name="ui_launcher_roll_updated_on_your_watch" formatted="false">"Launcher Roll aggiornato sul tuo orologio."</string>
+    <string name="ui_launcher_roll_value_is_available_for_value" formatted="false">"Launcher Roll {0} è disponibile per {1}."</string>
+    <string name="ui_launcher_settings" formatted="false">"Impostazioni di Launcher"</string>
+    <string name="ui_launcher_system_panel" formatted="false">"Pannello di sistema Launcher"</string>
+    <string name="ui_launcher_update" formatted="false">"Aggiornamento Launcher"</string>
+    <string name="ui_launcher_uses_window_change_events_to_identify_the_app" formatted="false">"Launcher utilizza eventi di cambio finestra per identificare l\'app di fronte. Non legge contenuti dello schermo, registra la tua attività o carica queste informazioni."</string>
+    <string name="ui_launcher_works_without_optional_permissions_enable_only_the_features" formatted="false">"Launcher funziona senza permessi opzionali. Abilita solo le funzioni desiderate."</string>
+    <string name="ui_layered_interface" formatted="false">"Interfaccia a livelli"</string>
+    <string name="ui_layered_interface_off" formatted="false">"Interfaccia a livelli disattivata"</string>
+    <string name="ui_layered_interface_on" formatted="false">"Interfaccia a livelli attivata"</string>
+    <string name="ui_layout" formatted="false">"Layout"</string>
+    <string name="ui_layout_change_undone" formatted="false">"Cambio di disposizione annullato."</string>
+    <string name="ui_layout_restore" formatted="false">"ripristino layout"</string>
+    <string name="ui_layout_saved" formatted="false">"Disposizione salvata."</string>
+    <string name="ui_layout_saved_undo_is_available_in_edit_layout" formatted="false">"Layout salvato. Annulla è disponibile nel layout Modifica."</string>
+    <string name="ui_leave_blank_to_allow_all_notifications_from_this_app" formatted="false">"Lasciare vuoto per consentire tutte le notifiche da questa applicazione."</string>
+    <string name="ui_left" formatted="false">"Sinistra"</string>
+    <string name="ui_left_2" formatted="false">"sinistra"</string>
+    <string name="ui_libraries_use_recognised_app_matches_unmatched_apps_keep_their" formatted="false">"Le librerie applicano le icone alle app che riconoscono. Le altre app mantengono la propria icona. Tieni premuta una tessera per scegliere un’icona specifica."</string>
+    <string name="ui_lifestyle" formatted="false">"Stile di vita"</string>
+    <string name="ui_light" formatted="false">"Chiaro"</string>
+    <string name="ui_light_level_lux_upper" formatted="false">"LIVELLO DI LUCE (LUX)"</string>
+    <string name="ui_light_sensor_available" formatted="false">"Sensore luminoso disponibile"</string>
+    <string name="ui_light_thin_regular_bold_fill" formatted="false">"&amp; Riempimento leggero, sottile, regolare, grassetto"</string>
+    <string name="ui_light_threshold_lux" formatted="false">"Soglia luminosa (lux)"</string>
+    <string name="ui_link" formatted="false">"Legame"</string>
+    <string name="ui_liquid_glass_cards" formatted="false">"Schede in vetro liquido"</string>
+    <string name="ui_listen_to_latest_news" formatted="false">"Ascolta le ultime notizie"</string>
+    <string name="ui_live" formatted="false">"Live"</string>
+    <string name="ui_loading" formatted="false">"Caricamento..."</string>
+    <string name="ui_loading_faces" formatted="false">"Caricamento delle facce..."</string>
+    <string name="ui_loading_kokoro_model" formatted="false">"Caricamento del modello Kokoro..."</string>
+    <string name="ui_location" formatted="false">"Ubicazione"</string>
+    <string name="ui_lock_private_space" formatted="false">"Blocca spazio privato"</string>
+    <string name="ui_locked" formatted="false">", bloccato"</string>
+    <string name="ui_locked_2" formatted="false">"Bloccato"</string>
+    <string name="ui_locked_or_paused_tap_to_unlock" formatted="false">"Bloccato o in pausa · toccare per sbloccare"</string>
+    <string name="ui_locked_private_apps_stay_out_of_drawers_and_search" formatted="false">"Le app private stanno fuori dai cassetti e cercano."</string>
+    <string name="ui_looking_for_new_and_changed_documents" formatted="false">"Alla ricerca di documenti nuovi e modificati..."</string>
+    <string name="ui_looking_for_new_and_changed_images" formatted="false">"Alla ricerca di immagini nuove e cambiate..."</string>
+    <string name="ui_low" formatted="false">"  / Bassa "</string>
+    <string name="ui_lower_80_dp" formatted="false">"Abbassare · 80 dp"</string>
+    <string name="ui_make_it_yours" formatted="false">"Rendilo tuo"</string>
+    <string name="ui_make_launcher_your_own" formatted="false">"Rendi Launcher tuo"</string>
+    <string name="ui_manage_cards" formatted="false">"Gestisci schede"</string>
+    <string name="ui_manage_drawers" formatted="false">"Gestisci cassetti"</string>
+    <string name="ui_manage_this_profile_in_android_settings" formatted="false">"Gestisci questo profilo nelle impostazioni Android."</string>
+    <string name="ui_manual_only" formatted="false">"Solo manuale"</string>
+    <string name="ui_mark_read" formatted="false">"Lettura del segno"</string>
+    <string name="ui_mark_unread" formatted="false">"Contrassegna non letto"</string>
+    <string name="ui_master_switch_for_app_expansion_page_and_drawer_transitions" formatted="false">"Interruttore principale per l\'espansione delle app, le transizioni di pagina e cassetto, gli effetti di scorrimento e l\'inclinazione del dispositivo."</string>
+    <string name="ui_matches" formatted="false">"Corrispondenze"</string>
+    <string name="ui_matching_your_search" formatted="false">" · corrisponde alla tua ricerca"</string>
+    <string name="ui_media_playback_card" formatted="false">"Riproduzione multimediale"</string>
+    <string name="ui_media_player" formatted="false">"Lettore multimediale"</string>
+    <string name="ui_media_volume" formatted="false">"Volume multimediale"</string>
+    <string name="ui_media_volume_upper" formatted="false">"VOLUME MULTIMEDIALE"</string>
+    <string name="ui_medium_220_dp" formatted="false">"Media · 220 dp"</string>
+    <string name="ui_memory" formatted="false">"Memoria"</string>
+    <string name="ui_memory_information_is_unavailable_on_this_device" formatted="false">"Le informazioni sulla memoria non sono disponibili su questo dispositivo."</string>
+    <string name="ui_memory_used" formatted="false">"Memoria utilizzata: "</string>
+    <string name="ui_message" formatted="false">"Messaggio"</string>
+    <string name="ui_message_history" formatted="false">"Cronologia messaggi"</string>
+    <string name="ui_messages_only" formatted="false">"Solo messaggi"</string>
+    <string name="ui_messages_only_choose_apps" formatted="false">"Messaggi solo · scegli app"</string>
+    <string name="ui_messaging" formatted="false">"Messaggistica"</string>
+    <string name="ui_middle_48_dp" formatted="false">"Medio · 48 dp"</string>
+    <string name="ui_min" formatted="false">" min"</string>
+    <string name="ui_minimal_status_bar" formatted="false">"Barra di stato minima"</string>
+    <string name="ui_model_and_index" formatted="false">"Modello e indice"</string>
+    <string name="ui_model_download_required_about_165_mb" formatted="false">"Modello di download richiesto · circa 165 MB"</string>
+    <string name="ui_model_download_required_about_238_mb" formatted="false">"Modello di download richiesto · circa 238 MB"</string>
+    <string name="ui_model_download_required_about_350_mb" formatted="false">"Download del modello richiesto · circa 350 MB"</string>
+    <string name="ui_model_download_required_value" formatted="false">"Modello di download richiesto · {0}"</string>
+    <string name="ui_model_ready_offline_speech_available" formatted="false">"Modello pronto · discorso offline disponibile"</string>
+    <string name="ui_model_ready_waiting_to_index_documents" formatted="false">"Modello pronto · in attesa di indicizzare i documenti"</string>
+    <string name="ui_model_ready_waiting_to_index_images" formatted="false">"Modello pronto · in attesa di indicizzare le immagini"</string>
+    <string name="ui_monochrome" formatted="false">"Monocromatico"</string>
+    <string name="ui_monochrome_uses_themed_app_icons_where_supported_other_app" formatted="false">"Monochrome utilizza le icone delle app a tema dove supportate; altre icone delle app rimangono riconoscibili in scala di grigi."</string>
+    <string name="ui_more_faces" formatted="false">"Altre facce"</string>
+    <string name="ui_motion_depth" formatted="false">"Movimento &amp; profondità"</string>
+    <string name="ui_move_apps_in_bulk" formatted="false">"Sposta le applicazioni all\'ingrosso"</string>
+    <string name="ui_move_apps_together" formatted="false">"Sposta le app insieme"</string>
+    <string name="ui_move_down" formatted="false">"Spostati verso il basso"</string>
+    <string name="ui_move_earlier" formatted="false">"Sposta in precedenza"</string>
+    <string name="ui_move_earlier_2" formatted="false">"Sposta prima: "</string>
+    <string name="ui_move_later" formatted="false">"Sposta più tardi"</string>
+    <string name="ui_move_later_2" formatted="false">"Spostati dopo: "</string>
+    <string name="ui_move_selected" formatted="false">"Sposta selezionato"</string>
+    <string name="ui_move_to_drawer" formatted="false">"Sposta nel cassetto"</string>
+    <string name="ui_move_up" formatted="false">"Sposta in alto"</string>
+    <string name="ui_moved" formatted="false">" spostato."</string>
+    <string name="ui_music_now_playing" formatted="false">"musica ora in riproduzione"</string>
+    <string name="ui_mute_notification_badge" formatted="false">"Badge di notifica muto"</string>
+    <string name="ui_name_people" formatted="false">"Nome persone"</string>
+    <string name="ui_name_person" formatted="false">"Nome della persona"</string>
+    <string name="ui_name_upper" formatted="false">"NOME"</string>
+    <string name="ui_navigation_status" formatted="false">"Stato della navigazione"</string>
+    <string name="ui_near_32_dp" formatted="false">"Vicino · 32 dp"</string>
+    <string name="ui_new_and_changed_images_only_automatic_indexing_while_charging" formatted="false">"Solo immagini nuove e cambiate · indicizzazione automatica durante la ricarica"</string>
+    <string name="ui_new_checklist" formatted="false">"Nuova lista di controllo"</string>
+    <string name="ui_new_drawer" formatted="false">"Nuovo cassetto"</string>
+    <string name="ui_new_drawer_action" formatted="false">"+ Nuovo cassetto"</string>
+    <string name="ui_new_journey" formatted="false">"Nuovo viaggio"</string>
+    <string name="ui_new_note_action" formatted="false">"+ Nuova nota"</string>
+    <string name="ui_new_reminder" formatted="false">"Nuovo promemoria"</string>
+    <string name="ui_new_timer_action" formatted="false">"+ Nuovo timer"</string>
+    <string name="ui_newest_first" formatted="false">" · nuovissimo primo"</string>
+    <string name="ui_news_feeds" formatted="false">"Notizie e feed"</string>
+    <string name="ui_next_track" formatted="false">"Traccia successiva"</string>
+    <string name="ui_no_active_player" formatted="false">"Nessuna riproduzione attiva"</string>
+    <string name="ui_no_additional_accessible_profiles_android_exposes_work_profiles_and" formatted="false">"Android espone i profili di lavoro e supporta Spazio privato quando Launcher è la tua casa predefinita."</string>
+    <string name="ui_no_ambient_light_sensor_is_available_on_this_phone" formatted="false">"Nessun sensore di luce ambientale è disponibile su questo telefono."</string>
+    <string name="ui_no_app_is_available_for_this_action" formatted="false">"Nessuna app è disponibile per questa azione."</string>
+    <string name="ui_no_apps_are_available" formatted="false">"Nessuna app disponibile"</string>
+    <string name="ui_no_apps_are_visible_restore_hidden_apps_in_settings" formatted="false">"Nessuna app visibile. Ripristina le app nascoste dalle impostazioni."</string>
+    <string name="ui_no_connected_watch_found_pair_your_watch_with_this" formatted="false">"Nessun orologio collegato trovato. Coppia l\'orologio con questo telefono e controllare che sia collegato."</string>
+    <string name="ui_no_current_notifications" formatted="false">"Nessuna notifica corrente."</string>
+    <string name="ui_no_extension" formatted="false">"Nessuna estensione"</string>
+    <string name="ui_no_face_groups_on_this_page_yet_index_images" formatted="false">"Non ci sono ancora gruppi di volti in questa pagina. Indicizza le immagini dalla ricerca per trovare persone."</string>
+    <string name="ui_no_files_found_in_shared_storage" formatted="false">"Nessun file trovato nell\'archivio condiviso."</string>
+    <string name="ui_no_hidden_apps_hold_an_app_tile_to_hide" formatted="false">"Niente app nascoste, tieni una tessera per nasconderla."</string>
+    <string name="ui_no_icons_match_try_a_shorter_name" formatted="false">"Nessuna icona corrisponde. Prova un nome più corto."</string>
+    <string name="ui_no_launcher_roll_release_is_available_yet" formatted="false">"Non è ancora disponibile nessuna versione Launcher Roll."</string>
+    <string name="ui_no_matches_hidden_apps_can_be_restored_in_settings" formatted="false">"Nessuna corrispondenza. Le app nascoste possono essere ripristinate in Impostazioni."</string>
+    <string name="ui_no_matches_yet_checking_for_changes" formatted="false">"Nessuna corrispondenza ancora · verifica delle modifiche..."</string>
+    <string name="ui_no_matching_apps" formatted="false">"Nessuna app corrispondente."</string>
+    <string name="ui_no_matching_filenames_image_index_pending" formatted="false">"Nessun nome di file corrispondente · indice di immagine in attesa."</string>
+    <string name="ui_no_matching_files" formatted="false">"Nessun file corrispondente."</string>
+    <string name="ui_no_matching_locations_try_adding_a_country" formatted="false">"Non ci sono posti corrispondenti, cerca di aggiungere un paese."</string>
+    <string name="ui_no_notifications_from_the_selected_apps_use_the_filter" formatted="false">"Nessuna notifica dalle app selezionate. Usa l\'icona del filtro per scegliere quali app appaiono qui."</string>
+    <string name="ui_no_notifications_match_your_search" formatted="false">"Nessuna notifica corrisponde alla tua ricerca."</string>
+    <string name="ui_no_results_returned" formatted="false">"Nessun risultato."</string>
+    <string name="ui_no_rss_or_atom_feed_was_found_on_this" formatted="false">"Non è stato trovato alcun feed RSS o Atom in questa pagina. Usa l\'indirizzo di feed del sito."</string>
+    <string name="ui_no_rss_stories_are_available_refresh_your_feeds_first" formatted="false">"Non sono disponibili storie RSS. Aggiorna prima i tuoi feed."</string>
+    <string name="ui_no_saved_content_matches_search_apps_to_include_installed" formatted="false">"Nessuna corrispondenza di contenuto salvato. Cerca app per includere app installate."</string>
+    <string name="ui_no_saved_messages_yet_enable_history_then_allow_new" formatted="false">"Nessun messaggio ancora salvato. Abilita la cronologia, quindi lascia arrivare nuove notifiche di messaggi."</string>
+    <string name="ui_no_settings_match_value_try_theme_icon_voice_permissions" formatted="false">"Nessuna impostazione corrisponde a {0}. Prova tema, icona, voce, autorizzazioni o privacy."</string>
+    <string name="ui_no_stories_saved_yet_refresh_to_check_your_sources" formatted="false">"Nessuna storia ancora salvata. Aggiorna per controllare le tue fonti."</string>
+    <string name="ui_no_upcoming_events_in_the_next_seven_days" formatted="false">"Non ci saranno eventi nei prossimi sette giorni."</string>
+    <string name="ui_none_shown" formatted="false">"Nessuno mostrato"</string>
+    <string name="ui_not_collecting" formatted="false">"Non raccolta"</string>
+    <string name="ui_not_configured" formatted="false">"Non configurato"</string>
+    <string name="ui_not_paired" formatted="false">"non accoppiate"</string>
+    <string name="ui_note" formatted="false">"Nota"</string>
+    <string name="ui_note_title" formatted="false">"Titolo della nota"</string>
+    <string name="ui_notes" formatted="false">"Note"</string>
+    <string name="ui_notes_card" formatted="false">"Scheda note"</string>
+    <string name="ui_notes_cards_and_android_widgets" formatted="false">"Note, carte e widget Android"</string>
+    <string name="ui_notification_access" formatted="false">"Accesso alla notifica"</string>
+    <string name="ui_notification_access_is_off_enable_timer_alerts_in_setup" formatted="false">"L\'accesso alla notifica è disattivato. Abilitare gli avvisi Timer in Impostazione e funzionalità di salute per ricevere avvisi."</string>
+    <string name="ui_notification_access_off" formatted="false">"Accesso alla notifica disattivato"</string>
+    <string name="ui_notification_access_on" formatted="false">"Accesso alla notifica il"</string>
+    <string name="ui_notification_count_badges" formatted="false">"Badge del conteggio delle notifiche"</string>
+    <string name="ui_notification_permission_required" formatted="false">"Autorizzazione di notifica richiesta"</string>
+    <string name="ui_notification_sources" formatted="false">"Fonti di notifica"</string>
+    <string name="ui_notification_title_contains_this_text" formatted="false">"il titolo della notifica contiene questo testo. "</string>
+    <string name="ui_notification_whispers" formatted="false">"Sussurri di notifica"</string>
+    <string name="ui_notifications" formatted="false">"Notifiche"</string>
+    <string name="ui_notifications_and_exact_alarms_ready" formatted="false">"Notifiche e allarmi esatti pronti"</string>
+    <string name="ui_notifications_media" formatted="false">"Notifiche e supporti"</string>
+    <string name="ui_notifications_panels" formatted="false">"Notifiche e pannelli"</string>
+    <string name="ui_notifications_today_root_app_tiles_search_translucent_refraction_wallpaper" formatted="false">"notifiche oggi home tessere app ricerca trasparenza rifrazione sfondo"</string>
+    <string name="ui_notifications_upper" formatted="false">"Notifiche"</string>
+    <string name="ui_now_playing" formatted="false">"Ora suona"</string>
+    <string name="ui_now_playing_open" formatted="false">"Ora gioca · aperto "</string>
+    <string name="ui_of" formatted="false">" di "</string>
+    <string name="ui_off" formatted="false">"Disattivato"</string>
+    <string name="ui_off_choose_apps_and_senders" formatted="false">"Off · scegli app e mittenti"</string>
+    <string name="ui_off_controls_across_apps" formatted="false">"Spento · controlli attraverso le applicazioni"</string>
+    <string name="ui_off_enable_to_show_notifications_in_launcher" formatted="false">"Off · abilitare per mostrare le notifiche in Launcher"</string>
+    <string name="ui_off_find_files_by_what_they_say" formatted="false">"Off · trovare i file da quello che dicono"</string>
+    <string name="ui_off_in_appearance" formatted="false">"Disattivato in Aspetto"</string>
+    <string name="ui_off_keep_app_colours" formatted="false">"Spento · mantenere i colori delle app"</string>
+    <string name="ui_off_low_memory_device" formatted="false">"Disattivato · memoria del dispositivo limitata"</string>
+    <string name="ui_off_manual_or_system_theme" formatted="false">"Disattivato · tema manuale o di sistema"</string>
+    <string name="ui_off_optional_local_history" formatted="false">"Off · Storia locale opzionale"</string>
+    <string name="ui_off_view_download_history" formatted="false">"Off · visualizza la cronologia del download"</string>
+    <string name="ui_off_while_battery_saver_is_active" formatted="false">"Spento mentre il salvabatterie è attivo"</string>
+    <string name="ui_offline_voice_ready_playback_and_news" formatted="false">"Voce offline pronta · riproduzione e notizie"</string>
+    <string name="ui_on" formatted="false">"Attivato"</string>
+    <string name="ui_on_3" formatted="false">" il"</string>
+    <string name="ui_on_app_display_not_icon_colour" formatted="false">"Sul display dell\'app, non sul colore dell\'icona"</string>
+    <string name="ui_on_authenticate_to_open" formatted="false">"· autenticarsi per aprire"</string>
+    <string name="ui_on_available_across_apps" formatted="false">"Attivato · disponibile anche nelle altre app"</string>
+    <string name="ui_on_download_files_and_view_history" formatted="false">"Attivato · scarica file e consulta la cronologia"</string>
+    <string name="ui_on_enable_accessibility_access" formatted="false">"On · consentire l\'accesso all\'accessibilità"</string>
+    <string name="ui_on_manage_in_android_settings" formatted="false">"Attivato · gestisci nelle impostazioni di Android"</string>
+    <string name="ui_on_model_indexing_and_storage" formatted="false">"Attivato · modello, indicizzazione e spazio di archiviazione"</string>
+    <string name="ui_on_now" formatted="false">"Attivo ora"</string>
+    <string name="ui_on_outlined_tiles" formatted="false">"Attivato · tessere con solo il contorno"</string>
+    <string name="ui_on_quiet_spoken_announcements" formatted="false">"Il · silenziosi annunci parlati"</string>
+    <string name="ui_on_saving_new_messages" formatted="false">"Attivato · salvataggio dei nuovi messaggi"</string>
+    <string name="ui_on_tap_to_turn_off" formatted="false">"Attivato · tocca per disattivare"</string>
+    <string name="ui_on_your_agenda" formatted="false">"All\'ordine del giorno"</string>
+    <string name="ui_once" formatted="false">"Una volta"</string>
+    <string name="ui_one_time_permission_from_your_computer" formatted="false">"Permesso una tantum dal computer"</string>
+    <string name="ui_online_card_settings" formatted="false">"Impostazioni della carta online"</string>
+    <string name="ui_online_cards" formatted="false">"Carte online"</string>
+    <string name="ui_only_continue_if_this_matches_the_fingerprint_shown_on" formatted="false">"\n\nContinuare solo se questo corrisponde all\'impronta digitale mostrata sul proprio desktop."</string>
+    <string name="ui_only_whisper_notifications_when_the_sender_or" formatted="false">"Solo sussurra notifiche quando il mittente o "</string>
+    <string name="ui_open" formatted="false">"Apri"</string>
+    <string name="ui_open_accessibility_settings_and_enable_launcher_system_panel" formatted="false">"Aprire le impostazioni di accessibilità e abilitare il pannello di sistema * Launcher*. "</string>
+    <string name="ui_open_android_settings" formatted="false">"Apri impostazioni Android"</string>
+    <string name="ui_open_app" formatted="false">"Apri app"</string>
+    <string name="ui_open_app_drawer" formatted="false">"Apri il cassetto delle app"</string>
+    <string name="ui_open_app_in_grayscale" formatted="false">"Apri app in scala di grigi"</string>
+    <string name="ui_open_attachment" formatted="false">"Apri allegato"</string>
+    <string name="ui_open_in_calendar" formatted="false">"Apri nel calendario"</string>
+    <string name="ui_open_launcher_companion_on_a_windows_computer_on_the" formatted="false">"Aprire Launcher Companion su un computer Windows sullo stesso Wi-Fi. Coppia con il suo indirizzo e codice, quindi confrontare l\'impronta digitale del certificato. Note e file condivisi rimangono sulla vostra rete."</string>
+    <string name="ui_open_launcher_controls_and_current_notifications" formatted="false">"Aprire i controlli Launcher e le notifiche attuali"</string>
+    <string name="ui_open_launcher_system_panel" formatted="false">"Aprire il pannello di sistema Launcher"</string>
+    <string name="ui_open_panel" formatted="false">"Apri pannello"</string>
+    <string name="ui_open_quick_panel" formatted="false">"Apri pannello rapido"</string>
+    <string name="ui_open_saved_conversations" formatted="false">"Apri conversazioni salvate"</string>
+    <string name="ui_open_search" formatted="false">"Apri ricerca"</string>
+    <string name="ui_open_story" formatted="false">"Storia aperta"</string>
+    <string name="ui_openclip_fast_about_238_mb" formatted="false">"OpenCLIP Veloce · circa 238 MB"</string>
+    <string name="ui_openclip_fast_needs_about_238_mb_photos_are_processed" formatted="false">"OpenCLIP Ha bisogno di circa 238 MB. Le foto vengono elaborate su questo dispositivo. Usa Wi-Fi per evitare cariche di dati mobili."</string>
+    <string name="ui_optional_access_not_connected" formatted="false">"Facoltativo · accesso non collegato"</string>
+    <string name="ui_optional_calendar_access_not_connected" formatted="false">"Facoltativo · accesso calendario non collegato"</string>
+    <string name="ui_optional_change_system_brightness" formatted="false">"Facoltativo · modifica luminosità del sistema"</string>
+    <string name="ui_optional_feed_name" formatted="false">"Nome facoltativo del feed"</string>
+    <string name="ui_optional_nearby_devices_and_wi_fi_name" formatted="false">"Facoltativo · dispositivi vicini e nome Wi-Fi"</string>
+    <string name="ui_optional_real_app_usage_and_daily_goals" formatted="false">"Facoltativo · uso reale delle app e obiettivi giornalieri"</string>
+    <string name="ui_optional_vertical_drag_on_drawer_headings_leave_off_for" formatted="false">"Trascinamento verticale opzionale sulle intestazioni del cassetto. Lasciare libero per lo scorrimento normale della pagina. Toccare qualsiasi intestazione per aprire o chiudere il cassetto."</string>
+    <string name="ui_optional_wi_fi_and_connected_bluetooth_names" formatted="false">"Facoltativo · Wi-Fi e nomi collegati Bluetooth"</string>
+    <string name="ui_organise_apps" formatted="false">"Organizza le app"</string>
+    <string name="ui_original" formatted="false">"Originale"</string>
+    <string name="ui_other_screens" formatted="false">"% · altri schermi"</string>
+    <string name="ui_other_screens_2" formatted="false">"altri schermi"</string>
+    <string name="ui_outline_filled_brand_icons" formatted="false">"Icone outline, filled &amp; brand"</string>
+    <string name="ui_outlined_rounded_filled_sharp" formatted="false">"Rilegato, arrotondato, riempito e appuntito"</string>
+    <string name="ui_page_tab_buttons" formatted="false">"Pulsanti scheda pagina"</string>
+    <string name="ui_page_tabs_off" formatted="false">"Spegnere le schede della pagina"</string>
+    <string name="ui_page_tabs_on" formatted="false">"Pagine su"</string>
+    <string name="ui_page_transitions" formatted="false">"Transizioni di pagina"</string>
+    <string name="ui_pair_a_wear_os_6_or_later_watch_with" formatted="false">"Abbina a questo telefono un orologio con Wear OS 6 o versioni successive. Installa e apri Launcher per Wear OS sull’orologio, poi invia il quadrante da qui."</string>
+    <string name="ui_pairing_code" formatted="false">"Codice di accoppiamento"</string>
+    <string name="ui_pairing_code_upper" formatted="false">"CODICE DI COMPAIRAMENTO"</string>
+    <string name="ui_pairing_failed_check_the_code_and_desktop_connection" formatted="false">"Coppia non riuscita. Controllare il codice e la connessione desktop."</string>
+    <string name="ui_panel_animations" formatted="false">"Animazione del pannello"</string>
+    <string name="ui_panel_settings" formatted="false">"Impostazioni del pannello"</string>
+    <string name="ui_panel_theme" formatted="false">"Tema del pannello"</string>
+    <string name="ui_paste_a_download_url" formatted="false">"Incolla un URL di download"</string>
+    <string name="ui_paste_an_rss_or_atom_feed_address_you_can" formatted="false">"Incolla un indirizzo di feed RSS o Atom. Puoi anche usare l\'indirizzo di un sito se pubblica un link di feed."</string>
+    <string name="ui_paste_your_provider_key_leave_this_blank_to_remove" formatted="false">"Incolla la chiave del tuo provider. Lasciare questo vuoto per rimuoverlo."</string>
+    <string name="ui_pause" formatted="false">"Pausa"</string>
+    <string name="ui_pause_playback" formatted="false">"Riproduci in pausa"</string>
+    <string name="ui_pause_timer" formatted="false">"Timer di pausa"</string>
+    <string name="ui_people" formatted="false">"Persone"</string>
+    <string name="ui_permissions" formatted="false">"Permessi"</string>
+    <string name="ui_permissions_notification_listener_quick_panel_conversations" formatted="false">"autorizzazioni di notifica ascoltatore rapide conversazioni di pannello"</string>
+    <string name="ui_phone_resources" formatted="false">"Risorse telefoniche"</string>
+    <string name="ui_phone_resources_card" formatted="false">"Scheda risorse telefoniche"</string>
+    <string name="ui_photo_descriptions" formatted="false">"Descrizione delle foto"</string>
+    <string name="ui_pill_28" formatted="false">"Pillola · 28"</string>
+    <string name="ui_pin_to_favorites" formatted="false">"Pin ai preferiti"</string>
+    <string name="ui_pin_to_top" formatted="false">"Fissa in alto"</string>
+    <string name="ui_pinned" formatted="false">", bloccato"</string>
+    <string name="ui_place_below_android_status_bar" formatted="false">"Posizionare sotto la barra di stato Android"</string>
+    <string name="ui_play" formatted="false">"Riproduci"</string>
+    <string name="ui_playback" formatted="false">"Riproduzione"</string>
+    <string name="ui_playback_control_is_unavailable" formatted="false">"Il controllo della riproduzione non è disponibile."</string>
+    <string name="ui_playback_control_unavailable" formatted="false">"Controllo di riproduzione non disponibile"</string>
+    <string name="ui_playback_controls" formatted="false">"Controlli di riproduzione"</string>
+    <string name="ui_playback_position" formatted="false">"Posizione riproduzione"</string>
+    <string name="ui_preparing_file_catalog" formatted="false">"Preparazione catalogo file..."</string>
+    <string name="ui_presets" formatted="false">"Preimpostazioni"</string>
+    <string name="ui_preview_after_enabling_the_switch_and_accessibility_access" formatted="false">"Anteprima dopo aver abilitato l\'accesso allo switch e all\'accessibilità"</string>
+    <string name="ui_preview_and_choose_what_to_restore" formatted="false">"Anteprima e scegliere cosa ripristinare"</string>
+    <string name="ui_previous_faces" formatted="false">"Facce precedenti"</string>
+    <string name="ui_previous_saved_state_available" formatted="false">"Stato precedente salvato disponibile"</string>
+    <string name="ui_previous_track" formatted="false">"Traccia precedente"</string>
+    <string name="ui_privacy" formatted="false">"Privacy"</string>
+    <string name="ui_privacy_recovery" formatted="false">"Privacy &amp; recupero"</string>
+    <string name="ui_private_space" formatted="false">"Spazio privato"</string>
+    <string name="ui_process_new_and_changed_files_automatic_indexing_while_charging" formatted="false">"Elaborare file nuovi e modificati · indicizzazione automatica durante la ricarica"</string>
+    <string name="ui_process_new_and_changed_images" formatted="false">"Elaborare immagini nuove e modificate"</string>
+    <string name="ui_productivity" formatted="false">"Produttività"</string>
+    <string name="ui_profiles_private_space" formatted="false">"Profili e spazio privato"</string>
+    <string name="ui_protected_conversation_unlock_to_read" formatted="false">"Conversazione protetta · sblocca da leggere"</string>
+    <string name="ui_protected_notification" formatted="false">"Notifica protetta"</string>
+    <string name="ui_protected_notification_titles_and_text_are_hidden_across_launcher" formatted="false">"I titoli di notifica protetti e il testo sono nascosti su Launcher e sul pannello di sistema. Le app protette sono escluse dalla nuova collezione di storie di messaggi mentre questa è abilitata. La cronologia esistente si apre attraverso l\'autenticazione."</string>
+    <string name="ui_protected_previews_and_message_history" formatted="false">"Anteprime protette e cronologia dei messaggi"</string>
+    <string name="ui_protected_previews_backups_and_data" formatted="false">"Anteprime, backup e dati protetti"</string>
+    <string name="ui_protected_settings" formatted="false">"impostazioni protette"</string>
+    <string name="ui_pull_down_within_the_top_of_the_tiles_screen" formatted="false">"Scorri verso il basso nella parte superiore della schermata delle tessere per aprire il pannello rapido di Launcher. Puoi aprirlo anche toccando la barra di stato minimale. Scorrendo dal bordo superiore dello schermo si apre il pannello delle notifiche di Android."</string>
+    <string name="ui_qr_code_for_this_app_s_play_store_page" formatted="false">"Codice QR per la pagina Play Store di questa applicazione"</string>
+    <string name="ui_queue_speech" formatted="false">"Discorso in coda"</string>
+    <string name="ui_queued_value" formatted="false">"Queeed: {0}"</string>
+    <string name="ui_quick_access" formatted="false">"Accesso rapido"</string>
+    <string name="ui_quick_arithmetic" formatted="false">"Aritmetica rapida"</string>
+    <string name="ui_quick_panel" formatted="false">"Pannello rapido"</string>
+    <string name="ui_quiet_dark_surfaces" formatted="false">"Superfici silenziose e scure"</string>
+    <string name="ui_quiet_outlined_tiles" formatted="false">"Tessere con solo il contorno"</string>
+    <string name="ui_quiet_outlined_tiles_distraction" formatted="false">"tessere contorno riduzione distrazioni"</string>
+    <string name="ui_read" formatted="false">", leggere"</string>
+    <string name="ui_read_aloud" formatted="false">"Leggi ad alta voce"</string>
+    <string name="ui_read_message_content" formatted="false">"Leggi il contenuto del messaggio"</string>
+    <string name="ui_read_notification" formatted="false">"Leggi la notifica"</string>
+    <string name="ui_read_rss_headlines_and_summaries_aloud" formatted="false">"Leggi i titoli RSS e i riassunti ad alta voce"</string>
+    <string name="ui_reading_cancelled" formatted="false">"Lettura annullata"</string>
+    <string name="ui_reading_preferences" formatted="false">"Preferenze di lettura"</string>
+    <string name="ui_reading_value_value_chunks" formatted="false">"Lettura dei pezzi {0}: {1}"</string>
+    <string name="ui_reading_your_calendar" formatted="false">"Leggendo il tuo calendario..."</string>
+    <string name="ui_ready" formatted="false">"Pronto"</string>
+    <string name="ui_ready_follows_android_animation_settings" formatted="false">"Pronto · segue le impostazioni di animazione Android"</string>
+    <string name="ui_ready_to_use" formatted="false">"Pronto all\'uso"</string>
+    <string name="ui_recover_previous_saved_state" formatted="false">"Recupera stato salvato precedente"</string>
+    <string name="ui_recovery" formatted="false">"Recupero"</string>
+    <string name="ui_recovery_permissions_support_battery_sensor" formatted="false">"Recovery permissions supporto sensore batteria"</string>
+    <string name="ui_refresh" formatted="false">"Aggiorna"</string>
+    <string name="ui_refresh_feeds" formatted="false">"Aggiorna i feed"</string>
+    <string name="ui_refresh_weather" formatted="false">"Aggiorna meteo"</string>
+    <string name="ui_refreshing" formatted="false">"Rinfrescante..."</string>
+    <string name="ui_refreshing_feeds" formatted="false">"Alimentazione rinfrescante"</string>
+    <string name="ui_refreshing_showing_saved_stories" formatted="false">"Aggiornare · mostrare storie salvate"</string>
+    <string name="ui_remaining" formatted="false">"Rimanente"</string>
+    <string name="ui_reminder" formatted="false">"Promemoria"</string>
+    <string name="ui_reminder_action" formatted="false">"+ Promemoria"</string>
+    <string name="ui_reminders" formatted="false">"Promemoria"</string>
+    <string name="ui_remove" formatted="false">"Rimuovi"</string>
+    <string name="ui_remove_2" formatted="false">"Rimozione "</string>
+    <string name="ui_remove_a_card_before_adding_another" formatted="false">"Rimuovere una carta prima di aggiungerne un\'altra."</string>
+    <string name="ui_remove_an_app_before_adding_another" formatted="false">"Rimuovere un\'app prima di aggiungerne un\'altra."</string>
+    <string name="ui_remove_card" formatted="false">"Rimuovi carta"</string>
+    <string name="ui_remove_data" formatted="false">"Rimuovi dati"</string>
+    <string name="ui_remove_document_search_data" formatted="false">"Rimuovere i dati di ricerca del documento?"</string>
+    <string name="ui_remove_drawer" formatted="false">"Rimuovi cassetto"</string>
+    <string name="ui_remove_face_groups_and_names_from_launcher" formatted="false">"Rimuove i gruppi e i nomi delle facce da Launcher"</string>
+    <string name="ui_remove_feed" formatted="false">"Rimuovi feed"</string>
+    <string name="ui_remove_feed_2" formatted="false">"Rimuovere il cibo?"</string>
+    <string name="ui_remove_from_saved" formatted="false">"Rimuovi dal salvataggio"</string>
+    <string name="ui_remove_image_search_data" formatted="false">"Rimuovi dati di ricerca immagine"</string>
+    <string name="ui_remove_image_search_data_2" formatted="false">"Rimuovere i dati di ricerca delle immagini?"</string>
+    <string name="ui_remove_journey" formatted="false">"Rimuovere il viaggio"</string>
+    <string name="ui_remove_journey_2" formatted="false">"Rimuovere il viaggio?"</string>
+    <string name="ui_remove_kokoro_model" formatted="false">"Rimuovere il modello Kokoro?"</string>
+    <string name="ui_remove_model" formatted="false">"Rimuovi modello"</string>
+    <string name="ui_remove_model_and_index" formatted="false">"Rimuovi modello e indice"</string>
+    <string name="ui_remove_model_files" formatted="false">"Rimuovi file modello"</string>
+    <string name="ui_remove_shortcut" formatted="false">"Rimuovi scorciatoia"</string>
+    <string name="ui_remove_shortcut_2" formatted="false">"Rimuovere la scorciatoia?"</string>
+    <string name="ui_remove_the_panel_and_disconnect_its_service" formatted="false">"Rimuovere il pannello e scollegare il suo servizio"</string>
+    <string name="ui_remove_this_card_and_its_content" formatted="false">"Rimuovere questa scheda e il suo contenuto?"</string>
+    <string name="ui_remove_this_card_the_original_attachment_stays_where_it" formatted="false">"Rimuovere questa carta? L\'allegato originale rimane dove si trova."</string>
+    <string name="ui_remove_this_shortcut_from_launcher_the_app_stays_installed" formatted="false">"Rimuovere questa scorciatoia da Launcher? L\'app rimane installata."</string>
+    <string name="ui_remove_value_data" formatted="false">"Rimuovere i dati {0}?"</string>
+    <string name="ui_remove_widget" formatted="false">"Rimuovi widget"</string>
+    <string name="ui_removing_model_and_image_index" formatted="false">"Rimozione del modello e dell\'indice di immagine..."</string>
+    <string name="ui_removing_model_and_index" formatted="false">"Rimozione modello e indice..."</string>
+    <string name="ui_removing_model_files" formatted="false">"Rimozione dei file modello..."</string>
+    <string name="ui_rename" formatted="false">"Rinomina"</string>
+    <string name="ui_repeat" formatted="false">"Ripeti"</string>
+    <string name="ui_repeat_2" formatted="false">"Ripeti · "</string>
+    <string name="ui_repeat_reminder" formatted="false">"Ripeti promemoria"</string>
+    <string name="ui_reply" formatted="false">"Rispondi"</string>
+    <string name="ui_reply_passed_to_the_app" formatted="false">"Rispondi passato all\'app."</string>
+    <string name="ui_reply_sent" formatted="false">"Risposta inviata"</string>
+    <string name="ui_reply_to" formatted="false">"Rispondi a "</string>
+    <string name="ui_reply_unavailable_open_the_app_to_continue" formatted="false">"Rispondi non disponibile. Apri l\'app per continuare."</string>
+    <string name="ui_required_enable_launcher_system_panel" formatted="false">"Richiesto · abilita il pannello di sistema Launcher"</string>
+    <string name="ui_required_for_notifications_and_media" formatted="false">"Richiesto per le notifiche e i media"</string>
+    <string name="ui_reset" formatted="false">"Reimposta"</string>
+    <string name="ui_reset_to_default" formatted="false">"Reimposta a default"</string>
+    <string name="ui_resize_app_icons_inside_standard_and_expanded_tiles_icons" formatted="false">"Ridimensiona le icone delle app nelle tessere standard ed espanse. Le icone si adattano allo spazio disponibile e mantengono le dimensioni delle tessere e la spaziatura della griglia."</string>
+    <string name="ui_restore" formatted="false">"Ripristina "</string>
+    <string name="ui_restore_a_backup" formatted="false">"Ripristina un backup"</string>
+    <string name="ui_restore_hidden_cards" formatted="false">"Ripristina carte nascoste"</string>
+    <string name="ui_restore_layout" formatted="false">"Ripristina la disposizione"</string>
+    <string name="ui_restore_original_icon" formatted="false">"Ripristina icona originale"</string>
+    <string name="ui_restore_selected" formatted="false">"Ripristina selezionato"</string>
+    <string name="ui_restore_selected_content" formatted="false">"Ripristina il contenuto selezionato"</string>
+    <string name="ui_results" formatted="false">"Risultati"</string>
+    <string name="ui_resume" formatted="false">"Riprendi"</string>
+    <string name="ui_resume_playback" formatted="false">"Riprendi riproduzione"</string>
+    <string name="ui_review_before_restoring" formatted="false">"Riesame prima del ripristino"</string>
+    <string name="ui_right" formatted="false">"Destra"</string>
+    <string name="ui_root" formatted="false">"Radice"</string>
+    <string name="ui_root_cards" formatted="false">"Carte root"</string>
+    <string name="ui_root_has_editable_notes_calendar_calculator_a_focus_timer" formatted="false">"Root ha note modificabili, calendario, calcolatrice, un timer di messa a fuoco e supporto per i widget Android installati."</string>
+    <string name="ui_rotation_sensor_available" formatted="false">"Sensore di rotazione disponibile"</string>
+    <string name="ui_round_20" formatted="false">"Arrotondato · 20"</string>
+    <string name="ui_route" formatted="false">"Via"</string>
+    <string name="ui_rss_feeds" formatted="false">"feed RSS"</string>
+    <string name="ui_rss_sources_in_one_card" formatted="false">"Sorgenti RSS in una scheda"</string>
+    <string name="ui_rss_web_search_and_youtube" formatted="false">"RSS, ricerca web e YouTube"</string>
+    <string name="ui_run" formatted="false">"Esegui: "</string>
+    <string name="ui_running_timer" formatted="false">"Timer in esecuzione"</string>
+    <string name="ui_save" formatted="false">"Salva"</string>
+    <string name="ui_save_a_file_from_a_direct_link_to_downloads" formatted="false">"Salva un file da un collegamento diretto a Download."</string>
+    <string name="ui_save_a_link" formatted="false">"Salva un collegamento"</string>
+    <string name="ui_save_calendars" formatted="false">"Salva calendari"</string>
+    <string name="ui_save_changes" formatted="false">"Salva le modifiche"</string>
+    <string name="ui_save_checklist" formatted="false">"Salva lista di controllo"</string>
+    <string name="ui_save_feed" formatted="false">"Salva feed"</string>
+    <string name="ui_save_for_later" formatted="false">"Salva per dopo"</string>
+    <string name="ui_save_journey" formatted="false">"Salva viaggio"</string>
+    <string name="ui_save_layout" formatted="false">"Salva la disposizione"</string>
+    <string name="ui_save_note" formatted="false">"Salva nota"</string>
+    <string name="ui_save_reminder" formatted="false">"Salva promemoria"</string>
+    <string name="ui_saved_conversations" formatted="false">"Conversazioni salvate"</string>
+    <string name="ui_saved_history_cleared" formatted="false">"La cronologia salvata e\' pulita."</string>
+    <string name="ui_saved_locally_as_a_note_nothing_is_uploaded" formatted="false">"Salvato localmente come nota. Nulla è caricato."</string>
+    <string name="ui_saved_stories" formatted="false">"Storie salvate"</string>
+    <string name="ui_saved_to_downloads" formatted="false">"Salvato ai download"</string>
+    <string name="ui_saves_replace_the_state_file_atomically_and_keep_a" formatted="false">"Salva la sostituzione del file di stato atomicamente e mantiene una copia valida precedente. I backup di layout escludono le chiavi API, le credenziali di accoppiamento e la cronologia dei messaggi."</string>
+    <string name="ui_scan_to_open_the_app_on_google_play_apps" formatted="false">"Scansione per aprire l\'app su Google Play. Le applicazioni installate da altre fonti potrebbero non avere un elenco."</string>
+    <string name="ui_screen_brightness" formatted="false">"Luminosità dello schermo"</string>
+    <string name="ui_screen_lock_authentication_available" formatted="false">"Autenticazione del blocco-schermo disponibile"</string>
+    <string name="ui_screen_lock_authentication_is_unavailable" formatted="false">"L\'autenticazione del blocco dello schermo non è disponibile."</string>
+    <string name="ui_screen_locking" formatted="false">"Blocco dello schermo"</string>
+    <string name="ui_screen_time" formatted="false">"ora dello schermo"</string>
+    <string name="ui_search" formatted="false">"Cerca"</string>
+    <string name="ui_search_aliases" formatted="false">"Cerca alias"</string>
+    <string name="ui_search_apps" formatted="false">"Cerca app"</string>
+    <string name="ui_search_by_person" formatted="false">"Ricerca per persona"</string>
+    <string name="ui_search_document_filenames_or_indexed_passages" formatted="false">"Cerca i nomi dei file dei documenti o i passaggi indicizzati."</string>
+    <string name="ui_search_documents_by_meaning" formatted="false">"Ricerca documenti per significato"</string>
+    <string name="ui_search_filenames_or_indexed_content" formatted="false">"Cerca nomi di file o contenuti indicizzati."</string>
+    <string name="ui_search_files" formatted="false">"Cerca nei file"</string>
+    <string name="ui_search_for_a_city_or_town" formatted="false">"Cerca città o città"</string>
+    <string name="ui_search_for_a_city_or_town_2" formatted="false">"Cerca città o città."</string>
+    <string name="ui_search_hold_for_launcher_controls" formatted="false">"Cerca. Tieni premuto per i comandi di Launcher"</string>
+    <string name="ui_search_icons_by_name" formatted="false">"Cerca le icone per nome"</string>
+    <string name="ui_search_image_filenames_or_indexed_photos" formatted="false">"Cerca nomi di file immagine o foto indicizzate."</string>
+    <string name="ui_search_in_files_using_a_description_such_as_dog" formatted="false">"Cerca nei file usando una descrizione come il cane su un divano. I file dei modelli e l\'indice di immagine sono memorizzati su questo dispositivo."</string>
+    <string name="ui_search_in_files_using_a_description_such_as_the" formatted="false">"Cerca nei file utilizzando una descrizione come la clausola di locazione su animali domestici. Supporta i file PDF con testo selezionabile, DOCX, TXT, Markdown e CSV."</string>
+    <string name="ui_search_notifications" formatted="false">"Notificazioni di ricerca"</string>
+    <string name="ui_search_photos_by_description" formatted="false">"Cerca foto per descrizione"</string>
+    <string name="ui_search_providers_upper" formatted="false">"PROVIDATORI DI RICERCA"</string>
+    <string name="ui_search_settings" formatted="false">"Impostazioni di ricerca"</string>
+    <string name="ui_search_shared_storage_on_this_device" formatted="false">"Cerca storage condiviso su questo dispositivo"</string>
+    <string name="ui_search_text_inside_images" formatted="false">"Cerca testo all\'interno delle immagini"</string>
+    <string name="ui_search_today_or_enter_a_command" formatted="false">"Cerca oggi o inserisci un comando"</string>
+    <string name="ui_search_your_installed_apps" formatted="false">"Cerca nelle app installate"</string>
+    <string name="ui_search_your_workspace" formatted="false">"Cerca nel tuo spazio di lavoro"</string>
+    <string name="ui_searching_locations" formatted="false">"Ricerca posizioni..."</string>
+    <string name="ui_seconds" formatted="false">" secondi"</string>
+    <string name="ui_see_upcoming_events_from_calendars_you_choose_calendar_data" formatted="false">"Vedere i prossimi eventi dai calendari che scegli. I dati del calendario rimangono su questo dispositivo."</string>
+    <string name="ui_select_all" formatted="false">"Seleziona tutto"</string>
+    <string name="ui_select_apps_below_optionally_add_a_sender_or_title" formatted="false">"Selezionare le app qui sotto. Aggiungere un mittente o un titolo opzionalmente "</string>
+    <string name="ui_select_at_least_one_app" formatted="false">"Selezionare almeno una app."</string>
+    <string name="ui_select_location" formatted="false">"Seleziona posizione"</string>
+    <string name="ui_select_the_apps_in_this_drawer" formatted="false">"Seleziona le app in questo cassetto"</string>
+    <string name="ui_selected" formatted="false">", selezionato"</string>
+    <string name="ui_selected_apps_message_contents_are_never_read_aloud" formatted="false">"*App selezionate*. I contenuti dei messaggi non vengono mai letti ad alta voce."</string>
+    <string name="ui_selected_content_restored" formatted="false">"Contenuto selezionato ripristinato."</string>
+    <string name="ui_selected_tap_to_change" formatted="false">"Selezionato · toccare per cambiare"</string>
+    <string name="ui_send" formatted="false">"Invia"</string>
+    <string name="ui_send_reply" formatted="false">"Invia risposta"</string>
+    <string name="ui_sending_launcher_roll_to_your_watch" formatted="false">"Invio di Launcher Roll al tuo orologio..."</string>
+    <string name="ui_sensor_available_enable_automatic_switching" formatted="false">"Sensore disponibile · abilita la commutazione automatica"</string>
+    <string name="ui_set_a_daily_goal_below_for_a_mindful_launch" formatted="false">"Impostare un obiettivo giornaliero qui sotto per un promemoria di lancio consapevole."</string>
+    <string name="ui_set_a_date_and_time" formatted="false">"Imposta data e ora"</string>
+    <string name="ui_set_a_duration" formatted="false">"Imposta una durata"</string>
+    <string name="ui_set_default_home_device_access" formatted="false">"Imposta l\'accesso predefinito al dispositivo Home ·"</string>
+    <string name="ui_set_location" formatted="false">"Imposta posizione"</string>
+    <string name="ui_set_up_a_screen_lock_and_biometrics_in_android" formatted="false">"Impostare un blocco dello schermo e biometrici in Android impostazioni prima."</string>
+    <string name="ui_set_up_and_install_launcher_roll_on_your_watch" formatted="false">"Configura e installa Launcher Roll sul tuo orologio"</string>
+    <string name="ui_set_up_your_home" formatted="false">"Organizza la tua casa"</string>
+    <string name="ui_settings" formatted="false">"Impostazioni"</string>
+    <string name="ui_setup_complete_per_app_grayscale_choices_are_ready_for" formatted="false">"Impostazione completa. Le scelte in scala di grigi per app sono pronte per provare."</string>
+    <string name="ui_setup_feature_health" formatted="false">"Imposta la &amp; funzionalità di salute"</string>
+    <string name="ui_setup_permissions" formatted="false">"Configurazione e permessi"</string>
+    <string name="ui_share_an_http_or_https_file_link" formatted="false">"Condividi un collegamento file HTTP o HTTPS."</string>
+    <string name="ui_share_app" formatted="false">"Condividi app"</string>
+    <string name="ui_share_link" formatted="false">"Collegamento di condivisione"</string>
+    <string name="ui_share_links_transfer_file_history" formatted="false">"Condividi la cronologia dei file di trasferimento dei link"</string>
+    <string name="ui_share_text_or_a_link_to_capture_it_in" formatted="false">"Condividere testo o un link per catturarlo in Launcher."</string>
+    <string name="ui_shared_folder" formatted="false">"Cartella condivisa"</string>
+    <string name="ui_shortcut" formatted="false">"Scorciatoia"</string>
+    <string name="ui_show_app" formatted="false">"Mostra app"</string>
+    <string name="ui_show_article_images" formatted="false">"Mostra le immagini dell\'articolo"</string>
+    <string name="ui_show_battery_on_home" formatted="false">"Mostra la batteria a casa"</string>
+    <string name="ui_show_connected_names" formatted="false">"Mostra i nomi connessi"</string>
+    <string name="ui_show_more" formatted="false">"Mostra di più"</string>
+    <string name="ui_show_more_icons" formatted="false">"Mostra altre icone"</string>
+    <string name="ui_show_page_tabs" formatted="false">"Mostra le schede delle pagine"</string>
+    <string name="ui_show_private_space_in_apps" formatted="false">"Mostra Spazio privato nelle applicazioni"</string>
+    <string name="ui_show_status_strip" formatted="false">"Mostra strip di stato"</string>
+    <string name="ui_show_usage_time" formatted="false">"Mostra il tempo di utilizzo"</string>
+    <string name="ui_showing_saved_stories" formatted="false">" Mostrando storie salvate."</string>
+    <string name="ui_skip_chunk" formatted="false">"Salta Chunk"</string>
+    <string name="ui_skipping_current_chunk" formatted="false">"Sta saltando il pezzo corrente"</string>
+    <string name="ui_small_140_dp" formatted="false">"Piccolo · 140 dp"</string>
+    <string name="ui_social" formatted="false">"Social"</string>
+    <string name="ui_soft_12" formatted="false">"Morbido · 12"</string>
+    <string name="ui_soft_light_theme" formatted="false">"Tema della luce morbida"</string>
+    <string name="ui_sound" formatted="false">"Suono"</string>
+    <string name="ui_sound_first" formatted="false">"Suono prima"</string>
+    <string name="ui_sources" formatted="false">"Fonti"</string>
+    <string name="ui_sources_panels" formatted="false">"Sorgenti e pannelli"</string>
+    <string name="ui_spacious_132" formatted="false">"Spazioso · 132"</string>
+    <string name="ui_speaking_speed_0_5x_to_2_0x" formatted="false">"Velocità di parola: da 0,5x a 2,0x"</string>
+    <string name="ui_speech_audio" formatted="false">"Audio e discorso"</string>
+    <string name="ui_speech_error_value" formatted="false">"Errore vocale: {0}"</string>
+    <string name="ui_speech_paused" formatted="false">"Discorso in pausa"</string>
+    <string name="ui_speech_resumed" formatted="false">"Discorso ripreso"</string>
+    <string name="ui_speech_stopped" formatted="false">"Discorso interrotto"</string>
+    <string name="ui_speech_voice_spoken_alerts" formatted="false">"allarmi vocali vocali"</string>
+    <string name="ui_square" formatted="false">"Quadrato"</string>
+    <string name="ui_start" formatted="false">"Avvia"</string>
+    <string name="ui_start_playback_in_a_media_app_to_show_its" formatted="false">"Iniziare la riproduzione in un\'app multimediale per mostrare i suoi controlli."</string>
+    <string name="ui_start_timer" formatted="false">"Timer di avvio"</string>
+    <string name="ui_state" formatted="false">"Stato"</string>
+    <string name="ui_status_row_position" formatted="false">"Posizione riga di stato"</string>
+    <string name="ui_stop_and_clear_queue" formatted="false">"Ferma e cancella la coda"</string>
+    <string name="ui_stop_collecting_messages" formatted="false">"Smettere di raccogliere messaggi"</string>
+    <string name="ui_stop_downloading_the_model" formatted="false">"Smettila di scaricare il modello"</string>
+    <string name="ui_stop_sharing_folder" formatted="false">"Ferma la cartella di condivisione"</string>
+    <string name="ui_stop_this_installation" formatted="false">"Ferma questa installazione"</string>
+    <string name="ui_storage" formatted="false">"Spazio di archiviazione"</string>
+    <string name="ui_storage_information_is_unavailable_on_this_device" formatted="false">"Le informazioni di memorizzazione non sono disponibili su questo dispositivo."</string>
+    <string name="ui_storage_used" formatted="false">"Stoccaggio utilizzato: "</string>
+    <string name="ui_story_count_upper" formatted="false">"COUNT DI STORIA"</string>
+    <string name="ui_strong_80" formatted="false">"Forte · 80%"</string>
+    <string name="ui_studio" formatted="false">"Studio"</string>
+    <string name="ui_style" formatted="false">" stile"</string>
+    <string name="ui_subtle_35" formatted="false">"Sottile · 35%"</string>
+    <string name="ui_subtle_6" formatted="false">"Sottile · 6"</string>
+    <string name="ui_subtle_movement_from_the_phone_rotation_sensor_it_pauses" formatted="false">"Movimento sottile dal sensore di rotazione del telefono. Si ferma mentre si tocca lo schermo."</string>
+    <string name="ui_sun" formatted="false">"Sole"</string>
+    <string name="ui_surface_opacity" formatted="false">"Opacità superficiale"</string>
+    <string name="ui_swipe_right_for_root_swipe_left_for_conversations_the" formatted="false">"Scorri a destra per Root; scorri a sinistra per Conversazioni. Il menu all\'interno della ricerca apre anche Root, App e Notifiche."</string>
+    <string name="ui_swipe_right_on_home" formatted="false">"Scorri a destra su Home"</string>
+    <string name="ui_swipe_up_to_close_system_panel" formatted="false">"Scorri fino a chiudere il pannello di sistema"</string>
+    <string name="ui_switch_to_app_search" formatted="false">"Passa alla ricerca app"</string>
+    <string name="ui_switch_to_dark" formatted="false">"Passa a Dark"</string>
+    <string name="ui_switch_to_download" formatted="false">"Passa al download"</string>
+    <string name="ui_switch_to_file_search" formatted="false">"Passa alla ricerca file"</string>
+    <string name="ui_switch_to_light" formatted="false">"Passa alla luce"</string>
+    <string name="ui_switching_delay" formatted="false">"Ritardo di commutazione"</string>
+    <string name="ui_symbols_libraries_installed_packs" formatted="false">"Simboli, librerie e pacchetti installati"</string>
+    <string name="ui_system_default" formatted="false">"Predefinita di sistema"</string>
+    <string name="ui_system_panel" formatted="false">"Pannello di sistema"</string>
+    <string name="ui_system_total" formatted="false">"Totale sistema"</string>
+    <string name="ui_tall_440_dp" formatted="false">"Alto · 440 dp"</string>
+    <string name="ui_tap_a_drawer_heading_to_expand_it_hold_it" formatted="false">"Toccare l\'intestazione di un cassetto per espanderlo. Tienilo per rinominare, riordinare o scegliere le sue applicazioni."</string>
+    <string name="ui_tap_a_face_to_name_the_person_then_use" formatted="false">"Tocca un volto per assegnare un nome alla persona. Potrai cercare quel nome in File."</string>
+    <string name="ui_tap_an_app_to_open_it_hold_an_app" formatted="false">"Toccare un\'app per aprirla. Tenere premuto un\'app per spostare, rinominare, pin, evidenziare, espandere, nascondere o impostare un obiettivo di utilizzo quotidiano."</string>
+    <string name="ui_tap_to_show" formatted="false">"Tocca per mostrare"</string>
+    <string name="ui_temperature_is_reported_by_the_battery_sensor_it_is" formatted="false">"La temperatura è riportata dal sensore della batteria. Non è una lettura della temperatura CPU."</string>
+    <string name="ui_temperature_units" formatted="false">"Unità di temperatura"</string>
+    <string name="ui_the_feed_returned_invalid_xml_check_its_address_or" formatted="false">"Il feed ha restituito XML non valido. Controllarne l\'indirizzo o riprovare più tardi."</string>
+    <string name="ui_the_feed_server_returned_value_try_again_later_or" formatted="false">"Il server di feed ha restituito {0}. Riprovare più tardi o modificare l\'indirizzo."</string>
+    <string name="ui_the_first_five_visible_favorites_appear_in_the_dock" formatted="false">"I primi cinque preferiti visibili appaiono nel dock. Pinning porta anche le applicazioni in cima al loro cassetto."</string>
+    <string name="ui_the_google_app_is_unavailable_opening_today" formatted="false">"L\'app di Google non è disponibile."</string>
+    <string name="ui_the_handle_uses_only_its_small_visible_area_the" formatted="false">"L\'handle utilizza solo la sua piccola area visibile. La striscia non accetta tocchi. La navigazione Android rimane disponibile. Il pannello si nasconde quando il telefono si blocca, lo schermo si spegne o Android apre i controlli di sistema protetti. Il comportamento Samsung richiede ancora la verifica del dispositivo."</string>
+    <string name="ui_the_light_level_must_stay_beyond_a_threshold_for" formatted="false">"Il livello di luce deve rimanere oltre una soglia per il ritardo scelto. Le soglie separate di luce e buio impediscono il rapido commutazione. Scegliere un tema si spegne automaticamente manualmente."</string>
+    <string name="ui_the_light_threshold_must_be_higher_than_the_dark" formatted="false">"La soglia della Luce deve essere superiore alla soglia dell\'Oscurità."</string>
+    <string name="ui_the_note_limit_is_200" formatted="false">"Il limite della nota è 200."</string>
+    <string name="ui_the_note_limit_is_200_export_or_remove_a" formatted="false">"Il limite della nota è 200. Esporta o rimuovi prima una nota."</string>
+    <string name="ui_the_optional_status_strip_draws_over_other_apps_below" formatted="false">"La striscia di stato opzionale disegna sopra altre app. Il posizionamento sottobarra può coprire le intestazioni dell\'app; spegnerlo se si mette in mezzo. Il posizionamento superiore lascia Android"</string>
+    <string name="ui_the_reminder_limit_is_200" formatted="false">"Il limite di promemoria è 200."</string>
+    <string name="ui_the_saved_story_limit_is_200" formatted="false">"Il limite della storia salvata è 200."</string>
+    <string name="ui_the_sensor_could_not_start_toggle_automatic_switching_off" formatted="false">"Impossibile avviare il sensore. Commutare lo spegnimento automatico e l\'accensione."</string>
+    <string name="ui_the_sensor_is_used_only_while_launcher_is_visible" formatted="false">"Il sensore viene utilizzato solo quando Launcher è visibile. Non è utilizzata alcuna fotocamera, foto, posizione o sondaggio di sfondo. La luminosità è un segnale di livello di luce, non una classificazione affidabile indoor/outdoor."</string>
+    <string name="ui_the_server_returned_http_value" formatted="false">"Il server ha restituito HTTP {0}."</string>
+    <string name="ui_the_shortcut_limit_is_200" formatted="false">"Il limite della scorciatoia è 200."</string>
+    <string name="ui_the_timer_limit_is_20" formatted="false">"Il limite del timer è 20."</string>
+    <string name="ui_the_widget_limit_is_20" formatted="false">"Il limite del widget è 20."</string>
+    <string name="ui_theme" formatted="false">"Tema"</string>
+    <string name="ui_theme_effects" formatted="false">"Tema ed effetti"</string>
+    <string name="ui_theme_wallpaper" formatted="false">"Tema e sfondo"</string>
+    <string name="ui_then_return_here_android_does_not_offer_a_normal" formatted="false">"Quindi torna qui. Android non offre un normale popup dei permessi per cambiare i colori del display."</string>
+    <string name="ui_there_are_no_layout_changes_to_undo_in_this" formatted="false">"Non ci sono modifiche al layout da annullare in questa sessione."</string>
+    <string name="ui_this_address_does_not_return_a_recognised_rss_or" formatted="false">"Questo indirizzo non restituisce un feed RSS o Atom riconosciuto."</string>
+    <string name="ui_this_address_returns_a_web_page_not_an_rss" formatted="false">"Questo indirizzo restituisce una pagina web, non un feed RSS o Atom. Modificare l\'indirizzo del feed."</string>
+    <string name="ui_this_app_cannot_be_opened" formatted="false">"Questa applicazione non può essere aperta"</string>
+    <string name="ui_this_app_is_no_longer_available" formatted="false">"Questa app non è più disponibile."</string>
+    <string name="ui_this_changes_multiple_appearance_settings" formatted="false">"Questo cambia le impostazioni dell\'aspetto multiplo."</string>
+    <string name="ui_this_control_is_unavailable_on_this_device" formatted="false">"Questo controllo non è disponibile su questo dispositivo"</string>
+    <string name="ui_this_downloaded_file_is_no_longer_available" formatted="false">"Questo file scaricato non è più disponibile."</string>
+    <string name="ui_this_feed_exceeds_the_4_mb_size_limit" formatted="false">"Questo feed supera il limite di dimensione 4 MB."</string>
+    <string name="ui_this_feed_redirects_to_an_unencrypted_address_use_its" formatted="false">"Questo feed reindirizza ad un indirizzo non cifrato. Usa il suo indirizzo di feed HTTPS."</string>
+    <string name="ui_this_feed_redirects_too_many_times_edit_its_address" formatted="false">"Questo feed reindirizza troppe volte. Modifica il suo indirizzo."</string>
+    <string name="ui_this_file_is_no_longer_available" formatted="false">"Questo file non è più disponibile."</string>
+    <string name="ui_this_is_the_internal_data_volume_used_by_apps" formatted="false">"Questo è il volume di dati interno utilizzato dalle app, piuttosto che la capacità pubblicizzata del dispositivo. Lo spazio riservato da Android è incluso nella parte non disponibile."</string>
+    <string name="ui_this_notification_has_no_readable_message" formatted="false">"Questa notifica non contiene alcun messaggio leggibile."</string>
+    <string name="ui_this_notification_no_longer_has_an_available_app_screen" formatted="false">"Questa notifica non ha più una schermata app disponibile."</string>
+    <string name="ui_this_notification_stays_until_its_app_clears_it" formatted="false">"Questa notifica rimane fino a quando la sua app cancella"</string>
+    <string name="ui_this_pack_does_not_expose_a_readable_icon_list" formatted="false">"Questa confezione non espone un elenco di icone leggibile."</string>
+    <string name="ui_this_pack_has_no_browsable_icons_choose_another_library" formatted="false">"Questo pacchetto non ha icone visualizzabili. Scegli un\'altra libreria o pacchetto."</string>
+    <string name="ui_this_phone_does_not_provide_a_rotation_sensor" formatted="false">"Questo telefono non fornisce un sensore di rotazione."</string>
+    <string name="ui_this_phone_does_not_report_an_ambient_light_sensor" formatted="false">"Questo telefono non segnala un sensore di luce ambientale."</string>
+    <string name="ui_this_pin_request_expired_request_it_again_from_the" formatted="false">"Questa richiesta pin è scaduta. Richiederla nuovamente dall\'app sorgente."</string>
+    <string name="ui_this_player_does_not_expose_an_app_screen" formatted="false">"Questo lettore non espone una schermata app."</string>
+    <string name="ui_this_profile_is_no_longer_available" formatted="false">"Questo profilo non è più disponibile."</string>
+    <string name="ui_this_recovery_point_could_not_be_read" formatted="false">"Questo punto di recupero non può essere letto."</string>
+    <string name="ui_this_removes_the_face_model_face_groups_and_saved" formatted="false">"Questa operazione rimuove da Launcher il modello di riconoscimento dei volti, i gruppi di volti e i nomi salvati."</string>
+    <string name="ui_this_removes_the_text_model_and_recognized_text_index" formatted="false">"Ciò rimuove il modello di testo e l\'indice di testo riconosciuto da Launcher."</string>
+    <string name="ui_this_reply_action_is_no_longer_available_open_the" formatted="false">"Questa azione di risposta non è più disponibile. Aprire l\'app per rispondere."</string>
+    <string name="ui_this_shortcut_is_no_longer_available" formatted="false">"Questa scorciatoia non è più disponibile."</string>
+    <string name="ui_this_story_has_no_readable_text" formatted="false">"Questa storia non ha alcun testo leggibile."</string>
+    <string name="ui_this_time_is_skipped_by_daylight_saving_choose_another" formatted="false">"Questa volta viene saltata dalla luce del sole. Scegli un\'altra volta."</string>
+    <string name="ui_this_turns_off_document_search_and_removes_its_downloaded" formatted="false">"Questo disattiva la ricerca del documento e rimuove il suo modello scaricato e l\'indice di passaggio."</string>
+    <string name="ui_this_turns_off_image_search_and_removes_the_downloaded" formatted="false">"Questo disattiva la ricerca delle immagini e rimuove il modello scaricato e l\'indice da Launcher."</string>
+    <string name="ui_this_widget_is_unavailable_hold_its_header_to_remove" formatted="false">"Questo widget non è disponibile. Tieni premuto l\'intestazione per rimuoverlo."</string>
+    <string name="ui_this_widget_request_expired" formatted="false">"Questa richiesta di widget è scaduta."</string>
+    <string name="ui_tickets" formatted="false">"Biglietti"</string>
+    <string name="ui_tile_appearance" formatted="false">"Aspetto delle tessere"</string>
+    <string name="ui_tile_corners" formatted="false">"Angoli delle tessere"</string>
+    <string name="ui_tile_height" formatted="false">"Altezza delle tessere"</string>
+    <string name="ui_tile_icon_size" formatted="false">"Dimensioni delle icone nelle tessere"</string>
+    <string name="ui_tile_names_text" formatted="false">"testo nomi delle tessere"</string>
+    <string name="ui_tiles_icons" formatted="false">"Tessere e icone"</string>
+    <string name="ui_tilt_depth" formatted="false">"Profondità inclinazione"</string>
+    <string name="ui_tilt_depth_is_unavailable_on_this_device_other_effects" formatted="false">"La profondità dell\'inclinazione non è disponibile su questo dispositivo; altri effetti funzionano ancora."</string>
+    <string name="ui_time" formatted="false">"Ora"</string>
+    <string name="ui_time_2" formatted="false">"Tempo · "</string>
+    <string name="ui_timer" formatted="false">"Timer"</string>
+    <string name="ui_timer_alerts" formatted="false">"Avvisi timer"</string>
+    <string name="ui_timer_alerts_are_available_check_android_notification_settings_if" formatted="false">"Sono disponibili avvisi timer. Controllare le impostazioni di notifica Android se gli avvisi sono silenziosi."</string>
+    <string name="ui_timer_duration" formatted="false">"Durata del timer"</string>
+    <string name="ui_timer_finished" formatted="false">"Timer finito"</string>
+    <string name="ui_timers" formatted="false">"Timer"</string>
+    <string name="ui_title" formatted="false">"Titolo"</string>
+    <string name="ui_title_contains" formatted="false">"Il titolo contiene: "</string>
+    <string name="ui_today" formatted="false">"Oggi"</string>
+    <string name="ui_today_2" formatted="false">"Oggi · "</string>
+    <string name="ui_today_agenda_calendar_checklists_reminders_cards_widgets" formatted="false">"oggi agenda liste di controllo promemoria carte widget"</string>
+    <string name="ui_today_cards" formatted="false">"Carte di oggi"</string>
+    <string name="ui_today_cards_settings" formatted="false">"Impostazioni carte di oggi"</string>
+    <string name="ui_today_layout_saved" formatted="false">"Oggi layout salvato"</string>
+    <string name="ui_today_upper" formatted="false">"OGGI"</string>
+    <string name="ui_top" formatted="false">"In alto"</string>
+    <string name="ui_top_corners" formatted="false">"Angoli superiori"</string>
+    <string name="ui_touch_glow" formatted="false">"Tocca il bagliore"</string>
+    <string name="ui_try_the_current_setting_off_disables_launchers_own_tap" formatted="false">"Prova l\'impostazione corrente. Disabilita il tocco Launcher, il tocco e il feedback della selezione. Tastiera, widget-provider e il feedback del sistema Android sono controllati separatamente."</string>
+    <string name="ui_turn_off_service_and_restore_colours" formatted="false">"Spegnere il servizio e ripristinare i colori"</string>
+    <string name="ui_type_a_command" formatted="false">"Digitare un comando"</string>
+    <string name="ui_type_a_document_filename_to_search" formatted="false">"Digitare un nome di file di documento da cercare."</string>
+    <string name="ui_type_a_filename_to_search" formatted="false">"Digitare un nome di file da cercare."</string>
+    <string name="ui_type_an_image_filename_to_search" formatted="false">"Digitare un nome di file immagine da cercare."</string>
+    <string name="ui_unable_to_lock_the_screen_check_launcher_accessibility_access" formatted="false">"Impossibile bloccare lo schermo. Controlla l\'accesso all\'accessibilità Launcher."</string>
+    <string name="ui_unavailable" formatted="false">"Non disponibile"</string>
+    <string name="ui_unavailable_2" formatted="false">"non disponibile"</string>
+    <string name="ui_unavailable_app" formatted="false">"App non disponibile"</string>
+    <string name="ui_unavailable_for_this_player" formatted="false">" non disponibile per questo lettore"</string>
+    <string name="ui_unavailable_no_light_sensor" formatted="false">"Non disponibile · nessun sensore di luce"</string>
+    <string name="ui_unavailable_no_rotation_sensor" formatted="false">"Non disponibile · nessun sensore di rotazione"</string>
+    <string name="ui_unavailable_set_an_android_screen_lock" formatted="false">"Non disponibile · impostare un blocco schermo Android"</string>
+    <string name="ui_undo" formatted="false">"Annulla"</string>
+    <string name="ui_undo_last_layout_change" formatted="false">"Annulla la modifica dell\'ultimo layout"</string>
+    <string name="ui_unlock" formatted="false">"Sblocca "</string>
+    <string name="ui_unlock_in_launcher_to_open" formatted="false">"Sblocca in Launcher per aprire."</string>
+    <string name="ui_unlock_private_space" formatted="false">"Sblocca spazio privato"</string>
+    <string name="ui_unlock_to_open_this_notification" formatted="false">"Sblocca per aprire questa notifica."</string>
+    <string name="ui_unlock_your_phone_before_reading_messages" formatted="false">"Sblocca il telefono prima di leggere i messaggi."</string>
+    <string name="ui_unlock_your_phone_first" formatted="false">"Apri prima il telefono."</string>
+    <string name="ui_unlock_your_phone_to_see_notifications" formatted="false">"Sblocca il telefono per vedere le notifiche."</string>
+    <string name="ui_unlock_your_phone_to_view_message_previews" formatted="false">"Sblocca il telefono per visualizzare le anteprime dei messaggi."</string>
+    <string name="ui_unlocked" formatted="false">"Sbloccato"</string>
+    <string name="ui_unpin" formatted="false">"Rimuovi"</string>
+    <string name="ui_unread_counts_tile_dots" formatted="false">"conteggio dei non letti indicatori sulle tessere"</string>
+    <string name="ui_unread_stories_only" formatted="false">"Solo storie non lette"</string>
+    <string name="ui_update_check_cancelled" formatted="false">"Controllo di aggiornamento annullato."</string>
+    <string name="ui_update_download_cancelled" formatted="false">"Aggiornamento download annullato."</string>
+    <string name="ui_update_launcher_roll" formatted="false">"Aggiorna Launcher Roll"</string>
+    <string name="ui_updated" formatted="false">"Aggiornamento "</string>
+    <string name="ui_updates" formatted="false">"Aggiornamenti"</string>
+    <string name="ui_updates_every_10s_while_open" formatted="false">"Aggiorna ogni 10s mentre è aperto."</string>
+    <string name="ui_updates_keep_your_drawers_settings_and_widgets_android_asks" formatted="false">"Gli aggiornamenti mantengono cassetti, impostazioni e widget. Android chiede di approvare l\'installazione."</string>
+    <string name="ui_updating" formatted="false">"Aggiornamento..."</string>
+    <string name="ui_usage_access" formatted="false">"Accesso ai dati di utilizzo"</string>
+    <string name="ui_usage_charts_version_storage_data" formatted="false">"Grafici di utilizzo, versione, memorizzazione e dati"</string>
+    <string name="ui_use_a_direct_file_link_instead_of_a_web" formatted="false">"Utilizzare un link diretto al posto di una pagina web."</string>
+    <string name="ui_use_a_duration_such_as_10_min_30s_or" formatted="false">"Utilizzare una durata come 10 min, 30s o 1h."</string>
+    <string name="ui_use_a_quiet_kokoro_voice_for_notifications_from" formatted="false">"Utilizzare una voce tranquilla Kokoro per le notifiche da "</string>
+    <string name="ui_use_a_six_digit_hex_colour_such_as_e4ff00" formatted="false">"Utilizzare un colore esadecimale a sei cifre, come #E4FF00."</string>
+    <string name="ui_use_apps_own_icons" formatted="false">"Utilizzare le proprie icone apps"</string>
+    <string name="ui_use_geometric_symbol" formatted="false">"Usa simbolo geometrico"</string>
+    <string name="ui_use_global_selection" formatted="false">"Usa la selezione globale"</string>
+    <string name="ui_use_screen_lock" formatted="false">"Usa il blocco schermo"</string>
+    <string name="ui_use_six_hex_digits_such_as_e4ff00" formatted="false">"Utilizzare sei cifre esadecimali, come #E4FF00."</string>
+    <string name="ui_use_system_wallpaper" formatted="false">"Utilizzare lo sfondo del sistema"</string>
+    <string name="ui_use_the_existing_file_search_permission" formatted="false">"Usa il permesso di ricerca file esistente"</string>
+    <string name="ui_use_the_existing_files_permission" formatted="false">"Utilizzare il permesso File esistenti"</string>
+    <string name="ui_use_the_installed_voice_model" formatted="false">"Utilizzare il modello vocale installato"</string>
+    <string name="ui_use_the_phone_s_ambient_light_sensor_to_switch" formatted="false">"Utilizzare il sensore di luce ambientale del telefono per commutare Launcher tra luce e buio. Le letture sono in lux. Questo cambia solo Launcher."</string>
+    <string name="ui_used" formatted="false">"Usato"</string>
+    <string name="ui_used_2" formatted="false">"usato"</string>
+    <string name="ui_used_3" formatted="false">" usato"</string>
+    <string name="ui_uses_this_apps_current_notification_reply_action_launcher_cannot" formatted="false">"Utilizza questa applicazione per la risposta alla notifica corrente. Launcher non può confermare la consegna al destinatario."</string>
+    <string name="ui_using_launcher" formatted="false">"Uso di Launcher"</string>
+    <string name="ui_value_active_notifications" formatted="false">"Notificazioni attive {0}"</string>
+    <string name="ui_value_columns" formatted="false">" · Colonne {0}"</string>
+    <string name="ui_value_columns_value" formatted="false">"Colonne {0} · {1}"</string>
+    <string name="ui_value_document_search_unavailable" formatted="false">"{0} · ricerca documenti non disponibile"</string>
+    <string name="ui_value_downloading_value" formatted="false">"{0}, download, {1}"</string>
+    <string name="ui_value_drawers_value_notes_value_timers_choose_what_to" formatted="false">"Cassetti {0} · Note {1} · Timer {2}. Scegli cosa ripristinare. Il layout attuale viene mantenuto come stato precedente salvato."</string>
+    <string name="ui_value_enabled_sources_one_news_card" formatted="false">"Fonti attivate {0} · una scheda news"</string>
+    <string name="ui_value_image_search_unavailable" formatted="false">"{0} · ricerca immagine non disponibile"</string>
+    <string name="ui_value_images_indexed" formatted="false">"Immagini {0:N0} indicizzate"</string>
+    <string name="ui_value_images_processed" formatted="false">"Immagini {0:N0} elaborate"</string>
+    <string name="ui_value_indexed_value" formatted="false">"Indice {0} · {1}"</string>
+    <string name="ui_value_initially_show_more_when_you_want" formatted="false">"{0} inizialmente · mostra di più quando si desidera"</string>
+    <string name="ui_value_kb_upper" formatted="false">"{0:0.#} KB"</string>
+    <string name="ui_value_mb_upper" formatted="false">"{0:0.#} MB"</string>
+    <string name="ui_value_needs_value_processing_runs_on_this_device" formatted="false">"{0} ha bisogno di {1}. L\'elaborazione viene eseguita su questo dispositivo."</string>
+    <string name="ui_value_news_sources_today_cards_and_widgets" formatted="false">"Fonti di notizie {0} · Oggi carte e widget"</string>
+    <string name="ui_value_of_5_selected" formatted="false">"{0} di 5 selezionati"</string>
+    <string name="ui_value_of_value_processed_indexing_resumes_while_charging" formatted="false">"{0:N0} di {1:N0} elaborato · l\'indicizzazione riprende durante la ricarica"</string>
+    <string name="ui_value_running_value_timers" formatted="false">"{0} in esecuzione · Timer {1}"</string>
+    <string name="ui_value_saved_journeys" formatted="false">"{0} ha salvato i viaggi"</string>
+    <string name="ui_value_searching_documents" formatted="false">"{0} · documenti di ricerca..."</string>
+    <string name="ui_value_searching_images" formatted="false">"{0} · ricerca immagini..."</string>
+    <string name="ui_value_unread_notifications" formatted="false">"Notificazioni {0} non lette"</string>
+    <string name="ui_value_value_downloaded" formatted="false">"{0}, {1}% scaricato"</string>
+    <string name="ui_value_value_hidden" formatted="false">"{0} · {1} nascosto"</string>
+    <string name="ui_value_value_notifications_value" formatted="false">"{0}, {1} notifiche{2}"</string>
+    <string name="ui_value_version_value_on_value" formatted="false">"{0} versione {1} su {2}?"</string>
+    <string name="ui_value_without_readable_text" formatted="false">" · {0:N0} senza testo leggibile"</string>
+    <string name="ui_version" formatted="false">"Versione "</string>
+    <string name="ui_videos_channels" formatted="false">"Video e canali"</string>
+    <string name="ui_voice" formatted="false">"Voce"</string>
+    <string name="ui_voice_model_not_installed_download_and_playback" formatted="false">"Modello vocale non installato · download e riproduzione"</string>
+    <string name="ui_voice_selection_speed_and_offline_playback" formatted="false">"Selezione vocale, velocità e riproduzione offline"</string>
+    <string name="ui_volume" formatted="false">"Volume"</string>
+    <string name="ui_waiting_for_a_light_reading" formatted="false">"In attesa di una lettura leggera..."</string>
+    <string name="ui_wallpaper_dimming" formatted="false">"Dimming sfondo"</string>
+    <string name="ui_wallpaper_off_automatic_theme_and_dimming" formatted="false">"Sfondi off · tema automatico e dimming"</string>
+    <string name="ui_wallpaper_on_value_dimming" formatted="false">"Sfondo su · {0}% dimming"</string>
+    <string name="ui_watch_watchface_watch_face_companion_install" formatted="false">"orologio quadrante companion installazione"</string>
+    <string name="ui_wear_os" formatted="false">"Wear OS"</string>
+    <string name="ui_weather" formatted="false">"Meteo"</string>
+    <string name="ui_weather_by_open_meteo" formatted="false">"Meteo Open-Meteo"</string>
+    <string name="ui_weather_contacts_open_meteo_enabled_feeds_contact_their_publishers" formatted="false">"Contatti meteo Open-Meteo. I feed abilitati contattano i loro editori e host di immagini. La ricerca online contatta il provider che configurate. La connessione opzionale al desktop condivide le note e la cartella selezionata con il vostro computer abbinato."</string>
+    <string name="ui_weather_location" formatted="false">"Posizione meteo"</string>
+    <string name="ui_weather_refresh" formatted="false">"Aggiornamento del tempo"</string>
+    <string name="ui_weather_settings_value_value_valuevalue" formatted="false">"Impostazioni meteo, {0}, {1} {2} {3}"</string>
+    <string name="ui_weather_strip_on_home" formatted="false">"Strip meteo a casa"</string>
+    <string name="ui_web_query" formatted="false">"Interrogazione web"</string>
+    <string name="ui_web_search" formatted="false">"Ricerca web"</string>
+    <string name="ui_weekly" formatted="false">"Settimanale"</string>
+    <string name="ui_weekly_2" formatted="false">" · settimanale"</string>
+    <string name="ui_what" formatted="false">"Cosa?"</string>
+    <string name="ui_whisper_filter" formatted="false">"Filtro sussurro · "</string>
+    <string name="ui_whole_display" formatted="false">"Intero display"</string>
+    <string name="ui_wi_fi" formatted="false">"Wi-Fi"</string>
+    <string name="ui_widget" formatted="false">"Widget"</string>
+    <string name="ui_widget_picker_is_unavailable_on_this_device" formatted="false">"Il selettore di widget non è disponibile su questo dispositivo."</string>
+    <string name="ui_widget_setup_is_unavailable" formatted="false">"La configurazione del widget non è disponibile."</string>
+    <string name="ui_work_apps_and_supported_private_profiles" formatted="false">"App di lavoro e profili privati supportati"</string>
+    <string name="ui_work_profile" formatted="false">"Profilo di lavoro"</string>
+    <string name="ui_working" formatted="false">"Lavoro..."</string>
+    <string name="ui_write_a_note" formatted="false">"Scrivi una nota..."</string>
+    <string name="ui_write_something_down" formatted="false">"Scrivi qualcosa"</string>
+    <string name="ui_you" formatted="false">"Tu"</string>
+    <string name="ui_you_can_add_up_to_20_widgets" formatted="false">"È possibile aggiungere fino a 20 widget."</string>
+    <string name="ui_you_can_create_up_to_40_drawers" formatted="false">"È possibile creare fino a 40 cassetti."</string>
+    <string name="ui_you_can_keep_up_to_20_feed_sources" formatted="false">"Puoi mantenere fino a 20 fonti di alimentazione."</string>
+    <string name="ui_you_do_not_need_to_enable_the_system_panel" formatted="false">"Non è necessario abilitare la sovrapposizione del pannello di sistema."</string>
+    <string name="ui_you_have_used_value_for_value_today" formatted="false">"Oggi avete usato {0} per {1}."</string>
+    <string name="ui_you_have_used_value_for_value_today_open_it" formatted="false">"Hai usato {0} per {1} oggi. Aprilo intenzionalmente?"</string>
+    <string name="ui_your_city_forecast" formatted="false">"La tua città &amp; previsioni"</string>
+    <string name="ui_your_daily_goal" formatted="false">"Il tuo obiettivo quotidiano"</string>
+    <string name="ui_your_date_and_active_items" formatted="false">"La data e gli elementi attivi"</string>
+    <string name="ui_your_draft_is_kept_open_saving_failed_check_available" formatted="false">"La tua bozza è mantenuta aperta. Salvataggio non riuscito; controlla lo storage disponibile e riprova."</string>
+    <string name="ui_your_home_ready" formatted="false">"La tua casa, pronta"</string>
+    <string name="ui_your_installed_apps_provide_android_widgets_tap_a_widget" formatted="false">"Le app installate forniscono widget Android. Toccare un\'intestazione widget per collassarla; tenere l\'intestazione per ridimensionarla o rimuoverla. L\'impostazione del Provider può aprire uno schermo separato."</string>
+    <string name="ui_your_launcher_reminder" formatted="false">"Il promemoria Launcher"</string>
+    <string name="ui_your_messages_in_one_quiet_place_connect_android_notifications" formatted="false">"I tuoi messaggi, in un posto tranquillo. Collega le notifiche Android per vedere le conversazioni correnti dalle tue app di messaggistica."</string>
+    <string name="ui_your_reply" formatted="false">"La tua risposta"</string>
+    <string name="ui_your_selected_calendars" formatted="false">"I calendari selezionati"</string>
+    <string name="ui_your_upcoming_events" formatted="false">"I tuoi prossimi eventi"</string>
+    <string name="ui_your_watch_could_not_install_launcher_roll" formatted="false">"L\'orologio non può installare Launcher Roll."</string>
+    <string name="ui_your_watch_has_no_available_launcher_watch_face_slot" formatted="false">"Il tuo orologio non dispone di slot Launcher."</string>
+    <string name="ui_youre_in_control" formatted="false">"Tu hai il controllo."</string>
+    <string name="ui_youtube" formatted="false">"YouTube"</string>
+    <string name="ui_youtube_api_setup" formatted="false">"Configurazione API di YouTube"</string>
+    <string name="ui_youtube_data_api_key" formatted="false">"Chiave API dati YouTube"</string>
+    <string name="ui_youtube_query" formatted="false">"Interrogazione su YouTube"</string>
+    <plurals name="app">
+        <item quantity="one">"{0} app"</item>
+        <item quantity="other">"{0} app"</item>
+    </plurals>
+    <plurals name="drawer">
+        <item quantity="one">"{0} cassetto"</item>
+        <item quantity="other">"{0} cassetti"</item>
+    </plurals>
+    <plurals name="document">
+        <item quantity="one">"{0} documento"</item>
+        <item quantity="other">"{0} documenti"</item>
+    </plurals>
+    <plurals name="enabled_source">
+        <item quantity="one">"{0} fonte attiva"</item>
+        <item quantity="other">"{0} fonti attive"</item>
+    </plurals>
+    <plurals name="file">
+        <item quantity="one">"{0} file"</item>
+        <item quantity="other">"{0} file"</item>
+    </plurals>
+    <plurals name="passage">
+        <item quantity="one">"{0} passaggio"</item>
+        <item quantity="other">"{0} passaggi"</item>
+    </plurals>
+    <plurals name="photo">
+        <item quantity="one">"{0} foto"</item>
+        <item quantity="other">"{0} foto"</item>
+    </plurals>
+    <plurals name="saved_note">
+        <item quantity="one">"{0} nota salvata"</item>
+        <item quantity="other">"{0} note salvate"</item>
+    </plurals>
+    <plurals name="saved_story">
+        <item quantity="one">"{0} articolo salvato"</item>
+        <item quantity="other">"{0} articoli salvati"</item>
+    </plurals>
+    <plurals name="source">
+        <item quantity="one">"{0} fonte"</item>
+        <item quantity="other">"{0} fonti"</item>
+    </plurals>
+    <plurals name="story">
+        <item quantity="one">"{0} articolo"</item>
+        <item quantity="other">"{0} articoli"</item>
+    </plurals>
+    <plurals name="task">
+        <item quantity="one">"{0} attività"</item>
+        <item quantity="other">"{0} attività"</item>
+    </plurals>
+    <plurals name="upcoming_reminder">
+        <item quantity="one">"{0} promemoria imminente"</item>
+        <item quantity="other">"{0} promemoria imminenti"</item>
+    </plurals>
+    <string name="ui_remove_named_drawer" formatted="false">"Rimuovere {0}?"</string>
+    <string name="ui_date_all_day" formatted="false">"{0} · tutto il giorno"</string>
+    <string name="ui_connected_show_names" formatted="false">"Connesso · mostra i nomi"</string>
+    <string name="ui_on_not_connected" formatted="false">"Attivato · non connesso"</string>
+    <string name="ui_show_connection_details" formatted="false">"Mostra i dettagli della connessione"</string>
+    <string name="ui_allow_nearby_devices" formatted="false">"Permetti dispositivi vicini"</string>
+    <string name="ui_ringer_silent" formatted="false">"Silenzio"</string>
+    <string name="ui_ringer_vibrate" formatted="false">"Vibrare"</string>
+    <string name="ui_ringer_normal" formatted="false">"Normale"</string>
+    <string name="ui_use_desktop_address" formatted="false">"Usa l’indirizzo dell’app companion, per esempio https://192.168.1.10:17842."</string>
+    <string name="ui_use_private_network_address" formatted="false">"Utilizzare un indirizzo di rete Wi-Fi privato."</string>
+    <string name="ui_launcher_notifications" formatted="false">"Notifiche di Launcher"</string>
+    <string name="ui_launcher_app_grayscale" formatted="false">"Scala di grigi dell\'app Launcher"</string>
+    <string name="ui_search_settings_title" formatted="false">"Cerca"</string>
+    <string name="ui_app_search_app_count" formatted="false">"App {0} · app e contenuto salvato"</string>
+    <string name="ui_app_search_result_count" formatted="false">"Risultati {0} · applicazioni e contenuti salvati"</string>
+    <string name="ui_feed_images_on" formatted="false">" · immagini su"</string>
+    <string name="ui_feed_images_off" formatted="false">" · immagini spente"</string>
+    <string name="ui_watch_install" formatted="false">"Installa"</string>
+    <string name="ui_watch_update_to" formatted="false">"Aggiornamento a"</string>
+    <string name="ui_roll_settings" formatted="false">"Guarda le impostazioni del viso"</string>
+    <string name="ui_roll_sync_description" formatted="false">"Le tue scelte sincronizzano a Launcher Roll su un orologio abbinato con l\'ultimo Launcher for Wear OS. Segui orologio lascia quella scelta per l\'orologio."</string>
+    <string name="ui_roll_selected" formatted="false">"Selezionato"</string>
+    <string name="ui_roll_time_format" formatted="false">"Formato dell’ora"</string>
+    <string name="ui_roll_follow_watch" formatted="false">"Segui l’orologio"</string>
+    <string name="ui_roll_12_hour" formatted="false">"12 ore"</string>
+    <string name="ui_roll_24_hour" formatted="false">"24 ore"</string>
+    <string name="ui_roll_daily_layout" formatted="false">"Quotidiano"</string>
+    <string name="ui_roll_pure_layout" formatted="false">"Essenziale"</string>
+    <string name="ui_roll_show_date" formatted="false">"Mostra la data"</string>
+    <string name="ui_roll_show_ambient_date" formatted="false">"Mostra la data sullo schermo sempre attivo"</string>
+    <string name="ui_roll_match_accent" formatted="false">"Sincronizza il colore d’accento"</string>
+    <string name="ui_roll_show_phone_activity" formatted="false">"Mostra download del telefono e timer"</string>
+    <string name="ui_roll_sync_settings" formatted="false">"Sincronizza le impostazioni del volto"</string>
+    <string name="ui_roll_sync_queued" formatted="false">"Impostazioni del quadrante in attesa di sincronizzazione."</string>
+    <string name="ui_roll_complication_help" formatted="false">"Se l\'orologio ha mantenuto una scelta di utilità precedente, scegliere Launcher Attività nel picker complicazione orologio. Meteo e altri fornitori di complicazioni sono scelti sull\'orologio."</string>
+    <string name="ui_check_kevlog_for_new_version" formatted="false">"Controlla una nuova versione da kevlog.co.za."</string>
+    <string name="ui_release_notes" formatted="false">"Note di rilascio"</string>
+    <string name="ui_roll_release_notes" formatted="false">"Launcher Roll note di rilascio"</string>
+    <string name="ui_companion_release_notes" formatted="false">"Note di rilascio dell’app companion per Wear OS"</string>
+    <string name="ui_release_notes_unavailable" formatted="false">"Le note di rilascio non sono disponibili."</string>
+    <string name="ui_feed_provider">"Fornitore del feed"</string>
+    <string name="ui_google_discover_from_today">"Google Discover · scorrere direttamente da oggi"</string>
+    <string name="ui_extra_feed_disabled">"Mangimi aggiuntivi disabilitati"</string>
+    <string name="ui_rss_reader">"Lettore RSS"</string>
+    <string name="ui_discover_rss_still_available">"Google Discover si apre quando scorri verso destra dalla schermata Oggi. Le fonti RSS restano disponibili."</string>
+    <string name="ui_google_discover_rss_available">"Google Discover · Sorgenti RSS disponibili"</string>
+    <string name="ui_play_manages_updates">"Google Play gestisce gli aggiornamenti per questa edizione."</string>
+    <string name="ui_play_storage_scope">"Cerca download Launcher o usa il selettore di file Android per aprire un file altrove. Questa edizione non esegue la scansione di tutti i file del dispositivo."</string>
+    <string name="ui_play_browse_files">"Sfoglia i file del dispositivo"</string>
+    <string name="ui_play_wear_setup">"Installa Launcher per Wear OS e Launcher Roll da Google Play sull’orologio abbinato, poi seleziona Launcher Roll nel selettore dei quadranti."</string>
+    <string name="ui_play_wear_open_companion">"Apri Launcher per Wear OS sull’orologio"</string>
+    <string name="ui_play_wear_open_roll">"Apri Launcher Roll sull’orologio"</string>
+    <string name="ui_play_wear_choose_watch">"Scegli un orologio"</string>
+    <string name="ui_play_wear_check_watch">"Controlla l’orologio."</string>
+    <string name="ui_play_wear_open_failed">"Impossibile aprire Google Play sull’orologio."</string>
+    <string name="ui_play_roll_sync_description">"Sincronizza il colore d’accento del telefono e, se vuoi, mostra lo stato dei download e i timer. Imposta il formato dell’ora, il layout e la data nell’editor del quadrante."</string>
+    <string name="ui_play_optional_services_unavailable">"Questa funzione necessita di un servizio opzionale che non è incluso nell\'edizione Play."</string>
+    <string name="ui_play_privacy_policy">"Informativa sulla privacy"</string>
+    <string name="ui_play_privacy_summary">"Come Launcher usa i dati e i permessi"</string>
+    <string name="ui_play_privacy_device">"Launcher usa l’elenco delle app installate per creare la schermata Home e i cassetti. Il layout, le note e le preferenze sono salvati nell’app sul dispositivo. L’accesso facoltativo alle notifiche consente a Launcher di mostrare e gestire le notifiche che scegli di usare nella sua interfaccia."</string>
+    <string name="ui_play_privacy_network">"Quando usi il meteo, le notizie, i download o i pacchetti di modelli facoltativi, Launcher si collega al servizio o alla fonte di download selezionati. Il servizio esterno riceve le informazioni necessarie alla richiesta, per esempio la località per il meteo, l’URL del feed o l’indirizzo del download. Google Discover si apre con l’app Google."</string>
+    <string name="ui_play_privacy_wear">"Launcher sincronizza il colore d’accento e la lingua con Launcher per Wear OS sull’orologio abbinato. Se attivi l’attività del telefono, Launcher invia anche il numero e lo stato dei download e l’orario di scadenza dei timer. Questi dati possono passare tramite Google Play Services con crittografia end-to-end. I nomi dei file e dei timer rimangono sul telefono."</string>
+    <string name="ui_play_privacy_choices">"Puoi revocare i permessi facoltativi nelle impostazioni di Android. Scegli tu dove conservare i layout esportati o i file. Cancellando i dati di Launcher, rimuovi i dati locali dell’app. Le copie esportate e i file salvati altrove restano disponibili. Per domande, usa il contatto dello sviluppatore nella scheda di Google Play."</string>
+    <string name="ui_open_keyboard_in_all_apps" formatted="false">"Apri tastiera in tutte le applicazioni"</string>
+    <string name="ui_open_keyboard_in_all_apps_description" formatted="false">"Quando ti muovi dal cassetto raggruppato in tutte le applicazioni"</string>
+    <string name="ui_home_clock_font" formatted="false">"Carattere dell\'orologio domestico"</string>
+    <string name="ui_home_clock_size" formatted="false">"Dimensione dell\'orologio domestico"</string>
+    <string name="ui_home_clock_weight" formatted="false">"Peso dell\'orologio domestico"</string>
+    <string name="ui_clock_sans_serif" formatted="false">"Sans serif"</string>
+    <string name="ui_clock_serif" formatted="false">"Serif"</string>
+    <string name="ui_clock_monospace" formatted="false">"Monospazio"</string>
+    <string name="ui_clock_thin" formatted="false">"Sottile"</string>
+    <string name="ui_clock_regular" formatted="false">"Regolare"</string>
+    <string name="ui_clock_bold" formatted="false">"Grassetto"</string>
+    <string name="ui_checklist_full">"Abbassare questa lista di controllo per fare spazio per un segno di spunta."</string>
+    <string name="ui_more_checklist_items">"Mostra altri elementi"</string>
+    <string name="ui_weather_refresh_failed">"Impossibile aggiornare il tempo. L\'ultima previsione è mantenuta."</string>
+    <string name="ui_setup_intro">"Scegli come Launcher si adatta alla tua giornata. Imposta la schermata Home, gli avvisi e l\'agenda, un permesso alla volta. Ogni passo è facoltativo."</string>
+    <string name="ui_setup_replay">"Recensione dei permessi passo dopo passo"</string>
+    <string name="ui_run_permission_setup">"Esegui configurazione dei permessi"</string>
+    <string name="ui_setup_skip_all">"Salta configurazione"</string>
+    <string name="ui_setup_skip_step">"Salta questo passo"</string>
+    <string name="ui_setup_progress" formatted="false">"Passo {0} di {1}"</string>
+    <string name="ui_setup_enabled">"L\'accesso è abilitato. Continuare al passo successivo."</string>
+    <string name="ui_setup_declined">"L\'accesso è ancora spento. Puoi riprovare o saltare questo passaggio."</string>
+    <string name="ui_setup_finished">"La configurazione è completa. È possibile modificare queste scelte in qualsiasi momento in Impostazioni → Permessi."</string>
+    <string name="ui_setup_home_help">"Per mostrare Launcher quando premi Home, scegli Launcher nel selettore delle app Home di Android e conferma."</string>
+    <string name="ui_setup_alerts_help">"Permetti a Launcher di inviare notifiche se vuoi avvisi quando i timer finiscono o i promemoria sono dovuti."</string>
+    <string name="ui_setup_listener_help">"Per mostrare le notifiche, le anteprime dei messaggi e i controlli multimediali in Launcher, selezionare Launcher sotto l\'accesso alla notifica e permetterlo."</string>
+    <string name="ui_setup_usage_help">"Per vedere il tempo trascorso in applicazioni e utilizzare obiettivi giornalieri, selezionare Launcher in Android accesso di utilizzo, accendere l\'accesso, quindi tornare qui."</string>
+    <string name="ui_setup_calendar_help">"Per vedere i prossimi eventi in Today, abilita l\'accesso al calendario nel prompt Android. Puoi scegliere quali calendari appaiono in Today."</string>
+    <string name="ui_setup_exact_alarms">"Allarmi esatti"</string>
+    <string name="ui_setup_alarms_help">"Per i timer e i promemoria da avvisare all\'ora programmata, consentire allarmi e promemoria per Launcher, quindi tornare qui."</string>
+    <string name="ui_setup_bluetooth_help">"Consenti ai dispositivi vicini di mostrare i nomi dei dispositivi Bluetooth collegati nel pannello rapido."</string>
+    <string name="ui_setup_wifi_help">"Android richiede un preciso permesso di posizione per mostrare il nome di rete Wi-Fi. Scegliere un accesso preciso durante l\'utilizzo di Launcher se si desidera vedere il nome. Launcher non richiede le coordinate."</string>
+    <string name="ui_setup_files_help">"Per cercare i file condivisi per nome, consentire l\'accesso ai file per Launcher in Android, quindi tornare qui."</string>
+    <string name="ui_no_widget_providers">"Non ci sono widget disponibili dalle app installate."</string>
+    <string name="ui_setup_welcome_title">"Fai come se fossi a casa tua."</string>
+    <string name="ui_setup_finish_title">"La tua casa è pronta."</string>
+    <string name="ui_setup_review">"Permessi di revisione"</string>
+    <string name="ui_setup_home_title">"Apri Launcher quando premi Home"</string>
+    <string name="ui_setup_choose_home">"Scegli l\'app casa"</string>
+    <string name="ui_setup_alerts_title">"Ascolta quando il tempo è scaduto"</string>
+    <string name="ui_setup_allow_alerts">"Imposta avvisi"</string>
+    <string name="ui_setup_listener_title">"Vedere le notifiche in un unico luogo"</string>
+    <string name="ui_setup_usage_title">"Vedi dove va il tuo tempo"</string>
+    <string name="ui_setup_calendar_title">"Guarda cosa stanno per fare i suoi figli."</string>
+    <string name="ui_setup_alarms_title">"Mantieni i timer in tempo"</string>
+    <string name="ui_setup_bluetooth_title">"Vedere che cosa è collegato"</string>
+    <string name="ui_setup_wifi_title">"Identifica la tua rete Wi-Fi"</string>
+    <string name="ui_setup_location_action">"Accesso alla sede di revisione"</string>
+    <string name="ui_setup_files_title">"Trova file da casa"</string>
+    <string name="ui_home_settings_title">"Schermata Home"</string>
+    <string name="ui_home_settings_summary">"Orologio, sfondo, dock e navigazione"</string>
+    <string name="ui_home_settings_clock">"Orologio"</string>
+    <string name="ui_home_settings_preview">"Anteprima in diretta"</string>
+    <string name="ui_home_settings_details">"Dettagli casa"</string>
+    <string name="ui_home_settings_navigation">"Agganciamento e navigazione"</string>
+    <string name="ui_home_settings_weather_sample">"Anteprima meteo"</string>
+    <string name="ui_home_clock_actions">"Aprire pannello rapido; tenere premuto per personalizzare l\'orologio"</string>
+    <string name="ui_home_settings_keywords">"schermata home orologio sfondo dock navigazione widget luminosità volume"</string>
+    <string name="ui_home_pinned_glass">"Icone in vetro liquido"</string>
+    <string name="ui_customize_home">"Personalizza casa"</string>
+</resources>

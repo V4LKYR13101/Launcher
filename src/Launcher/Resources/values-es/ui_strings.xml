@@ -1486,9 +1486,16 @@
     <string name="ui_play_manages_updates">Google Play administra las actualizaciones de esta edición.</string>
     <string name="ui_play_storage_scope">Busca descargas de Launcher o usa el selector de archivos de Android para abrir un archivo de otra ubicación. Esta edición no examina todos los archivos del dispositivo.</string>
     <string name="ui_play_browse_files">Explorar archivos del dispositivo</string>
-    <string name="ui_play_wear_unavailable">Launcher Roll no está incluido en esta edición para teléfonos de Google Play.</string>
+    <string name="ui_play_wear_setup">Instala Launcher para Wear OS y Launcher Roll desde Google Play en tu reloj vinculado. Después, elige Launcher Roll en el selector de esferas.</string>
+    <string name="ui_play_wear_open_companion">Abrir Launcher para Wear OS en el reloj</string>
+    <string name="ui_play_wear_open_roll">Abrir Launcher Roll en el reloj</string>
+    <string name="ui_play_wear_choose_watch">Elige un reloj</string>
+    <string name="ui_play_wear_check_watch">Mira el reloj para continuar en Google Play.</string>
+    <string name="ui_play_wear_open_failed">No se pudo abrir Google Play en el reloj. Abre Play Store directamente en el reloj.</string>
+    <string name="ui_play_roll_sync_description">Usa el color de acento del teléfono y muestra, si quieres, el progreso de las descargas y los temporizadores. Ajusta el formato de hora, el diseño y la fecha en el editor de esferas del reloj.</string>
     <string name="ui_play_optional_services_unavailable">Esta función requiere un servicio opcional que no está incluido en la edición de Google Play.</string>
     <string name="ui_play_privacy_policy">Política de privacidad</string>
+    <string name="ui_play_privacy_wear">Launcher sincroniza el color de acento y el idioma con Launcher para Wear OS en tu reloj vinculado. Si activas la actividad del teléfono, también envía el número de descargas, el progreso y cuándo termina un temporizador. Estos datos pueden pasar por los servicios de Google Play con cifrado de extremo a extremo. Los nombres de archivos y temporizadores se quedan en el teléfono.</string>
     <string name="ui_play_privacy_summary">Cómo usa Launcher tus datos y permisos</string>
     <string name="ui_play_privacy_device">Launcher usa la lista de apps instaladas para crear la pantalla de inicio y los cajones. El diseño, las notas y las preferencias se guardan en tu dispositivo. El acceso opcional a notificaciones permite mostrar y gestionar las notificaciones en Launcher.</string>
     <string name="ui_play_privacy_network">Si usas el tiempo, las noticias, las descargas o los modelos opcionales, Launcher se conecta al servicio o a la fuente de descarga elegida. El proveedor recibe los datos necesarios para responder, como la ubicación del tiempo, la dirección de la fuente o el enlace de descarga. Google Discover usa la aplicación de Google.</string>

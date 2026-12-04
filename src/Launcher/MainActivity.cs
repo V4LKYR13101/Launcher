@@ -27,6 +27,11 @@ namespace LauncherApp;
     WindowSoftInputMode = SoftInput.AdjustResize)]
 [IntentFilter([Intent.ActionMain], Categories = [Intent.CategoryHome, Intent.CategoryDefault])]
 [IntentFilter([Intent.ActionSend], Categories = [Intent.CategoryDefault], DataMimeType = "text/plain")]
+[IntentFilter([Intent.ActionView], Categories = [Intent.CategoryDefault], DataScheme = "content", DataMimeType = LauncherThemePackage.MimeType)]
+[IntentFilter([Intent.ActionView], Categories = [Intent.CategoryDefault], DataScheme = "content", DataHost = "*",
+    DataMimeType = "*/*", DataPathSuffix = ".launcher", DataPathPattern = @".*\\.launcher")]
+[IntentFilter([Intent.ActionView], Categories = [Intent.CategoryDefault], DataScheme = "content", DataHost = "*",
+    DataPathSuffix = ".launcher", DataPathPattern = @".*\\.launcher")]
 [IntentFilter(["android.content.pm.action.CONFIRM_PIN_SHORTCUT", "android.content.pm.action.CONFIRM_PIN_APPWIDGET"], Categories = [Intent.CategoryDefault])]
 public partial class MainActivity : Activity
 {
@@ -57,6 +62,7 @@ public partial class MainActivity : Activity
     private readonly Dictionary<string, IconGeometry> iconGeometryCache = new();
     private readonly Dictionary<string, (bool Mono, bool Blank)> iconQualityCache = new();
     private bool catalogLoaded, catalogDirty = true;
+    private bool catalogBodyDirty, drawerUsageDirty;
     private int catalogRevision;
     private AppCatalogWatcher catalogWatcher = null!;
     private Action? pendingCatalogRefresh;
@@ -86,6 +92,7 @@ public partial class MainActivity : Activity
         depthMotion = new(this, ApplyDeviceDepth);
         if (savedInstanceState is not null)
         {
+            pendingThemeExportId = savedInstanceState.GetString("pending-theme-export");
             pendingWidget = savedInstanceState.GetInt("pending-widget", -1);
             todayNoteId = savedInstanceState.GetString("today-note");
             attachingTicket = savedInstanceState.GetString("attaching-ticket");
@@ -127,6 +134,7 @@ public partial class MainActivity : Activity
         catalogWatcher = new(this, CatalogChanged);
         catalogWatcher.Start();
         ConversationService.Changed += ConversationsChanged;
+        ConversationService.HomeAlertPosted += HomeAlertPosted;
         badgeCounts = ConversationService.BadgeCounts();
         if (OperatingSystem.IsAndroidVersionAtLeast(33))
         {
@@ -152,6 +160,7 @@ public partial class MainActivity : Activity
         HandleSharedContent(Intent);
         HandlePinRequest(Intent);
         HandleSystemPanelIntent(Intent);
+        HandleThemeFileIntent(Intent);
         if (Intent?.GetBooleanExtra("open_system_panel_settings", false) == true)
         {
             Intent.RemoveExtra("open_system_panel_settings");
@@ -171,7 +180,9 @@ public partial class MainActivity : Activity
         outState.PutInt("pending-widget", pendingWidget);
         outState.PutString("today-note", todayNoteId);
         outState.PutString("attaching-ticket", attachingTicket);
-        outState.PutString("page", pageSlide is { } slide && (pageSwipeActive || slide.ReturnToOrigin) ? slide.Origin : page);
+        outState.PutString("pending-theme-export", pendingThemeExportId);
+        outState.PutString("page", previewingHomeNotification ? HomeNotificationSettingsPage :
+            pageSlide is { } slide && (pageSwipeActive || slide.ReturnToOrigin) ? slide.Origin : page);
         outState.PutString("last-drawer-page", lastDrawerPage);
         outState.PutInt("drawer-list-position", drawerListPosition);
         outState.PutInt("drawer-list-offset", drawerListOffset);
@@ -234,6 +245,7 @@ public partial class MainActivity : Activity
         if (media.Controller is null && (homeMediaTransport is not null || homeMediaArtwork is not null || pendingCover is not null || state.UseArtworkPalette)) MediaChanged();
         StartBatteryUpdates();
         RefreshApps();
+        ScheduleDrawerIconWarmup();
         RefreshWeather();
         SyncDepthMotion();
         ResumeUpdateInstall();
@@ -296,12 +308,15 @@ public partial class MainActivity : Activity
     }
     protected override void OnPause()
     {
+        HideHomeEdgeControl(animate: false);
+        HideHomeNotification(animate: false);
         PauseGoogleDiscover();
         DownloadHistory.Changed -= RefreshDownloadHistory;
         touchGlow?.Clear();
         EndPageSlideForInterruption();
         FlushNoteSaves();
         CancelBodyRefresh();
+        CancelDrawerIconWarmup();
         depthMotion.Stop();
         depthTouchActive = false;
         ResetDeviceDepth();
@@ -329,6 +344,12 @@ public partial class MainActivity : Activity
         StopPageSlide();
         StopAppLayer();
         StopDrawerAnimations();
+        if (OperatingSystem.IsAndroidVersionAtLeast(31) && appIconEdges is { } effects)
+        {
+            foreach (var effect in effects.Values)
+                effect.Dispose();
+            appIconEdges = null;
+        }
         feedLifetime?.Cancel();
         feedLifetime?.Dispose();
         feedImageLifetime?.Cancel();
@@ -350,9 +371,16 @@ public partial class MainActivity : Activity
         authenticationPending = false;
         updateLifetime.Cancel();
         ConversationService.Changed -= ConversationsChanged;
+        ConversationService.HomeAlertPosted -= HomeAlertPosted;
         if (OperatingSystem.IsAndroidVersionAtLeast(33) && backCallback is not null)
             OnBackInvokedDispatcher.UnregisterOnBackInvokedCallback(backCallback);
         base.OnDestroy();
+    }
+
+    public override void OnWindowFocusChanged(bool hasFocus)
+    {
+        base.OnWindowFocusChanged(hasFocus);
+        if (!hasFocus) HideHomeNotification(animate: false);
     }
     public override void OnConfigurationChanged(Android.Content.Res.Configuration newConfig)
     {
@@ -368,6 +396,7 @@ public partial class MainActivity : Activity
     protected override void OnNewIntent(Intent? intent)
     {
         base.OnNewIntent(intent);
+        if (HandleThemeFileIntent(intent)) return;
         bool setupLaunch = IsSetupLaunch(intent);
         HandleSystemPanelIntent(intent);
         HandleSharedContent(intent);
@@ -407,6 +436,16 @@ public partial class MainActivity : Activity
     public override void OnBackPressed() => HandleBack();
     private void HandleBack()
     {
+        if (hideHomeEdgeControl is not null)
+        {
+            HideHomeEdgeControl();
+            return;
+        }
+        if (homeAlert is not null || previewingHomeNotification)
+        {
+            HideHomeNotification();
+            return;
+        }
         if (!searching && IsDrawerPage(page) && state.OpenKeyboardOnDrawerSwipe &&
             OperatingSystem.IsAndroidVersionAtLeast(30) && root.RootWindowInsets?.IsVisible(WindowInsets.Type.Ime()) == true)
         {
@@ -517,6 +556,7 @@ public partial class MainActivity : Activity
                 apps = updated;
                 catalogHasPrivateProfile = result.HasPrivateProfile;
                 catalogLoaded = true;
+                catalogBodyDirty = true;
                 packageLabels.Clear();
                 iconCache.Clear();
                 iconQualityCache.Clear();
@@ -525,16 +565,22 @@ public partial class MainActivity : Activity
                 AppOrganization.Reconcile(state, apps);
                 if (state.Apps.Count != previousRuleCount) Save();
             }
+            drawerUsageDirty |= IsDrawerPage(page) && !searching && state.ShowUsage &&
+                (usageAccess != result.UsageAccess || usage.Count != result.Usage.Count ||
+                    usage.Any(entry => result.Usage.GetValueOrDefault(entry.Key) != entry.Value));
             usage = result.Usage;
             usageAccess = result.UsageAccess;
             successful = true;
-            if (resumed)
+            if (resumed && (catalogBodyDirty || (drawerUsageDirty && IsDrawerPage(page) && !searching && state.ShowUsage)))
             {
                 if (searching && IsAppsSurface)
                 {
                     searchOpening = false;
                     if (appSearchAdapter is not null)
+                    {
                         RefreshAppSearch();
+                        catalogBodyDirty = false;
+                    }
                     else
                         RenderBody();
                 }
@@ -565,6 +611,7 @@ public partial class MainActivity : Activity
         badgeCounts = ConversationService.BadgeCounts();
 
         UpdateStatusNotifications();
+        RefreshVisibleHomeNotification();
 
         if (!resumed)
             return;
@@ -709,6 +756,9 @@ public partial class MainActivity : Activity
 
     private void Render(bool pageTransition)
     {
+        RestoreHomeNotificationSettingsPage();
+        HideHomeEdgeControl(animate: false);
+        HideHomeNotification(animate: false);
         RefreshLauncherWallpaper();
         SyncWallpaperDepth();
         ClearDrawerDrag();
@@ -734,6 +784,8 @@ public partial class MainActivity : Activity
         statusNotificationText = null;
         batteryIcon = null;
         batteryPercentText = null;
+        homeBrightnessSwipeArea = homeVolumeSwipeArea = homeControlSwipeTarget = null;
+        homeControlSwipeClaimed = false;
         root.RemoveAllViews();
         ApplyWallpaperVisibility(pageTransition);
         ApplyBackdrop(PageDimming);
@@ -812,7 +864,7 @@ public partial class MainActivity : Activity
         if (todayLayoutEditor is null && IsHomePage && !IsDrawerPage(page))
             AddHomeNavigation();
         if (IsWallpaperHome)
-            AddHomeVolumeShortcut();
+            AddHomeControlShortcuts();
         root.RequestApplyInsets();
         RestoreHomeScroll();
         SyncDepthMotion();
@@ -893,6 +945,7 @@ public partial class MainActivity : Activity
             pendingLayerRefresh = true;
             return;
         }
+        catalogBodyDirty = false;
         ResetDeviceDepth();
         if (OperatingSystem.IsAndroidVersionAtLeast(33))
             (liquidGlass ?? dockGlass)?.ClearPanels(keepPersistent: true);
@@ -1017,6 +1070,9 @@ public partial class MainActivity : Activity
                 break;
             case "Notifications & panels":
                 RenderNotificationSettings();
+                break;
+            case HomeNotificationSettingsPage:
+                RenderHomeNotificationSettings();
                 break;
             case "Theme & wallpaper":
                 RenderAppearanceSection(AddAppearanceThemeSettings);
@@ -1215,13 +1271,25 @@ public partial class MainActivity : Activity
     private void HideKeyboard() => ((InputMethodManager?)GetSystemService(InputMethodService))?.HideSoftInputFromWindow(root.WindowToken, HideSoftInputFlags.None);
     public override bool DispatchTouchEvent(MotionEvent? ev)
     {
+        if (previewingHomeNotification && ev is not null)
+        {
+            if (ev.ActionMasked == MotionEventActions.Down && !TouchWithinHomeNotification(ev))
+            {
+                HideHomeNotification();
+                return true;
+            }
+            return base.DispatchTouchEvent(ev);
+        }
         if (ev is not null)
         {
             lastHomeTouch = System.Environment.TickCount64;
             TrackTouchGlow(ev, Window?.DecorView, ref touchGlow);
         }
         if (ev?.ActionMasked == MotionEventActions.Down)
+        {
             depthTouchActive = true;
+            if (hideHomeEdgeControl is not null && !TouchWithinHomeEdgeControl(ev)) HideHomeEdgeControl();
+        }
         else if (ev?.ActionMasked is MotionEventActions.Up or MotionEventActions.Cancel)
             depthTouchActive = false;
         if (ev?.ActionMasked == MotionEventActions.Down)

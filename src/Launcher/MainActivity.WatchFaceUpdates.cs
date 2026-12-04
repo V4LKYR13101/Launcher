@@ -9,6 +9,11 @@ using LauncherWear;
 using System.Buffers.Binary;
 using System.Globalization;
 using System.Text;
+#if LAUNCHER_PLAY
+using Android.Content;
+using AndroidX.Core.Content;
+using AndroidX.Wear.Remote.Interactions;
+#endif
 
 namespace LauncherApp;
 
@@ -27,11 +32,21 @@ public partial class MainActivity
     private void RenderWearSettings()
     {
         Title(WearSettingsPage);
+#if LAUNCHER_PLAY
         if (LauncherDistribution.IsPlay)
         {
-            Paragraph(Localize(Resource.String.ui_play_wear_unavailable), SettingsRowGroup(body));
+            var store = SettingsRowGroup(body);
+            Paragraph(Localize(Resource.String.ui_play_wear_setup), store);
+            store.AddView(Button(Localize(Resource.String.ui_play_wear_open_companion),
+                () => _ = ChooseWatchPlayStoreAsync("com.kevlog.launcher")), Match());
+            Gap(store, 8);
+            store.AddView(Button(Localize(Resource.String.ui_play_wear_open_roll),
+                () => _ = ChooseWatchPlayStoreAsync("com.kevlog.launcher.roll")), Match());
+            Gap(body, 16);
+            RenderRollControls();
             return;
         }
+#endif
         Paragraph(Localize(Resource.String.ui_pair_a_wear_os_6_or_later_watch_with));
         var updates = SettingsRowGroup(body);
         updates.AddView(Button(Localize(Resource.String.ui_install_launcher_roll), () => _ = CheckWatchFaceUpdateAsync(WatchFaceAction.FirstInstall), true), Match());
@@ -49,6 +64,61 @@ public partial class MainActivity
         Gap(body, 16);
         RenderRollControls();
     }
+
+#if LAUNCHER_PLAY
+    private async Task ChooseWatchPlayStoreAsync(string packageName)
+    {
+        var token = updateLifetime.Token;
+        try
+        {
+            using var client = WearableClass.GetNodeClient(this);
+            var connected = await client.GetConnectedNodesAsync().WaitAsync(TimeSpan.FromSeconds(8), token);
+            if (IsDestroyed || IsFinishing || page != WearSettingsPage) return;
+
+            var watches = connected.Where(node => !string.IsNullOrEmpty(node.Id))
+                .OrderByDescending(node => node.IsNearby).ToArray();
+            if (watches.Length == 0)
+            {
+                Toast(Localize(Resource.String.ui_no_connected_watch_found_pair_your_watch_with_this));
+                return;
+            }
+            if (watches.Length == 1)
+            {
+                await OpenWatchPlayStoreAsync(packageName, watches[0].Id!, token);
+                return;
+            }
+
+            Choose(Resource.String.ui_play_wear_choose_watch, watches.Select(watch => watch.DisplayName!).ToArray(),
+                index => _ = OpenWatchPlayStoreAsync(packageName, watches[index].Id!, token));
+        }
+        catch (OperationCanceledException) when (token.IsCancellationRequested) { }
+        catch (Exception error) when (error is TimeoutException or Java.Lang.Exception)
+        {
+            if (!IsDestroyed && !IsFinishing) Toast(Localize(Resource.String.ui_play_wear_open_failed));
+        }
+    }
+
+    private async Task OpenWatchPlayStoreAsync(string packageName, string nodeId, CancellationToken token)
+    {
+        try
+        {
+            token.ThrowIfCancellationRequested();
+            using var uri = Android.Net.Uri.Parse($"market://details?id={packageName}");
+            using var intent = new Intent(Intent.ActionView, uri);
+            intent.AddCategory(Intent.CategoryBrowsable);
+            using var executor = ContextCompat.GetMainExecutor(this)!;
+            using var remote = new RemoteActivityHelper(this, executor);
+            using var request = remote.StartRemoteActivity(intent, nodeId);
+            await Task.Run(() => request.Get(10, Java.Util.Concurrent.TimeUnit.Seconds), token);
+            if (!IsDestroyed && !IsFinishing) Toast(Localize(Resource.String.ui_play_wear_check_watch));
+        }
+        catch (OperationCanceledException) when (token.IsCancellationRequested) { }
+        catch (Java.Lang.Exception)
+        {
+            if (!IsDestroyed && !IsFinishing) Toast(Localize(Resource.String.ui_play_wear_open_failed));
+        }
+    }
+#endif
 
     private async Task OpenWearReleaseNotesAsync(bool companion)
     {
@@ -75,7 +145,9 @@ public partial class MainActivity
     private void RenderRollControls()
     {
         SectionCaption(body, Localize(Resource.String.ui_roll_settings));
-        Paragraph(Localize(Resource.String.ui_roll_sync_description));
+        Paragraph(Localize(LauncherDistribution.IsPlay
+            ? Resource.String.ui_play_roll_sync_description
+            : Resource.String.ui_roll_sync_description));
         var prefs = WearRollPublisher.Settings(this);
         void Changed()
         {
@@ -98,10 +170,13 @@ public partial class MainActivity
                     });
             }));
         }
-        Choice(RollSync.Clock, Localize(Resource.String.ui_roll_time_format), ("watch", Localize(Resource.String.ui_roll_follow_watch)), ("12", Localize(Resource.String.ui_roll_12_hour)), ("24", Localize(Resource.String.ui_roll_24_hour)));
-        Choice(RollSync.Layout, Localize(Resource.String.ui_layout), ("watch", Localize(Resource.String.ui_roll_follow_watch)), ("daily", Localize(Resource.String.ui_roll_daily_layout)), ("pure", Localize(Resource.String.ui_roll_pure_layout)));
-        Choice(RollSync.Date, Localize(Resource.String.ui_roll_show_date), ("watch", Localize(Resource.String.ui_roll_follow_watch)), ("on", Localize(Resource.String.ui_on)), ("off", Localize(Resource.String.ui_off)));
-        Choice(RollSync.AmbientDate, Localize(Resource.String.ui_roll_show_ambient_date), ("watch", Localize(Resource.String.ui_roll_follow_watch)), ("on", Localize(Resource.String.ui_on)), ("off", Localize(Resource.String.ui_off)));
+        if (!LauncherDistribution.IsPlay)
+        {
+            Choice(RollSync.Clock, Localize(Resource.String.ui_roll_time_format), ("watch", Localize(Resource.String.ui_roll_follow_watch)), ("12", Localize(Resource.String.ui_roll_12_hour)), ("24", Localize(Resource.String.ui_roll_24_hour)));
+            Choice(RollSync.Layout, Localize(Resource.String.ui_layout), ("watch", Localize(Resource.String.ui_roll_follow_watch)), ("daily", Localize(Resource.String.ui_roll_daily_layout)), ("pure", Localize(Resource.String.ui_roll_pure_layout)));
+            Choice(RollSync.Date, Localize(Resource.String.ui_roll_show_date), ("watch", Localize(Resource.String.ui_roll_follow_watch)), ("on", Localize(Resource.String.ui_on)), ("off", Localize(Resource.String.ui_off)));
+            Choice(RollSync.AmbientDate, Localize(Resource.String.ui_roll_show_ambient_date), ("watch", Localize(Resource.String.ui_roll_follow_watch)), ("on", Localize(Resource.String.ui_on)), ("off", Localize(Resource.String.ui_off)));
+        }
         ToggleRow(body, Localize(Resource.String.ui_roll_match_accent), prefs.GetBoolean(RollSync.Accent, true), enabled =>
         {
             prefs.Edit()!.PutBoolean(RollSync.Accent, enabled)!.Apply();

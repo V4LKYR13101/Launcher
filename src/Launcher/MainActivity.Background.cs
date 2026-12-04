@@ -28,7 +28,7 @@ public partial class MainActivity
     private async void PrepareFilteredWallpaper()
     {
         if (!OperatingSystem.IsAndroidVersionAtLeast(33)) return;
-        var source = state.LiquidGlassCards || state.ShowPinnedIconGlass ? launcherWallpaperBitmap : null;
+        var source = state.LiquidGlassCards ? launcherWallpaperBitmap : null;
         if (ReferenceEquals(filterSource, source)) return;
         filterSource = source;
         filteredWallpaper = null;

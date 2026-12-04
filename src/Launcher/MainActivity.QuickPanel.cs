@@ -52,9 +52,11 @@ public partial class MainActivity
     private string StatusClockText(DateTime now) => now.ToString(page == "Tiles" ? "HH:mm" : "HH:mm   ·   ddd, d MMM", UiCulture);
     private static string HomeStatusDateText(DateTime now) => now.ToString("dddd, dd MMMM", UiCulture);
 
-    private Typeface? CreateHomeClockTypeface()
+    private Typeface? CreateHomeClockTypeface() => CreateHomeClockTypeface(state.HomeClockFont, state.HomeClockWeight);
+
+    private static Typeface? CreateHomeClockTypeface(string font, int weight)
     {
-        string? family = state.HomeClockFont switch
+        string? family = font switch
         {
             "Sans" => "sans-serif",
             "Serif" => "serif",
@@ -63,10 +65,10 @@ public partial class MainActivity
         };
         if (OperatingSystem.IsAndroidVersionAtLeast(28))
             return Typeface.Create(family is null ? Typeface.Default : Typeface.Create(family, TypefaceStyle.Normal),
-                state.HomeClockWeight, false);
-        if (state.HomeClockWeight == 100 && family is null or "sans-serif")
+                weight, false);
+        if (weight == 100 && family is null or "sans-serif")
             return Typeface.Create("sans-serif-thin", TypefaceStyle.Normal);
-        return Typeface.Create(family, state.HomeClockWeight == 700 ? TypefaceStyle.Bold : TypefaceStyle.Normal);
+        return Typeface.Create(family, weight == 700 ? TypefaceStyle.Bold : TypefaceStyle.Normal);
     }
 
     private void AddMinimalStatus()
@@ -211,14 +213,17 @@ public partial class MainActivity
     private HomeClockDepthText CreateHomeClock(View backdrop, Color ink, Action onDepthChanged)
     {
         var clock = new HomeClockDepthText(this, backdrop, onDepthChanged);
-        Text(DateTime.Now.ToString("HH:mm", UiCulture), (FontScale >= 1.4f ? 40 : 64) * (state.HomeClockSize / 100f),
+        Text(DateTime.Now.ToString("HH:mm", UiCulture), HomeClockTextSize(FontScale, state.HomeClockSize),
             color: ink, view: clock);
         clock.SetSingleLine(true);
         clock.Gravity = GravityFlags.Center;
         clock.Typeface = CreateHomeClockTypeface();
-        clock.TextScaleX = FontScale >= 1.4f ? 1.07f : 1.16f;
+        clock.TextScaleX = HomeClockTextStretch(FontScale);
         return clock;
     }
+
+    private static float HomeClockTextSize(float fontScale, int size) => (fontScale >= 1.4f ? 40 : 64) * (size / 100f);
+    private static float HomeClockTextStretch(float fontScale) => fontScale >= 1.4f ? 1.07f : 1.16f;
 
     private sealed class HomeClockLayout(Context context) : RelativeLayout(context)
     {
@@ -320,7 +325,7 @@ public partial class MainActivity
     private void PopulateHomeNotificationBadge(TextView badge)
     {
         // Notification access must be enabled.
-        if (!ConversationService.Enabled(this))
+        if (capturingStudioHome || !ConversationService.Enabled(this))
         {
             badge.Visibility = ViewStates.Gone;
             return;

@@ -214,20 +214,7 @@ public partial class MainActivity
 
     private void AddAllApps(AppEntry[] visible)
     {
-        var comparer = StringComparer.Create(UiCulture, true);
-        var sorted = visible.OrderBy(a => AppOrganization.DisplayName(state, a), comparer);
-        var rows = new List<DrawerRow>();
-        if (state.DrawerLayout == "Category")
-        {
-            foreach (var group in sorted.GroupBy(AppOrganization.Category)
-                .OrderBy(g => g.Key == "other").ThenBy(g => CategoryName(g.Key), comparer))
-            {
-                rows.Add(new(CategoryName(group.Key), []));
-                AddRows(group);
-            }
-        }
-        else
-            AddRows(sorted);
+        var rows = AllAppsRows(visible).ToList();
         var privateSpace = Stack();
         RenderPrivateSpace(privateSpace);
         bool showUsage = state.ShowUsage && usageAccess;
@@ -235,11 +222,26 @@ public partial class MainActivity
             AddPagedDrawer(rows, privateSpace, showUsage);
         else
             AddVerticalDrawer(rows, privateSpace, showUsage);
+    }
 
-        void AddRows(IEnumerable<AppEntry> appsInSection)
+    private IEnumerable<DrawerRow> AllAppsRows(AppEntry[] visible)
+    {
+        var comparer = StringComparer.Create(UiCulture, true);
+        var sorted = visible.OrderBy(a => AppOrganization.DisplayName(state, a), comparer);
+        int columns = EffectiveColumns;
+        if (state.DrawerLayout != "Category")
         {
-            foreach (var entries in AppOrganization.TileRows(state, appsInSection, EffectiveColumns))
-                rows.Add(new(null, entries));
+            foreach (var entries in AppOrganization.TileRows(state, sorted, columns))
+                yield return new(null, entries);
+            yield break;
+        }
+
+        foreach (var group in sorted.GroupBy(AppOrganization.Category)
+            .OrderBy(g => g.Key == "other").ThenBy(g => CategoryName(g.Key), comparer))
+        {
+            yield return new(CategoryName(group.Key), []);
+            foreach (var entries in AppOrganization.TileRows(state, group, columns))
+                yield return new(null, entries);
         }
     }
 

@@ -11,7 +11,7 @@ $productName = if ($Wear) { "Launcher-for-Wear" } else { "Launcher" }
 $project = Join-Path $root "src\$projectName\$projectName.csproj"
 [xml]$projectSettings = Get-Content -LiteralPath $project -Raw
 $version = $projectSettings.Project.PropertyGroup.ApplicationDisplayVersion
-$buildNumber = $projectSettings.Project.PropertyGroup.ApplicationVersion
+$buildNumber = $projectSettings.SelectSingleNode("/Project/PropertyGroup/ApplicationVersion[not(@Condition)]").InnerText
 
 $keyDirectory = Join-Path $env:USERPROFILE ".android\launcher-release"
 

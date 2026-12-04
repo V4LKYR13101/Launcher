@@ -14,14 +14,20 @@ namespace LauncherApp;
 public partial class MainActivity
 {
     private (int Left, int Top, int Width, int Height) ClockDragBounds(int width, int height, int clockWidth,
-        int clockHeight, float scale = 1, int companionWidth = 0, int weatherHeight = 0)
+        int clockHeight, float scale = 1, int companionWidth = 0, int weatherHeight = 0) =>
+        HomeClockBounds(width, height, clockWidth, clockHeight, Resources!.DisplayMetrics!.Density * scale, companionWidth, weatherHeight);
+
+    private static (int Left, int Top, int Width, int Height) HomeClockBounds(int width, int height, int clockWidth,
+        int clockHeight, float density, int companionWidth, int weatherHeight)
     {
         int horizontal = Math.Max(0, width - clockWidth);
         int vertical = Math.Max(0, height - clockHeight);
-        int side = Math.Min(Dp(16 * scale) + Math.Max(0, (companionWidth - clockWidth + 1) / 2), horizontal / 2);
-        int top = Math.Min(Math.Max(Dp(72 * scale), weatherHeight + Dp(8 * scale)), vertical / 3);
-        int bottom = Math.Min(Dp(144 * scale), vertical / 2);
+        int side = Math.Min(Pixels(16) + Math.Max(0, (companionWidth - clockWidth + 1) / 2), horizontal / 2);
+        int top = Math.Min(Math.Max(Pixels(72), weatherHeight + Pixels(8)), vertical / 3);
+        int bottom = Math.Min(Pixels(144), vertical / 2);
         return (side, top, horizontal - side * 2, vertical - top - bottom);
+
+        int Pixels(int dp) => (int)(dp * density + .5f);
     }
 
     private void ShowHomeClockPositionEditor(System.Action reopenClockSettings)

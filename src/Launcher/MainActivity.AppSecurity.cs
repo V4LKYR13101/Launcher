@@ -125,10 +125,10 @@ public partial class MainActivity
             Render();
         });
     }
-    private void OpenNotification(Services.Conversation notification) => WithAppUnlock(notification.Package, () =>
+    private void OpenNotification(Services.Conversation notification, bool preferSource = false) => WithAppUnlock(notification.Package, () =>
     {
         HideKeyboard();
-        if (Services.ConversationService.TryOpenActivity(this, notification))
+        if (!preferSource && Services.ConversationService.TryOpenActivity(this, notification))
             return;
         // A notification may have no content intent, or its token may have expired.
         // Launch the source app directly, as with the now-playing card.
@@ -149,6 +149,7 @@ public partial class MainActivity
             }
         }
         catch (Exception e) when (e is ActivityNotFoundException or Java.Lang.SecurityException) { }
+        if (preferSource && Services.ConversationService.TryOpenActivity(this, notification)) return;
         Toast(Localize(Resource.String.ui_this_notification_no_longer_has_an_available_app_screen));
     });
 }

@@ -1,9 +1,29 @@
 <resources>
     <string name="glass_title">Glas</string>
-    <string name="glass_settings_summary">Kantdjup, inre oskärpa, färgförvrängning och bakgrundston</string>
+    <string name="glass_enable">Aktivera glas</string>
+    <string name="glass_drawer_icons">Glasramar i applådan</string>
+    <string name="glass_favourites_icons">Glas på startskärmens favoriter</string>
+    <string name="glass_settings_summary">Bakgrundsfärg, opacitet, oskärpa och kanteffekter</string>
     <string name="glass_edge_depth">Kantdjup</string>
     <string name="glass_interior_blur">Inre oskärpa</string>
     <string name="glass_colour_distortion">Färgförvrängning</string>
     <string name="glass_background_tint">Bakgrundston</string>
-    <string name="glass_reset_defaults">Återställ standardvärden</string>
+    <string name="glass_advanced">Avancerade glasinställningar</string>
+    <string name="glass_reset_defaults">Återställ alla glasinställningar</string>
+    <string name="glass_background_colour">Bakgrundsfärg</string>
+    <string name="glass_automatic">Automatisk</string>
+    <string name="glass_expanded">Utfälld</string>
+    <string name="glass_collapsed">Hopfälld</string>
+    <string name="glass_plane">Mättnad och ljusstyrka</string>
+    <string name="glass_plane_state">Mättnad {0:P0}, ljusstyrka {1:P0}</string>
+    <string name="glass_hue">Nyans</string>
+    <string name="glass_more_saturation">Öka mättnaden</string>
+    <string name="glass_less_saturation">Minska mättnaden</string>
+    <string name="glass_more_brightness">Öka ljusstyrkan</string>
+    <string name="glass_less_brightness">Minska ljusstyrkan</string>
+    <string name="glass_opacity">Opacitet</string>
+    <string name="glass_enter_hex">Ange hexkod</string>
+    <string name="glass_hex_label">Hexfärg</string>
+    <string name="glass_hex_error">Använd formatet #RRGGBB med sex hexadecimala siffror</string>
+    <string name="glass_reset_background">Återställ bakgrund</string>
 </resources>

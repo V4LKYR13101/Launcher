@@ -171,14 +171,16 @@ public sealed class LauncherState
     [JsonPropertyName("LiquidGlassNotifications")]
     public bool LiquidGlassCards { get; set; } = true;
     public GlassAppearance GlassAppearance { get; set; } = GlassAppearance.Default;
+    public bool DrawerIconGlass { get; set; } = true;
     public bool? PinnedIconGlass { get; set; }
     [JsonIgnore]
-    public bool ShowPinnedIconGlass => PinnedIconGlass ?? LiquidGlassCards;
+    public bool ShowPinnedIconGlass => LiquidGlassCards && PinnedIconGlass != false;
     public int WallpaperDim { get; set; } = 65;
     public string Alignment { get; set; } = "Top";
     public string IconStyle { get; set; } = "Monochrome";
     public bool MinimalStatusBar { get; set; } = true;
     public bool ShowHomeBattery { get; set; } = true;
+    public bool HomeControlEdgeSwipes { get; set; }
     public string StatusPlacement { get; set; } = "Top";
     public bool AutoKeyboardInAllApps { get; set; } = true;
     public bool OpenKeyboardOnDrawerSwipe { get; set; }
@@ -198,6 +200,9 @@ public sealed class LauncherState
         get; set;
     }
     public List<string> ConversationExcludedApps { get; set; } = new();
+    public bool HomeNotificationPopups { get; set; } = true;
+    public bool HomeNotificationNotchSpacing { get; set; } = true;
+    public string HomeNotificationStyle { get; set; } = "Compact";
     public bool QuickPanelHidePersistent { get; set; }
     public bool QuickPanelHideSilent { get; set; }
     public HashSet<string> QuickPanelExcludedApps { get; set; } = [];
@@ -308,6 +313,7 @@ public sealed class LauncherState
         TileIconScale = Math.Clamp(TileIconScale, 60, 150);
         CornerRadius = Math.Clamp(CornerRadius, 0, 28);
         WallpaperDim = Math.Clamp(WallpaperDim, 20, 90);
+        if (HomeNotificationStyle is not ("Compact" or "Detailed" or "AppOnly")) HomeNotificationStyle = "Compact";
         GlassAppearance = GlassAppearance.Normalized();
         if (BackgroundSource is not ("Photo" or "Colour" or "System")) BackgroundSource = "System";
         if (BackgroundColour is not { Length: 7 } || BackgroundColour[0] != '#' || !BackgroundColour.Skip(1).All(Uri.IsHexDigit))

@@ -1,0 +1,34 @@
+<resources>
+    <string name="setup_export">Exportera utseende</string>
+    <string name="setup_import">Importera utseende</string>
+    <string name="setup_ready">Sparat i Studio. Spara eller dela en .launcher-kopia.</string>
+    <string name="setup_contents">Innehåller inställningar för bakgrund, klocka, accentfärg, glas, ikoner, väder och batterivisning. Filen kan även innehålla en bild av hemskärmen med ikonerna i nederkanten. Anpassade ikonval innehåller de apparnas identifierare.</string>
+    <string name="setup_save_file">Spara fil</string>
+    <string name="setup_share_file">Dela fil</string>
+    <string name="setup_saved">Launchers utseende sparades.</string>
+    <string name="setup_export_error">Det gick inte att skapa eller spara Launchers utseende.</string>
+    <string name="setup_import_error">Det gick inte att läsa eller använda Launchers utseende.</string>
+    <string name="setup_share_error">Det gick inte att öppna Androids delningsmeny.</string>
+    <string name="setup_apply">Använd utseende</string>
+    <string name="setup_missing_packs">Vissa anpassade ikoner kräver ett ikonpaket som inte är installerat på enheten.</string>
+    <string name="setup_applied">Launchers utseende har uppdaterats.</string>
+    <string name="studio_title">Studio</string>
+    <string name="studio_summary">Spara, dela och växla mellan utseenden i Launcher</string>
+    <string name="studio_empty">Exportera ditt nuvarande utseende eller importera en .launcher-fil för att börja samla.</string>
+    <string name="studio_switch_hint">Tryck för att använda. Håll ned för alternativ.</string>
+    <string name="studio_import_preview">Förhandsvisa utseendet</string>
+    <string name="studio_export_current">Exportera nuvarande utseende</string>
+    <string name="studio_setup_name">Namn på utseendet</string>
+    <string name="studio_default_setup">Launcher-utseende</string>
+    <string name="studio_apply_named">Använd {0}</string>
+    <string name="studio_options">Alternativ för {0}</string>
+    <string name="studio_remove">Ta bort från Studio</string>
+    <string name="studio_remove_detail">Vill du ta bort {0} från Studio? Sparade och delade kopior finns kvar.</string>
+    <string name="studio_removed">Utseendet togs bort från Studio.</string>
+    <string name="studio_remove_error">Det gick inte att ta bort utseendet från Studio.</string>
+    <string name="studio_list_error">Det gick inte att läsa in dina Studio-utseenden.</string>
+    <string name="studio_imported">Utseendet lades till i Studio.</string>
+    <string name="studio_save_import">Spara i Studio</string>
+    <string name="studio_depth_downloading">Hämtar filer för att aktivera bakgrundsdjup</string>
+    <string name="studio_depth_download_failed">Det gick inte att hämta djupfilerna. Tryck på utseendet igen för att försöka igen.</string>
+</resources>

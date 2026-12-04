@@ -29,33 +29,85 @@ internal static class LauncherBackgroundPhoto
             throw new IOException("The selected photo could not be opened.", e);
         }
 
+        try
+        {
+            if (!Fits(bitmap.Width, bitmap.Height)) throw new InvalidDataException("Unexpected decoded size.");
+            bitmap.Density = Bitmap.DensityNone;
+            if (OperatingSystem.IsAndroidVersionAtLeast(34)) bitmap.Gainmap = null;
+            var format = bitmap.HasAlpha ? Bitmap.CompressFormat.Png : Bitmap.CompressFormat.Jpeg;
+            string key = PersistFile(context, persistedPhotoKey, output =>
+            {
+                if (!bitmap.Compress(format!, 95, output)) throw new IOException("The photo could not be encoded.");
+            });
+            return (key, bitmap);
+        }
+        catch { bitmap.Dispose(); throw; }
+    }
+
+    private static string PersistFile(Context context, string? persistedPhotoKey, Action<Stream> write)
+    {
         string key = Guid.NewGuid().ToString("N");
         string path = PhotoPath(context, key)!;
         string temporary = path + ".tmp";
         bool created = false;
         try
         {
-            if (!Fits(bitmap.Width, bitmap.Height)) throw new InvalidDataException("Unexpected decoded size.");
-            bitmap.Density = Bitmap.DensityNone;
-            if (OperatingSystem.IsAndroidVersionAtLeast(34)) bitmap.Gainmap = null;
             var directory = Directory.CreateDirectory(Path.GetDirectoryName(path)!);
             PruneAbandonedImports(directory, persistedPhotoKey);
             using (var output = new FileStream(temporary, FileMode.CreateNew, FileAccess.Write, FileShare.None))
             {
                 created = true;
-                var format = bitmap.HasAlpha ? Bitmap.CompressFormat.Png : Bitmap.CompressFormat.Jpeg;
-                if (!bitmap.Compress(format!, 95, output)) throw new IOException("The photo could not be encoded.");
+                write(output);
                 output.Flush(flushToDisk: true);
             }
             File.Move(temporary, path);
-            return (key, bitmap);
-        }
-        catch
-        {
-            bitmap.Dispose();
-            throw;
+            return key;
         }
         finally { if (created && File.Exists(temporary)) File.Delete(temporary); }
+    }
+
+    internal static byte[] ReadSetupPhoto(Context context, string key)
+    {
+        string path = PhotoPath(context, key) ?? throw new InvalidDataException("Missing Launcher wallpaper.");
+        using var input = File.OpenRead(path);
+        if (input.Length is <= 0 or > Launcher.Core.LauncherThemePackage.MaxWallpaperBytes)
+            throw new InvalidDataException("Invalid Launcher wallpaper size.");
+        byte[] bytes = new byte[input.Length];
+        input.ReadExactly(bytes);
+        return bytes;
+    }
+
+    internal static (int Width, int Height) ValidateSetupPhoto(byte[] wallpaper)
+    {
+        using var options = new BitmapFactory.Options { InJustDecodeBounds = true };
+        BitmapFactory.DecodeByteArray(wallpaper, 0, wallpaper.Length, options)?.Dispose();
+        if (!Fits(options.OutWidth, options.OutHeight) || options.OutMimeType is not ("image/png" or "image/jpeg"))
+            throw new InvalidDataException("Invalid Launcher wallpaper image.");
+        return (options.OutWidth, options.OutHeight);
+    }
+
+    internal static Bitmap? DecodeSetupThumbnail(byte[] wallpaper, int edge)
+    {
+        var (width, height) = ValidateSetupPhoto(wallpaper);
+        int sample = 1;
+        while (Math.Max(width, height) / sample >= 2 * edge) sample *= 2;
+        using var options = new BitmapFactory.Options { InScaled = false, InSampleSize = sample };
+        return BitmapFactory.DecodeByteArray(wallpaper, 0, wallpaper.Length, options);
+    }
+
+    internal static (string Key, Bitmap Bitmap) ImportSetupPhoto(Context context, byte[] wallpaper, string? savedPhotoKey)
+    {
+        ValidateSetupPhoto(wallpaper);
+        using var options = new BitmapFactory.Options { InScaled = false };
+        var bitmap = BitmapFactory.DecodeByteArray(wallpaper, 0, wallpaper.Length, options)
+            ?? throw new InvalidDataException("Could not decode the wallpaper.");
+        try
+        {
+            bitmap.Density = Bitmap.DensityNone;
+            if (OperatingSystem.IsAndroidVersionAtLeast(34)) bitmap.Gainmap = null;
+            return (PersistFile(context, savedPhotoKey, output => output.Write(wallpaper)), bitmap);
+        }
+        catch { bitmap.Dispose(); throw; }
     }
 
     internal static Bitmap? Read(Context context, string? key, int sampleToEdge = MaxEdge)

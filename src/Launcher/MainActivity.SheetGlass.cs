@@ -18,7 +18,7 @@ public partial class MainActivity
 
     private readonly List<GlassWindow> glassWindows = [];
 
-    private bool BindDialogGlass(Dialog dialog, View content, View card, int radius)
+    private bool BindDialogGlass(Dialog dialog, View content, View card, int radius, bool allowSceneGlass = false)
     {
         if (!OperatingSystem.IsAndroidVersionAtLeast(33) || !state.LiquidGlassCards)
             return false;
@@ -54,6 +54,11 @@ public partial class MainActivity
                 var previous = glassWindows[index - 1];
                 source = previous.Content;
                 optics = previous.Material ??= new LiquidGlass(source, palette);
+            }
+            else if (optics is null && allowSceneGlass)
+            {
+                optics = new LiquidGlass(source, palette);
+                LoadGlassWallpaper(optics);
             }
             source.ViewDetachedFromWindow += SourceDetached;
             material = optics?.AddFloatingPanel(card, radius, null);

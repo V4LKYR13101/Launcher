@@ -18,7 +18,7 @@ public partial class MainActivity
     private LinearLayout? homeMediaTimeline;
     private View? homeMediaTransport;
     private bool MediaWallpaperPage => IsHomePage || page == "Quick panel";
-    private bool HasMediaWallpaper => state.UseMediaArtworkWallpaper && MediaWallpaperPage && homeMediaArtwork is not null;
+    private bool HasMediaWallpaper => !capturingStudioHome && state.UseMediaArtworkWallpaper && MediaWallpaperPage && homeMediaArtwork is not null;
     private int MediaArtworkShade(float pageDimming) =>
         Math.Max(palette.Light ? 164 : 120, (int)(255 * state.WallpaperDim * pageDimming / 100));
     private float PageDimming => IsWallpaperHome || page == HomeSettingsPage ? 0 : 1;
@@ -53,7 +53,7 @@ public partial class MainActivity
     private string? ArtworkPaletteHex()
     {
         if (!state.UseArtworkPalette) return null;
-        var colour = (mediaColours ?? WallpaperColours())?.Accent;
+        var colour = ((capturingStudioHome ? null : mediaColours) ?? WallpaperColours())?.Accent;
         return colour is { } c ? $"#{c.R:X2}{c.G:X2}{c.B:X2}" : null;
     }
 

@@ -1,16 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="ui_home_volume_output">Ljudet spelas upp på</string>
-    <string name="ui_home_volume_phone">Den här telefonen</string>
     <string name="ui_home_volume_channels">Systemvolym</string>
     <string name="ui_home_volume_media">Medier</string>
     <string name="ui_home_volume_call">Samtal</string>
     <string name="ui_home_volume_ring">Ringsignal</string>
     <string name="ui_home_volume_alarm">Alarm</string>
-    <string name="ui_home_volume_apps">Aktiva appar</string>
-    <string name="ui_home_volume_captions">Direkttextning</string>
-    <string name="ui_home_volume_fixed">Det går inte att ändra volymen på den här enheten.</string>
-    <string name="ui_home_volume_per_app">Volym per app</string>
-    <string name="ui_home_volume_system">Systemets volyminställningar</string>
     <string name="ui_home_volume_restricted">Android blockerade volymändringen. Kontrollera ljudinställningarna och Stör ej.</string>
 </resources>

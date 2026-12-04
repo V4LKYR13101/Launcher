@@ -1,9 +1,29 @@
 <resources>
     <string name="glass_title">Glass</string>
-    <string name="glass_settings_summary">Edge depth, interior blur, colour distortion and background tint</string>
+    <string name="glass_enable">Enable glass</string>
+    <string name="glass_drawer_icons">Glass frames in the app drawer</string>
+    <string name="glass_favourites_icons">Glass on Home favourites</string>
+    <string name="glass_settings_summary">Background colour, opacity, blur and edge effects</string>
     <string name="glass_edge_depth">Edge depth</string>
     <string name="glass_interior_blur">Interior blur</string>
     <string name="glass_colour_distortion">Colour distortion</string>
     <string name="glass_background_tint">Background tint</string>
-    <string name="glass_reset_defaults">Reset to defaults</string>
+    <string name="glass_advanced">Advanced glass settings</string>
+    <string name="glass_reset_defaults">Reset all glass settings</string>
+    <string name="glass_background_colour">Background colour</string>
+    <string name="glass_automatic">Automatic</string>
+    <string name="glass_expanded">Expanded</string>
+    <string name="glass_collapsed">Collapsed</string>
+    <string name="glass_plane">Saturation and brightness</string>
+    <string name="glass_plane_state">Saturation {0:P0}, brightness {1:P0}</string>
+    <string name="glass_hue">Hue</string>
+    <string name="glass_more_saturation">Increase saturation</string>
+    <string name="glass_less_saturation">Decrease saturation</string>
+    <string name="glass_more_brightness">Increase brightness</string>
+    <string name="glass_less_brightness">Decrease brightness</string>
+    <string name="glass_opacity">Opacity</string>
+    <string name="glass_enter_hex">Enter hex</string>
+    <string name="glass_hex_label">Hex colour</string>
+    <string name="glass_hex_error">Use six hex digits after #, for example #4C80B8</string>
+    <string name="glass_reset_background">Reset background</string>
 </resources>

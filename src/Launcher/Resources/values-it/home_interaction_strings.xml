@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="today_note_autosave">"Salvataggio automatico durante la scrittura"</string>
+    <string name="today_no_notes">"Non ci sono ancora note. Tocca + per scriverne una."</string>
+    <string name="today_more_notes">"Mostra altre note"</string>
+    <string name="today_all_notes">"Tutte le note"</string>
+    <string name="today_delete_note">"Elimina nota"</string>
+    <string name="today_delete_named_note">"Eliminare «{0}»?"</string>
+    <plurals name="today_tasks_left">
+        <item quantity="one">"{0} attività rimanente"</item>
+        <item quantity="other">"{0} attività rimanenti"</item>
+    </plurals>
+    <plurals name="widget_picker_count">
+        <item quantity="one">"{0} widget"</item>
+        <item quantity="other">"{0} widget"</item>
+    </plurals>
+    <string name="widget_picker_cells">"{0} × {1} celle"</string>
+    <string name="widget_picker_min_size">"Minimo {0} × {1} dp"</string>
+    <string name="home_clock_open_actions">"Apri l’app Orologio. Tieni premuto per personalizzare l’orologio."</string>
+    <string name="home_clock_unavailable">"Nessuna app Orologio disponibile per mostrare le sveglie."</string>
+    <string name="home_clock_choose">"Scegli un’app Orologio"</string>
+    <string name="home_clock_visible">"Mostra l’orologio nella schermata Home"</string>
+    <string name="home_clock_alignment">"Allineamento dell’orologio"</string>
+    <string name="home_clock_custom_position">"Posizione personalizzata"</string>
+    <string name="home_clock_reposition">"Sposta l’orologio"</string>
+    <string name="home_clock_position">"Posizione"</string>
+    <string name="home_clock_drag_hint">"Trascina l’orologio nella posizione desiderata, poi tocca Applica."</string>
+    <string name="home_clock_move_left">"Sposta l’orologio a sinistra"</string>
+    <string name="home_clock_move_right">"Sposta l’orologio a destra"</string>
+    <string name="home_clock_move_up">"Sposta l’orologio verso l’alto"</string>
+    <string name="home_clock_move_down">"Sposta l’orologio verso il basso"</string>
+    <string name="home_clock_depth_download_needed">"Scarica il modello di profondità nelle impostazioni dello sfondo per vedere l’anteprima della sovrapposizione."</string>
+    <string name="settings_personalisation">"Personalizzazione"</string>
+    <string name="settings_appearance_detail">"Sfondo, colori e icone"</string>
+    <string name="settings_drawers_detail">"Gruppi, nomi delle app e layout del cassetto"</string>
+</resources>

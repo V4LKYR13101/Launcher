@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_control_shortcuts">"Scorciatoie per luminosità e volume"</string>
+    <string name="home_control_icons">"Icone"</string>
+    <string name="home_control_swipes">"Scorrimenti dai bordi"</string>
+    <string name="home_control_swipe_hint">"Scorri verso il centro partendo da metà del bordo sinistro per la luminosità o dal bordo destro per il volume."</string>
+</resources>

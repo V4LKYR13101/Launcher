@@ -22,7 +22,13 @@ public sealed class SetupActivity : Activity
             Gravity = GravityFlags.Center
         };
         instructions.SetPadding(padding, padding, padding, padding);
+#if LAUNCHER_PLAY
+        var scroll = new ScrollView(this) { FillViewport = true };
+        scroll.AddView(instructions);
+        SetContentView(scroll);
+#else
         SetContentView(instructions);
+#endif
     }
 
     protected override void OnStart()
@@ -44,9 +50,13 @@ public sealed class SetupActivity : Activity
     private void RefreshInstructions()
     {
         using var settings = RollData.Settings(this);
-        var message = WearText.For(this, settings).Get(OperatingSystem.IsAndroidVersionAtLeast(36)
+#if LAUNCHER_PLAY
+        int messageId = WatchResource.String.setup_play;
+#else
+        int messageId = OperatingSystem.IsAndroidVersionAtLeast(36)
             ? WatchResource.String.setup_install
-            : WatchResource.String.setup_requires_wear_six);
-        instructions!.Text = message;
+            : WatchResource.String.setup_requires_wear_six;
+#endif
+        instructions!.Text = WearText.For(this, settings).Get(messageId);
     }
 }

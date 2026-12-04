@@ -19,11 +19,11 @@ public partial class MainActivity
         liquidGlass = dockGlass = null;
         PrepareFilteredWallpaper();
         bool drawDock = (IsWallpaperHome || page == HomeSettingsPage) && state.ShowPinnedIconGlass;
-        if (!OperatingSystem.IsAndroidVersionAtLeast(33) || (!state.LiquidGlassCards && !drawDock)
+        if (!OperatingSystem.IsAndroidVersionAtLeast(33) || !state.LiquidGlassCards
             || (!IsHomePage && page != "Quick panel" && !IsSettingsPage(page)))
             return;
         var glass = new LiquidGlass(scene, palette, pageLighting: !IsWallpaperHome && page != HomeSettingsPage);
-        if (state.LiquidGlassCards) liquidGlass = glass;
+        liquidGlass = glass;
         if (drawDock) dockGlass = glass;
         scene.Background = glass;
         LoadGlassWallpaper(glass);

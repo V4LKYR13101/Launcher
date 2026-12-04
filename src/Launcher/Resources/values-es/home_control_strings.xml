@@ -1,0 +1,6 @@
+<resources>
+    <string name="home_control_shortcuts">Accesos directos de brillo y volumen</string>
+    <string name="home_control_icons">Iconos</string>
+    <string name="home_control_swipes">Deslizamientos desde los bordes</string>
+    <string name="home_control_swipe_hint">Desliza hacia dentro desde la zona central del borde izquierdo para el brillo o del derecho para el volumen.</string>
+</resources>

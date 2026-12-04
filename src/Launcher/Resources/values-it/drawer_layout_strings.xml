@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="drawer_layout" formatted="false">"Layout del cassetto delle app"</string>
+    <string name="drawer_last_used" formatted="false">"Ultimo cassetto utilizzato"</string>
+    <string name="drawer_vertical" formatted="false">"Verticale"</string>
+    <string name="drawer_horizontal" formatted="false">"Pagine orizzontali"</string>
+    <string name="drawer_category" formatted="false">"Categorie"</string>
+    <string name="drawer_swipe_keyboard" formatted="false">"Apri la tastiera scorrendo verso l’alto"</string>
+    <string name="drawer_swipe_keyboard_detail" formatted="false">"Attiva la ricerca delle app quando scorri verso l’alto dalla Home."</string>
+    <string name="drawer_work_profile" formatted="false">"Lavoro"</string>
+    <string name="drawer_app_info" formatted="false">"Info"</string>
+    <string name="drawer_accessibility" formatted="false">"Accessibilità"</string>
+    <string name="drawer_audio" formatted="false">"Musica e audio"</string>
+    <string name="drawer_video" formatted="false">"Video"</string>
+    <string name="drawer_games" formatted="false">"Giochi"</string>
+    <string name="drawer_images" formatted="false">"Foto e immagini"</string>
+    <string name="drawer_news" formatted="false">"Notizie"</string>
+    <string name="drawer_maps" formatted="false">"Mappe e navigazione"</string>
+    <string name="drawer_uncategorised" formatted="false">"Senza categoria"</string>
+    <string name="drawer_previous" formatted="false">"Pagina precedente"</string>
+    <string name="drawer_next" formatted="false">"Pagina successiva"</string>
+    <string name="drawer_page_count" formatted="false">"Pagina {0} di {1}"</string>
+</resources>

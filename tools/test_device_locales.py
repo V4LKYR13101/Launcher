@@ -13,13 +13,13 @@ from pathlib import Path
 PACKAGE = "com.kevlog.launcher.volumeqa"
 COMPONENT = PACKAGE + "/com.launcher.home.MainActivity"
 RESOURCES = Path(__file__).resolve().parents[1] / "src/Launcher/Resources"
-HOME_KEYS = ("ui_volume", "ui_settings", "ui_all_apps", "ui_app_drawer", "ui_search", "ui_today",
+HOME_KEYS = ("ui_volume", "ui_screen_brightness", "ui_open_app_drawer", "ui_settings", "ui_all_apps", "ui_app_drawer", "ui_search", "ui_today",
              "ui_quick_panel", "ui_apps", "ui_notifications")
 
 
 def home_labels():
     labels = {}
-    for tag, folder in (("en", "values"), ("es", "values-es"), ("sv", "values-sv")):
+    for tag, folder in (("en", "values"), ("es", "values-es"), ("it", "values-it"), ("sv", "values-sv")):
         tree = ET.parse(RESOURCES / folder / "ui_strings.xml")
         labels[tag] = {item.text.strip('"') for item in tree.getroot() if item.get("name") in HOME_KEYS}
     return {tag: words - set.union(*(labels[k] for k in labels if k != tag)) for tag, words in labels.items()}
@@ -166,7 +166,7 @@ def main():
         if args.system_only:
             apply("")
         else:
-            for target, expected in (("en", "en"), ("es", "es"), ("sv-SE", "sv"), ("sv-FI", "sv"),
+            for target, expected in (("en", "en"), ("es", "es"), ("it-IT", "it"), ("it-CH", "it"), ("sv-SE", "sv"), ("sv-FI", "sv"),
                                      ("fr-FR,sv-FI", "sv"), ("", system_tag)):
                 apply(target)
                 evidence = verify(expected)
@@ -189,7 +189,7 @@ def main():
                     if system() != configured or system(configured) != configured:
                         raise RuntimeError("Cannot confirm an exact read/write round trip for the original list")
                     try:
-                        for tags, expected in (("sv-FI," + configured, "sv"), ("es-ES," + configured, "es")):
+                        for tags, expected in (("sv-FI," + configured, "sv"), ("es-ES," + configured, "es"), ("it-IT," + configured, "it")):
                             requested = ",".join(dict.fromkeys(tags.split(",")))
                             if system(requested) != requested or override():
                                 raise RuntimeError("Could not verify system language or Follow system")

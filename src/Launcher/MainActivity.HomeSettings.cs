@@ -67,13 +67,6 @@ public partial class MainActivity
             Save();
             RenderBody();
         });
-        if (OperatingSystem.IsAndroidVersionAtLeast(33))
-            ToggleRow(details, Localize(Resource.String.ui_home_pinned_glass), state.ShowPinnedIconGlass, value =>
-            {
-                state.PinnedIconGlass = value;
-                Save();
-                Render();
-            });
         AddGlassSetting(details);
         ToggleRow(details, Localize(Resource.String.ui_home_accent_glow), state.HomeAccentGlow, value =>
         {
@@ -97,6 +90,7 @@ public partial class MainActivity
         SettingRow(details, Localize(Resource.String.ui_weather), string.IsNullOrEmpty(state.Weather.City)
             ? Localize(Resource.String.ui_choose_city_and_units) : state.Weather.City, () => Navigate("Weather"), "cloud");
         var navigation = AddSettingsCard(Localize(Resource.String.ui_home_settings_navigation));
+        AddHomeControlShortcutSetting(navigation);
         SettingRow(navigation, Localize(Resource.String.ui_quick_access), Localize(Resource.String.ui_choose_up_to_five_apps_for_the_home_dock),
             ShowQuickAccess, "pin");
         ToggleRow(navigation, Localize(Resource.String.ui_show_page_tabs), state.ShowHomeNavigation, value =>

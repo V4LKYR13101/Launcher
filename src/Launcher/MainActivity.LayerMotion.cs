@@ -15,9 +15,9 @@ public partial class MainActivity
     private readonly List<View> depthHeadings = [];
     private readonly Dictionary<string, ValueAnimator> rootFoldAnimations = [];
     private readonly Dictionary<string, Action> rootFoldFinishes = [];
-    private bool LayerMotionEnabled => state.LayeredInterface && DepthAvailable &&
-        (OperatingSystem.IsAndroidVersionAtLeast(26) ? ValueAnimator.AreAnimatorsEnabled() :
-            Android.Provider.Settings.Global.GetFloat(ContentResolver, Android.Provider.Settings.Global.AnimatorDurationScale, 1f) > 0);
+    private bool SystemMotionEnabled => OperatingSystem.IsAndroidVersionAtLeast(26) ? ValueAnimator.AreAnimatorsEnabled() :
+        Android.Provider.Settings.Global.GetFloat(ContentResolver, Android.Provider.Settings.Global.AnimatorDurationScale, 1f) > 0;
+    private bool LayerMotionEnabled => state.LayeredInterface && DepthAvailable && SystemMotionEnabled;
     private bool CanTrackDepth => resumed && todayLayoutEditor is null && state.TiltDepth && LayerMotionEnabled &&
         (openSheetCount == 0 ? IsHomePage && !searching : floatingGlassCount == openSheetCount);
 
