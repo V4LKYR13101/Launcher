@@ -8,7 +8,10 @@ using LauncherApp.Services.Speech;
 namespace LauncherApp.Services;
 
 public sealed record Conversation(string Key, string Package, string Title, string Text, long Time, PendingIntent? Open,
-    bool Dismissible = true, bool Ongoing = false, bool Silent = false);
+    bool Dismissible = true, bool Ongoing = false, bool Silent = false, bool Secret = false)
+{
+    public bool CanPreviewOnHome => Dismissible && !Ongoing && !Silent && !Secret;
+}
 
 [Service(Label = "@string/ui_launcher_notifications", Permission = "android.permission.BIND_NOTIFICATION_LISTENER_SERVICE", Exported = true)]
 [IntentFilter(["android.service.notification.NotificationListenerService"])]
@@ -21,6 +24,7 @@ public sealed class ConversationService : NotificationListenerService
     private static readonly Dictionary<string, Notification.Action> ReplyActions = new();
     private static readonly Dictionary<string, string> Threads = new();
     public static event Action? Changed;
+    public static event Action<Conversation>? HomeAlertPosted;
     private static ConversationService? current;
 
     public static IReadOnlyList<Conversation> Snapshot()
@@ -47,6 +51,11 @@ public sealed class ConversationService : NotificationListenerService
     {
         lock (Gate)
             return NotificationBadges.Count(BadgeSignals.Values);
+    }
+
+    public static Conversation? FindNotification(string key)
+    {
+        lock (Gate) return Notifications.GetValueOrDefault(key);
     }
 
     public static bool Enabled(Context context) =>
@@ -101,13 +110,27 @@ public sealed class ConversationService : NotificationListenerService
         if (sbn is null)
             return;
 
-        Capture(sbn, CurrentRanking);
+        var previous = sbn.Key is { } key ? FindNotification(key) : null;
+        var rankings = CurrentRanking;
+        var entry = Capture(sbn, rankings);
         Changed?.Invoke();
+        if (entry is { CanPreviewOnHome: true } &&
+            (previous is null || (sbn.Notification?.Flags & NotificationFlags.OnlyAlertOnce) == 0 &&
+                (previous.Title != entry.Title || previous.Text != entry.Text)))
+        {
+            using var ranking = new Ranking();
+            if (rankings?.GetRanking(entry.Key, ranking) != true || ranking.MatchesInterruptionFilter() &&
+                (!OperatingSystem.IsAndroidVersionAtLeast(28) ||
+                    ((int)ranking.SuppressedVisualEffects & (int)SuppressedEffects.Peek) == 0))
+                HomeAlertPosted?.Invoke(entry);
+        }
 
         // Optional spoken announcement.
         // Filtering, deduplication and errors are handled internally.
         NotificationWhispers.Handle(this, sbn);
     }
+
+    public override void OnInterruptionFilterChanged(InterruptionFilterType interruptionFilter) => Changed?.Invoke();
 
     public override void OnNotificationRemoved(StatusBarNotification? sbn)
     {
@@ -170,11 +193,11 @@ public sealed class ConversationService : NotificationListenerService
         if (changed) Changed?.Invoke();
     }
 
-    private static void Capture(StatusBarNotification sbn, RankingMap? rankings)
+    private static Conversation? Capture(StatusBarNotification sbn, RankingMap? rankings)
     {
         var n = sbn.Notification;
         if (n is null)
-            return;
+            return null;
         lock (Gate)
         {
             BadgeSignals[sbn.Key!] = new(sbn.Key!, sbn.PackageName!, sbn.GroupKey ?? sbn.Key!, n.Number,
@@ -191,7 +214,7 @@ public sealed class ConversationService : NotificationListenerService
                 ReplyActions.Remove(sbn.Key!);
                 Threads.Remove(sbn.Key!);
             }
-            return;
+            return null;
         }
         var extras = n.Extras;
         var title = extras?.GetCharSequence("android.conversationTitle")?.ToString()
@@ -241,7 +264,7 @@ public sealed class ConversationService : NotificationListenerService
             bool lowPriority = !OperatingSystem.IsAndroidVersionAtLeast(26) && n.Priority < (int)NotificationPriority.Default;
 #pragma warning restore CA1422
             var entry = new Conversation(sbn.Key!, sbn.PackageName!, title, body, sbn.PostTime, n.ContentIntent,
-                sbn.IsClearable, sbn.IsOngoing, Silent(rankings, sbn.Key!, lowPriority));
+                sbn.IsClearable, sbn.IsOngoing, Silent(rankings, sbn.Key!, lowPriority), n.Visibility == NotificationVisibility.Secret);
             Notifications[sbn.Key!] = entry;
             if (n.Category == Notification.CategoryMessage || extras?.ContainsKey("android.messages") == true)
                 Messages[sbn.Key!] = entry;
@@ -249,6 +272,7 @@ public sealed class ConversationService : NotificationListenerService
                 Messages.Remove(sbn.Key!);
             if (Messages.Count > 100)
                 Messages.Remove(Messages.Values.MinBy(m => m.Time)!.Key);
+            return entry;
         }
     }
 

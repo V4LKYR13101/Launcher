@@ -272,6 +272,8 @@ public partial class MainActivity
     {
         ClearDrawerDrag();
         swipePending = false;
+        homeControlSwipeTarget = null;
+        homeControlSwipeClaimed = false;
         activeSwipe = null;
         pageSwipeActive = false;
         if (pageSlide is { } slide && (slide.ReturnToOrigin || pageSlideAnimation is null))
@@ -333,9 +335,11 @@ public partial class MainActivity
         {
             swipeOnNotification = false;
             EndPageSlideForInterruption();
-            swipePending = !TouchWithin(mediaProgress, ev) && todayLayoutEditor is null && !searching && openSheetCount == 0 && (IsHomePage || page == "Quick panel");
+            swipePending = !TouchWithin(mediaProgress, ev) && !TouchWithinHomeEdgeControl(ev) && !TouchWithinHomeNotification(ev) &&
+                todayLayoutEditor is null && !searching && openSheetCount == 0 && (IsHomePage || page == "Quick panel");
             if (swipePending)
             {
+                homeControlSwipeTarget = FindHomeControlSwipeArea(ev);
                 swipeX = ev.RawX;
                 swipeY = ev.RawY;
                 swipeStarted = ev.EventTime;
@@ -351,12 +355,21 @@ public partial class MainActivity
         float dx = ev.RawX - swipeX, dy = ev.RawY - swipeY;
         if (ev.ActionMasked == MotionEventActions.Move)
         {
+            if (homeControlSwipeClaimed) return true;
             if (!pageSwipeActive)
             {
                 if (Math.Max(Math.Abs(dx), Math.Abs(dy)) <= pageTouchSlop)
                     return false;
                 if (Math.Max(Math.Abs(dx), Math.Abs(dy)) <= Math.Min(Math.Abs(dx), Math.Abs(dy)) * 1.3f)
                     return false;
+                if (homeControlSwipeTarget is { } shortcut && (shortcut.OnRightEdge ? -dx : dx) > Math.Abs(dy) * 1.3f)
+                {
+                    body.CancelLongPress();
+                    CancelPageSwipeTouches(ev);
+                    homeControlSwipeClaimed = true;
+                    return true;
+                }
+                homeControlSwipeTarget = null;
                 if (scroll is UI.TodayScrollView today && today.WidgetConsumesDrag(dx, dy))
                 {
                     swipePending = false;
@@ -369,10 +382,7 @@ public partial class MainActivity
                     swipePending = false;
                     return false;
                 }
-                using var cancel = MotionEvent.Obtain(ev)!;
-                cancel.Action = MotionEventActions.Cancel;
-                base.DispatchTouchEvent(cancel);
-                cancel.Recycle();
+                CancelPageSwipeTouches(ev);
                 pageSwipeActive = true;
                 if (page == "Tiles" && IsDrawerPage(route.Target) && LayerMotionEnabled && state.PageTransitions)
                     StartDrawerDrag(route);
@@ -391,6 +401,24 @@ public partial class MainActivity
         if (ev.ActionMasked is MotionEventActions.Up or MotionEventActions.Cancel or MotionEventActions.PointerDown)
         {
             swipePending = false;
+            if (homeControlSwipeTarget is { } shortcut)
+            {
+                bool claimed = homeControlSwipeClaimed;
+                homeControlSwipeTarget = null;
+                homeControlSwipeClaimed = false;
+                float inward = shortcut.OnRightEdge ? -dx : dx;
+                if (ev.ActionMasked == MotionEventActions.Up && inward >= Dp(32) && inward > Math.Abs(dy) * 1.3f)
+                {
+                    if (!claimed)
+                    {
+                        body.CancelLongPress();
+                        CancelPageSwipeTouches(ev);
+                    }
+                    shortcut.PerformClick();
+                    return true;
+                }
+                if (claimed) return true;
+            }
             if (!pageSwipeActive || activeSwipe is not { } route)
                 return false;
             pageSwipeActive = false;
@@ -416,6 +444,14 @@ public partial class MainActivity
             return true;
         }
         return pageSwipeActive;
+    }
+
+    private void CancelPageSwipeTouches(MotionEvent ev)
+    {
+        using var cancel = MotionEvent.Obtain(ev)!;
+        cancel.Action = MotionEventActions.Cancel;
+        base.DispatchTouchEvent(cancel);
+        cancel.Recycle();
     }
 
     private void OpenGoogleDiscover() => WithAppUnlock(GoogleAppPackage, () =>

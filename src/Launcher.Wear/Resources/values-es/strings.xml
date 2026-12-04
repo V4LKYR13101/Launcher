@@ -15,4 +15,5 @@
     <string name="roll_settings_label">Ajustes de Launcher Roll</string>
     <string name="activity_label">Actividad de Launcher</string>
     <string name="accent_label">Acento de Launcher</string>
+    <string name="setup_play">Descarga Launcher Roll desde Google Play en este reloj. En el teléfono, abre Launcher → Ajustes → Wear OS para sincronizar el color de acento y la actividad.</string>
 </resources>

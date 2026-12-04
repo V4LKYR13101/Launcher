@@ -21,7 +21,7 @@ public partial class MainActivity
     private sealed record StudioHomeSample(int Width, int Height, float Density, float FontScale, string Time,
         string Date, string Temperature, string Condition, string WeatherIcon, int Battery);
 
-    private View CreateStudioPreview(Func<LauncherThemePackage> load, AppEntry[] sample, int height)
+    private View CreateStudioPreview(Func<LauncherThemePackage> load, AppEntry[] sample, int height, bool square = false)
     {
         var context = ApplicationContext!;
         var metrics = Resources!.DisplayMetrics!;
@@ -40,28 +40,31 @@ public partial class MainActivity
                 "storm" => "cloud-lightning",
                 _ => "cloud"
             }, BatteryPercent());
-        var preview = new StudioThumbnail(this, studioThumbnailWorker, home.Width / (float)home.Height,
-            (width, pixels) => RenderStudioThumbnail(context, load(), sample, home, width, pixels))
+        float aspect = square ? 1f : home.Width / (float)home.Height;
+        var preview = new StudioThumbnail(this, studioThumbnailWorker, aspect, (width, pixels) =>
+            RenderStudioThumbnail(context, load(), sample, home, width, pixels, square))
         {
-            LayoutParameters = Match(Dp(height)),
+            LayoutParameters = Match(square ? -1 : Dp(height)),
             ImportantForAccessibility = ImportantForAccessibility.No
         };
         return preview;
     }
 
-    private sealed class StudioThumbnail(Context context, SemaphoreSlim worker, float aspect, Func<int, int, Bitmap> render) : ImageView(context)
+    private sealed class StudioThumbnail(Context context, SemaphoreSlim thumbnailWorker, float aspect, Func<int, int, Bitmap> render) : ImageView(context)
     {
         private CancellationTokenSource? request;
         private Bitmap? image;
         private bool attempted;
+        private readonly Rect visible = new();
+        private ViewTreeObserver? observer;
 
         protected override void OnDraw(Canvas canvas)
         {
             base.OnDraw(canvas);
-            if (attempted || Width <= 0 || Height <= 0) return;
+            if (attempted || Width <= 0 || Height <= 0 || !GetLocalVisibleRect(visible)) return;
             attempted = true;
-            SetScaleType(ScaleType.FitCenter);
-            int height = Math.Min(Height, 560);
+            SetScaleType(aspect == 1 ? ScaleType.FitXy : ScaleType.FitCenter);
+            int height = Math.Min(Height, aspect == 1 ? 288 : 560);
             int width = Math.Max(1, (int)Math.Round(height * aspect));
             Load(width, height);
         }
@@ -72,19 +75,13 @@ public partial class MainActivity
             var token = pending.Token;
             try
             {
-                await worker.WaitAsync(token);
+                await thumbnailWorker.WaitAsync(token);
                 try
                 {
                     var result = await Task.Run(() => render(width, height), token);
-                    if (token.IsCancellationRequested || !IsAttachedToWindow)
-                        result.Dispose();
-                    else
-                    {
-                        image = result;
-                        SetImageBitmap(result);
-                    }
+                    Show(result, token);
                 }
-                finally { worker.Release(); }
+                finally { thumbnailWorker.Release(); }
             }
             catch (Exception ex) when (IsThemeFileError(ex) || ex is OperationCanceledException) { }
             finally
@@ -94,7 +91,40 @@ public partial class MainActivity
             }
         }
 
+        private void Show(Bitmap result, CancellationToken token)
+        {
+            if (token.IsCancellationRequested || !IsAttachedToWindow)
+            {
+                result.Dispose();
+                return;
+            }
+            var previous = image;
+            image = result;
+            SetImageBitmap(result);
+            previous?.Dispose();
+        }
+
+        protected override void OnAttachedToWindow()
+        {
+            base.OnAttachedToWindow();
+            observer = ViewTreeObserver;
+            if (observer is not null) observer.ScrollChanged += OnScrollChanged;
+        }
+
         protected override void OnDetachedFromWindow()
+        {
+            if (observer?.IsAlive == true) observer.ScrollChanged -= OnScrollChanged;
+            observer = null;
+            ReleasePreview();
+            base.OnDetachedFromWindow();
+        }
+
+        private void OnScrollChanged(object? sender, EventArgs args)
+        {
+            if (attempted && !GetLocalVisibleRect(visible)) ReleasePreview();
+        }
+
+        private void ReleasePreview()
         {
             request?.Cancel();
             request = null;
@@ -102,14 +132,15 @@ public partial class MainActivity
             SetImageDrawable(null);
             image?.Dispose();
             image = null;
-            base.OnDetachedFromWindow();
         }
     }
 
     private static Bitmap RenderStudioThumbnail(Context context, LauncherThemePackage setup, AppEntry[] sample,
-        StudioHomeSample home, int width, int height)
+        StudioHomeSample home, int width, int height, bool square)
     {
         var theme = setup.Theme;
+        if (setup.Preview is { } preview && ReadStudioCapture(preview, width, height, square, theme.HomeClockPosition?.Y ?? .5f) is { } capture)
+            return capture;
         using var photo = setup.Wallpaper is { } wallpaper
             ? LauncherBackgroundPhoto.DecodeSetupThumbnail(wallpaper, (int)(Math.Max(width, height) * theme.BackgroundZoom)) : null;
         var colour = Color.ParseColor(theme.BackgroundColour);
@@ -140,12 +171,13 @@ public partial class MainActivity
                 glow.Draw(canvas);
             }
 
-            float dp = home.Density * width / home.Width;
-            using var region = new Rect(0, height / 3, width, height * 2 / 3);
+            float dp = home.Density * (square ? Math.Min(width / (float)home.Width, height / (float)home.Height) : width / (float)home.Width);
+            int contentHeight = square ? height - (int)Math.Round(height * .15f) : height;
+            using var region = new Rect(0, contentHeight / 3, width, contentHeight * 2 / 3);
             Color clockBackdrop = paper?.SampleBehind(region, width, height) ?? backdrop;
             using var paint = new Paint(PaintFlags.AntiAlias | PaintFlags.FilterBitmap);
-            DrawStudioHomeStatus(context, canvas, paint, theme, home, shade, clockBackdrop, width, height, dp);
-            DrawStudioDock(context, canvas, paint, theme, sample, shade, paper, backdrop, width, height, dp);
+            DrawStudioHomeStatus(context, canvas, paint, theme, home, shade, clockBackdrop, width, contentHeight, dp);
+            DrawStudioDock(context, canvas, paint, theme, sample, shade, paper, backdrop, width, contentHeight, dp);
             DrawStudioGlyph(context, canvas, "sliders-horizontal", shade.Accent, (int)(20 * dp), (int)(18 * dp), (int)(20 * dp));
             DrawStudioGlyph(context, canvas, "speaker-high", shade.Accent, width - (int)(40 * dp), (int)(18 * dp), (int)(20 * dp));
             return bitmap;
@@ -187,7 +219,8 @@ public partial class MainActivity
         float center = left + clockWidth / 2f;
         var clockInk = AccentGlowDrawable.Blend(shade.Text, shade.Accent, shade.Light ? .17f : .3f);
         paint.Color = Palette.ReadableOn(clockInk, backdrop);
-        if (theme.HomeClockVisible) canvas.DrawText(home.Time, left, top - ascent, paint);
+        if (theme.HomeClockVisible)
+            canvas.DrawText(home.Time, left, top - ascent, paint);
         float bottom = theme.HomeClockVisible ? top + clockHeight : top + clockHeight / 2f;
 
         paint.SetTypeface(Typeface.Default);
@@ -229,6 +262,30 @@ public partial class MainActivity
             canvas.DrawText(home.Battery + "%", width / 2f + 8 * dp, y + 4 * dp, paint);
         }
         paint.TextAlign = Paint.Align.Left;
+    }
+
+    private static Bitmap? ReadStudioCapture(byte[] capture, int width, int height, bool square, float positionY)
+    {
+        using var options = new BitmapFactory.Options { InJustDecodeBounds = true, InScaled = false };
+        BitmapFactory.DecodeByteArray(capture, 0, capture.Length, options)?.Dispose();
+        if (options.OutWidth is <= 0 or > 720 || options.OutHeight is <= 0 or > 720 ||
+            options.OutMimeType != "image/jpeg") return null;
+
+        options.InJustDecodeBounds = false;
+        var screenshot = BitmapFactory.DecodeByteArray(capture, 0, capture.Length, options);
+        if (screenshot is null || !square) return screenshot;
+        using (screenshot)
+        {
+            var thumbnail = Bitmap.CreateBitmap(width, height, Bitmap.Config.Argb8888!);
+            if (thumbnail is null) return null;
+            using var canvas = new Canvas(thumbnail);
+            using var destination = new RectF();
+            using var ink = new Paint(PaintFlags.FilterBitmap);
+            // Cover the square without stretching the Home screenshot.
+            LauncherWallpaperDrawable.Crop(destination, screenshot, width, height, positionY: positionY);
+            canvas.DrawBitmap(screenshot, null, destination, ink);
+            return thumbnail;
+        }
     }
 
     private static void DrawStudioDock(Context context, Canvas canvas, Paint paint, LauncherTheme theme, AppEntry[] sample,

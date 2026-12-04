@@ -1,0 +1,17 @@
+<resources>
+    <string name="home_notification_popups">Home notification pop-ups</string>
+    <string name="home_notification_style">Notification style</string>
+    <string name="home_notification_compact">Compact</string>
+    <string name="home_notification_detailed">Detailed</string>
+    <string name="home_notification_app_only">App only</string>
+    <string name="home_notification_notch_spacing">Notch spacing</string>
+    <string name="home_notification_preview">Preview on Home</string>
+    <string name="home_notification_sample_app">Messages</string>
+    <string name="home_notification_sample_title">Alex</string>
+    <string name="home_notification_sample_text">Coffee tomorrow? I can meet you at the usual place around ten.</string>
+    <string name="home_notification_open_app">Open source app</string>
+    <plurals name="home_more_notifications">
+        <item quantity="one">{0} more notification</item>
+        <item quantity="other">{0} more notifications</item>
+    </plurals>
+</resources>

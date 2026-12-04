@@ -26,6 +26,18 @@ public sealed class StudioLibrary(string directory)
 
         Directory.CreateDirectory(directory);
         var setup = new StudioSetup(Guid.NewGuid(), name, DateTime.UtcNow);
+        Write(setup, package, replace: false);
+        return setup;
+    }
+
+    public void SavePreview(StudioSetup setup, LauncherThemePackage package, byte[] preview)
+    {
+        if (!File.Exists(PathFor(setup))) return;
+        Write(setup, package with { Preview = preview }, replace: true);
+    }
+
+    private void Write(StudioSetup setup, LauncherThemePackage package, bool replace)
+    {
         string path = PathFor(setup);
         string temporary = path + ".tmp";
         try
@@ -35,8 +47,8 @@ public sealed class StudioLibrary(string directory)
                 package.Write(output);
                 output.Flush(flushToDisk: true);
             }
-            File.Move(temporary, path);
-            return setup;
+            if (replace) File.SetLastWriteTimeUtc(temporary, setup.SavedAtUtc);
+            File.Move(temporary, path, overwrite: replace);
         }
         finally { File.Delete(temporary); }
     }

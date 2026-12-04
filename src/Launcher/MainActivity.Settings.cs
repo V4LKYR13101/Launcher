@@ -367,7 +367,7 @@ public partial class MainActivity
         AddLanguageSetting(personal);
 
         var device = Group(Resource.String.ui_device_data);
-        if (!LauncherDistribution.IsPlay || FilteringSettings) AddWearSettingsLink(device);
+        AddWearSettingsLink(device);
         SettingRow(device, Localize(Resource.String.ui_setup_permissions), IsDefaultHome() ? Localize(Resource.String.ui_default_home_set_device_access) : Localize(Resource.String.ui_set_default_home_device_access),
             () => ShowSettingsCategory(Localize(Resource.String.ui_setup_permissions), AddDeviceSettings), "phone");
         SettingRow(device, Localize(Resource.String.ui_privacy), Localize(Resource.String.ui_protected_previews_and_message_history), ShowPrivacyRecovery, "lock",
@@ -498,6 +498,9 @@ public partial class MainActivity
             MessageHistorySettings, "message");
 
         var alerts = Group(Localize(Resource.String.ui_alerts));
+        SettingRow(alerts, PageLabel(HomeNotificationSettingsPage), state.HomeNotificationPopups
+                ? HomeNotificationStyleLabel(state.HomeNotificationStyle) : Localize(Resource.String.ui_off),
+            () => Navigate(HomeNotificationSettingsPage), "message", Localize(Resource.String.home_notification_style));
         SettingRow(alerts, Localize(Resource.String.ui_notification_whispers), NotificationWhisperPreferences.Enabled(this)
                 ? Localize(Resource.String.ui_on_quiet_spoken_announcements) : Localize(Resource.String.ui_off_choose_apps_and_senders),
             ShowNotificationWhisperSettings, "message", Localize(Resource.String.ui_speech_voice_spoken_alerts));
@@ -566,6 +569,7 @@ public partial class MainActivity
         AddAppearanceTileSettings(body, open);
         AddAppearanceMotionSettings(body, open);
         AddAppearanceNavigationSettings(body, open);
+        AddHomeControlShortcutSetting(body);
         AddAppOrganisationSettings(body);
         AddFocusSetting(body);
         AddContentSettings(body, open);

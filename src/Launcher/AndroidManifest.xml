@@ -30,8 +30,6 @@
   <uses-feature android:name="android.hardware.sensor.light" android:required="false" />
   <queries>
     <intent><action android:name="android.intent.action.SHOW_ALARMS" /></intent>
-    <package android:name="com.samsung.android.soundassistant" />
-    <intent><action android:name="com.android.settings.action.live_caption" /></intent>
     <intent><action android:name="android.service.wallpaper.WallpaperService" /></intent>
     <intent><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent>
     <package android:name="com.google.android.googlequicksearchbox" />

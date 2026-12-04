@@ -1,0 +1,17 @@
+<resources>
+    <string name="home_notification_popups">Avisos emergentes en Inicio</string>
+    <string name="home_notification_style">Estilo de notificación</string>
+    <string name="home_notification_compact">Compacto</string>
+    <string name="home_notification_detailed">Detallado</string>
+    <string name="home_notification_app_only">Solo la aplicación</string>
+    <string name="home_notification_notch_spacing">Espacio para la muesca</string>
+    <string name="home_notification_preview">Vista previa en Inicio</string>
+    <string name="home_notification_sample_app">Mensajes</string>
+    <string name="home_notification_sample_title">Alex</string>
+    <string name="home_notification_sample_text">¿Tomamos un café mañana? Puedo verte en el sitio de siempre sobre las diez.</string>
+    <string name="home_notification_open_app">Abrir la aplicación de origen</string>
+    <plurals name="home_more_notifications">
+        <item quantity="one">{0} notificación más</item>
+        <item quantity="other">{0} notificaciones más</item>
+    </plurals>
+</resources>

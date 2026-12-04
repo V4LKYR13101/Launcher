@@ -7,7 +7,7 @@ public partial class MainActivity
 
     private static bool IsSettingsPage(string name) => name is "Settings" or HomeSettingsPage or "Appearance" or
         "Theme & wallpaper" or "Tiles & icons" or "Motion & depth" or "Navigation & status" or
-        "Apps & drawers" or "Notifications & panels" or SearchSettingsPage or "Image search" or DocumentSearchPage or SpeechSettingsPage or "People" or DownloadsSettingsPage or
+        "Apps & drawers" or "Notifications & panels" or HomeNotificationSettingsPage or SearchSettingsPage or "Image search" or DocumentSearchPage or SpeechSettingsPage or "People" or DownloadsSettingsPage or
         "Automatic theme" or "Updates" or "Grayscale setup" or "Integrations" or "Desktop companion" or
         "Drawers" or "Hidden" or "Permissions" or "Root settings" or "Weather" or WearSettingsPage or PermissionSetupPage;
 

@@ -1,15 +1,8 @@
 <resources>
-    <string name="ui_home_volume_output">Audio will play on</string>
-    <string name="ui_home_volume_phone">This phone</string>
     <string name="ui_home_volume_channels">System volume</string>
     <string name="ui_home_volume_media">Media</string>
     <string name="ui_home_volume_call">Call</string>
     <string name="ui_home_volume_ring">Ring</string>
     <string name="ui_home_volume_alarm">Alarm</string>
-    <string name="ui_home_volume_apps">Active apps</string>
-    <string name="ui_home_volume_captions">Live Caption</string>
-    <string name="ui_home_volume_fixed">This device does not allow volume changes.</string>
-    <string name="ui_home_volume_per_app">Individual app volume</string>
-    <string name="ui_home_volume_system">System volume settings</string>
     <string name="ui_home_volume_restricted">Android blocked this volume change. Check your sound and Do Not Disturb settings.</string>
 </resources>

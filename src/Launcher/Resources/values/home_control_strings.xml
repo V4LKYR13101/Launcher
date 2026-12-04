@@ -1,0 +1,6 @@
+<resources>
+    <string name="home_control_shortcuts">Brightness and volume shortcuts</string>
+    <string name="home_control_icons">Icons</string>
+    <string name="home_control_swipes">Edge swipes</string>
+    <string name="home_control_swipe_hint">Swipe inward near the middle of the left edge for brightness or the right edge for volume.</string>
+</resources>

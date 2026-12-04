@@ -1486,9 +1486,16 @@
     <string name="ui_play_manages_updates">Google Play hanterar uppdateringar för den här utgåvan.</string>
     <string name="ui_play_storage_scope">Sök bland Launchers hämtningar eller öppna en annan fil med Androids filväljare. Den här utgåvan söker inte igenom alla filer på enheten.</string>
     <string name="ui_play_browse_files">Bläddra bland enhetens filer</string>
-    <string name="ui_play_wear_unavailable">Launcher Roll ingår inte i den här Play-utgåvan för telefoner.</string>
+    <string name="ui_play_wear_setup">Installera Launcher för Wear OS och Launcher Roll från Google Play på din parkopplade klocka. Välj sedan Launcher Roll i urtavleväljaren.</string>
+    <string name="ui_play_wear_open_companion">Öppna Launcher för Wear OS på klockan</string>
+    <string name="ui_play_wear_open_roll">Öppna Launcher Roll på klockan</string>
+    <string name="ui_play_wear_choose_watch">Välj en klocka</string>
+    <string name="ui_play_wear_check_watch">Fortsätt i Google Play på klockan.</string>
+    <string name="ui_play_wear_open_failed">Det gick inte att öppna Google Play på klockan. Öppna Play Butik direkt på klockan.</string>
+    <string name="ui_play_roll_sync_description">Använd telefonens accentfärg och visa om du vill hämtningar och timrar. Ställ in tidsformat, layout och datum i klockans urtavleredigerare.</string>
     <string name="ui_play_optional_services_unavailable">Funktionen kräver en valfri tjänst som inte ingår i Play-utgåvan.</string>
     <string name="ui_play_privacy_policy">Integritetspolicy</string>
+    <string name="ui_play_privacy_wear">Launcher synkroniserar accentfärg och språk med Launcher för Wear OS på den parkopplade klockan. Om du visar telefonaktivitet skickar Launcher även antal hämtningar, förlopp och när en timer löper ut. Uppgifterna kan skickas via Google Play-tjänster med totalsträckskryptering. Fil- och timernamn stannar på telefonen.</string>
     <string name="ui_play_privacy_summary">Så används dina uppgifter och behörigheter i Launcher</string>
     <string name="ui_play_privacy_device">Launcher använder listan över installerade appar för att bygga startskärmen och applådorna. Layout, anteckningar och inställningar sparas i appen på enheten. Om du ger Launcher aviseringsåtkomst kan du visa och hantera valda aviseringar i appen.</string>
     <string name="ui_play_privacy_network">Om du använder väder, nyheter, hämtningar eller valfria modellpaket ansluter Launcher till den valda tjänsten eller hämtningskällan. Den externa tjänsten får de uppgifter som behövs för begäran, till exempel en väderort, en flödesadress eller en hämtningsadress. Google Discover öppnas med Google-appen.</string>

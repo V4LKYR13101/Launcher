@@ -5,11 +5,17 @@
     <OutputType>Exe</OutputType>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
+    <LauncherDistribution Condition="'$(LauncherDistribution)' == ''">Kevlog</LauncherDistribution>
     <ApplicationId>com.launcher.home</ApplicationId>
+    <ApplicationId Condition="'$(LauncherDistribution)' == 'Play'">com.kevlog.launcher</ApplicationId>
     <ApplicationVersion>6</ApplicationVersion>
+    <ApplicationVersion Condition="'$(LauncherDistribution)' == 'Play'">10002</ApplicationVersion>
     <ApplicationDisplayVersion>1.0.5</ApplicationDisplayVersion>
     <RuntimeIdentifiers>android-arm;android-arm64;android-x64</RuntimeIdentifiers>
     <AndroidPackageFormats>apk</AndroidPackageFormats>
+    <AndroidPackageFormats Condition="'$(LauncherDistribution)' == 'Play'">aab</AndroidPackageFormats>
+    <AndroidManifest Condition="'$(LauncherDistribution)' == 'Play'">AndroidManifest.Play.xml</AndroidManifest>
+    <DefineConstants Condition="'$(LauncherDistribution)' == 'Play'">$(DefineConstants);LAUNCHER_PLAY</DefineConstants>
     <EmbedAssembliesIntoApk>true</EmbedAssembliesIntoApk>
   </PropertyGroup>
   <ItemGroup>
@@ -19,7 +25,16 @@
     <PackageReference Include="Xamarin.Google.Guava" Version="33.7.1" />
     <PackageReference Include="Xamarin.Kotlin.StdLib" Version="2.4.0.1" />
     <PackageReference Include="Xamarin.KotlinX.Coroutines.Guava" Version="1.11.0.1" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(LauncherDistribution)' == 'Kevlog'">
     <AndroidMavenLibrary Include="androidx.wear.watchfacepush:watchfacepush" Version="1.0.0" Repository="Google" Bind="false" />
     <AndroidJavaSource Include="FacePushService.java" />
   </ItemGroup>
+  <ItemGroup Condition="'$(LauncherDistribution)' == 'Play'">
+    <AndroidJavaSource Remove="FacePushService.java" />
+    <AndroidResource Include="../Launcher/Resources/drawable/launcher_icon.xml" Link="Resources/drawable/launcher_icon.xml" />
+  </ItemGroup>
+  <Target Name="ValidateLauncherDistribution" BeforeTargets="PrepareForBuild">
+    <Error Condition="'$(LauncherDistribution)' != 'Play' And '$(LauncherDistribution)' != 'Kevlog'" Text="LauncherDistribution must be Play or Kevlog." />
+  </Target>
 </Project>

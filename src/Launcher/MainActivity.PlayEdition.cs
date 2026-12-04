@@ -28,6 +28,7 @@ public partial class MainActivity
     {
         Paragraph(Localize(Resource.String.ui_play_privacy_device), panel);
         Paragraph(Localize(Resource.String.ui_play_privacy_network), panel);
+        Paragraph(Localize(Resource.String.ui_play_privacy_wear), panel);
         Paragraph(Localize(Resource.String.ui_play_privacy_choices), panel);
     });
 }

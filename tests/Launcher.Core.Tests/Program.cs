@@ -20,6 +20,20 @@ Check(LauncherLanguages.FirstSupported(["fi-FI", "es-MX", "en"], languages) == "
 Check(LauncherLanguages.FirstSupported(["fi-FI", "de-DE"], languages) is null, "unsupported list uses the caller's English fallback");
 Check(LauncherLanguages.Match("SV-Fi", languages) == "sv", "language selector matches regional Android overrides case-insensitively");
 Check(LauncherState.Deserialize("{}").HapticFeedback == "Subtle", "older layouts receive subtle haptics");
+Check(LauncherState.Deserialize("{}").HomeNotificationPopups &&
+    !LauncherState.Deserialize(new LauncherState { HomeNotificationPopups = false }.Serialize()).HomeNotificationPopups,
+    "Home notification pop-ups default on and an explicit off preference persists");
+Check(LauncherState.Deserialize("{}").HomeNotificationNotchSpacing &&
+    !LauncherState.Deserialize(new LauncherState { HomeNotificationNotchSpacing = false }.Serialize()).HomeNotificationNotchSpacing,
+    "Home notification notch spacing defaults on and the preference persists");
+Check(!LauncherState.Deserialize("{}").HomeControlEdgeSwipes &&
+    LauncherState.Deserialize(new LauncherState { HomeControlEdgeSwipes = true }.Serialize()).HomeControlEdgeSwipes,
+    "Home control shortcuts default to icons and retain the edge swipe preference");
+Check(LauncherState.Deserialize("{}").HomeNotificationStyle == "Compact" &&
+    LauncherState.Deserialize(new LauncherState { HomeNotificationStyle = "Detailed" }.Serialize()).HomeNotificationStyle == "Detailed" &&
+    LauncherState.Deserialize(new LauncherState { HomeNotificationStyle = "AppOnly" }.Serialize()).HomeNotificationStyle == "AppOnly" &&
+    LauncherState.Deserialize("{\"HomeNotificationStyle\":\"obsolete\"}").HomeNotificationStyle == "Compact",
+    "notification preview styles persist and older settings use Compact");
 var oldBackdrop = LauncherState.Deserialize("{\"UseWallpaper\":true}");
 Check(oldBackdrop.BackgroundSource == "System" && oldBackdrop.UseWallpaper, "existing system wallpaper preference survives migration");
 Check(!oldBackdrop.WallpaperDepth && LauncherState.Deserialize(new LauncherState { WallpaperDepth = true }.Serialize()).WallpaperDepth,
@@ -183,11 +197,15 @@ try
             LauncherThemePackage.Read(second).Theme.Accent == "#FF8800", "Studio setups open with their own saved appearance");
     }
     using var sharedCopy = new MemoryStream();
+    var preview = new byte[] { 255, 216, 255, 217 };
+    reopenedStudio.SavePreview(exported, sharedSetup, preview);
     using (var first = reopenedStudio.Open(exported)) first.CopyTo(sharedCopy);
     reopenedStudio.Remove(exported);
     Check(reopenedStudio.List().Single().Id == imported.Id, "removal affects only the selected Studio entry");
     sharedCopy.Position = 0;
-    Check(LauncherThemePackage.Read(sharedCopy).Wallpaper!.SequenceEqual(photoBytes), "removing a Studio entry leaves exported copies usable");
+    var exportedCopy = LauncherThemePackage.Read(sharedCopy);
+    Check(exportedCopy.Wallpaper!.SequenceEqual(photoBytes) && exportedCopy.Preview!.SequenceEqual(preview),
+        "removing a Studio entry leaves its exported wallpaper and Home preview usable");
     Check(StudioLibrary.CleanName(" ../My:setup ") == "Mysetup" &&
         !StudioLibrary.IsFileName("../outside.launcher") && exported.FileName == "Blue wallpaper.launcher",
         "Studio preserves friendly names and rejects path separators");

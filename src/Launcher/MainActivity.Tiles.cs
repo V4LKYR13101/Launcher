@@ -93,7 +93,7 @@ public partial class MainActivity
     {
         homeFavoritesDock = null;
         RenderHomeWeather();
-        if (state.Focus)
+        if (!capturingStudioHome && state.Focus)
         {
             var focus = Button(Localize(Resource.String.ui_ii_focus_is_on), () => { state.Focus = false; state.FocusEndsAt = 0; Save(); Render(); });
             body.AddView(focus, Match());
@@ -101,7 +101,7 @@ public partial class MainActivity
         }
 
         body.AddView(new Space(this), new LinearLayout.LayoutParams(-1, 0, 1));
-        AddMediaPlayer(home: true);
+        if (!capturingStudioHome) AddMediaPlayer(home: true);
         var visible = AppOrganization.Visible(state, apps).Where(a => !a.PrivateProfile).ToArray();
         AddHomeDock(QuickAccessEntries(visible));
         var open = IconButton("up", Localize(Resource.String.ui_open_app_drawer), () => Navigate(DrawerOpenPage));
@@ -116,7 +116,7 @@ public partial class MainActivity
         var dockHandle = new FrameLayout(this);
         dockHandle.AddView(open, new FrameLayout.LayoutParams(Dp(56), Dp(48), GravityFlags.Center));
         body.AddView(dockHandle, Match());
-        AddHomeDownloads();
+        if (!capturingStudioHome) AddHomeDownloads();
     }
 
     private void RenderAppDrawer()
@@ -300,7 +300,7 @@ public partial class MainActivity
                 if (state.IconStyle == "Monochrome" && !state.AccentAppLabelsAndIcons && art is ImageView image)
                     image.ImageTintList = Android.Content.Res.ColorStateList.ValueOf(ink);
                 tile.AddView(art, new FrameLayout.LayoutParams(Dp(20), Dp(20), GravityFlags.Center));
-                AddBadge(tile, app.PackageName, compact: true);
+                if (!capturingStudioHome) AddBadge(tile, app.PackageName, compact: true);
                 BindHoldHaptics(icon);
                 icon.Click += (_, _) => Launch(app);
                 icon.LongClick += (_, _) => InspectAppTile(app, icon);
@@ -620,11 +620,12 @@ public partial class MainActivity
         return wrapped;
     }
 
-    private View NotificationIcon(string package)
+    private View NotificationIcon(string package, Color? iconInk = null)
     {
+        var ink = iconInk ?? PanelAppIconInk;
         var app = apps.FirstOrDefault(a => a.PackageName == package);
         if (app is not null)
-            return AppIcon(app, PanelAppIconInk);
+            return AppIcon(app, ink);
         try
         {
             var raw = PackageManager!.GetApplicationIcon(package);
@@ -633,7 +634,6 @@ public partial class MainActivity
             if (state.IconStyle == "Monochrome" && OperatingSystem.IsAndroidVersionAtLeast(33) && raw is AdaptiveIconDrawable adaptive && adaptive.Monochrome is { } mono)
             {
                 var drawable = mono.Mutate()!;
-                var ink = PanelAppIconInk;
                 drawable.SetTint(ink);
                 icon.SetImageDrawable(OpticallySized(package + ":notification-mono", drawable));
                 EdgeAppIcon(icon, ink);
@@ -652,7 +652,7 @@ public partial class MainActivity
         }
         catch (Android.Content.PM.PackageManager.NameNotFoundException)
         {
-            var initial = Text(package.Split('.').Last()[..1].ToUpperInvariant(), 12, true, palette.Muted);
+            var initial = Text(package.Split('.').Last()[..1].ToUpperInvariant(), 12, true, iconInk ?? palette.Muted);
             initial.Gravity = GravityFlags.Center;
             return initial;
         }
@@ -737,7 +737,8 @@ public partial class MainActivity
     private void AppInfo(AppEntry app) => OpenIntent(new Intent(Android.Provider.Settings.ActionApplicationDetailsSettings, Uri.Parse("package:" + app.PackageName)));
 
     private Dialog Sheet(string title, Action<LinearLayout, Dialog> build, Action<LinearLayout, Dialog>? footer = null,
-        Action<LinearLayout, Dialog>? fixedHeader = null, AccentGlowDrawable? backgroundGlow = null, bool floating = false)
+        Action<LinearLayout, Dialog>? fixedHeader = null, AccentGlowDrawable? backgroundGlow = null, bool floating = false,
+        bool allowSceneGlass = false, Func<ScrollView>? createScroller = null)
     {
         var dialog = floating ? new TouchGlowDialog(this, Resource.Style.VolumeGlassDialog) : new TouchGlowDialog(this);
         var overlay = new FrameLayout(this);
@@ -786,7 +787,10 @@ public partial class MainActivity
         }
         var content = Stack();
         build(content, dialog);
-        var scroller = new ScrollView(this) { VerticalScrollBarEnabled = false, FillViewport = false, OverScrollMode = OverScrollMode.Never };
+        var scroller = createScroller?.Invoke() ?? new ScrollView(this);
+        scroller.VerticalScrollBarEnabled = false;
+        scroller.FillViewport = false;
+        scroller.OverScrollMode = OverScrollMode.Never;
         scroller.AddView(content);
         container.AddView(scroller, new LinearLayout.LayoutParams(-1, 0, 1));
         if (footer is not null)
@@ -816,7 +820,7 @@ public partial class MainActivity
             return dialog;
         }
         overlay.AddView(plate, new FrameLayout.LayoutParams(-2, -2, GravityFlags.Bottom | GravityFlags.CenterHorizontal));
-        ShowModalOverlay(dialog, overlay, plate);
+        ShowModalOverlay(dialog, overlay, plate, allowSceneGlass);
         if (LayerMotionEnabled)
         {
             plate.TranslationY = Dp(32);
@@ -826,7 +830,7 @@ public partial class MainActivity
         return dialog;
     }
 
-    private void ShowModalOverlay(Dialog dialog, FrameLayout overlay, View plate)
+    private void ShowModalOverlay(Dialog dialog, FrameLayout overlay, View plate, bool allowSceneGlass = false)
     {
         dialog.SetContentView(overlay);
         dialog.Window!.SetBackgroundDrawable(new ColorDrawable(Color.Transparent));
@@ -836,7 +840,7 @@ public partial class MainActivity
         dialog.Window.SetLayout(-1, -1);
         dialog.Window.SetGravity(GravityFlags.Fill);
         dialog.Window.AddFlags(WindowManagerFlags.DimBehind);
-        bool glass = BindDialogGlass(dialog, overlay, plate, 24);
+        bool glass = BindDialogGlass(dialog, overlay, plate, 24, allowSceneGlass);
         dialog.Window.SetDimAmount(glass ? .12f : .4f);
         TrackOpenSheet(dialog);
         if (OperatingSystem.IsAndroidVersionAtLeast(30))

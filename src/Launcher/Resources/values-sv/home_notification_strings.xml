@@ -1,0 +1,17 @@
+<resources>
+    <string name="home_notification_popups">Popupnotiser på hemskärmen</string>
+    <string name="home_notification_style">Notisstil</string>
+    <string name="home_notification_compact">Kompakt</string>
+    <string name="home_notification_detailed">Detaljerad</string>
+    <string name="home_notification_app_only">Endast appnamn</string>
+    <string name="home_notification_notch_spacing">Marginal för skärmutskärning</string>
+    <string name="home_notification_preview">Förhandsvisa på hemskärmen</string>
+    <string name="home_notification_sample_app">Meddelanden</string>
+    <string name="home_notification_sample_title">Alex</string>
+    <string name="home_notification_sample_text">Fika i morgon? Vi kan ses på det vanliga stället vid tiotiden.</string>
+    <string name="home_notification_open_app">Öppna appen som skickade notisen</string>
+    <plurals name="home_more_notifications">
+        <item quantity="one">{0} avisering till</item>
+        <item quantity="other">{0} aviseringar till</item>
+    </plurals>
+</resources>

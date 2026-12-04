@@ -133,6 +133,7 @@ public partial class MainActivity : Activity
         catalogWatcher = new(this, CatalogChanged);
         catalogWatcher.Start();
         ConversationService.Changed += ConversationsChanged;
+        ConversationService.HomeAlertPosted += HomeAlertPosted;
         badgeCounts = ConversationService.BadgeCounts();
         if (OperatingSystem.IsAndroidVersionAtLeast(33))
         {
@@ -179,7 +180,8 @@ public partial class MainActivity : Activity
         outState.PutString("today-note", todayNoteId);
         outState.PutString("attaching-ticket", attachingTicket);
         outState.PutString("pending-theme-export", pendingThemeExportId);
-        outState.PutString("page", pageSlide is { } slide && (pageSwipeActive || slide.ReturnToOrigin) ? slide.Origin : page);
+        outState.PutString("page", previewingHomeNotification ? HomeNotificationSettingsPage :
+            pageSlide is { } slide && (pageSwipeActive || slide.ReturnToOrigin) ? slide.Origin : page);
         outState.PutString("last-drawer-page", lastDrawerPage);
         outState.PutInt("drawer-list-position", drawerListPosition);
         outState.PutInt("drawer-list-offset", drawerListOffset);
@@ -304,6 +306,8 @@ public partial class MainActivity : Activity
     }
     protected override void OnPause()
     {
+        HideHomeEdgeControl(animate: false);
+        HideHomeNotification(animate: false);
         PauseGoogleDiscover();
         DownloadHistory.Changed -= RefreshDownloadHistory;
         touchGlow?.Clear();
@@ -358,9 +362,16 @@ public partial class MainActivity : Activity
         authenticationPending = false;
         updateLifetime.Cancel();
         ConversationService.Changed -= ConversationsChanged;
+        ConversationService.HomeAlertPosted -= HomeAlertPosted;
         if (OperatingSystem.IsAndroidVersionAtLeast(33) && backCallback is not null)
             OnBackInvokedDispatcher.UnregisterOnBackInvokedCallback(backCallback);
         base.OnDestroy();
+    }
+
+    public override void OnWindowFocusChanged(bool hasFocus)
+    {
+        base.OnWindowFocusChanged(hasFocus);
+        if (!hasFocus) HideHomeNotification(animate: false);
     }
     public override void OnConfigurationChanged(Android.Content.Res.Configuration newConfig)
     {
@@ -416,6 +427,16 @@ public partial class MainActivity : Activity
     public override void OnBackPressed() => HandleBack();
     private void HandleBack()
     {
+        if (hideHomeEdgeControl is not null)
+        {
+            HideHomeEdgeControl();
+            return;
+        }
+        if (homeAlert is not null || previewingHomeNotification)
+        {
+            HideHomeNotification();
+            return;
+        }
         if (!searching && IsDrawerPage(page) && state.OpenKeyboardOnDrawerSwipe &&
             OperatingSystem.IsAndroidVersionAtLeast(30) && root.RootWindowInsets?.IsVisible(WindowInsets.Type.Ime()) == true)
         {
@@ -574,6 +595,7 @@ public partial class MainActivity : Activity
         badgeCounts = ConversationService.BadgeCounts();
 
         UpdateStatusNotifications();
+        RefreshVisibleHomeNotification();
 
         if (!resumed)
             return;
@@ -718,6 +740,9 @@ public partial class MainActivity : Activity
 
     private void Render(bool pageTransition)
     {
+        RestoreHomeNotificationSettingsPage();
+        HideHomeEdgeControl(animate: false);
+        HideHomeNotification(animate: false);
         RefreshLauncherWallpaper();
         SyncWallpaperDepth();
         ClearDrawerDrag();
@@ -743,6 +768,8 @@ public partial class MainActivity : Activity
         statusNotificationText = null;
         batteryIcon = null;
         batteryPercentText = null;
+        homeBrightnessSwipeArea = homeVolumeSwipeArea = homeControlSwipeTarget = null;
+        homeControlSwipeClaimed = false;
         root.RemoveAllViews();
         ApplyWallpaperVisibility(pageTransition);
         ApplyBackdrop(PageDimming);
@@ -821,7 +848,7 @@ public partial class MainActivity : Activity
         if (todayLayoutEditor is null && IsHomePage && !IsDrawerPage(page))
             AddHomeNavigation();
         if (IsWallpaperHome)
-            AddHomeVolumeShortcut();
+            AddHomeControlShortcuts();
         root.RequestApplyInsets();
         RestoreHomeScroll();
         SyncDepthMotion();
@@ -1027,6 +1054,9 @@ public partial class MainActivity : Activity
             case "Notifications & panels":
                 RenderNotificationSettings();
                 break;
+            case HomeNotificationSettingsPage:
+                RenderHomeNotificationSettings();
+                break;
             case "Theme & wallpaper":
                 RenderAppearanceSection(AddAppearanceThemeSettings);
                 break;
@@ -1224,13 +1254,25 @@ public partial class MainActivity : Activity
     private void HideKeyboard() => ((InputMethodManager?)GetSystemService(InputMethodService))?.HideSoftInputFromWindow(root.WindowToken, HideSoftInputFlags.None);
     public override bool DispatchTouchEvent(MotionEvent? ev)
     {
+        if (previewingHomeNotification && ev is not null)
+        {
+            if (ev.ActionMasked == MotionEventActions.Down && !TouchWithinHomeNotification(ev))
+            {
+                HideHomeNotification();
+                return true;
+            }
+            return base.DispatchTouchEvent(ev);
+        }
         if (ev is not null)
         {
             lastHomeTouch = System.Environment.TickCount64;
             TrackTouchGlow(ev, Window?.DecorView, ref touchGlow);
         }
         if (ev?.ActionMasked == MotionEventActions.Down)
+        {
             depthTouchActive = true;
+            if (hideHomeEdgeControl is not null && !TouchWithinHomeEdgeControl(ev)) HideHomeEdgeControl();
+        }
         else if (ev?.ActionMasked is MotionEventActions.Up or MotionEventActions.Cancel)
             depthTouchActive = false;
         if (ev?.ActionMasked == MotionEventActions.Down)

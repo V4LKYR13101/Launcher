@@ -2,7 +2,7 @@
     <string name="setup_export">Exportar diseño</string>
     <string name="setup_import">Importar diseño</string>
     <string name="setup_ready">Guardado en Studio. Guarda o comparte una copia .launcher.</string>
-    <string name="setup_contents">Incluye los ajustes del fondo, reloj, color de acento, cristal, iconos, tiempo y batería. Las opciones de iconos personalizados incluyen los identificadores de esas aplicaciones.</string>
+    <string name="setup_contents">Incluye los ajustes del fondo, reloj, color de acento, cristal, iconos, tiempo y batería. El archivo también puede incluir una imagen de tu pantalla de inicio con los iconos de la barra inferior. Las opciones de iconos personalizados incluyen los identificadores de esas aplicaciones.</string>
     <string name="setup_save_file">Guardar archivo</string>
     <string name="setup_share_file">Compartir archivo</string>
     <string name="setup_saved">Diseño de Launcher guardado.</string>

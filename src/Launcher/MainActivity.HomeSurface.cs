@@ -49,6 +49,7 @@ public partial class MainActivity
         "Navigation & status" => Localize(Resource.String.ui_navigation_status),
         "Apps & drawers" => Localize(Resource.String.ui_apps_drawers),
         "Notifications & panels" => Localize(Resource.String.ui_notifications_panels),
+        HomeNotificationSettingsPage => Localize(Resource.String.home_notification_popups),
         SearchSettingsPage => Localize(Resource.String.ui_search_settings_title),
         "Image search" => Localize(Resource.String.ui_image_search),
         "Document search" => Localize(Resource.String.ui_document_search),

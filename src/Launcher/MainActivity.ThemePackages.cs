@@ -26,11 +26,13 @@ public partial class MainActivity
         StudioSetup setup;
         try
         {
+            byte[]? preview = await CaptureStudioHome();
+            if (IsDestroyed || IsFinishing) return;
             setup = await Task.Run(() =>
             {
                 byte[]? photo = theme.BackgroundSource == "Photo"
                     ? LauncherBackgroundPhoto.ReadSetupPhoto(context, photoKey) : null;
-                return library.Save(StudioName(name), new LauncherThemePackage(theme, photo));
+                return library.Save(StudioName(name), new LauncherThemePackage(theme, photo, preview));
             });
         }
         catch (Exception ex) when (IsThemeFileError(ex))
@@ -185,7 +187,8 @@ public partial class MainActivity
             panel.AddView(caption, Match());
         }, (footer, dialog) => DialogActions(footer,
             (Localize(Resource.String.ui_cancel), dialog.Dismiss),
-            (Localize(Resource.String.studio_save_import), () => { dialog.Dismiss(); SaveStudioImport(incoming.Name, incoming.Package); })));
+            (Localize(Resource.String.studio_save_import), () => { dialog.Dismiss(); SaveStudioImport(incoming.Name, incoming.Package); })),
+            allowSceneGlass: true);
     }
 
     private async void SaveStudioImport(string name, LauncherThemePackage package)
@@ -234,13 +237,13 @@ public partial class MainActivity
         if (packs.Count > 0 && !packs.IsSubsetOf(IconPacks.Installed(this).Select(pack => pack.Package)))
         {
             Confirm(Localize(Resource.String.setup_apply), Localize(Resource.String.setup_missing_packs),
-                Localize(Resource.String.setup_apply), () => ApplyThemePackage(package));
+                Localize(Resource.String.setup_apply), () => ApplyThemePackage(setup, package));
         }
         else
-            ApplyThemePackage(package);
+            ApplyThemePackage(setup, package);
     }
 
-    private async void ApplyThemePackage(LauncherThemePackage package)
+    private async void ApplyThemePackage(StudioSetup setup, LauncherThemePackage package)
     {
         if (themeTransferBusy) return;
         themeTransferBusy = true;
@@ -296,10 +299,27 @@ public partial class MainActivity
         bool reopenStudio = studioDialog?.IsShowing == true;
         if (reopenStudio) studioDialog!.Dismiss();
         Render();
-        if (reopenStudio) ShowStudio();
         if (state.Weather.Enabled) RefreshWeather();
         if (oldPhoto != newPhoto) RemoveUnusedPhoto(oldPhoto);
         Toast(Localize(Resource.String.setup_applied));
+        if (package.Preview is null)
+        {
+            themeTransferBusy = true;
+            try
+            {
+                if (await CaptureStudioHome() is { } preview && !IsDestroyed && !IsFinishing)
+                {
+                    var library = Studio;
+                    await Task.Run(() => library.SavePreview(setup, package, preview));
+                }
+            }
+            catch (Exception ex) when (IsThemeFileError(ex))
+            {
+                Android.Util.Log.Warn("LauncherStudio", "Could not save the Home preview.");
+            }
+            finally { themeTransferBusy = false; }
+        }
+        if (reopenStudio) ShowStudio();
     }
 
     private async Task<bool> DownloadStudioDepthModel()

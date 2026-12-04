@@ -325,7 +325,7 @@ public partial class MainActivity
     private void PopulateHomeNotificationBadge(TextView badge)
     {
         // Notification access must be enabled.
-        if (!ConversationService.Enabled(this))
+        if (capturingStudioHome || !ConversationService.Enabled(this))
         {
             badge.Visibility = ViewStates.Gone;
             return;

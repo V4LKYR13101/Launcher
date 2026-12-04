@@ -15,4 +15,5 @@
     <string name="roll_settings_label">Inställningar för Launcher Roll</string>
     <string name="activity_label">Aktivitet i Launcher</string>
     <string name="accent_label">Accentfärg från Launcher</string>
+    <string name="setup_play">Hämta Launcher Roll från Google Play på klockan. Öppna Launcher → Inställningar → Wear OS på telefonen för att synkronisera accentfärg och aktivitet.</string>
 </resources>

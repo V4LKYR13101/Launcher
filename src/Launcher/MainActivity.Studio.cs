@@ -15,6 +15,7 @@ public partial class MainActivity
 {
     private Dialog? studioDialog;
     private LinearLayout? studioList;
+    private TextView? studioHint;
     private StudioLibrary? studioLibrary;
     private StudioLibrary Studio => studioLibrary ??= new(Path.Combine(NoBackupFilesDir!.AbsolutePath, "studio"));
 
@@ -31,13 +32,21 @@ public partial class MainActivity
             RefreshStudioList();
         }, (footer, _) => DialogActions(footer,
             (Localize(Resource.String.setup_import), PickThemePackage),
-            (Localize(Resource.String.studio_export_current), ExportCurrentStudioSetup)));
+            (Localize(Resource.String.studio_export_current), ExportCurrentStudioSetup)),
+            fixedHeader: (header, _) =>
+            {
+                studioHint = Text(Localize(Resource.String.studio_switch_hint), 13, color: palette.Muted);
+                header.AddView(studioHint, Match());
+            },
+            allowSceneGlass: true,
+            createScroller: () => new StudioScrollView(this, Dp(10)));
         studioDialog = sheet;
         sheet.DismissEvent += (_, _) =>
         {
             if (!ReferenceEquals(studioDialog, sheet)) return;
             studioDialog = null;
             studioList = null;
+            studioHint = null;
         };
     }
 
@@ -45,6 +54,7 @@ public partial class MainActivity
     {
         if (studioList is not { } panel) return;
         panel.RemoveAllViews();
+        if (studioHint is not null) studioHint.Visibility = ViewStates.Gone;
         IReadOnlyList<StudioSetup> setups;
         try { setups = Studio.List(); }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
@@ -59,16 +69,19 @@ public partial class MainActivity
             return;
         }
 
-        Paragraph(Localize(Resource.String.studio_switch_hint), panel);
+        if (studioHint is not null) studioHint.Visibility = ViewStates.Visible;
         var library = Studio;
         var sample = StudioPreviewApps();
-        int columns = FontScale >= 1.4f || Resources!.Configuration!.ScreenWidthDp < 330 ? 1 : 2;
-        for (int i = 0; i < setups.Count; i += columns)
+        int gap = Dp(10);
+        var gallery = new StudioGrid(this) { Orientation = Orientation.Vertical };
+        panel.AddView(gallery, Match());
+        for (int i = 0; i < setups.Count; i += 2)
         {
             var row = Stack(true);
-            for (int column = 0; column < columns; column++)
+            row.SetGravity(GravityFlags.CenterHorizontal);
+            for (int column = 0; column < 2; column++)
             {
-                var layout = new LinearLayout.LayoutParams(0, -2, 1) { MarginEnd = column == columns - 1 ? 0 : Dp(10) };
+                var layout = new LinearLayout.LayoutParams(1, 1) { MarginEnd = column == 0 ? gap : 0 };
                 if (i + column >= setups.Count)
                 {
                     row.AddView(new View(this), layout);
@@ -88,14 +101,12 @@ public partial class MainActivity
                 BindHoldHaptics(card);
                 card.Click += (_, _) => SwitchStudioSetup(setup);
                 card.LongClick += (_, _) => ShowStudioOptions(setup);
-                int height = Dp(columns == 1 ? 234 : 205);
-                card.SetMinimumHeight(height + Dp(38));
                 var preview = CreateStudioPreview(() =>
                 {
                     using var input = library.Open(setup);
                     return LauncherThemePackage.Read(input);
-                }, sample, columns == 1 ? 234 : 205);
-                card.AddView(preview, new FrameLayout.LayoutParams(-1, height));
+                }, sample, 0, square: true);
+                card.AddView(preview, new FrameLayout.LayoutParams(-1, -1));
                 var haze = Stack();
                 haze.ImportantForAccessibility = ImportantForAccessibility.NoHideDescendants;
                 haze.AddView(new View(this)
@@ -110,13 +121,61 @@ public partial class MainActivity
                 title.SetSingleLine(true);
                 title.Ellipsize = Android.Text.TextUtils.TruncateAt.End;
                 caption.AddView(title, Match());
-                caption.AddView(Text(setup.SavedAtUtc.ToLocalTime().ToString("d", UiCulture), 11, color: Color.White), Match());
+                var date = Text(setup.SavedAtUtc.ToLocalTime().ToString("d", UiCulture), 11, color: Color.White);
+                date.SetSingleLine(true);
+                caption.AddView(date, Match());
                 haze.AddView(caption, Match());
                 card.AddView(haze, new FrameLayout.LayoutParams(-1, -2, GravityFlags.Bottom));
                 row.AddView(card, layout);
             }
-            panel.AddView(row, Match());
-            Gap(panel, 10);
+            gallery.AddView(row, new LinearLayout.LayoutParams(-1, -2) { BottomMargin = i + 2 < setups.Count ? gap : 0 });
+        }
+    }
+
+    private sealed class StudioGrid(Context context) : LinearLayout(context)
+    {
+        private int tileSize;
+
+        internal bool SizeTiles(int size)
+        {
+            if (tileSize == size) return false;
+            tileSize = size;
+            for (int i = 0; i < ChildCount; i++)
+            {
+                if (GetChildAt(i) is not LinearLayout row) continue;
+                for (int j = 0; j < row.ChildCount; j++)
+                {
+                    if (row.GetChildAt(j)?.LayoutParameters is not { } layout) continue;
+                    layout.Width = layout.Height = size;
+                }
+                row.ForceLayout();
+            }
+            ForceLayout();
+            return true;
+        }
+    }
+
+    private sealed class StudioScrollView(Context context, int gap) : ScrollView(context)
+    {
+        protected override void OnMeasure(int widthMeasureSpec, int heightMeasureSpec)
+        {
+            if (GetChildAt(0) is LinearLayout panel && panel.GetChildAt(0) is StudioGrid grid)
+            {
+                int width = MeasureSpec.GetSize(widthMeasureSpec);
+                int available = MeasureSpec.GetSize(heightMeasureSpec);
+                int rows = grid.ChildCount;
+                int tile = Math.Max(1, (width - gap) / 2);
+                if (available > 0)
+                {
+                    int gaps = Math.Min(2, rows - 1) * gap;
+                    float visibleRows = Math.Min(rows, 2.5f);
+                    tile = Math.Max(1, Math.Min(tile, (int)((available - gaps) / visibleRows)));
+                    int viewport = Math.Min(available, (int)Math.Ceiling(visibleRows * tile) + gaps);
+                    heightMeasureSpec = MeasureSpec.MakeMeasureSpec(viewport, MeasureSpecMode.Exactly);
+                }
+                if (grid.SizeTiles(tile)) panel.ForceLayout();
+            }
+            base.OnMeasure(widthMeasureSpec, heightMeasureSpec);
         }
     }
 
