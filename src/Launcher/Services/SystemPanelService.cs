@@ -611,8 +611,7 @@ public sealed class SystemPanelService : AccessibilityService
             var items = group.ToArray();
             var section = Column();
             bool glass = liquidGlass is not null;
-            if (glass)
-                section.SetPaddingRelative(D(11), D(4), D(11), D(6));
+            section.SetPaddingRelative(D(11), D(4), D(11), D(6));
             string label = AppName(group.Key);
             var app = Row();
             app.SetMinimumHeight(D(48));
@@ -649,7 +648,8 @@ public sealed class SystemPanelService : AccessibilityService
             bool concealed = state.HideProtectedPreviews && PackageLocked(group.Key);
             var stack = NotificationGroup.AddRows(section, app, chevron, label, items, expandedNotificationApps,
                 item => NotificationRow(item, concealed), palette.Muted, glass, () => state.SystemPanelAnimations, () => !replying);
-            UsePanelGlass(section, 22, stack);
+            if (!UsePanelGlass(section, 22, stack))
+                section.Background = Bg(palette.Card, 22);
             feed.AddView(section, new LinearLayout.LayoutParams(-1, -2) { BottomMargin = D(12) });
         }
         if (groups.Length > notificationAppLimit)

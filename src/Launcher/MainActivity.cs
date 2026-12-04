@@ -781,6 +781,7 @@ public partial class MainActivity : Activity
         drawerHeader = null;
         homeWeatherSlot = null;
         homeBattery = null;
+        homeChargingPeel = null;
         homeDrawerMarker = null;
         statusNotificationText = null;
         batteryIcon = null;
@@ -866,6 +867,8 @@ public partial class MainActivity : Activity
             AddHomeNavigation();
         if (IsWallpaperHome)
             AddHomeControlShortcuts();
+        if (batteryIcon is not null || IsWallpaperHome)
+            UpdateBatteryUi();
         root.RequestApplyInsets();
         RestoreHomeScroll();
         SyncDepthMotion();

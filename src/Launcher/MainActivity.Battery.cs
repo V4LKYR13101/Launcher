@@ -35,11 +35,13 @@ public partial class MainActivity
             return;
         int scale = data.GetIntExtra(BatteryManager.ExtraScale, 100), level = data.GetIntExtra(BatteryManager.ExtraLevel, 0);
         int percent = scale > 0 ? Math.Clamp(level * 100 / scale, 0, 100) : 0;
-        bool charging = data.GetIntExtra(BatteryManager.ExtraStatus, 0) == 2;
+        var status = (BatteryStatus)data.GetIntExtra(BatteryManager.ExtraStatus, (int)BatteryStatus.Unknown);
+        bool pluggedIn = data.GetIntExtra(BatteryManager.ExtraPlugged, 0) != 0;
         string label = percent + "%";
         if (batteryPercentText is not null && batteryPercentText.Text != label)
             batteryPercentText.Text = label;
-        batteryIcon?.SetState(percent, charging);
+        batteryIcon?.SetState(percent, status == BatteryStatus.Charging);
+        UpdateHomeChargingPeel(percent, status, pluggedIn, animate: intent is not null);
     }
     private sealed class BatteryReceiver(Action<Intent?> changed) : BroadcastReceiver
     {

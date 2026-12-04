@@ -36,19 +36,16 @@ public partial class MainActivity
         {
             if (AddHomeNotificationPeel() is not { } alert) return;
             alert.DismissRequested += () => HideHomeNotification();
-            alert.Click += (_, _) => OpenAlert(preferSource: false);
-            alert.OpenSourceRequested += () => OpenAlert(preferSource: true);
-
-            void OpenAlert(bool preferSource)
+            alert.Click += (_, _) =>
             {
                 if (!ReferenceEquals(homeAlert, alert)) return;
                 var latest = homeAlertLatest;
                 HideHomeNotification();
                 if (latest is not null && CanShowHomeAlert())
                 {
-                    OpenNotification(latest, preferSource);
+                    OpenNotification(latest);
                 }
-            }
+            };
 
             homeAlertGroup.Add(item.Key, item);
             homeAlertLatest = item;
@@ -59,16 +56,14 @@ public partial class MainActivity
 
         // Update the existing banner without restarting the reveal or extending the idle timeout.
         homeAlertGroup[item.Key] = item;
-        if (currentAlert.IsOpening) return;
         homeAlertLatest = item;
         currentAlert.ShowItem(item, homeAlertGroup.Count - 1);
     });
 
-    private readonly record struct HomeNotificationLayout(int Width, int HeightLimit, int ContentTop);
+    private readonly record struct HomeNotificationLayout(int Width, int HeightLimit, int TopInset);
 
     private HomeNotificationLayout MeasureHomeNotification()
     {
-        int width = Math.Min(Dp(410), root.Width - root.PaddingLeft - root.PaddingRight - 2 * Dp(50));
         int cutout = 0;
         if (state.HomeNotificationNotchSpacing && OperatingSystem.IsAndroidVersionAtLeast(28) && root.RootWindowInsets is { } insets)
         {
@@ -76,20 +71,23 @@ public partial class MainActivity
             if (OperatingSystem.IsAndroidVersionAtLeast(30))
                 cutout = Math.Max(cutout, insets.GetInsetsIgnoringVisibility(WindowInsets.Type.DisplayCutout()).Top);
         }
-        int contentTop = Math.Max(0, cutout - root.PaddingTop) + Dp(10);
-        int available = root.Height - root.PaddingTop - root.PaddingBottom;
-        return new HomeNotificationLayout(width, available / 2, contentTop);
+        int topInset = Math.Max(0, cutout - root.PaddingTop);
+        int available = root.Height - root.PaddingTop - root.PaddingBottom - topInset;
+        return new HomeNotificationLayout(HomePeelWidth, available / 2, topInset);
     }
 
     private HomeNotificationPeel? AddHomeNotificationPeel()
     {
         var layout = MeasureHomeNotification();
-        if (layout.Width < Dp(136) || layout.HeightLimit < layout.ContentTop + Dp(34)) return null;
+        if (layout.HeightLimit < HomePeelTrackTop + HomePeelTrackHeight + HomePeelRim) return null;
         var alert = new HomeNotificationPeel(this, layout, state.HomeNotificationStyle);
         homeAlert = alert;
         homeAlertTimeout = () => HideHomeNotification();
         alert.IdleChanged += SetHomeNotificationIdle;
-        root.AddView(alert, new FrameLayout.LayoutParams(layout.Width, layout.HeightLimit, GravityFlags.Top | GravityFlags.CenterHorizontal));
+        root.AddView(alert, new FrameLayout.LayoutParams(layout.Width, layout.HeightLimit, GravityFlags.Top | GravityFlags.Left)
+        {
+            TopMargin = layout.TopInset
+        });
         return alert;
     }
 
@@ -109,7 +107,7 @@ public partial class MainActivity
         }
         if (!homeAlertGroup.ContainsKey(latest.Key))
         {
-            if (homeAlert.IsOpening || homeAlertGroup.Values.MaxBy(item => item.Time) is not { } replacement)
+            if (homeAlertGroup.Values.MaxBy(item => item.Time) is not { } replacement)
             {
                 HideHomeNotification(animate: false);
                 return;

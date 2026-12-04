@@ -82,7 +82,6 @@ public partial class MainActivity
         preview.ShowSample();
         preview.Click += (_, _) => HideHomeNotification();
         preview.DismissRequested += () => HideHomeNotification();
-        preview.OpenSourceRequested += () => HideHomeNotification();
         preview.Reveal();
     }
 

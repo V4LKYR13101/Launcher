@@ -109,7 +109,6 @@ public partial class MainActivity
             status.AddView(statusNotificationText, notificationParams);
             status.AddView(battery, new LinearLayout.LayoutParams(-2, -2));
         }
-        UpdateBatteryUi();
         UpdateStatusNotifications();
         status.ContentDescription = Localize(centered ? Resource.String.home_clock_open_actions : Resource.String.ui_open_quick_panel);
         BindTapHaptics(status);
