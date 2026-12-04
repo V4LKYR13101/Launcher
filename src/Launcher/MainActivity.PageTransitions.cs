@@ -250,7 +250,15 @@ public partial class MainActivity
     {
         var animation = pageSlideAnimation;
         pageSlideAnimation = null;
-        animation?.Cancel();
+        if (animation is not null)
+        {
+            // The listeners capture the outgoing scene. Release them on completion
+            // and interruption instead of keeping that view tree alive with the animator.
+            animation.RemoveAllUpdateListeners();
+            animation.RemoveAllListeners();
+            animation.Cancel();
+            animation.Dispose();
+        }
         if (pageSlide is not { } slide)
             return;
         pageSlide = null;

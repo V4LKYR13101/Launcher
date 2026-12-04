@@ -33,7 +33,7 @@ public sealed class StateStore(Context context)
             {
                 if (File.Exists(Current))
                     throw new InvalidDataException("The state file is empty.");
-                var initial = new LauncherState();
+                var initial = new LauncherState { LiquidGlassCards = false };
                 initial.Normalize();
                 return initial;
             }
