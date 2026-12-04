@@ -142,6 +142,14 @@ public partial class MainActivity
         }
     }
 
+    private void SyncRollAccent(bool force = false)
+    {
+        if (!resumed) return;
+
+        bool matchAccent = WearRollPublisher.Settings(this).GetBoolean(RollSync.Accent, true);
+        WearAccentPublisher.Publish(this, palette.SourceAccent, matchAccent, capturingStudioHome, force);
+    }
+
     private void RenderRollControls()
     {
         SectionCaption(body, Localize(Resource.String.ui_roll_settings));
@@ -152,7 +160,6 @@ public partial class MainActivity
         void Changed()
         {
             WearRollPublisher.Start(this, state.Timers);
-            WearAccentPublisher.Publish(this, WearRollPublisher.AccentFor(this, state.Accent));
             RenderBody();
         }
         void Choice(string key, string title, params (string Value, string Label)[] options)
@@ -180,6 +187,7 @@ public partial class MainActivity
         ToggleRow(body, Localize(Resource.String.ui_roll_match_accent), prefs.GetBoolean(RollSync.Accent, true), enabled =>
         {
             prefs.Edit()!.PutBoolean(RollSync.Accent, enabled)!.Apply();
+            SyncRollAccent();
             Changed();
         });
         ToggleRow(body, Localize(Resource.String.ui_roll_show_phone_activity), prefs.GetBoolean(RollSync.Activity, false), enabled =>
@@ -190,7 +198,7 @@ public partial class MainActivity
         body.AddView(Button(Localize(Resource.String.ui_roll_sync_settings), () =>
         {
             WearRollPublisher.SyncNow(this, state.Timers);
-            WearAccentPublisher.Publish(this, WearRollPublisher.AccentFor(this, state.Accent));
+            SyncRollAccent(force: true);
             Toast(Localize(Resource.String.ui_roll_sync_queued));
         }), Match());
         Paragraph(Localize(Resource.String.ui_roll_complication_help));

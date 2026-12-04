@@ -6,4 +6,8 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
   <ItemGroup><ProjectReference Include="../../src/Launcher.Core/Launcher.Core.csproj" /></ItemGroup>
+  <ItemGroup>
+    <Compile Include="../../src/Launcher/Services/WearAccentSync.cs" Link="WearAccentSync.cs" />
+    <Compile Include="../../src/Launcher.Wear/AccentData.cs" Link="AccentData.cs" />
+  </ItemGroup>
 </Project>

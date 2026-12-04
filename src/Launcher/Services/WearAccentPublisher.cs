@@ -3,43 +3,44 @@ using Android.Gms.Extensions;
 using Android.Gms.Wearable;
 using Android.Util;
 using LauncherWear;
-using System.Globalization;
 
 namespace LauncherApp.Services;
 
 internal static class WearAccentPublisher
 {
+    private static readonly WearAccentSync sync = new();
     private static bool publishing;
-    private static int? desiredColor;
-    private static int? publishedColor;
 
     // All callers run on the main thread. Keep at most one Data Layer write in flight.
-    public static async void Publish(Context context, string hex)
+    public static async void Publish(Context context, string sourceAccent, bool matchAccent, bool preview, bool force)
     {
-        if (hex.Length != 7 || hex[0] != '#' ||
-            !int.TryParse(hex.AsSpan(1), NumberStyles.AllowHexSpecifier, CultureInfo.InvariantCulture, out int rgb))
-            return;
-
-        desiredColor = rgb | unchecked((int)0xFF000000);
-        if (publishing || desiredColor == publishedColor)
+        if (!sync.Update(sourceAccent, matchAccent, preview, force) || publishing || sync.Take() is not { } update)
             return;
 
         publishing = true;
         try
         {
             using var client = WearableClass.GetDataClient(context.ApplicationContext!);
-            while (desiredColor is int color && color != publishedColor)
+            while (true)
             {
                 using var mapRequest = PutDataMapRequest.Create(AccentData.Path)!;
-                mapRequest.DataMap!.PutInt(AccentData.ColorKey, color);
+                var map = mapRequest.DataMap!;
+                map.PutInt(AccentData.ColorKey, update.Color);
+                // An identical data item does not trigger a change event on the watch.
+                if (update.Resend)
+                    map.PutString("syncRequest", Guid.NewGuid().ToString("N"));
                 using var request = mapRequest.AsPutDataRequest()!;
                 request.SetUrgent();
                 using var item = await client.PutDataItem(request)!.AsAsync<IDataItem>();
-                publishedColor = color;
+                sync.Published(update.Color);
+                if (sync.Take() is not { } next)
+                    break;
+                update = next;
             }
         }
         catch (Exception error)
         {
+            sync.Retry(update.Resend);
             Log.Debug("LauncherWear", $"Wear accent sync unavailable: {error.Message}");
         }
         finally

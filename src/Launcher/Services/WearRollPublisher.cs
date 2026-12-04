@@ -46,9 +46,6 @@ internal static class WearRollPublisher
         Start(c, timers);
     }
 
-    internal static string AccentFor(Context c, string accent) =>
-        Settings(c).GetBoolean(RollSync.Accent, true) ? accent : "#E4FF00";
-
     internal static void LanguageChanged() => Changed();
 
     private static void Changed()
