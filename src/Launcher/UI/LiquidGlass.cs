@@ -89,8 +89,8 @@ internal sealed class LiquidGlass : Drawable
             float2 normal = direction * mix(face, corner / max(arc, 0.001), cornerBlend);
             normal /= max(length(normal), 0.65);
 
-            // Keep the peak bend even while giving the longer axis more room to taper.
-            float2 extraReach = clamp(halfSize / shortSide - 1.0, float2(0.0), float2(0.50));
+            // Give the longer axis more room to taper without bending the modal interior.
+            float2 extraReach = clamp(halfSize / shortSide - 1.0, float2(0.0), float2(0.25));
             float bevelWidth = bevelDepth * (1.0 + dot(normal * normal, extraReach));
             float shoulder = 1.0 - smoothstep(0.0, bevelWidth, edge);
             float2 bend = normal * min(bevelDepth, mix(34.0, 44.0, cardScale) * dp * appearance.x)
