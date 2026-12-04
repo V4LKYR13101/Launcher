@@ -62,6 +62,7 @@ public partial class MainActivity : Activity
     private readonly Dictionary<string, IconGeometry> iconGeometryCache = new();
     private readonly Dictionary<string, (bool Mono, bool Blank)> iconQualityCache = new();
     private bool catalogLoaded, catalogDirty = true;
+    private bool catalogBodyDirty, drawerUsageDirty;
     private int catalogRevision;
     private AppCatalogWatcher catalogWatcher = null!;
     private Action? pendingCatalogRefresh;
@@ -244,6 +245,7 @@ public partial class MainActivity : Activity
         if (media.Controller is null && (homeMediaTransport is not null || homeMediaArtwork is not null || pendingCover is not null || state.UseArtworkPalette)) MediaChanged();
         StartBatteryUpdates();
         RefreshApps();
+        ScheduleDrawerIconWarmup();
         RefreshWeather();
         SyncDepthMotion();
         ResumeUpdateInstall();
@@ -314,6 +316,7 @@ public partial class MainActivity : Activity
         EndPageSlideForInterruption();
         FlushNoteSaves();
         CancelBodyRefresh();
+        CancelDrawerIconWarmup();
         depthMotion.Stop();
         depthTouchActive = false;
         ResetDeviceDepth();
@@ -341,6 +344,12 @@ public partial class MainActivity : Activity
         StopPageSlide();
         StopAppLayer();
         StopDrawerAnimations();
+        if (OperatingSystem.IsAndroidVersionAtLeast(31) && appIconEdges is { } effects)
+        {
+            foreach (var effect in effects.Values)
+                effect.Dispose();
+            appIconEdges = null;
+        }
         feedLifetime?.Cancel();
         feedLifetime?.Dispose();
         feedImageLifetime?.Cancel();
@@ -547,6 +556,7 @@ public partial class MainActivity : Activity
                 apps = updated;
                 catalogHasPrivateProfile = result.HasPrivateProfile;
                 catalogLoaded = true;
+                catalogBodyDirty = true;
                 packageLabels.Clear();
                 iconCache.Clear();
                 iconQualityCache.Clear();
@@ -555,16 +565,22 @@ public partial class MainActivity : Activity
                 AppOrganization.Reconcile(state, apps);
                 if (state.Apps.Count != previousRuleCount) Save();
             }
+            drawerUsageDirty |= IsDrawerPage(page) && !searching && state.ShowUsage &&
+                (usageAccess != result.UsageAccess || usage.Count != result.Usage.Count ||
+                    usage.Any(entry => result.Usage.GetValueOrDefault(entry.Key) != entry.Value));
             usage = result.Usage;
             usageAccess = result.UsageAccess;
             successful = true;
-            if (resumed)
+            if (resumed && (catalogBodyDirty || (drawerUsageDirty && IsDrawerPage(page) && !searching && state.ShowUsage)))
             {
                 if (searching && IsAppsSurface)
                 {
                     searchOpening = false;
                     if (appSearchAdapter is not null)
+                    {
                         RefreshAppSearch();
+                        catalogBodyDirty = false;
+                    }
                     else
                         RenderBody();
                 }
@@ -929,6 +945,7 @@ public partial class MainActivity : Activity
             pendingLayerRefresh = true;
             return;
         }
+        catalogBodyDirty = false;
         ResetDeviceDepth();
         if (OperatingSystem.IsAndroidVersionAtLeast(33))
             (liquidGlass ?? dockGlass)?.ClearPanels(keepPersistent: true);
