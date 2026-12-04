@@ -79,7 +79,7 @@ internal sealed class ColourPlane : View
 
     public override bool OnTouchEvent(MotionEvent? e)
     {
-        if (e is null) return false;
+        if (e is null || !Enabled) return false;
         switch (e.ActionMasked)
         {
             case MotionEventActions.Down:
@@ -110,7 +110,7 @@ internal sealed class ColourPlane : View
     public override void OnInitializeAccessibilityNodeInfo(AccessibilityNodeInfo? info)
     {
         base.OnInitializeAccessibilityNodeInfo(info);
-        if (info is null) return;
+        if (info is null || !Enabled) return;
         foreach (var step in Steps)
         {
             using var action = new AccessibilityNodeInfo.AccessibilityAction(step.Label, Localize(step.Label));
@@ -127,6 +127,7 @@ internal sealed class ColourPlane : View
 
     public override bool OnKeyDown(Keycode keyCode, KeyEvent? e)
     {
+        if (!Enabled) return false;
         foreach (var step in Steps)
         {
             if (keyCode != step.Key) continue;

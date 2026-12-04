@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="grayscale_description">"Applica l’impostazione della scala di grigi scelta quando un’app passa in primo piano e ripristina le impostazioni dello schermo quando esci. Rileva solo i cambi di finestra. Non legge il testo sullo schermo e non invia dati sull’attività."</string>
+    <string name="system_panel_description">"Mostra la barra di stato e il pannello rapido facoltativi di Launcher anche sopra le altre app. Rileva i cambi della finestra in primo piano per nascondersi sulla schermata di blocco e sulle schermate dei permessi di sistema. Non legge il testo sullo schermo, non registra i gesti al di fuori della maniglia e non invia dati sull’attività. Per rimuovere la sovrapposizione, disattiva Pannello di sistema nelle impostazioni di Launcher."</string>
+</resources>

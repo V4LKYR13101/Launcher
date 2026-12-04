@@ -34,6 +34,7 @@ public sealed record LauncherTheme
     public bool TouchGlow { get; init; }
     public bool LiquidGlassCards { get; init; } = true;
     public GlassAppearance GlassAppearance { get; init; } = GlassAppearance.Default;
+    public bool DrawerIconGlass { get; init; } = true;
     public bool PinnedIconGlass { get; init; } = true;
     public bool LayeredInterface { get; init; } = true;
     public bool TiltDepth { get; init; }
@@ -89,7 +90,8 @@ public sealed record LauncherTheme
         TouchGlow = state.TouchGlow,
         LiquidGlassCards = state.LiquidGlassCards,
         GlassAppearance = state.GlassAppearance,
-        PinnedIconGlass = state.ShowPinnedIconGlass,
+        DrawerIconGlass = state.DrawerIconGlass,
+        PinnedIconGlass = state.PinnedIconGlass != false,
         LayeredInterface = state.LayeredInterface,
         TiltDepth = state.TiltDepth,
         PageTransitions = state.PageTransitions,
@@ -134,6 +136,7 @@ public sealed record LauncherTheme
         state.TouchGlow = TouchGlow;
         state.LiquidGlassCards = LiquidGlassCards;
         state.GlassAppearance = GlassAppearance;
+        state.DrawerIconGlass = DrawerIconGlass;
         state.PinnedIconGlass = PinnedIconGlass;
         state.LayeredInterface = LayeredInterface;
         state.TiltDepth = TiltDepth;

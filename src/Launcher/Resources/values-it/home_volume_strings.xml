@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ui_home_volume_channels">"Volume di sistema"</string>
+    <string name="ui_home_volume_media">"Contenuti multimediali"</string>
+    <string name="ui_home_volume_call">"Chiamate"</string>
+    <string name="ui_home_volume_ring">"Suoneria"</string>
+    <string name="ui_home_volume_alarm">"Sveglia"</string>
+    <string name="ui_home_volume_restricted">"Android ha bloccato la modifica del volume. Controlla le impostazioni audio e la modalità Non disturbare."</string>
+</resources>

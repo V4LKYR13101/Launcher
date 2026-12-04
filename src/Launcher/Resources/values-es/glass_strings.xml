@@ -1,5 +1,8 @@
 <resources>
     <string name="glass_title">Cristal</string>
+    <string name="glass_enable">Activar el cristal</string>
+    <string name="glass_drawer_icons">Marcos de cristal en el cajón de apps</string>
+    <string name="glass_favourites_icons">Cristal en los favoritos de Inicio</string>
     <string name="glass_settings_summary">Color de fondo, opacidad, desenfoque y efectos de borde</string>
     <string name="glass_edge_depth">Profundidad del borde</string>
     <string name="glass_interior_blur">Desenfoque interior</string>

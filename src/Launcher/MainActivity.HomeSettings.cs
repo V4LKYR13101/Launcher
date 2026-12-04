@@ -67,13 +67,6 @@ public partial class MainActivity
             Save();
             RenderBody();
         });
-        if (OperatingSystem.IsAndroidVersionAtLeast(33))
-            ToggleRow(details, Localize(Resource.String.ui_home_pinned_glass), state.ShowPinnedIconGlass, value =>
-            {
-                state.PinnedIconGlass = value;
-                Save();
-                Render();
-            });
         AddGlassSetting(details);
         ToggleRow(details, Localize(Resource.String.ui_home_accent_glow), state.HomeAccentGlow, value =>
         {

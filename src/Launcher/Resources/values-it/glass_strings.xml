@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="glass_title">"Vetro"</string>
+    <string name="glass_enable">"Attiva il vetro"</string>
+    <string name="glass_drawer_icons">"Cornici in vetro nel cassetto delle app"</string>
+    <string name="glass_favourites_icons">"Vetro sui preferiti della Home"</string>
+    <string name="glass_settings_summary">"Colore di sfondo, opacità, sfocatura ed effetti del bordo"</string>
+    <string name="glass_edge_depth">"Profondità del bordo"</string>
+    <string name="glass_interior_blur">"Sfocatura interna"</string>
+    <string name="glass_colour_distortion">"Distorsione del colore"</string>
+    <string name="glass_background_tint">"Tinta di sfondo"</string>
+    <string name="glass_advanced">"Impostazioni avanzate del vetro"</string>
+    <string name="glass_reset_defaults">"Ripristina tutte le impostazioni del vetro"</string>
+    <string name="glass_background_colour">"Colore di sfondo"</string>
+    <string name="glass_automatic">"Automatico"</string>
+    <string name="glass_expanded">"Espanso"</string>
+    <string name="glass_collapsed">"Compresso"</string>
+    <string name="glass_plane">"Saturazione e luminosità"</string>
+    <string name="glass_plane_state">"Saturazione {0:P0}, luminosità {1:P0}"</string>
+    <string name="glass_hue">"Tonalità"</string>
+    <string name="glass_more_saturation">"Aumenta la saturazione"</string>
+    <string name="glass_less_saturation">"Riduci la saturazione"</string>
+    <string name="glass_more_brightness">"Aumenta la luminosità"</string>
+    <string name="glass_less_brightness">"Riduci la luminosità"</string>
+    <string name="glass_opacity">"Opacità"</string>
+    <string name="glass_enter_hex">"Inserisci codice esadecimale"</string>
+    <string name="glass_hex_label">"Colore esadecimale"</string>
+    <string name="glass_hex_error">"Usa sei cifre esadecimali dopo #, per esempio #4C80B8"</string>
+    <string name="glass_reset_background">"Ripristina lo sfondo"</string>
+</resources>

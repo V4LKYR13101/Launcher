@@ -7,6 +7,8 @@ namespace LauncherApp;
 
 public partial class MainActivity
 {
+    private const int HomeControlSwipeWidthDp = 52;
+    private const int HomeControlSystemExclusionWidthDp = 40;
     private HomeControlSwipeArea? homeBrightnessSwipeArea, homeVolumeSwipeArea, homeControlSwipeTarget;
     private bool homeControlSwipeClaimed;
 
@@ -30,14 +32,14 @@ public partial class MainActivity
 
         HomeControlSwipeArea AddArea(int label, bool right, Action open)
         {
-            var area = new HomeControlSwipeArea(this, right)
+            var area = new HomeControlSwipeArea(this, right, Dp(HomeControlSystemExclusionWidthDp))
             {
                 ContentDescription = Localize(label),
                 Focusable = true,
                 ImportantForAccessibility = ImportantForAccessibility.Yes
             };
             area.Click += (_, _) => open();
-            owner.AddView(area, new FrameLayout.LayoutParams(Dp(40), 0,
+            owner.AddView(area, new FrameLayout.LayoutParams(Dp(HomeControlSwipeWidthDp), 0,
                 GravityFlags.Top | (right ? GravityFlags.Right : GravityFlags.Left)));
             return area;
         }
@@ -74,7 +76,7 @@ public partial class MainActivity
         return TouchWithin(homeVolumeSwipeArea, ev) ? homeVolumeSwipeArea : null;
     }
 
-    private sealed class HomeControlSwipeArea(Context context, bool right) : View(context)
+    private sealed class HomeControlSwipeArea(Context context, bool right, int systemExclusionWidth) : View(context)
     {
         internal bool OnRightEdge { get; } = right;
 
@@ -82,7 +84,12 @@ public partial class MainActivity
         {
             base.OnSizeChanged(w, h, oldw, oldh);
             if (OperatingSystem.IsAndroidVersionAtLeast(29))
-                SystemGestureExclusionRects = w > 0 && h > 0 ? [new Rect(0, 0, w, h)] : [];
+            {
+                // Keep the Android Back-gesture exclusion at its original width.
+                int edge = Math.Min(w, systemExclusionWidth);
+                SystemGestureExclusionRects = w > 0 && h > 0
+                    ? [new Rect(OnRightEdge ? w - edge : 0, 0, OnRightEdge ? w : edge, h)] : [];
+            }
         }
 
         // Ordinary touches still reach Home. Keyboard and TalkBack can activate the shortcut by name.

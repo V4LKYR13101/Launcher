@@ -358,6 +358,7 @@ public partial class MainActivity
         string theme = state.FollowSystemTheme ? Localize(Resource.String.ui_follow_android) : AppearanceValue(state.Theme);
         SettingRow(personal, Localize(Resource.String.ui_appearance), Localize(Resource.String.settings_appearance_detail) + " · " + theme,
             () => Navigate("Appearance"), "sun");
+        AddGlassSetting(personal);
         AddStudioSetting(personal);
         AddHomeSettingsLink(personal);
         SettingRow(personal, Localize(Resource.String.ui_apps_drawers), Localize(Resource.String.ui_value_value_hidden, Counted(state.Drawers.Count, Resource.Plurals.drawer), HiddenAppCount),
@@ -637,17 +638,10 @@ public partial class MainActivity
     private void AddGlassSetting(LinearLayout parent)
     {
         if (OperatingSystem.IsAndroidVersionAtLeast(33))
-        {
-            SettingRow(parent, Localize(Resource.String.glass_title), Localize(Resource.String.glass_settings_summary), ShowGlassSettings, "focus");
-            ToggleRow(parent, Localize(Resource.String.ui_liquid_glass_cards), state.LiquidGlassCards,
-                value =>
-                {
-                    state.LiquidGlassCards = value;
-                    Save();
-                    if (IsSettingsPage(page))
-                        Render();
-                }, Localize(Resource.String.ui_notifications_today_root_app_tiles_search_translucent_refraction_wallpaper));
-        }
+            SettingRow(parent, Localize(Resource.String.glass_title), Localize(Resource.String.glass_settings_summary),
+                ShowGlassSettings, "focus", Localize(Resource.String.glass_drawer_icons) + " " +
+                Localize(Resource.String.glass_favourites_icons) + " " +
+                Localize(Resource.String.ui_notifications_today_root_app_tiles_search_translucent_refraction_wallpaper));
     }
 
     private void AddAppearanceThemeSettings(LinearLayout parent, Action<Action> go)

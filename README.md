@@ -64,7 +64,7 @@ Launcher Settings.
 
 Launcher follows the first supported language in Android’s preferred language
 list and falls back to English. Open **Settings → Language** to choose
-**System default**, **English**, **Español**, or **Svenska**. On Android 13
+**System default**, **English**, **Español**, **Italiano**, or **Svenska**. On Android 13
 and newer, Android's per-app language setting controls the same preference.
 
 To add a translation, copy the identifiers from

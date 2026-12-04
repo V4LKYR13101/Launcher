@@ -1,5 +1,8 @@
 <resources>
     <string name="glass_title">Glass</string>
+    <string name="glass_enable">Enable glass</string>
+    <string name="glass_drawer_icons">Glass frames in the app drawer</string>
+    <string name="glass_favourites_icons">Glass on Home favourites</string>
     <string name="glass_settings_summary">Background colour, opacity, blur and edge effects</string>
     <string name="glass_edge_depth">Edge depth</string>
     <string name="glass_interior_blur">Interior blur</string>

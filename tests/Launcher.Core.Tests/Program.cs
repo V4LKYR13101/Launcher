@@ -5,7 +5,7 @@ int checks = 0;
 void Check(bool result, string name) { checks++; if (!result) throw new Exception("FAIL: " + name); }
 void Reject(Action action, string name) { bool rejected = false; try { action(); } catch (Exception e) when (e is InvalidDataException or System.Text.Json.JsonException) { rejected = true; } Check(rejected, name); }
 
-string[] languages = ["en", "es", "sv"];
+string[] languages = ["en", "es", "it", "sv"];
 var widgetNames = WidgetPickerNames.Resolve([
     ("search.StocksWidgetReceiver", "Google"), ("search.GoogleSearchWidgetProvider", "Google"),
     ("one.WidgetProvider", "Clock"), ("two.WidgetProvider", "Clock"), ("search.LocalWeather", "Hourly forecast")], "Google");
@@ -16,6 +16,8 @@ Check(widgetNames["one.WidgetProvider"] == "Clock (1)" && widgetNames["two.Widge
 Check(widgetNames["search.LocalWeather"] == "Hourly forecast", "a descriptive widget label survives grouping");
 Check(LauncherLanguages.FirstSupported(["sv-SE", "en"], languages) == "sv-SE", "Swedish in Sweden keeps regional formatting");
 Check(LauncherLanguages.FirstSupported(["sv-FI"], languages) == "sv-FI", "Swedish in Finland resolves through sv resources");
+Check(LauncherLanguages.FirstSupported(["it-IT", "en"], languages) == "it-IT", "Italian follows the first supported system preference");
+Check(LauncherLanguages.Match("it-CH", languages) == "it", "Swiss Italian resolves through Italian resources");
 Check(LauncherLanguages.FirstSupported(["fi-FI", "es-MX", "en"], languages) == "es-MX", "first supported Android preference wins");
 Check(LauncherLanguages.FirstSupported(["fi-FI", "de-DE"], languages) is null, "unsupported list uses the caller's English fallback");
 Check(LauncherLanguages.Match("SV-Fi", languages) == "sv", "language selector matches regional Android overrides case-insensitively");
@@ -245,9 +247,15 @@ var invalidClock = LauncherState.Deserialize("{\"HomeClockFont\":\"Invalid\",\"H
 Check(invalidClock.HomeClockFont == "Default" && invalidClock.HomeClockSize == 130 && invalidClock.HomeClockWeight == 100, "invalid clock settings normalize");
 Check(!restoredHomePreferences.LiquidGlassCards && restoredHomePreferences.SwipeRightOpensDiscover, "restore preserves glass opt-out and Discover selection");
 Check(homeDefaults.ShowPinnedIconGlass && !restoredHomePreferences.ShowPinnedIconGlass, "pinned icons inherit glass for new and existing layouts");
-Check(LauncherState.Deserialize(new LauncherState { LiquidGlassCards = false, PinnedIconGlass = true }.Serialize()).ShowPinnedIconGlass &&
-    !LauncherState.Deserialize(new LauncherState { LiquidGlassCards = true, PinnedIconGlass = false }.Serialize()).ShowPinnedIconGlass,
-    "pinned icon glass can be saved independently in both directions");
+var glassOff = LauncherState.Deserialize(new LauncherState
+    { LiquidGlassCards = false, DrawerIconGlass = false, PinnedIconGlass = true }.Serialize());
+Check(homeDefaults.DrawerIconGlass && !glassOff.ShowPinnedIconGlass && glassOff.PinnedIconGlass == true && !glassOff.DrawerIconGlass,
+    "the glass master switch hides favourite glass without overwriting either icon preference");
+var glassSetup = LauncherTheme.Capture(glassOff, []).ApplyTo(new LauncherState(), [], null);
+glassSetup.LiquidGlassCards = true;
+Check(glassSetup.ShowPinnedIconGlass && !glassSetup.DrawerIconGlass &&
+    !new LauncherState { LiquidGlassCards = true, PinnedIconGlass = false }.ShowPinnedIconGlass,
+    "setups preserve both icon preferences while master glass is off");
 var iconState = new LauncherState { TileIconScale = 135 };
 Check(LauncherState.Deserialize(iconState.Serialize()).TileIconScale == 135, "icon size survives layout backup");
 Check(LauncherState.Deserialize("{\"TileIconScale\":900}").TileIconScale == 150 && LauncherState.Deserialize("{\"TileIconScale\":1}").TileIconScale == 60, "imported icon size is bounded");

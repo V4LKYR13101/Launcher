@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="downloading" formatted="false">"Download in corso."</string>
+    <string name="downloaded_percent" formatted="false">"{0}% scaricato"</string>
+    <string name="download_count" formatted="false">"{0} download"</string>
+    <string name="download_progress" formatted="false">"{0} download · primo al {1}%"</string>
+    <string name="download_short" formatted="false">"DL."</string>
+    <string name="roll_appearance" formatted="false">"Aspetto di Launcher Roll"</string>
+    <string name="phone_download" formatted="false">"Download del telefono"</string>
+    <string name="phone_timer" formatted="false">"Timer del telefono"</string>
+    <string name="watch_battery" formatted="false">"Batteria dell’orologio"</string>
+    <string name="no_phone_activity" formatted="false">"Nessun download o timer attivo sul telefono"</string>
+    <string name="setup_install" formatted="false">"Sul telefono, apri Launcher → Impostazioni → Wear OS → Installa Launcher Roll."</string>
+    <string name="setup_requires_wear_six" formatted="false">"Per installare quadranti da Launcher serve Wear OS 6 o versioni successive."</string>
+    <string name="setup_play">"Scarica Launcher Roll da Google Play su questo orologio. Sul telefono, apri Launcher → Impostazioni → Wear OS per sincronizzare il colore d’accento e l’attività."</string>
+    <string name="roll_settings_label">"Impostazioni di Launcher Roll"</string>
+    <string name="activity_label">"Attività di Launcher"</string>
+    <string name="accent_label">"Colore d’accento di Launcher"</string>
+</resources>

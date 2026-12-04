@@ -171,9 +171,10 @@ public sealed class LauncherState
     [JsonPropertyName("LiquidGlassNotifications")]
     public bool LiquidGlassCards { get; set; } = true;
     public GlassAppearance GlassAppearance { get; set; } = GlassAppearance.Default;
+    public bool DrawerIconGlass { get; set; } = true;
     public bool? PinnedIconGlass { get; set; }
     [JsonIgnore]
-    public bool ShowPinnedIconGlass => PinnedIconGlass ?? LiquidGlassCards;
+    public bool ShowPinnedIconGlass => LiquidGlassCards && PinnedIconGlass != false;
     public int WallpaperDim { get; set; } = 65;
     public string Alignment { get; set; } = "Top";
     public string IconStyle { get; set; } = "Monochrome";

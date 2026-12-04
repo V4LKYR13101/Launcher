@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="notification_new_message">"Nuovo messaggio"</string>
+    <string name="quick_notification_filters">"Filtri delle notifiche"</string>
+    <string name="quick_notification_filters_description">"Scegli quali notifiche mostrare e contare nel pannello rapido. Le notifiche nascoste restano visibili in Android."</string>
+    <string name="quick_hide_persistent">"Nascondi le notifiche permanenti e in corso"</string>
+    <string name="quick_hide_silent">"Nascondi le notifiche silenziose"</string>
+    <string name="quick_show_all_notifications">"Mostra tutte le notifiche"</string>
+    <string name="notification_open">"Apri notifica"</string>
+    <string name="notification_dismiss">"Ignora notifica"</string>
+    <string name="notification_persistent">"Notifica permanente"</string>
+    <string name="notification_snooze">"Posticipa di un’ora"</string>
+</resources>

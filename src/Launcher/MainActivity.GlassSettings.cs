@@ -15,11 +15,19 @@ public partial class MainActivity
     [SupportedOSPlatform("android33.0")]
     private void ShowGlassSettings()
     {
+        bool enabled = state.LiquidGlassCards;
+        bool drawerIcons = state.DrawerIconGlass;
+        bool? favourites = state.PinnedIconGlass;
         GlassAppearance draft = state.GlassAppearance;
         LiquidGlass previewGlass = null!;
         Func<bool> validBackground = () => true;
+        var options = Stack();
         Sheet(Localize(Resource.String.glass_title), (panel, _) =>
         {
+            panel.AddView(options, Match());
+            ToggleRow(options, Localize(Resource.String.glass_drawer_icons), drawerIcons, value => drawerIcons = value);
+            ToggleRow(options, Localize(Resource.String.glass_favourites_icons), favourites != false, value => favourites = value);
+
             var advanced = Stack();
             var advancedToggle = Stack(true);
             advancedToggle.SetGravity(GravityFlags.CenterVertical);
@@ -36,14 +44,14 @@ public partial class MainActivity
             advancedToggle.Click += (_, _) => ShowAdvanced(advanced.Visibility != ViewStates.Visible);
             ShowAdvanced(false);
 
-            var resetBackground = AddGlassBackground(panel, draft, (colour, opacity) =>
+            var resetBackground = AddGlassBackground(options, draft, (colour, opacity) =>
             {
                 draft = colour is null ? draft.ResetBackground() : draft with { BackgroundColour = colour, BackgroundOpacity = opacity };
                 previewGlass.SetAppearance(draft);
             }, out validBackground);
-            Gap(panel, 8);
-            panel.AddView(advancedToggle, Match());
-            panel.AddView(advanced, Match());
+            Gap(options, 8);
+            options.AddView(advancedToggle, Match());
+            options.AddView(advanced, Match());
             Gap(advanced, 8);
 
             var edge = AddSlider(Resource.String.glass_edge_depth, GlassAppearance.MaxStrength, draft.EdgeDepth,
@@ -73,18 +81,53 @@ public partial class MainActivity
                 });
 
             void ShowAdvanced(bool open) => UpdateGlassDisclosure(advancedToggle, advancedArrow, advanced, open);
+            UpdateOptions();
         }, (footer, dialog) => DialogActions(footer,
             (Localize(Resource.String.ui_cancel), dialog.Dismiss),
             (Localize(Resource.String.ui_save), () =>
             {
-                if (!validBackground()) return;
+                if (enabled && !validBackground()) return;
                 dialog.Dismiss();
-                if (draft == state.GlassAppearance) return;
+                if (enabled == state.LiquidGlassCards && drawerIcons == state.DrawerIconGlass &&
+                    favourites == state.PinnedIconGlass && draft == state.GlassAppearance) return;
+                state.LiquidGlassCards = enabled;
+                state.DrawerIconGlass = drawerIcons;
+                state.PinnedIconGlass = favourites;
                 state.GlassAppearance = draft;
                 Save();
                 Render();
             })), fixedHeader: (header, _) =>
-            header.AddView(CreateGlassPreview(out previewGlass), Match(Dp(80))));
+        {
+            var preview = CreateGlassPreview(out previewGlass);
+            previewGlass.SetAppearance(draft);
+            preview.Visibility = enabled ? ViewStates.Visible : ViewStates.Gone;
+            ToggleRow(header, Localize(Resource.String.glass_enable), enabled, value =>
+            {
+                enabled = value;
+                preview.Visibility = enabled ? ViewStates.Visible : ViewStates.Gone;
+                if (!enabled && options.FindFocus() is { } focus)
+                {
+                    (GetSystemService(InputMethodService) as InputMethodManager)?.HideSoftInputFromWindow(focus.WindowToken, HideSoftInputFlags.None);
+                    focus.ClearFocus();
+                }
+                UpdateOptions();
+            });
+            header.AddView(preview, Match(Dp(80)));
+        });
+
+        void UpdateOptions()
+        {
+            options.Alpha = enabled ? 1 : .55f;
+            SetControlEnabled(options, enabled);
+        }
+    }
+
+    private static void SetControlEnabled(View control, bool enabled)
+    {
+        control.Enabled = enabled;
+        if (control is not ViewGroup group) return;
+        for (int i = 0; i < group.ChildCount; i++)
+            if (group.GetChildAt(i) is { } child) SetControlEnabled(child, enabled);
     }
 
     private SeekBar GlassSlider(LinearLayout panel, int labelId, int max, int initial, Action<int> change)

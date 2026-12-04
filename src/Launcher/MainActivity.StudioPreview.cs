@@ -303,7 +303,7 @@ public partial class MainActivity
             Color surface = custom.BackgroundColour is { } hex
                 ? AccentGlowDrawable.Blend(behind, Color.ParseColor(hex), custom.BackgroundOpacity / 100f)
                 : AccentGlowDrawable.Blend(behind, shade.Card, .30f);
-            if (theme.PinnedIconGlass)
+            if (theme.LiquidGlassCards && theme.PinnedIconGlass)
             {
                 float radius = 12 * dp;
                 paint.Color = surface;

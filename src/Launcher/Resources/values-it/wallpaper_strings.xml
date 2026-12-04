@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_launcher_brightness">"Luminosità di Launcher"</string>
+    <string name="home_manual_device_brightness">"Regola manualmente la luminosità del dispositivo"</string>
+    <string name="home_brightness_follow">"Segui il sistema"</string>
+    <string name="home_display_connections">"Luminosità e connessioni"</string>
+    <string name="wallpaper_title">"Sfondo"</string>
+    <string name="wallpaper_use_media_artwork">"Usa la copertina dei contenuti multimediali come sfondo"</string>
+    <string name="wallpaper_depth">"Profondità dello sfondo"</string>
+    <string name="wallpaper_depth_gallery_required">"Scegli una foto dalla galleria per usare la profondità dello sfondo."</string>
+    <string name="wallpaper_depth_download_title">"Scarica il modello di profondità"</string>
+    <string name="wallpaper_depth_download_prompt">"Scarica il modello di profondità da 27,3 MB affinché gli oggetti in primo piano possano coprire in parte l’orologio della Home. Le foto vengono elaborate su questo dispositivo."</string>
+    <string name="wallpaper_depth_downloading" formatted="false">"Download del modello di profondità · {0}%"</string>
+    <string name="wallpaper_depth_download_failed">"Impossibile scaricare il modello di profondità. Attiva la profondità dello sfondo per riprovare."</string>
+    <string name="wallpaper_depth_analyzing">"Analisi dello sfondo…"</string>
+    <string name="wallpaper_depth_analysis_failed">"Impossibile rilevare la profondità di questa foto."</string>
+    <string name="wallpaper_depth_ready">"Questo sfondo è stato analizzato."</string>
+    <string name="wallpaper_depth_applied">"Gli oggetti in primo piano si sovrappongono all’orologio."</string>
+    <string name="wallpaper_depth_no_overlap">"Nessun oggetto in primo piano si sovrappone in modo evidente all’orologio in questa posizione."</string>
+    <string name="wallpaper_depth_media_paused">"La profondità è sospesa mentre viene mostrata la copertina."</string>
+    <string name="wallpaper_system">"Sfondo di sistema"</string>
+    <string name="wallpaper_solid_colour">"Tinta unita"</string>
+    <string name="wallpaper_choose_gallery">"Scegli dalla galleria"</string>
+    <string name="wallpaper_adjust">"Regola posizione e zoom"</string>
+    <string name="wallpaper_gallery_photo">"Foto dalla galleria"</string>
+    <string name="wallpaper_colour_value" formatted="false">"Tinta unita · {0}"</string>
+    <string name="wallpaper_system_home">"Sfondo di sistema · Solo schermata Home"</string>
+    <string name="wallpaper_system_all_pages">"Sfondo di sistema · Tutte le schermate"</string>
+    <string name="wallpaper_system_on_other_pages">"Mostra lo sfondo di sistema nelle altre schermate"</string>
+    <string name="wallpaper_colour_code">"Codice colore esadecimale"</string>
+    <string name="wallpaper_black">"Nero"</string>
+    <string name="wallpaper_charcoal">"Antracite"</string>
+    <string name="wallpaper_slate">"Ardesia"</string>
+    <string name="wallpaper_pearl">"Perla"</string>
+    <string name="wallpaper_white">"Bianco"</string>
+    <string name="wallpaper_apply">"Applica"</string>
+    <string name="wallpaper_picker_unavailable">"Nessuna app disponibile per scegliere una foto."</string>
+    <string name="wallpaper_photo_unreadable">"Impossibile aprire questa foto. Scegli un’altra immagine."</string>
+</resources>

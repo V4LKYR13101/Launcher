@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="setup_export">"Esporta configurazione"</string>
+    <string name="setup_import">"Importa configurazione"</string>
+    <string name="setup_ready">"Configurazione salvata in Studio. Salva o condividi una copia .launcher."</string>
+    <string name="setup_contents">"Include le impostazioni di sfondo, orologio, colore d’accento, vetro, icone, meteo e indicatore della batteria. Il file può contenere anche un’immagine della schermata Home con le icone del dock. Le icone personalizzate includono gli identificativi delle relative app."</string>
+    <string name="setup_save_file">"Salva file"</string>
+    <string name="setup_share_file">"Condividi file"</string>
+    <string name="setup_saved">"Configurazione di Launcher salvata."</string>
+    <string name="setup_export_error">"Impossibile creare o salvare la configurazione di Launcher."</string>
+    <string name="setup_import_error">"Impossibile leggere o applicare questa configurazione di Launcher."</string>
+    <string name="setup_share_error">"Impossibile aprire la condivisione di Android."</string>
+    <string name="setup_apply">"Applica configurazione"</string>
+    <string name="setup_missing_packs">"Alcune icone personalizzate richiedono un pacchetto di icone assente su questo dispositivo."</string>
+    <string name="setup_applied">"Configurazione di Launcher applicata."</string>
+    <string name="studio_title">"Studio"</string>
+    <string name="studio_summary">"Salva, condividi e cambia le configurazioni di Launcher"</string>
+    <string name="studio_empty">"Per iniziare la raccolta, esporta il tuo aspetto attuale o importa un file .launcher."</string>
+    <string name="studio_switch_hint">"Tocca per applicare. Tieni premuto per le opzioni."</string>
+    <string name="studio_import_preview">"Anteprima della configurazione"</string>
+    <string name="studio_export_current">"Esporta configurazione attuale"</string>
+    <string name="studio_setup_name">"Nome della configurazione"</string>
+    <string name="studio_default_setup">"Configurazione di Launcher"</string>
+    <string name="studio_apply_named">"Applica {0}"</string>
+    <string name="studio_options">"Opzioni per {0}"</string>
+    <string name="studio_remove">"Rimuovi da Studio"</string>
+    <string name="studio_remove_detail">"Rimuovere {0} da Studio? Le copie salvate o condivise resteranno disponibili."</string>
+    <string name="studio_removed">"Configurazione rimossa da Studio."</string>
+    <string name="studio_remove_error">"Impossibile rimuovere la configurazione da Studio."</string>
+    <string name="studio_list_error">"Impossibile caricare le configurazioni di Studio."</string>
+    <string name="studio_imported">"Configurazione aggiunta a Studio."</string>
+    <string name="studio_save_import">"Salva in Studio"</string>
+    <string name="studio_depth_downloading">"Download dei file per attivare la profondità"</string>
+    <string name="studio_depth_download_failed">"Impossibile scaricare i file di profondità. Tocca di nuovo la configurazione per riprovare."</string>
+</resources>

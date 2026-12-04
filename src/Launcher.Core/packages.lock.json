@@ -1,7 +1,6 @@
 {
   "version": 1,
   "dependencies": {
-    "net11.0": {},
-    "net11.0/android-arm64": {}
+    "net11.0": {}
   }
 }

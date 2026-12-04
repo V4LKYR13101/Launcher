@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_notification_popups">"Notifiche a comparsa sulla Home"</string>
+    <string name="home_notification_style">"Stile delle notifiche"</string>
+    <string name="home_notification_compact">"Compatto"</string>
+    <string name="home_notification_detailed">"Dettagliato"</string>
+    <string name="home_notification_app_only">"Solo il nome dell’app"</string>
+    <string name="home_notification_notch_spacing">"Spazio per il notch"</string>
+    <string name="home_notification_preview">"Anteprima sulla Home"</string>
+    <string name="home_notification_sample_app">"Messaggi"</string>
+    <string name="home_notification_sample_title">"Alex"</string>
+    <string name="home_notification_sample_text">"Un caffè domani? Posso incontrarti al solito posto verso le dieci."</string>
+    <string name="home_notification_open_app">"Apri l’app della notifica"</string>
+    <plurals name="home_more_notifications">
+        <item quantity="one">"{0} altra notifica"</item>
+        <item quantity="other">"{0} altre notifiche"</item>
+    </plurals>
+</resources>

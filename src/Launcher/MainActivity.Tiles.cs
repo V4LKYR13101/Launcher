@@ -264,7 +264,7 @@ public partial class MainActivity
     private void EdgeAppIcon(ImageView icon, Color ink)
     {
         if (!state.AccentAppLabelsAndIcons || state.IconStyle != "Monochrome" ||
-            !OperatingSystem.IsAndroidVersionAtLeast(31) || !(state.LiquidGlassCards || state.ShowPinnedIconGlass || IsWallpaperHome)) return;
+            !OperatingSystem.IsAndroidVersionAtLeast(31) || !(state.LiquidGlassCards || IsWallpaperHome)) return;
         var opposite = ColorContrast.UseDarkText($"#{ink.R:X2}{ink.G:X2}{ink.B:X2}") ? Color.Black : Color.White;
         float radius = Resources!.DisplayMetrics!.Density * 1.4f;
         var key = (radius, opposite);
@@ -635,7 +635,8 @@ public partial class MainActivity
         var surface = colours.Surface;
         var border = outlined && !rule.Highlight ? palette.Muted : (Color?)null;
         bool customTint = rule.TileStyle is "Light" or "Dark" or "Accent" || rule.TileStyle == "Default" && rule.Highlight;
-        bool glass = ApplyGlassCard(tile, state.CornerRadius, customTint && !locked ? surface : null, recycled: recycled, appIcon: true);
+        bool glass = state.DrawerIconGlass && ApplyGlassCard(tile, state.CornerRadius,
+            customTint && !locked ? surface : null, recycled: recycled, appIcon: true);
         if (glass && (!customTint || locked))
             foreground = palette.Text;
         Color appInk = state.AccentAppLabelsAndIcons

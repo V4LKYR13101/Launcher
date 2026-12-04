@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="wallpaper_preview_hint">"Trascina per spostare l’immagine. Pizzica per ingrandire o ridurre."</string>
+    <string name="wallpaper_preview_photo">"Fotogrammi"</string>
+    <string name="wallpaper_preview_position" formatted="false">"Zoom {0}%, posizione orizzontale {1}%, posizione verticale {2}%"</string>
+    <string name="wallpaper_preview_zoom_in">"Ingrandisci"</string>
+    <string name="wallpaper_preview_zoom_out">"Zoom indietro"</string>
+    <string name="wallpaper_preview_left">"Sposta la foto a sinistra"</string>
+    <string name="wallpaper_preview_right">"Sposta la foto a destra"</string>
+    <string name="wallpaper_preview_up">"Sposta la foto in alto"</string>
+    <string name="wallpaper_preview_down">"Sposta la foto in basso"</string>
+    <string name="wallpaper_preview_zoom_value" formatted="false">"{0}%"</string>
+</resources>
