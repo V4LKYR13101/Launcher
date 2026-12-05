@@ -27,11 +27,13 @@ LABEL_KEYS = ("roll_match_glass", "roll_match_wash", "roll_clock_style", "roll_f
               "roll_clock_default", *(style[1] for style in CLOCK_STYLES))
 
 
-def slot(slot_id, label, service, content_type):
+def slot(slot_id, label, service, content_type, bounds):
     item = ET.Element("ComplicationSlot", slotId=slot_id, supportedTypes=f"{content_type} EMPTY",
                       x="0", y="0", width="450", height="450", displayName=f"@string/{label}",
                       isCustomizable="FALSE")
-    ET.SubElement(item, "BoundingBox", x="224", y="224", width="2", height="2")
+    # A WFF renderer can clip the complication to these bounds, even for a fixed provider.
+    x, y, width, height = map(str, bounds)
+    ET.SubElement(item, "BoundingBox", x=x, y=y, width=width, height=height)
     ET.SubElement(item, "Variant", mode="AMBIENT", target="alpha", value="0")
     ET.SubElement(item, "DefaultProviderPolicy",
                   primaryProvider=f"com.kevlog.launcher/com.launcher.wear.{service}",
@@ -39,8 +41,8 @@ def slot(slot_id, label, service, content_type):
     return item
 
 
-def layer(slot_id, label, service, toggle):
-    item = slot(slot_id, label, service, "SMALL_IMAGE")
+def layer(slot_id, label, service, toggle, bounds):
+    item = slot(slot_id, label, service, "SMALL_IMAGE", bounds)
     complication = ET.SubElement(item, "Complication", type="SMALL_IMAGE")
     condition = ET.SubElement(complication, "Condition")
     expressions = ET.SubElement(condition, "Expressions")
@@ -53,7 +55,7 @@ def layer(slot_id, label, service, toggle):
 
 
 def clock_slot(digits):
-    item = slot("6", "roll_clock_style", "RollClockStyleService", "SHORT_TEXT")
+    item = slot("6", "roll_clock_style", "RollClockStyleService", "SHORT_TEXT", (147, 126, 156, 183))
     for content_type in ("SHORT_TEXT", "EMPTY"):
         complication = ET.SubElement(item, "Complication", type=content_type)
         condition = ET.SubElement(complication, "Condition")
@@ -103,8 +105,8 @@ def prepare(resources: Path, font_assets: Path):
     ET.SubElement(ambient, "Variant", mode="AMBIENT", target="alpha", value="255")
     ambient.extend(digits)
     scene.insert(index + 1, ambient)
-    scene.insert(0, layer("4", "roll_match_wash", "RollWallpaperWashService", "roll_follow_wash"))
-    scene.insert(1, layer("5", "roll_match_glass", "RollGlassService", "roll_follow_glass"))
+    scene.insert(0, layer("4", "roll_match_wash", "RollWallpaperWashService", "roll_follow_wash", (0, 0, 450, 450)))
+    scene.insert(1, layer("5", "roll_match_glass", "RollGlassService", "roll_follow_glass", (144, 125, 162, 183)))
 
     for provider in root.iter("DefaultProviderPolicy"):
         if (value := provider.get("primaryProvider", "")).startswith("com.launcher.home/"):

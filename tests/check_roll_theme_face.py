@@ -39,6 +39,17 @@ for slot_id, toggle in (("4", "roll_follow_wash"), ("5", "roll_follow_glass")):
     assert slot.find(".//Expression").text == f'[CONFIGURATION.{toggle}] == "TRUE"'
     assert slot.find("Complication[@type='EMPTY']") is not None
 style = scene.find("ComplicationSlot[@slotId='6']")
+assert scene.find("ComplicationSlot[@slotId='4']/BoundingBox").attrib == {
+    "x": "0", "y": "0", "width": "450", "height": "450",
+}
+assert scene.find("ComplicationSlot[@slotId='5']/BoundingBox").attrib == {
+    "x": "144", "y": "125", "width": "162", "height": "183",
+}
+clock_bounds = style.find("BoundingBox")
+left, top, width, height = (int(clock_bounds.get(name)) for name in ("x", "y", "width", "height"))
+for part, _ in clock:
+    x, y, w, h = (int(part[name]) for name in ("x", "y", "width", "height"))
+    assert left <= x and top <= y and x + w <= left + width and y + h <= top + height
 for kind in ("SHORT_TEXT", "EMPTY"):
     condition = style.find(f"Complication[@type='{kind}']/Condition")
     assert geometry(condition.find("Default/Group").findall("PartText")) == clock
