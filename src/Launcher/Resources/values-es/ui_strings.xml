@@ -1468,6 +1468,9 @@
     <string name="ui_roll_show_date" formatted="false">"Mostrar fecha"</string>
     <string name="ui_roll_show_ambient_date" formatted="false">"Mostrar la fecha en la pantalla siempre activa"</string>
     <string name="ui_roll_match_accent" formatted="false">"Usar el color de acento de Launcher"</string>
+    <string name="ui_roll_match_glass">Usar el estilo de cristal de Launcher</string>
+    <string name="ui_roll_match_clock_style">Usar el estilo del reloj</string>
+    <string name="ui_roll_match_wallpaper_colour">Usar un tono del fondo de pantalla</string>
     <string name="ui_roll_show_phone_activity" formatted="false">"Mostrar descargas y temporizadores del teléfono"</string>
     <string name="ui_roll_sync_settings" formatted="false">"Sincronizar los ajustes de la esfera"</string>
     <string name="ui_roll_sync_queued" formatted="false">"Los ajustes de la esfera están pendientes de sincronizar."</string>

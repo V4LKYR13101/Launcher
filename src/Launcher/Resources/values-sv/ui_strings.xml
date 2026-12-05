@@ -1468,6 +1468,9 @@
     <string name="ui_roll_show_date" formatted="false">"Visa datum"</string>
     <string name="ui_roll_show_ambient_date" formatted="false">"Visa datum på alltid aktiv skärm"</string>
     <string name="ui_roll_match_accent" formatted="false">"Matcha Launchers accentfärg"</string>
+    <string name="ui_roll_match_glass">Matcha Launchers glas</string>
+    <string name="ui_roll_match_clock_style">Matcha klockstilen</string>
+    <string name="ui_roll_match_wallpaper_colour">Använd en ton från bakgrunden</string>
     <string name="ui_roll_show_phone_activity" formatted="false">"Visa telefonens hämtningar och timrar"</string>
     <string name="ui_roll_sync_settings" formatted="false">"Synkronisera urtavlans inställningar"</string>
     <string name="ui_roll_sync_queued" formatted="false">"Urtavlans inställningar ligger i kö för synkronisering."</string>

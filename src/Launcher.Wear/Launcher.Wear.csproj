@@ -9,8 +9,9 @@
     <ApplicationId>com.launcher.home</ApplicationId>
     <ApplicationId Condition="'$(LauncherDistribution)' == 'Play'">com.kevlog.launcher</ApplicationId>
     <ApplicationVersion>6</ApplicationVersion>
-    <ApplicationVersion Condition="'$(LauncherDistribution)' == 'Play'">10002</ApplicationVersion>
+    <ApplicationVersion Condition="'$(LauncherDistribution)' == 'Play'">10003</ApplicationVersion>
     <ApplicationDisplayVersion>1.0.5</ApplicationDisplayVersion>
+    <ApplicationDisplayVersion Condition="'$(LauncherDistribution)' == 'Play'">1.0.6</ApplicationDisplayVersion>
     <RuntimeIdentifiers>android-arm;android-arm64;android-x64</RuntimeIdentifiers>
     <AndroidPackageFormats>apk</AndroidPackageFormats>
     <AndroidPackageFormats Condition="'$(LauncherDistribution)' == 'Play'">aab</AndroidPackageFormats>

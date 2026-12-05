@@ -62,6 +62,8 @@ public partial class MainActivity
             systemWallpaperColours = null;
             if (state.UseArtworkPalette && state.BackgroundSource == "System")
                 RefreshMediaAppearance();
+            if (state.BackgroundSource == "System")
+                SyncRollAppearance();
         });
         manager.AddOnColorsChangedListener(wallpaperAccentListener, handler);
     }

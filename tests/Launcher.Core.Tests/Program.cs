@@ -8,6 +8,22 @@ void Check(bool result, string name) { checks++; if (!result) throw new Exceptio
 void Reject(Action action, string name) { bool rejected = false; try { action(); } catch (Exception e) when (e is InvalidDataException or System.Text.Json.JsonException) { rejected = true; } Check(rejected, name); }
 
 var wearAccent = new WearAccentSync();
+foreach (bool glass in new[] { false, true })
+foreach (bool wash in new[] { false, true })
+foreach (bool clock in new[] { false, true })
+{
+    var theme = RollAppearance.FromLauncher(glass, true, true, 0xAA66B3, 30, wash, 0x1632A1, clock, "Default", 700);
+    Check(theme.Glass == (glass ? 0x01AA66B3 : 0) &&
+        theme.Wash == (wash ? unchecked((int)0xFF1632A1) : 0) && theme.Clock == (clock ? "rb" : null),
+        "Roll glass, wallpaper colour, and clock matches are independent");
+    Check(theme == RollAppearance.FromWire(theme.Glass, theme.Wash, theme.Clock), "Roll theme snapshot survives transport");
+}
+Check(RollAppearance.FromLauncher(true, false, true, 0xAA66B3, 30, true, null, true, "Sans", 100)
+    == new RollAppearance(0, 0, "s"), "Roll handles disabled phone glass and unavailable wallpaper");
+Check(RollAppearance.FromLauncher(true, true, false, 0x112233, 40, false, null, true, "Mono", 700)
+    == new RollAppearance(0x02112233, 0, "sb"), "Roll keeps smoked glass and a sharp bold clock");
+Check(RollAppearance.FromWire(0, 0, null) == default, "older phones have no phone theme overrides");
+Check(RollAppearance.FromWire(0x03112233, 0x17112233, "unknown") == default, "unknown wire values fall back safely");
 void CheckWearAccent(string sourceAccent, int rgb, string name, bool force = false)
 {
     int color = rgb | unchecked((int)0xFF000000);

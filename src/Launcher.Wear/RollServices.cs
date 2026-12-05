@@ -35,12 +35,23 @@ internal static class RollData
             using var p = Settings(context);
             string? language = null;
             long sampledAt = p.GetLong(RollSync.SampledAt, 0);
+#if LAUNCHER_PLAY
+            RollAppearance? retainedAppearance = null;
+            long appearanceAt = sampledAt;
+#endif
             foreach (var data in items.OfType<IDataItem>())
             {
                 if (data.Uri?.Path != RollSync.Path)
                     continue;
                 using var item = DataMapItem.FromDataItem(data);
                 using var map = item?.DataMap;
+#if LAUNCHER_PLAY
+                if (map is not null && map.ContainsKey(RollSync.SampledAt) && map.GetLong(RollSync.SampledAt) >= appearanceAt)
+                {
+                    appearanceAt = map.GetLong(RollSync.SampledAt);
+                    retainedAppearance = RollTheme.Read(map);
+                }
+#endif
                 if (map is null || map.GetLong(RollSync.SampledAt) < sampledAt ||
                     WearText.Language(map.GetString(RollSync.Language)) is not { } candidate)
                     continue;
@@ -49,6 +60,16 @@ internal static class RollData
                 sampledAt = map.GetLong(RollSync.SampledAt);
             }
 
+#if LAUNCHER_PLAY
+            var previous = RollTheme.Read(p);
+            if (retainedAppearance is { } appearance && previous != appearance)
+            {
+                using var appearanceEditor = p.Edit()!;
+                RollTheme.Write(appearanceEditor, appearance);
+                appearanceEditor.Apply();
+                RollTheme.Refresh(context, previous, appearance);
+            }
+#endif
             if (language is null || language == p.GetString(RollSync.Language, null))
                 return;
 
@@ -121,7 +142,15 @@ public sealed class RollListenerService : WearableListenerService
             bool refresh = oldCount != count || oldDeadline != deadline
                 || (count > 0 && now - p.GetLong("last_push", 0) >= 300_000);
             if (refresh) e.PutLong("last_push", now);
+#if LAUNCHER_PLAY
+            var previousAppearance = RollTheme.Read(p);
+            var appearance = RollTheme.Read(map);
+            if (previousAppearance != appearance) RollTheme.Write(e, appearance);
+#endif
             e.Apply();
+#if LAUNCHER_PLAY
+            RollTheme.Refresh(this, previousAppearance, appearance);
+#endif
             if (languageChanged || before != RollData.Style(p)) RollData.Refresh(this, RollStyleService.ComponentName);
             if (languageChanged || refresh) RollData.Refresh(this, RollActivityService.ComponentName);
             if (languageChanged) RollData.NotifyLanguageChanged();

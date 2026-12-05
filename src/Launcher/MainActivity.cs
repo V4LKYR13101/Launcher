@@ -244,6 +244,7 @@ public partial class MainActivity : Activity
         media.Start();
         if (media.Controller is null && (homeMediaTransport is not null || homeMediaArtwork is not null || pendingCover is not null || state.UseArtworkPalette)) MediaChanged();
         SyncRollAccent();
+        SyncRollAppearance();
         StartBatteryUpdates();
         RefreshApps();
         ScheduleDrawerIconWarmup();
@@ -873,6 +874,7 @@ public partial class MainActivity : Activity
         RestoreHomeScroll();
         SyncDepthMotion();
         SyncRollAccent();
+        SyncRollAppearance();
     }
     private bool IsHomePage => IsAppsSurface || page is "Root" or "Conversations";
     private bool IsWallpaperHome => page == "Tiles" && !searching;

@@ -1468,6 +1468,9 @@
     <string name="ui_roll_show_date" formatted="false">"Mostra la data"</string>
     <string name="ui_roll_show_ambient_date" formatted="false">"Mostra la data sullo schermo sempre attivo"</string>
     <string name="ui_roll_match_accent" formatted="false">"Sincronizza il colore d’accento"</string>
+    <string name="ui_roll_match_glass">Sincronizza lo stile del vetro</string>
+    <string name="ui_roll_match_clock_style">Sincronizza lo stile dell’orologio</string>
+    <string name="ui_roll_match_wallpaper_colour">Usa una tonalità dello sfondo</string>
     <string name="ui_roll_show_phone_activity" formatted="false">"Mostra download del telefono e timer"</string>
     <string name="ui_roll_sync_settings" formatted="false">"Sincronizza le impostazioni del volto"</string>
     <string name="ui_roll_sync_queued" formatted="false">"Impostazioni del quadrante in attesa di sincronizzazione."</string>

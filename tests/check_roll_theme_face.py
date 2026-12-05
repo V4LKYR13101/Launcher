@@ -1,0 +1,51 @@
+"""Check that Play theme slots preserve Roll's standalone clock and ambient layout."""
+
+from pathlib import Path
+from shutil import copytree
+import sys
+from tempfile import TemporaryDirectory
+import xml.etree.ElementTree as ET
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tools"))
+from prepare_roll_play_face import prepare
+
+
+def geometry(elements):
+    return [(part.attrib, part.find(".//Parameter").get("expression")) for part in elements]
+
+
+base = ROOT / "src/Launcher.WatchFace/res"
+with TemporaryDirectory() as directory:
+    output = Path(directory) / "res"
+    copytree(base, output)
+    prepare(output, ROOT / "src/Launcher/Assets")
+    before = ET.parse(base / "raw/watchface.xml").getroot()
+    after = ET.parse(output / "raw/watchface.xml").getroot()
+
+old_scene = before.find("Scene")
+scene = after.find("Scene")
+old_parts = old_scene.findall("PartText")
+clock = geometry([part for part in old_parts if part.find("Variant") is None])
+assert geometry(scene.findall("PartText")) == geometry([part for part in old_parts if part.find("Variant") is not None])
+ambient = scene.find("Group[@name='Ambient clock']")
+assert ambient.get("alpha") == "0"
+assert ambient.find("Variant[@mode='AMBIENT']").get("value") == "255"
+assert geometry(ambient.findall("PartText")) == clock
+for slot_id in ("4", "5", "6"):
+    assert scene.find(f"ComplicationSlot[@slotId='{slot_id}']/Variant[@mode='AMBIENT']").get("value") == "0"
+for slot_id, toggle in (("4", "roll_follow_wash"), ("5", "roll_follow_glass")):
+    slot = scene.find(f"ComplicationSlot[@slotId='{slot_id}']")
+    assert slot.find(".//Expression").text == f'[CONFIGURATION.{toggle}] == "TRUE"'
+    assert slot.find("Complication[@type='EMPTY']") is not None
+style = scene.find("ComplicationSlot[@slotId='6']")
+for kind in ("SHORT_TEXT", "EMPTY"):
+    condition = style.find(f"Complication[@type='{kind}']/Condition")
+    assert geometry(condition.find("Default").findall("PartText")) == clock
+    for choice in ("r", "rb", "s", "sb"):
+        expression = condition.find(f"Expressions/Expression[@name='{choice}']").text
+        assert f'[CONFIGURATION.roll_clock_style] == "{choice}"' in expression
+        assert ("[COMPLICATION.TEXT]" in expression) == (kind == "SHORT_TEXT")
+        assert geometry(condition.find(f"Compare[@expression='{choice}']").findall("PartText")) == clock
+assert [slot.get("slotId") for slot in old_scene.findall("ComplicationSlot")] == ["1", "2", "3"]
+print("Roll keeps the original clock geometry, neighbouring digits, offline fallback, and ambient clock")

@@ -1468,6 +1468,9 @@
     <string name="ui_roll_show_date" formatted="false">"Show date"</string>
     <string name="ui_roll_show_ambient_date" formatted="false">"Show date in always-on"</string>
     <string name="ui_roll_match_accent" formatted="false">"Match Launcher accent"</string>
+    <string name="ui_roll_match_glass">Match Launcher glass</string>
+    <string name="ui_roll_match_clock_style">Match clock style</string>
+    <string name="ui_roll_match_wallpaper_colour">Use wallpaper colour wash</string>
     <string name="ui_roll_show_phone_activity" formatted="false">"Show phone downloads and timers"</string>
     <string name="ui_roll_sync_settings" formatted="false">"Sync watch face settings"</string>
     <string name="ui_roll_sync_queued" formatted="false">"Watch face settings queued for sync."</string>
