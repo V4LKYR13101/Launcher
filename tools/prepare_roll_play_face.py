@@ -65,12 +65,15 @@ def clock_slot(digits):
                 predicate += f' || ({configuration} == "follow" && [COMPLICATION.TEXT] == "{style}")'
             ET.SubElement(expressions, "Expression", name=style).text = predicate
             compare = ET.SubElement(condition, "Compare", expression=style)
+            clock = ET.SubElement(compare, "Group", name=f"Clock {style}", x="0", y="0", width="450", height="450")
             for original in digits:
                 digit = deepcopy(original)
                 font = digit.find("Text/Font")
                 font.attrib.update(family=family, width=width, weight=weight)
-                compare.append(digit)
-        ET.SubElement(condition, "Default").extend(deepcopy(digits))
+                clock.append(digit)
+        fallback = ET.SubElement(condition, "Default")
+        clock = ET.SubElement(fallback, "Group", name="Default clock", x="0", y="0", width="450", height="450")
+        clock.extend(deepcopy(digits))
     return item
 
 

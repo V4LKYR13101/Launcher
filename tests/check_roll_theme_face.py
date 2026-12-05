@@ -41,11 +41,14 @@ for slot_id, toggle in (("4", "roll_follow_wash"), ("5", "roll_follow_glass")):
 style = scene.find("ComplicationSlot[@slotId='6']")
 for kind in ("SHORT_TEXT", "EMPTY"):
     condition = style.find(f"Complication[@type='{kind}']/Condition")
-    assert geometry(condition.find("Default").findall("PartText")) == clock
+    assert geometry(condition.find("Default/Group").findall("PartText")) == clock
+    assert len(condition.find("Default")) == 1
     for choice in ("r", "rb", "s", "sb"):
         expression = condition.find(f"Expressions/Expression[@name='{choice}']").text
         assert f'[CONFIGURATION.roll_clock_style] == "{choice}"' in expression
         assert ("[COMPLICATION.TEXT]" in expression) == (kind == "SHORT_TEXT")
-        assert geometry(condition.find(f"Compare[@expression='{choice}']").findall("PartText")) == clock
+        branch = condition.find(f"Compare[@expression='{choice}']")
+        assert len(branch) == 1
+        assert geometry(branch.findall("Group/PartText")) == clock
 assert [slot.get("slotId") for slot in old_scene.findall("ComplicationSlot")] == ["1", "2", "3"]
 print("Roll keeps the original clock geometry, neighbouring digits, offline fallback, and ambient clock")
