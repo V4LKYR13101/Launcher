@@ -71,8 +71,8 @@ try {
     $manifest = [xml](Get-Content -LiteralPath "$face/AndroidManifest.xml" -Raw)
     $manifest.manifest.SetAttribute('package', 'com.kevlog.launcher.roll')
     $androidNamespace = 'http://schemas.android.com/apk/res/android'
-    $manifest.manifest.SetAttribute('versionCode', $androidNamespace, '15') | Out-Null
-    $manifest.manifest.SetAttribute('versionName', $androidNamespace, '1.1.4') | Out-Null
+    $manifest.manifest.SetAttribute('versionCode', $androidNamespace, '16') | Out-Null
+    $manifest.manifest.SetAttribute('versionName', $androidNamespace, '1.1.5') | Out-Null
     $manifestPath = Join-Path $work 'AndroidManifest.xml'
     $manifest.Save($manifestPath)
     Copy-Item -LiteralPath "$face/res" -Destination $work -Recurse
