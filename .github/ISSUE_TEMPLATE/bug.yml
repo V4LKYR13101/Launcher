@@ -1,0 +1,40 @@
+name: Bug report
+description: Report a reproducible Launcher or Launcher Roll problem.
+title: "[Bug] "
+body:
+  - type: dropdown
+    id: product
+    attributes:
+      label: Affected app
+      options:
+        - Launcher for Android
+        - Launcher for Wear OS
+        - Launcher Roll
+        - Launcher Windows companion
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Version, device and install source
+      description: Include the app version and build, device model, OS version, and whether this is Play, Kevlog, or a contributor build.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Steps to reproduce
+      description: Include any relevant settings and how often the issue occurs.
+    validations:
+      required: true
+  - type: textarea
+    id: behavior
+    attributes:
+      label: Expected and actual behavior
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Screenshots or logs
+      description: Remove private wallpaper, notifications, account details, and any other personal information before attaching files.

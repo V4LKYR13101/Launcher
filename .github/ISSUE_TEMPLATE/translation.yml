@@ -1,0 +1,23 @@
+name: Translation
+description: Report a missing or incorrect translation, or propose a new locale.
+title: "[Translation] "
+body:
+  - type: input
+    id: locale
+    attributes:
+      label: Language and locale
+      placeholder: "Italian (it)"
+    validations:
+      required: true
+  - type: textarea
+    id: strings
+    attributes:
+      label: Where the wording appears
+      description: Include the screen, current text, and app version if relevant. For a new locale, say which screens or apps you can cover.
+    validations:
+      required: true
+  - type: textarea
+    id: wording
+    attributes:
+      label: Suggested wording or translation notes
+      description: Mention context needed for plural forms, placeholders, or truncated text.

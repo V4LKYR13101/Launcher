@@ -1,0 +1,22 @@
+name: Feature proposal
+description: Propose an improvement to Launcher.
+title: "[Feature] "
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What should be easier?
+      description: Describe what you are trying to do, where, and what happens today.
+    validations:
+      required: true
+  - type: textarea
+    id: behavior
+    attributes:
+      label: Proposed behavior
+      description: Describe how you would use the change and mention affected screens or devices.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives or related issues

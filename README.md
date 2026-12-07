@@ -18,6 +18,10 @@ on Android 8+. Existing layout and widget bindings are preserved on update.
 Project, APK and gallery: https://kevlog.co.za/projects/launcher/
 Article: https://kevlog.co.za/blog/building-launcher-for-android/
 
+## Contribute
+
+Read the [contributor guide](CONTRIBUTING.md) to claim an issue, translate Launcher, or test a contributor APK. Use the [issue forms](https://github.com/V4LKYR13101/Launcher/issues/new/choose) for bugs, feature proposals, and translation requests.
+
 ## Run
 
 Open `Launcher.sln` in Visual Studio with the Android workload, or:

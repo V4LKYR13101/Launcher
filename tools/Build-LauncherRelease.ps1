@@ -1,6 +1,11 @@
 param(
     [switch] $Wear,
-    [switch] $SkipBuild
+    [switch] $SkipBuild,
+    [string] $AndroidSdk = "${env:ProgramFiles(x86)}/Android/android-sdk",
+    [string] $JavaSdk = "$env:ProgramFiles/Eclipse Adoptium/jdk-21.0.12.101-hotspot",
+    [string] $SigningDirectory = (Join-Path $env:USERPROFILE '.android/launcher-release'),
+    [string] $OutputDirectory,
+    [switch] $UseEnvironmentPassword
 )
 
 $ErrorActionPreference = "Stop"
@@ -13,14 +18,13 @@ $project = Join-Path $root "src\$projectName\$projectName.csproj"
 $version = $projectSettings.SelectSingleNode("/Project/PropertyGroup/ApplicationDisplayVersion[not(@Condition)]").InnerText
 $buildNumber = $projectSettings.SelectSingleNode("/Project/PropertyGroup/ApplicationVersion[not(@Condition)]").InnerText
 
-$keyDirectory = Join-Path $env:USERPROFILE ".android\launcher-release"
-
-$javaDirectory = "C:\Program Files\Eclipse Adoptium\jdk-21.0.12.101-hotspot"
-
-$buildTools = "C:\Program Files (x86)\Android\android-sdk\build-tools\37.0.0"
+$keyDirectory = $SigningDirectory
+$buildTools = Join-Path $AndroidSdk 'build-tools/37.0.0'
 
 $releaseFolder = if ($Wear) { "wear-release" } else { "release" }
-$outputDirectory = Join-Path $root "artifacts\$releaseFolder-$version-build-$buildNumber"
+if (-not $OutputDirectory) {
+    $OutputDirectory = Join-Path $root "artifacts/$releaseFolder-$version-build-$buildNumber"
+}
 
 $unsignedApk = Join-Path $root "src\$projectName\bin\Release\net11.0-android\com.launcher.home.apk"
 
@@ -46,7 +50,6 @@ foreach ($file in @(
     $lineage,
     $apksigner,
     $zipalign,
-    (Join-Path $keyDirectory "store-password.dpapi"),
     (Join-Path $keyDirectory "signing-metadata.json")
 )) {
     if (-not (Test-Path -LiteralPath $file)) {
@@ -62,23 +65,23 @@ $metadata = Get-Content `
     (Join-Path $keyDirectory "signing-metadata.json") `
     -Raw | ConvertFrom-Json
 
-$securePassword = Get-Content `
-    (Join-Path $keyDirectory "store-password.dpapi") `
-    -Raw | ConvertTo-SecureString
-
-$credential = [System.Net.NetworkCredential]::new(
-    "",
-    $securePassword
-)
+$productionPassword = $env:LAUNCHER_RELEASE_STOREPASS
+if (-not $UseEnvironmentPassword) {
+    $securePassword = Get-Content -LiteralPath (Join-Path $keyDirectory 'store-password.dpapi') -Raw | ConvertTo-SecureString
+    $productionPassword = [Net.NetworkCredential]::new('', $securePassword).Password
+}
+if (-not $productionPassword) { throw 'Set LAUNCHER_RELEASE_STOREPASS with -UseEnvironmentPassword.' }
 
 $previousJavaHome = $env:JAVA_HOME
+$previousPassword = $env:LAUNCHER_RELEASE_STOREPASS
+$previousLegacyPassword = $env:LAUNCHER_LEGACY_STOREPASS
 
 try {
-    $env:JAVA_HOME = $javaDirectory
+    $env:JAVA_HOME = $JavaSdk
 
     # Never put the production password directly
     # into the command-line arguments.
-    $env:LAUNCHER_RELEASE_STOREPASS = $credential.Password
+    $env:LAUNCHER_RELEASE_STOREPASS = $productionPassword
 
     # Existing legacy key password.
     $env:LAUNCHER_LEGACY_STOREPASS = "android"
@@ -86,14 +89,18 @@ try {
     if (-not $SkipBuild) {
         Write-Host "Building $productName $version..." -ForegroundColor Cyan
 
+        $launcherDotnet = 'dotnet'
+        $launcherDotnetArgs = @()
         $launcherRtk = (Get-Command rtk -ErrorAction SilentlyContinue).Source
-        if (-not $launcherRtk) {
-            $launcherRtk = Join-Path $env:LOCALAPPDATA 'Microsoft\WinGet\Packages\rtk-ai.rtk_Microsoft.Winget.Source_8wekyb3d8bbwe\rtk.exe'
+        if ($launcherRtk) {
+            $launcherDotnet = $launcherRtk
+            $launcherDotnetArgs = @('dotnet')
         }
-        & $launcherRtk dotnet build $project `
+        & $launcherDotnet @launcherDotnetArgs build $project `
             -c Release `
             "-p:LauncherDistribution=Kevlog" `
-            "-p:JavaSdkDirectory=$javaDirectory" `
+            "-p:JavaSdkDirectory=$JavaSdk" `
+            "-p:AndroidSdkDirectory=$AndroidSdk" `
             "-p:ApplicationDisplayVersion=$version" `
             "-p:ApplicationVersion=$buildNumber"
 
@@ -107,7 +114,7 @@ try {
     }
 
     $badging = & (Join-Path $buildTools "aapt2.exe") dump badging $unsignedApk
-    if ($LASTEXITCODE -ne 0 -or $badging[0] -notmatch "versionCode='$buildNumber' versionName='$([regex]::Escape($version))'") {
+    if ($LASTEXITCODE -ne 0 -or $badging[0] -notmatch "^package: name='com\.launcher\.home' versionCode='$buildNumber' versionName='$([regex]::Escape($version))'") {
         throw "The unsigned APK version does not match $productName $version (build $buildNumber)."
     }
 
@@ -195,11 +202,8 @@ try {
     Write-Host "SHA256: $hash"
 }
 finally {
-    Remove-Item Env:LAUNCHER_RELEASE_STOREPASS `
-        -ErrorAction SilentlyContinue
-
-    Remove-Item Env:LAUNCHER_LEGACY_STOREPASS `
-        -ErrorAction SilentlyContinue
+    $env:LAUNCHER_RELEASE_STOREPASS = $previousPassword
+    $env:LAUNCHER_LEGACY_STOREPASS = $previousLegacyPassword
 
     $env:JAVA_HOME = $previousJavaHome
 }
