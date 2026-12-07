@@ -1,9 +1,58 @@
 using Launcher.Core;
+using LauncherApp.Services;
+using LauncherWear;
 using System.IO.Compression;
 
 int checks = 0;
 void Check(bool result, string name) { checks++; if (!result) throw new Exception("FAIL: " + name); }
 void Reject(Action action, string name) { bool rejected = false; try { action(); } catch (Exception e) when (e is InvalidDataException or System.Text.Json.JsonException) { rejected = true; } Check(rejected, name); }
+
+var wearAccent = new WearAccentSync();
+foreach (bool glass in new[] { false, true })
+foreach (bool wash in new[] { false, true })
+foreach (bool clock in new[] { false, true })
+{
+    var theme = RollAppearance.FromLauncher(glass, true, true, 0xAA66B3, 30, wash, 0x1632A1, clock, "Default", 700);
+    Check(theme.Glass == (glass ? 0x01AA66B3 : 0) &&
+        theme.Wash == (wash ? unchecked((int)0xFF1632A1) : 0) && theme.Clock == (clock ? "rb" : null),
+        "Roll glass, wallpaper colour, and clock matches are independent");
+    Check(theme == RollAppearance.FromWire(theme.Glass, theme.Wash, theme.Clock), "Roll theme snapshot survives transport");
+}
+Check(RollAppearance.FromLauncher(true, false, true, 0xAA66B3, 30, true, null, true, "Sans", 100)
+    == new RollAppearance(0, 0, "s"), "Roll handles disabled phone glass and unavailable wallpaper");
+Check(RollAppearance.FromLauncher(true, true, false, 0x112233, 40, false, null, true, "Mono", 700)
+    == new RollAppearance(0x02112233, 0, "sb"), "Roll keeps smoked glass and a sharp bold clock");
+Check(RollAppearance.FromWire(0, 0, null) == default, "older phones have no phone theme overrides");
+Check(RollAppearance.FromWire(0x03112233, 0x17112233, "unknown") == default, "unknown wire values fall back safely");
+void CheckWearAccent(string sourceAccent, int rgb, string name, bool force = false)
+{
+    int color = rgb | unchecked((int)0xFF000000);
+    Check(wearAccent.Update(sourceAccent, matchAccent: true, preview: false, force: force) &&
+        wearAccent.Take() == (color, force), name);
+    wearAccent.Published(color);
+}
+CheckWearAccent("#235Cb6", 0x235CB6, "Roll sync sends a custom manual accent on first sync");
+CheckWearAccent("#7CB53C", 0x7CB53C, "Roll sync updates to the wallpaper's accent");
+CheckWearAccent("#DB8B20", 0xDB8B20, "Roll sync picks up a wallpaper colour change");
+CheckWearAccent("#C571E2", 0xC571E2, "Roll sync updates to the current album art accent");
+CheckWearAccent("#629EE9", 0x629EE9, "Roll sync picks up an album artwork change");
+Check(wearAccent.Update("#629EE9", true, false, false) && wearAccent.Take() is null,
+    "unchanged rendered accents do not rewrite the Data Layer");
+Check(!wearAccent.Update("#F2238C", true, true, true) && wearAccent.Take() is null,
+    "a temporary Studio capture does not queue or force its accent");
+CheckWearAccent("#629EE9", 0x629EE9, "explicit Roll sync can resend the current accent", force: true);
+Check(wearAccent.Update("#629EE9", false, false, false) &&
+    wearAccent.Take() == (AccentData.DefaultColor, false), "turning Match Launcher accent off restores the Roll default");
+wearAccent.Published(AccentData.DefaultColor);
+Check(wearAccent.Update("#DD4FE1", false, false, false) && wearAccent.Take() is null,
+    "artwork changes with matching off do not rewrite the Roll default");
+CheckWearAccent("#DD4FE1", 0xDD4FE1, "turning matching back on sends the current rendered accent");
+Check(wearAccent.Update("#AA3366", true, false, false) &&
+    wearAccent.Take() == (unchecked((int)0xFFAA3366), false), "an accent update can start a write");
+Check(wearAccent.Update("#9077BE", true, false, true), "explicit sync can queue during a write");
+wearAccent.Published(unchecked((int)0xFFAA3366));
+Check(wearAccent.Take() == (unchecked((int)0xFF9077BE), true),
+    "the pending write uses the latest colour and preserves the explicit resend");
 
 string[] languages = ["en", "es", "it", "sv"];
 var widgetNames = WidgetPickerNames.Resolve([

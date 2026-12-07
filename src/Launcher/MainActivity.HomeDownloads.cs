@@ -42,16 +42,7 @@ public partial class MainActivity
             return;
         var transfers = ActiveDownloads.Snapshot();
         bool visible = transfers.Length != 0;
-        if (homeBattery is { } battery)
-        {
-            var batteryVisibility = visible ? ViewStates.Gone : ViewStates.Visible;
-            if (battery.Visibility != batteryVisibility)
-            {
-                battery.Visibility = batteryVisibility;
-                if (!visible)
-                    battery.Post(PositionHomeBattery);
-            }
-        }
+        UpdateHomeBatteryVisibility(visible);
 
         if (!transfers.Select(transfer => transfer.Id).SequenceEqual(homeDownloadCards.Select(card => card.Id)))
         {

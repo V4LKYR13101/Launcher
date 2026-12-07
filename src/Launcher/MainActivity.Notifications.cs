@@ -147,8 +147,7 @@ public partial class MainActivity
             var section = Stack();
             section.Tag = "notification-group:" + group.Key;
             bool glass = liquidGlass is not null;
-            if (glass)
-                section.SetPaddingRelative(Dp(11), Dp(4), Dp(11), Dp(6));
+            section.SetPaddingRelative(Dp(11), Dp(4), Dp(11), Dp(6));
             var header = Stack(true);
             header.SetGravity(GravityFlags.CenterVertical);
             header.SetMinimumHeight(Dp(48));
@@ -191,7 +190,8 @@ public partial class MainActivity
             var stack = NotificationGroup.AddRows(section, header, chevron, label, items, expandedNotificationApps,
                 item => NotificationCard(item, label, actions).Row, palette.Muted, glass,
                 () => LayerMotionEnabled && state.PageTransitions, front: front);
-            ApplyGlassCard(section, stack: stack);
+            if (!ApplyGlassCard(section, stack: stack))
+                section.Background = Background(palette.Card, 22, palette.Divider);
             var layout = Match();
             layout.BottomMargin = Dp(HomeCardSpacingDp);
             feed.AddView(section, layout);

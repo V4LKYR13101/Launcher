@@ -211,7 +211,6 @@ public partial class MainActivity : Activity
             pendingDeviceBrightness = null;
             if (Android.Provider.Settings.System.CanWrite(this)) WriteDeviceLevel(requestedLevel, true);
         }
-        WearAccentPublisher.Publish(this, WearRollPublisher.AccentFor(this, state.Accent));
         WearRollPublisher.Start(this, state.Timers);
         string previousTheme = state.Theme;
         SyncSystemTheme();
@@ -241,8 +240,11 @@ public partial class MainActivity : Activity
         UpdateStatusNotifications();
         connections.Start();
         systemWallpaperColours = null;
+        StartWallpaperAccentUpdates();
         media.Start();
         if (media.Controller is null && (homeMediaTransport is not null || homeMediaArtwork is not null || pendingCover is not null || state.UseArtworkPalette)) MediaChanged();
+        SyncRollAccent();
+        SyncRollAppearance();
         StartBatteryUpdates();
         RefreshApps();
         ScheduleDrawerIconWarmup();
@@ -329,6 +331,7 @@ public partial class MainActivity : Activity
         companion.Stop();
         connections.Stop();
         media.Stop();
+        StopWallpaperAccentUpdates();
         StopBatteryUpdates();
         if (tick is not null)
             handler.RemoveCallbacks(tick);
@@ -637,7 +640,6 @@ public partial class MainActivity : Activity
         try
         {
             store.Save(state);
-            WearAccentPublisher.Publish(this, WearRollPublisher.AccentFor(this, state.Accent));
             WearRollPublisher.Start(this, state.Timers);
             SystemPanelService.Refresh();
             GrayscaleService.RulesChanged();
@@ -780,6 +782,7 @@ public partial class MainActivity : Activity
         drawerHeader = null;
         homeWeatherSlot = null;
         homeBattery = null;
+        homeChargingPeel = null;
         homeDrawerMarker = null;
         statusNotificationText = null;
         batteryIcon = null;
@@ -865,9 +868,13 @@ public partial class MainActivity : Activity
             AddHomeNavigation();
         if (IsWallpaperHome)
             AddHomeControlShortcuts();
+        if (batteryIcon is not null || IsWallpaperHome)
+            UpdateBatteryUi();
         root.RequestApplyInsets();
         RestoreHomeScroll();
         SyncDepthMotion();
+        SyncRollAccent();
+        SyncRollAppearance();
     }
     private bool IsHomePage => IsAppsSurface || page is "Root" or "Conversations";
     private bool IsWallpaperHome => page == "Tiles" && !searching;

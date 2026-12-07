@@ -3,6 +3,7 @@ using Android.Graphics;
 using Android.Media;
 using Android.Views;
 using Android.Widget;
+using System.Runtime.Versioning;
 using LauncherApp.UI;
 using LauncherApp.Services;
 
@@ -14,6 +15,7 @@ public partial class MainActivity
     private LauncherWallpaperDrawable? homeArtworkWallpaper;
     private ArtworkPalette? mediaColours, photoColours;
     private ArtworkPalette? systemWallpaperColours;
+    private WallpaperAccentListener? wallpaperAccentListener;
     private (string? Package, string? Title, string Uri)? pendingCover;
     private LinearLayout? homeMediaTimeline;
     private View? homeMediaTransport;
@@ -48,6 +50,42 @@ public partial class MainActivity
             catch (Java.Lang.SecurityException) { }
         }
         return systemWallpaperColours;
+    }
+
+    private void StartWallpaperAccentUpdates()
+    {
+        if (!OperatingSystem.IsAndroidVersionAtLeast(27) || WallpaperManager.GetInstance(this) is not { } manager)
+            return;
+
+        wallpaperAccentListener = new WallpaperAccentListener(() =>
+        {
+            systemWallpaperColours = null;
+            if (state.UseArtworkPalette && state.BackgroundSource == "System")
+                RefreshMediaAppearance();
+            if (state.BackgroundSource == "System")
+                SyncRollAppearance();
+        });
+        manager.AddOnColorsChangedListener(wallpaperAccentListener, handler);
+    }
+
+    private void StopWallpaperAccentUpdates()
+    {
+        if (!OperatingSystem.IsAndroidVersionAtLeast(27) || wallpaperAccentListener is not { } listener)
+            return;
+
+        WallpaperManager.GetInstance(this)?.RemoveOnColorsChangedListener(listener);
+        wallpaperAccentListener = null;
+        listener.Dispose();
+    }
+
+    [SupportedOSPlatform("android27.0")]
+    private sealed class WallpaperAccentListener(Action changed) : Java.Lang.Object, WallpaperManager.IOnColorsChangedListener
+    {
+        public void OnColorsChanged(WallpaperColors? colors, int which)
+        {
+            if ((which & (int)WallpaperManagerFlags.System) != 0)
+                changed();
+        }
     }
 
     private string? ArtworkPaletteHex()

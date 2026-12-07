@@ -64,16 +64,6 @@ internal sealed class LiquidGlass : Drawable
             float2 p = pixel - (panel.xy + halfSize);
             float shortSide = min(halfSize.x, halfSize.y);
             float radius = clamp(cornerRadius, 0.0, shortSide);
-            float2 q = abs(p) - halfSize + radius;
-            float2 corner = max(q, float2(0.0));
-            float arc = length(corner);
-            float edge = max(0.0, radius - arc - min(max(q.x, q.y), 0.0));
-            // Blend adjacent inward normals where the wider bevel runs past the corner arc.
-            float seam = max(dp, min(shortSide * 0.12, 12.0 * dp));
-            float faceX = smoothstep(-seam, seam, q.x - q.y);
-            float2 face = float2(sign(p.x) * faceX, sign(p.y) * (1.0 - faceX));
-            float2 normal = arc > 0.001 ? sign(p) * corner / max(arc, 0.001) : face;
-
             float regular = smoothstep(0.035, 0.09, tint);
             float2 uv = p / max(halfSize, float2(0.01));
             float cardScale = smoothstep(220.0 * dp, 370.0 * dp, max(panel.z, panel.w))
@@ -82,9 +72,29 @@ internal sealed class LiquidGlass : Drawable
                 ? min(shortSide * 0.64, 32.0 * dp)
                 : clamp(shortSide * mix(0.34, 0.68, cardScale), 0.25 * dp, mix(22.0, 80.0, cardScale) * dp);
             float bevelDepth = max(0.001, bevel * appearance.x);
-            float shoulder = 1.0 - smoothstep(0.0, bevelDepth, edge);
+
+            // Blend both depth and direction through the inner corner so a wide
+            // bevel never jumps between its straight and rounded parts.
+            float seam = min(shortSide, max(dp, 0.60 * bevelDepth));
+            float2 q = abs(p) - halfSize + radius;
+            float2 corner = max(q, float2(0.0));
+            float arc = length(corner);
+            float faceBlend = clamp(0.5 + 0.5 * (q.x - q.y) / seam, 0.0, 1.0);
+            float flatDistance = mix(q.y, q.x, faceBlend) + seam * faceBlend * (1.0 - faceBlend);
+            float cornerBlend = smoothstep(0.0, seam, arc);
+            float edge = max(0.0, radius - mix(flatDistance, arc, cornerBlend));
+            float faceX = smoothstep(0.0, 1.0, faceBlend);
+            float2 face = float2(faceX, 1.0 - faceX);
+            float2 direction = 2.0 * smoothstep(float2(-seam), float2(seam), p) - 1.0;
+            float2 normal = direction * mix(face, corner / max(arc, 0.001), cornerBlend);
+            normal /= max(length(normal), 0.65);
+
+            // Give the longer axis more room to taper without bending the modal interior.
+            float2 extraReach = clamp(halfSize / shortSide - 1.0, float2(0.0), float2(0.25));
+            float bevelWidth = bevelDepth * (1.0 + dot(normal * normal, extraReach));
+            float shoulder = 1.0 - smoothstep(0.0, bevelWidth, edge);
             float2 bend = normal * min(bevelDepth, mix(34.0, 44.0, cardScale) * dp * appearance.x)
-                * shoulder * (0.95 + 0.34 * max(normal.y, 0.0));
+                * shoulder * 0.95;
             float dome = 1.0 / (1.0 + 1.35 * dot(uv, uv));
             float faceDepth = min(shortSide * 0.25, 20.0 * dp);
             // Give each axis its own curvature so a long sheet still magnifies
@@ -125,7 +135,7 @@ internal sealed class LiquidGlass : Drawable
             float faceLight = (0.014 + 0.070 * reflectionBand) * dome;
             faceLight += cardScale * dome * (0.022 + 0.055 * reflectionBand);
             glass = mix(glass, half4(0.84, 0.93, 1.0, 1.0), scatter + faceLight);
-            if (appearance.x <= 0.0 || edge >= max(max(bevelDepth, 0.42 * shortSide), 1.35 * dp)) return glass;
+            if (appearance.x <= 0.0 || edge >= max(max(bevelWidth, 0.42 * shortSide), 1.35 * dp)) return glass;
 
             // Reflect a finite strip of light in the curved surface. Position
             // along the tangent matters even on a card's straight sides.
@@ -137,7 +147,7 @@ internal sealed class LiquidGlass : Drawable
             float opposite = smoothstep(-0.12, 0.96, -facing);
             float window = 1.0 - smoothstep(0.04, 0.81, abs(along - 0.66 * lightAlong));
             float returnWindow = 1.0 - smoothstep(0.02, 0.72, abs(along + 0.64 * lightAlong));
-            float depth = edge / bevelDepth;
+            float depth = edge / bevelWidth;
             float lip = 1.0 - smoothstep(0.18 * dp, 1.45 * dp, edge);
             float shoulderLight = 1.0 - smoothstep(0.0, 0.52, depth);
             float faceCurve = 1.0 - smoothstep(0.0, 0.42 * shortSide, edge);

@@ -10,7 +10,8 @@ namespace LauncherApp.Services;
 internal static class WearRollPublisher
 {
     private sealed record Snapshot(string Clock, string Layout, string Date, string AmbientDate,
-                                   string Language, bool Activity, int Count, int Percent, long Deadline);
+                                   string Language, bool Activity, int Count, int Percent, long Deadline,
+                                   RollAppearance Appearance);
     private static Context? context;
     private static Handler? main;
     private static long deadline;
@@ -20,6 +21,7 @@ internal static class WearRollPublisher
     private static bool scheduled;
     private static int publishPosted;
     private static bool force;
+    private static RollAppearance appearance;
     private const long ProgressInterval = 8_000;
 
     internal static ISharedPreferences Settings(Context c) =>
@@ -46,10 +48,13 @@ internal static class WearRollPublisher
         Start(c, timers);
     }
 
-    internal static string AccentFor(Context c, string accent) =>
-        Settings(c).GetBoolean(RollSync.Accent, true) ? accent : "#E4FF00";
-
     internal static void LanguageChanged() => Changed();
+
+    internal static void AppearanceChanged(RollAppearance next)
+    {
+        appearance = next;
+        Changed();
+    }
 
     private static void Changed()
     {
@@ -74,7 +79,7 @@ internal static class WearRollPublisher
             prefs.GetString(RollSync.Layout, "watch") ?? "watch",
             prefs.GetString(RollSync.Date, "watch") ?? "watch",
             prefs.GetString(RollSync.AmbientDate, "watch") ?? "watch",
-            UiText.EffectiveLanguage, show, transfers.Length, percent, show && deadline > now ? deadline : 0);
+            UiText.EffectiveLanguage, show, transfers.Length, percent, show && deadline > now ? deadline : 0, appearance);
         bool forced = force;
         bool progressOnly = !forced && sent is not null && (sent with { Percent = snapshot.Percent }) == snapshot;
         long age = SystemClock.ElapsedRealtime() - sentAt;
@@ -106,6 +111,12 @@ internal static class WearRollPublisher
             map.PutInt(RollSync.DownloadPercent, snapshot.Percent);
             map.PutLong(RollSync.Deadline, snapshot.Deadline);
             map.PutLong(RollSync.SampledAt, now);
+#if LAUNCHER_PLAY
+            map.PutInt(RollAppearance.GlassKey, snapshot.Appearance.Glass);
+            map.PutInt(RollAppearance.WashKey, snapshot.Appearance.Wash);
+            if (snapshot.Appearance.Clock is { } clockStyle)
+                map.PutString(RollAppearance.ClockKey, clockStyle);
+#endif
             using var itemRequest = request.AsPutDataRequest()!;
             if (!progressOnly) itemRequest.SetUrgent();
             using var item = await client.PutDataItem(itemRequest)!.AsAsync<IDataItem>();

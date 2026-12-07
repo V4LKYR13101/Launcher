@@ -142,6 +142,30 @@ public partial class MainActivity
         }
     }
 
+    private void SyncRollAccent(bool force = false)
+    {
+        if (!resumed) return;
+
+        bool matchAccent = WearRollPublisher.Settings(this).GetBoolean(RollSync.Accent, true);
+        WearAccentPublisher.Publish(this, palette.SourceAccent, matchAccent, capturingStudioHome, force);
+    }
+
+    private void SyncRollAppearance()
+    {
+        if (!LauncherDistribution.IsPlay || !resumed || capturingStudioHome)
+            return;
+
+        var prefs = WearRollPublisher.Settings(this);
+        var glass = state.GlassAppearance;
+        bool wash = prefs.GetBoolean(RollAppearance.MatchWallpaper, false);
+        int? wallpaper = wash ? WallpaperColours()?.Dominant.ToArgb() : null;
+        int tint = glass.BackgroundColour is { } hex ? Android.Graphics.Color.ParseColor(hex).ToArgb() : palette.Panel.ToArgb();
+        WearRollPublisher.AppearanceChanged(RollAppearance.FromLauncher(
+            prefs.GetBoolean(RollAppearance.MatchGlass, false), state.LiquidGlassCards, palette.Light,
+            tint, glass.BackgroundOpacity, wash, wallpaper,
+            prefs.GetBoolean(RollAppearance.MatchClock, false), state.HomeClockFont, state.HomeClockWeight));
+    }
+
     private void RenderRollControls()
     {
         SectionCaption(body, Localize(Resource.String.ui_roll_settings));
@@ -152,7 +176,6 @@ public partial class MainActivity
         void Changed()
         {
             WearRollPublisher.Start(this, state.Timers);
-            WearAccentPublisher.Publish(this, WearRollPublisher.AccentFor(this, state.Accent));
             RenderBody();
         }
         void Choice(string key, string title, params (string Value, string Label)[] options)
@@ -180,8 +203,15 @@ public partial class MainActivity
         ToggleRow(body, Localize(Resource.String.ui_roll_match_accent), prefs.GetBoolean(RollSync.Accent, true), enabled =>
         {
             prefs.Edit()!.PutBoolean(RollSync.Accent, enabled)!.Apply();
+            SyncRollAccent();
             Changed();
         });
+        if (LauncherDistribution.IsPlay)
+        {
+            AppearanceToggle(RollAppearance.MatchGlass, Resource.String.ui_roll_match_glass);
+            AppearanceToggle(RollAppearance.MatchClock, Resource.String.ui_roll_match_clock_style);
+            AppearanceToggle(RollAppearance.MatchWallpaper, Resource.String.ui_roll_match_wallpaper_colour);
+        }
         ToggleRow(body, Localize(Resource.String.ui_roll_show_phone_activity), prefs.GetBoolean(RollSync.Activity, false), enabled =>
         {
             prefs.Edit()!.PutBoolean(RollSync.Activity, enabled)!.Apply();
@@ -189,11 +219,19 @@ public partial class MainActivity
         });
         body.AddView(Button(Localize(Resource.String.ui_roll_sync_settings), () =>
         {
+            SyncRollAppearance();
             WearRollPublisher.SyncNow(this, state.Timers);
-            WearAccentPublisher.Publish(this, WearRollPublisher.AccentFor(this, state.Accent));
+            SyncRollAccent(force: true);
             Toast(Localize(Resource.String.ui_roll_sync_queued));
         }), Match());
         Paragraph(Localize(Resource.String.ui_roll_complication_help));
+
+        void AppearanceToggle(string key, int label) =>
+            ToggleRow(body, Localize(label), prefs.GetBoolean(key, false), enabled =>
+            {
+                prefs.Edit()!.PutBoolean(key, enabled)!.Apply();
+                SyncRollAppearance();
+            });
     }
 
     private void WearMessage(string message)

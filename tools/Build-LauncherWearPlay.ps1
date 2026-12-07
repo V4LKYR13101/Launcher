@@ -70,14 +70,14 @@ try {
     # The Play face is selected from the store and uses the Play companion’s complication providers.
     $manifest = [xml](Get-Content -LiteralPath "$face/AndroidManifest.xml" -Raw)
     $manifest.manifest.SetAttribute('package', 'com.kevlog.launcher.roll')
+    $androidNamespace = 'http://schemas.android.com/apk/res/android'
+    $manifest.manifest.SetAttribute('versionCode', $androidNamespace, '16') | Out-Null
+    $manifest.manifest.SetAttribute('versionName', $androidNamespace, '1.1.5') | Out-Null
     $manifestPath = Join-Path $work 'AndroidManifest.xml'
     $manifest.Save($manifestPath)
     Copy-Item -LiteralPath "$face/res" -Destination $work -Recurse
-    $facePath = Join-Path $work 'res/raw/watchface.xml'
-    $faceXml = Get-Content -LiteralPath $facePath -Raw
-    $kevlogProvider = 'primaryProvider="com.launcher.home/'
-    if (-not $faceXml.Contains($kevlogProvider)) { throw 'Launcher Roll has no companion complication providers.' }
-    [IO.File]::WriteAllText($facePath, $faceXml.Replace($kevlogProvider, 'primaryProvider="com.kevlog.launcher/'))
+    Invoke-BuildTool 'python' @((Join-Path $PSScriptRoot 'prepare_roll_play_face.py'), "$work/res",
+        (Join-Path $root 'src/Launcher/Assets'))
 
     $compiled = Join-Path $work 'compiled.zip'
     $proto = Join-Path $work 'proto.apk'
