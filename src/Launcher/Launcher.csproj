@@ -23,6 +23,7 @@
     <AndroidPackageFormats Condition="'$(LauncherDistribution)' == 'Kevlog'">apk</AndroidPackageFormats>
     <AndroidManifest Condition="'$(LauncherDistribution)' == 'Play'">AndroidManifest.Play.xml</AndroidManifest>
     <DefineConstants Condition="'$(LauncherDistribution)' == 'Play'">$(DefineConstants);LAUNCHER_PLAY</DefineConstants>
+    <DefineConstants Condition="'$(ApplicationId)' == 'com.kevlog.launcher.contrib'">$(DefineConstants);LAUNCHER_CONTRIBUTOR</DefineConstants>
     <DefineConstants Condition="'$(ApplicationId)' == 'com.kevlog.launcher.volumeqa'">$(DefineConstants);LAUNCHER_VOLUME_QA</DefineConstants>
     <EmbedAssembliesIntoApk>true</EmbedAssembliesIntoApk>
   </PropertyGroup>

@@ -1,0 +1,183 @@
+name: Build signed release artifacts
+on:
+  workflow_dispatch:
+    inputs:
+      distribution:
+        description: Distribution to package
+        type: choice
+        required: true
+        options:
+          - play
+          - kevlog
+          - roll-apk
+permissions:
+  contents: read
+concurrency:
+  group: launcher-signed-release
+  queue: max
+jobs:
+  build:
+    if: >-
+      ${{ github.repository == 'V4LKYR13101/Launcher' && github.ref == 'refs/heads/master' &&
+          (inputs.distribution == 'play' || inputs.distribution == 'kevlog' || inputs.distribution == 'roll-apk') }}
+    environment: ${{ inputs.distribution == 'play' && 'launcher-play-signing' || inputs.distribution == 'kevlog' && 'launcher-kevlog-signing' || 'launcher-roll-signing' }}
+    runs-on: windows-latest
+    timeout-minutes: 70
+    steps:
+      - name: Require configured signing environment
+        shell: pwsh
+        env:
+          SIGNED_BUILDS_ENABLED: ${{ vars.SIGNED_BUILDS_ENABLED }}
+        run: |
+          if ($env:SIGNED_BUILDS_ENABLED -cne 'true') {
+            throw 'Configure the protected signing environment before running this workflow.'
+          }
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6
+        with:
+          global-json-file: global.json
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.12'
+      - name: Install Android build dependencies
+        shell: pwsh
+        run: |
+          $manager = Join-Path $env:ANDROID_HOME 'cmdline-tools/latest/bin/sdkmanager.bat'
+          & $manager 'platforms;android-36' 'platforms;android-37' 'build-tools;37.0.0' 'platform-tools'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          dotnet workload install android --skip-manifest-update
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Build and verify phone, Wear, and Roll Play bundles
+        if: inputs.distribution == 'play'
+        shell: pwsh
+        env:
+          PLAY_KEY_BASE64: ${{ secrets.PLAY_KEY_BASE64 }}
+          PLAY_KEY_ALIAS: ${{ vars.KEY_ALIAS }}
+          PLAY_CERT_SHA256: ${{ vars.CERT_SHA256 }}
+          LAUNCHER_WEAR_PLAY_STOREPASS: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          $key = Join-Path $env:RUNNER_TEMP 'launcher-play-upload.p12'
+          try {
+            if (-not $env:PLAY_KEY_BASE64 -or $env:PLAY_CERT_SHA256 -notmatch '^[0-9a-fA-F]{64}$') {
+              throw 'The Play upload key and expected SHA-256 fingerprint must be configured.'
+            }
+            [IO.File]::WriteAllBytes($key, [Convert]::FromBase64String($env:PLAY_KEY_BASE64))
+            Remove-Item Env:PLAY_KEY_BASE64
+            ./tools/Build-LauncherWearPlay.ps1 -Product All -AndroidSdk $env:ANDROID_HOME -JavaSdk $env:JAVA_HOME `
+              -KeyStore $key -KeyAlias $env:PLAY_KEY_ALIAS -OutputDirectory 'artifacts/ci-release/play'
+            foreach ($name in 'Launcher-Phone-Play', 'Launcher-for-Wear-Play', 'Launcher-Roll-Play') {
+              $bundle = "artifacts/ci-release/play/$name.aab"
+              $certificate = & "$env:JAVA_HOME/bin/keytool.exe" '-J-Duser.language=en' -printcert -jarfile $bundle
+              $fingerprint = [regex]::Match(($certificate -join "`n"), '(?im)^\s*SHA256:\s*([0-9A-F:]{95})\s*$')
+              if ($LASTEXITCODE -ne 0 -or -not $fingerprint.Success -or
+                  $fingerprint.Groups[1].Value.Replace(':', '') -ne $env:PLAY_CERT_SHA256) {
+                throw "Unexpected Play upload certificate for $name."
+              }
+            }
+          }
+          finally {
+            if (Test-Path -LiteralPath $key -PathType Leaf) { Remove-Item -LiteralPath $key -Force }
+          }
+      - name: Build and verify Kevlog phone and Wear APKs
+        if: inputs.distribution == 'kevlog'
+        shell: pwsh
+        env:
+          KEVLOG_LEGACY_KEY_BASE64: ${{ secrets.KEVLOG_LEGACY_KEY_BASE64 }}
+          KEVLOG_RELEASE_KEY_BASE64: ${{ secrets.KEVLOG_RELEASE_KEY_BASE64 }}
+          KEVLOG_LINEAGE_BASE64: ${{ secrets.KEVLOG_LINEAGE_BASE64 }}
+          KEVLOG_CERT_SHA256: ${{ vars.CERT_SHA256 }}
+          LAUNCHER_RELEASE_STOREPASS: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          $signing = Join-Path $env:RUNNER_TEMP 'launcher-kevlog-signing'
+          if ($env:KEVLOG_CERT_SHA256 -notmatch '^[0-9a-fA-F]{64}$') { throw 'Set the expected Kevlog release certificate SHA-256.' }
+          $signingFiles = @{
+            'launcher-legacy.keystore' = $env:KEVLOG_LEGACY_KEY_BASE64
+            'launcher-release.p12' = $env:KEVLOG_RELEASE_KEY_BASE64
+            'launcher-signing.lineage' = $env:KEVLOG_LINEAGE_BASE64
+          }
+          New-Item -ItemType Directory -Path $signing | Out-Null
+          try {
+            foreach ($entry in $signingFiles.GetEnumerator()) {
+              if (-not $entry.Value) { throw "Missing signing input for $($entry.Key)." }
+              [IO.File]::WriteAllBytes((Join-Path $signing $entry.Key), [Convert]::FromBase64String($entry.Value))
+            }
+            Remove-Item Env:KEVLOG_LEGACY_KEY_BASE64, Env:KEVLOG_RELEASE_KEY_BASE64, Env:KEVLOG_LINEAGE_BASE64
+            @{ certificateSha256 = $env:KEVLOG_CERT_SHA256 } | ConvertTo-Json |
+              Set-Content -LiteralPath (Join-Path $signing 'signing-metadata.json')
+            foreach ($product in 'phone', 'wear') {
+              $work = Join-Path $env:RUNNER_TEMP "launcher-kevlog-$product"
+              ./tools/Build-LauncherRelease.ps1 -Wear:($product -eq 'wear') -AndroidSdk $env:ANDROID_HOME -JavaSdk $env:JAVA_HOME `
+                -SigningDirectory $signing -UseEnvironmentPassword -OutputDirectory $work
+              $metadata = Join-Path $work 'release-info.json'
+              $info = Get-Content -LiteralPath $metadata -Raw | ConvertFrom-Json
+              $output = New-Item -ItemType Directory -Path "artifacts/ci-release/kevlog/$product" -Force
+              Copy-Item -LiteralPath (Join-Path $work $info.file), $metadata -Destination $output.FullName
+            }
+          }
+          finally {
+            foreach ($file in @($signingFiles.Keys) + 'signing-metadata.json') {
+              $path = Join-Path $signing $file
+              if (Test-Path -LiteralPath $path -PathType Leaf) { Remove-Item -LiteralPath $path -Force }
+            }
+            Remove-Item -LiteralPath $signing
+          }
+      - name: Build and verify standalone Roll APK
+        if: inputs.distribution == 'roll-apk'
+        shell: pwsh
+        env:
+          ROLL_KEY_BASE64: ${{ secrets.ROLL_KEY_BASE64 }}
+          ROLL_KEY_ALIAS: ${{ vars.KEY_ALIAS }}
+          ROLL_CERT_SHA256: ${{ vars.CERT_SHA256 }}
+          LAUNCHER_WATCHFACE_STOREPASS: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          $key = Join-Path $env:RUNNER_TEMP 'launcher-roll-release.p12'
+          $work = Join-Path $env:RUNNER_TEMP 'launcher-roll-release'
+          try {
+            if (-not $env:ROLL_KEY_BASE64 -or -not $env:ROLL_KEY_ALIAS -or $env:ROLL_CERT_SHA256 -notmatch '^[0-9a-fA-F]{64}$') {
+              throw 'The Roll signing key, alias and expected SHA-256 fingerprint must be configured.'
+            }
+            [IO.File]::WriteAllBytes($key, [Convert]::FromBase64String($env:ROLL_KEY_BASE64))
+            Remove-Item Env:ROLL_KEY_BASE64
+            $apk = @(./tools/Build-LauncherWatchFace.ps1 -AndroidSdk $env:ANDROID_HOME -JavaSdk $env:JAVA_HOME `
+              -KeyStore $key -KeyAlias $env:ROLL_KEY_ALIAS -OutputDirectory $work | Where-Object { $_ -is [IO.FileInfo] })
+            if ($apk.Count -ne 1) { throw 'Expected one validated Roll APK.' }
+            $apk = $apk[0]
+            $buildTools = Join-Path $env:ANDROID_HOME 'build-tools/37.0.0'
+            $signature = & "$buildTools/apksigner.bat" verify --print-certs $apk.FullName
+            $expected = 'certificate SHA-256 digest: ' + $env:ROLL_CERT_SHA256
+            if ($LASTEXITCODE -ne 0 -or -not ($signature -match ([regex]::Escape($expected) + '$'))) {
+              throw 'Unexpected Roll APK signing certificate.'
+            }
+            $badging = & "$buildTools/aapt2.exe" dump badging $apk.FullName
+            if ($LASTEXITCODE -ne 0 -or $badging[0] -notmatch "^package: name='com\.launcher\.home\.watchfacepush\.roll' ") {
+              throw 'Unexpected standalone Roll APK application ID.'
+            }
+            $output = New-Item -ItemType Directory -Path 'artifacts/ci-release/roll-apk' -Force
+            Copy-Item -LiteralPath $apk.FullName -Destination $output.FullName
+          }
+          finally {
+            if (Test-Path -LiteralPath $key -PathType Leaf) { Remove-Item -LiteralPath $key -Force }
+          }
+      - name: Record source revision and checksums
+        shell: pwsh
+        run: |
+          $output = (Resolve-Path -LiteralPath 'artifacts/ci-release').Path
+          $files = @(Get-ChildItem -LiteralPath $output -Recurse -File | Where-Object Extension -In '.apk', '.aab')
+          if (-not $files.Count) { throw 'No verified release artifacts to upload.' }
+          $files | Sort-Object FullName | ForEach-Object {
+            $path = [IO.Path]::GetRelativePath($output, $_.FullName).Replace('\', '/')
+            "$((Get-FileHash -LiteralPath $_.FullName -Algorithm SHA256).Hash.ToLowerInvariant())  $path"
+          } | Set-Content -LiteralPath (Join-Path $output 'SHA256SUMS.txt')
+          $env:GITHUB_SHA | Set-Content -LiteralPath (Join-Path $output 'SOURCE-REVISION.txt')
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: Launcher-signed-${{ inputs.distribution }}-${{ github.run_id }}
+          path: artifacts/ci-release/
+          if-no-files-found: error
+          retention-days: 7

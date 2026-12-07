@@ -1,0 +1,76 @@
+name: Claim an issue
+on:
+  issue_comment:
+    types: [created]
+permissions:
+  issues: write
+jobs:
+  claim:
+    if: >-
+      ${{ github.repository == 'V4LKYR13101/Launcher' &&
+          github.run_attempt == '1' &&
+          !github.event.issue.pull_request &&
+          github.event.comment.user.type == 'User' &&
+          (github.event.comment.body == '/take' || github.event.comment.body == '/release' ||
+           contains(github.event.comment.body, 'take it')) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    concurrency:
+      group: launcher-issue-claims
+      queue: max
+    steps:
+      - uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9
+        with:
+          script: |
+            const { issue, comment } = context.payload;
+            if (issue.pull_request || comment.user.type !== 'User') return;
+            const body = comment.body;
+            const takeAlias = body.trim().toLowerCase().replaceAll('\u2019', "'") === "i'll take it";
+            const command = takeAlias ? '/take' : body;
+            if (command !== '/take' && command !== '/release') return;
+
+            const actor = comment.user.login;
+            const api = github.rest.issues;
+            const target = { ...context.repo, issue_number: issue.number };
+            const reply = (body) => api.createComment({ ...target, body });
+
+            // A deleted or edited comment must not change assignments when the job finally runs.
+            const pending = await api.getComment({ ...context.repo, comment_id: comment.id }).catch((error) => {
+              if (error.status === 404) return null;
+              throw error;
+            });
+            if (!pending || pending.data.body !== body || pending.data.user.id !== comment.user.id) return;
+
+            const current = await api.get(target);
+            if (current.data.state !== 'open') return reply('This issue is closed.');
+            const assignees = current.data.assignees;
+            const isCaller = (user) => user.id === comment.user.id;
+            const ownsIssue = assignees.some(isCaller);
+
+            if (command === '/release') {
+              if (!ownsIssue) return reply('Only an assigned contributor can release their own assignment.');
+              const released = await api.removeAssignees({ ...target, assignees: [actor] });
+              return reply(released.data.assignees.some(isCaller) ?
+                'GitHub did not remove your assignment. Please ask a maintainer.' :
+                'Your assignment was released.');
+            }
+
+            if (ownsIssue) return reply('You are already assigned to this issue.');
+            if (assignees.length) return reply('This issue already has an assignee.');
+
+            // Use the Issues API rather than the search index, and ignore assigned pull requests.
+            const assigned = { ...context.repo, state: 'open', assignee: actor, per_page: 100 };
+            for await (const { data } of github.paginate.iterator(api.listForRepo, assigned)) {
+              const active = data.find((item) => !item.pull_request && item.assignees.some(isCaller));
+              if (active) return reply('You already have an open issue (#' + active.number + '). Finish it or comment /release there first.');
+            }
+
+            const result = await api.addAssignees({ ...target, assignees: [actor] });
+            if (!result.data.assignees.some(isCaller)) {
+              return reply('GitHub could not assign you. Please ask a maintainer.');
+            }
+            if (result.data.state !== 'open' || result.data.assignees.some((user) => !isCaller(user))) {
+              await api.removeAssignees({ ...target, assignees: [actor] });
+              return reply('The issue changed while you were claiming it. Your assignment was not kept.');
+            }
+            return reply('Assigned to @' + actor + '. Comment /release if you can no longer work on this issue.');
