@@ -1,0 +1,22 @@
+<resources>
+    <string name="keyboard_open_in_all_apps" formatted="false">"Open keyboard in All apps"</string>
+    <string name="keyboard_open_in_all_apps_detail" formatted="false">"Typing opens the command bar on Today"</string>
+    <string name="keyboard_enabled" formatted="false">"Use Launcher keyboard"</string>
+    <string name="keyboard_enabled_detail" formatted="false">"Use for search and notification replies"</string>
+    <string name="keyboard_system_active" formatted="false">"Android keyboard"</string>
+    <string name="keyboard_title" formatted="false">"Keyboard"</string>
+    <string name="keyboard_settings_summary" formatted="false">"Background and text colour"</string>
+    <string name="keyboard_background" formatted="false">"Keyboard background"</string>
+    <string name="keyboard_solid" formatted="false">"Solid"</string>
+    <string name="keyboard_text_colour" formatted="false">"Text colour"</string>
+    <string name="keyboard_automatic" formatted="false">"Automatic"</string>
+    <string name="keyboard_black" formatted="false">"Black"</string>
+    <string name="keyboard_white" formatted="false">"White"</string>
+    <string name="keyboard_preview" formatted="false">"Try the keyboard"</string>
+    <string name="keyboard_shift" formatted="false">"Shift"</string>
+    <string name="keyboard_backspace" formatted="false">"Backspace"</string>
+    <string name="keyboard_symbols" formatted="false">"Symbols"</string>
+    <string name="keyboard_letters" formatted="false">"Letters"</string>
+    <string name="keyboard_space" formatted="false">"Space"</string>
+    <string name="keyboard_use_system" formatted="false">"Use system keyboard"</string>
+</resources>

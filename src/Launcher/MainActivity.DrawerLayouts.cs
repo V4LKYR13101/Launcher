@@ -13,7 +13,6 @@ public partial class MainActivity
     private ListView? drawerList;
     private ViewPager? drawerPager;
     private int drawerListPosition, drawerListOffset, firstPagedRow;
-    private bool swipeInDrawerPager;
     private GroupedDrawerRows? groupedDrawerRows;
     private View ContentViewport => ReferenceEquals(body.Parent, scroll) ? scroll : body;
     private (int Position, int Offset) ContentScrollPosition => drawerList is { } list
@@ -35,28 +34,34 @@ public partial class MainActivity
 
     private void AddDrawerLayoutSettings(LinearLayout parent)
     {
-        string?[] modes = [null, "Vertical", "Horizontal", "Category"];
+        string[] styles = ["Drawers", "AllApps"];
+        string[] styleLabels = [Localize(Resource.String.ui_drawers), Localize(Resource.String.ui_all_apps)];
+        int currentStyle = state.EffectiveDrawerStyle == "AllApps" ? 1 : 0;
+        SettingRow(parent, Localize(Resource.String.drawer_style), styleLabels[currentStyle],
+            () => Choose(Resource.String.drawer_style, styleLabels, index =>
+            {
+                state.DrawerStyle = styles[index];
+                Save();
+                Render();
+            }, currentStyle), "grid", string.Join(" ", styleLabels) + " " + Localize(Resource.String.drawer_style_keywords));
+
+        string[] modes = ["Vertical", "Horizontal", "Category"];
         string[] labels =
         [
-            Localize(Resource.String.drawer_last_used),
             Localize(Resource.String.drawer_vertical),
             Localize(Resource.String.drawer_horizontal),
             Localize(Resource.String.drawer_category)
         ];
-        int selected = Array.IndexOf(modes, state.DrawerLayout);
-        SettingRow(parent, Localize(Resource.String.drawer_layout), labels[Math.Max(0, selected)], () =>
+        int selected = Math.Max(0, Array.IndexOf(modes, state.DrawerLayout));
+        SettingRow(parent, Localize(Resource.String.drawer_layout), labels[selected], () =>
             Choose(Localize(Resource.String.drawer_layout), labels, index =>
             {
+                state.DrawerStyle ??= state.EffectiveDrawerStyle;
                 state.DrawerLayout = modes[index];
                 drawerListPosition = drawerListOffset = firstPagedRow = 0;
                 Save();
                 Render();
             }, selected), "grid");
-        ToggleRow(parent, Localize(Resource.String.drawer_swipe_keyboard), state.OpenKeyboardOnDrawerSwipe, value =>
-        {
-            state.OpenKeyboardOnDrawerSwipe = value;
-            Save();
-        }, Localize(Resource.String.drawer_swipe_keyboard_detail));
     }
 
     private LinearLayout DrawerTileRow(AppEntry[] entries, bool showUsage, bool recycled = false, LinearLayout? row = null)
@@ -82,7 +87,8 @@ public partial class MainActivity
         int inset = Dp(4);
         inner.SetMargins(inset, inset, inset, inset);
         cell.AddView(AppTile(app, showUsage, recycled), inner);
-        row.AddView(cell, new LinearLayout.LayoutParams(0, Dp(DisplayTileHeight + 8), state.Apps[app.Id].Wide ? 2 : 1));
+        int span = AppOrganization.TileSpan(state.Apps[app.Id], EffectiveColumns);
+        row.AddView(cell, new LinearLayout.LayoutParams(0, Dp(DisplayTileHeight + 8), span));
     }
 
     // Keep native group headings, folding and scroll positions while instantiating expensive
@@ -215,13 +221,21 @@ public partial class MainActivity
     private void AddAllApps(AppEntry[] visible)
     {
         var rows = AllAppsRows(visible).ToList();
+        var index = BuildDrawerIndex(rows);
         var privateSpace = Stack();
         RenderPrivateSpace(privateSpace);
         bool showUsage = state.ShowUsage && usageAccess;
         if (state.DrawerLayout == "Horizontal")
-            AddPagedDrawer(rows, privateSpace, showUsage);
+            AddPagedDrawer(rows, privateSpace, showUsage, index);
         else
-            AddVerticalDrawer(rows, privateSpace, showUsage);
+            AddVerticalDrawer(rows, privateSpace, showUsage, index);
+    }
+
+    private void AddFilteredDrawerApps(AppEntry[] matches)
+    {
+        var rows = AppOrganization.TileRows(state, matches, EffectiveColumns)
+            .Select(entries => new DrawerRow(null, entries)).ToList();
+        AddVerticalDrawer(rows, null, state.ShowUsage && usageAccess, [], rememberPosition: false);
     }
 
     private IEnumerable<DrawerRow> AllAppsRows(AppEntry[] visible)
@@ -265,7 +279,7 @@ public partial class MainActivity
         _ => Resource.String.drawer_uncategorised
     });
 
-    private void AddVerticalDrawer(List<DrawerRow> rows, LinearLayout privateSpace, bool showUsage)
+    private void AddVerticalDrawer(List<DrawerRow> rows, LinearLayout? privateSpace, bool showUsage, DrawerIndexEntry[] index, bool rememberPosition = true)
     {
         var list = new ListView(this)
         {
@@ -275,19 +289,22 @@ public partial class MainActivity
         if (liquidGlass is not null)
             list.ScrollingCacheEnabled = false;
         drawerList = list;
-        if (privateSpace.ChildCount > 0)
+        if (privateSpace is { ChildCount: > 0 })
             list.AddFooterView(privateSpace, null, false);
         list.Adapter = new DrawerListAdapter(this, rows, showUsage);
-        list.SetSelectionFromTop(Math.Clamp(drawerListPosition, 0, Math.Max(0, list.Count - 1)), drawerListOffset);
-        list.Scroll += (_, e) =>
+        if (rememberPosition)
         {
-            if (ReferenceEquals(drawerList, list) && list.ChildCount > 0)
+            list.SetSelectionFromTop(Math.Clamp(drawerListPosition, 0, Math.Max(0, list.Count - 1)), drawerListOffset);
+            list.Scroll += (_, e) =>
             {
-                drawerListPosition = e.FirstVisibleItem;
-                drawerListOffset = list.GetChildAt(0)!.Top;
-            }
-        };
-        body.AddView(list, new LinearLayout.LayoutParams(-1, 0, 1));
+                if (ReferenceEquals(drawerList, list) && !HasDrawerFilter && list.ChildCount > 0)
+                {
+                    drawerListPosition = e.FirstVisibleItem;
+                    drawerListOffset = list.GetChildAt(0)!.Top;
+                }
+            };
+        }
+        AddAllAppsViewport(list, index, row => list.SetSelectionFromTop(row, 0));
     }
 
     private sealed class DrawerListAdapter(MainActivity host, List<DrawerRow> rows, bool showUsage) : BaseAdapter<DrawerRow>
@@ -316,13 +333,18 @@ public partial class MainActivity
         }
     }
 
-    private void AddPagedDrawer(List<DrawerRow> rows, LinearLayout privateSpace, bool showUsage)
+    private void AddPagedDrawer(List<DrawerRow> rows, LinearLayout privateSpace, bool showUsage, DrawerIndexEntry[] index)
     {
         if (rows.Count == 0 && privateSpace.ChildCount == 0)
             return;
         var pager = new ViewPager(this);
         drawerPager = pager;
-        body.AddView(pager, new LinearLayout.LayoutParams(-1, 0, 1));
+        int rowsPerPage = 0;
+        AddAllAppsViewport(pager, index, row =>
+        {
+            if (rowsPerPage > 0)
+                pager.SetCurrentItem(row / rowsPerPage, false);
+        });
         ScrollView? privatePage = null;
         if (privateSpace.ChildCount > 0)
         {
@@ -342,7 +364,6 @@ public partial class MainActivity
         ApplyGlassCard(controls, 24);
         body.AddView(controls, new LinearLayout.LayoutParams(-2, Dp(48)) { Gravity = GravityFlags.CenterHorizontal });
 
-        int rowsPerPage = 0;
         pager.PageSelected += (_, e) =>
         {
             if (!ReferenceEquals(pager, drawerPager)) return;
@@ -355,13 +376,15 @@ public partial class MainActivity
         {
             if (!ReferenceEquals(pager, drawerPager)) return;
             int height = e.Bottom - e.Top;
+            if (launcherKeyboard is { Visibility: ViewStates.Visible, LayoutParameters.Height: > 0 } keyboardView)
+                height += keyboardView.LayoutParameters!.Height;
             if (OperatingSystem.IsAndroidVersionAtLeast(30) && pager.RootWindowInsets is { } insets)
             {
                 int keyboard = insets.GetInsets(WindowInsets.Type.Ime()).Bottom;
                 int system = insets.GetInsets(WindowInsets.Type.SystemBars() | WindowInsets.Type.DisplayCutout()).Bottom;
                 height += Math.Max(0, keyboard - system);
             }
-            else if (rowsPerPage > 0 && searchInput?.HasFocus == true && height < e.OldBottom - e.OldTop)
+            else if (rowsPerPage > 0 && drawerSearchInput?.HasFocus == true && height < e.OldBottom - e.OldTop)
                 return;
             int capacity = Math.Max(1, height / Dp(DisplayTileHeight + 8));
             if (rowsPerPage == capacity) return;

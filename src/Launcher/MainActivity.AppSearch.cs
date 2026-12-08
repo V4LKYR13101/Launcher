@@ -12,27 +12,25 @@ public partial class MainActivity
     private ListView? appSearchList;
     private AppSearchAdapter? appSearchAdapter;
     private TextView? appSearchTitle, appSearchCount;
-    private AppEntry[] AppSearchMatches()
+    private AppEntry[] AppSearchMatches(IEnumerable<AppEntry> eligible, string text)
     {
-        string search = query.Trim();
-        var terms = search.Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
-        return AppOrganization.Visible(state, apps)
-            .Where(app => !app.PrivateProfile)
-            .Where(app => terms.All(term => AppOrganization.DisplayName(state, app).Contains(term, StringComparison.CurrentCultureIgnoreCase)
-                || app.Label.Contains(term, StringComparison.CurrentCultureIgnoreCase) || app.PackageName.Contains(term, StringComparison.OrdinalIgnoreCase) || state.Apps[app.Id].SearchAliases.Contains(term, StringComparison.CurrentCultureIgnoreCase)))
-            .OrderBy(app => AppOrganization.DisplayName(state, app).StartsWith(search, StringComparison.CurrentCultureIgnoreCase) ? 0 : app.Label.StartsWith(search, StringComparison.CurrentCultureIgnoreCase) ? 1 : 2)
-            .ThenBy(app => AppOrganization.DisplayName(state, app), StringComparer.CurrentCultureIgnoreCase).ToArray();
+        string search = text.Trim();
+        var terms = search.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
+        var comparer = UiCulture.CompareInfo;
+        const System.Globalization.CompareOptions options = System.Globalization.CompareOptions.IgnoreCase | System.Globalization.CompareOptions.IgnoreNonSpace;
+        return eligible.Where(app => terms.All(term =>
+                comparer.IndexOf(AppOrganization.DisplayName(state, app), term, options) >= 0 ||
+                comparer.IndexOf(app.Label, term, options) >= 0 ||
+                app.PackageName.Contains(term, StringComparison.OrdinalIgnoreCase) ||
+                comparer.IndexOf(state.Apps[app.Id].SearchAliases, term, options) >= 0))
+            .OrderBy(app => comparer.IsPrefix(AppOrganization.DisplayName(state, app), search, options) ? 0 :
+                comparer.IsPrefix(app.Label, search, options) ? 1 : 2)
+            .ThenBy(app => AppOrganization.DisplayName(state, app), StringComparer.Create(UiCulture, true)).ToArray();
     }
     private void RenderAppSearch()
     {
-        if (SearchingDownloads)
-        {
-            Title(Localize(Resource.String.ui_download));
-            Paragraph(Localize(Resource.String.ui_save_a_file_from_a_direct_link_to_downloads));
-            return;
-        }
         bool fileResults = SearchingFiles;
-        appSearchTitle = Text(query.Trim().Length == 0 ? Localize(Resource.String.ui_all_apps) : Localize(Resource.String.ui_results), 26, true);
+        appSearchTitle = Text(query.Trim().Length == 0 ? Localize(Resource.String.ui_apps) : Localize(Resource.String.ui_results), 26, true);
         appSearchTitle.SetPadding(0, Dp(8), 0, Dp(10));
         if (fileResults)
         {
@@ -70,21 +68,22 @@ public partial class MainActivity
     }
     private void RefreshAppSearch()
     {
-        if (!searching || !IsAppsSurface || SearchingDownloads || appSearchAdapter is null)
+        if (!UsesSearchList || appSearchAdapter is null)
             return;
         if (SearchingFiles)
         {
             RefreshFileSearch();
             return;
         }
-        var matches = AppSearchMatches().Select(a => new SearchHit(a, null)).Concat(LocalSearch.Find(state, query).Select(hit => new SearchHit(null, hit))).ToArray();
+        var matches = AppSearchMatches(VisibleDrawerApps(), query).Select(a => new SearchHit(a, null))
+            .Concat(LocalSearch.Find(state, query).Select(hit => new SearchHit(null, hit))).ToArray();
         if ((query.Trim().Equals("private space", StringComparison.OrdinalIgnoreCase) ||
             query.Trim().Equals(Localize(Resource.String.ui_private_space), StringComparison.OrdinalIgnoreCase)) && OperatingSystem.IsAndroidVersionAtLeast(35) && ProfileCatalog.Profiles(this).Any(p => p.Private))
             matches = matches.Append(new SearchHit(null, new("Private space", "private-space", Localize(Resource.String.ui_private_space), Localize(Resource.String.interface_private_search_hint)))).ToArray();
         appSearchAdapter.Replace(matches);
         appSearchList?.SetSelection(0);
         if (appSearchTitle is not null)
-            appSearchTitle.Text = query.Trim().Length == 0 ? Localize(Resource.String.ui_all_apps) : Localize(Resource.String.ui_results);
+            appSearchTitle.Text = query.Trim().Length == 0 ? Localize(Resource.String.ui_apps) : Localize(Resource.String.ui_results);
         if (appSearchCount is not null)
             appSearchCount.Text = matches.Length > 0 ? Localize(query.Trim().Length == 0 ? Resource.String.ui_app_search_app_count : Resource.String.ui_app_search_result_count, matches.Length)
             : !catalogLoaded && loading ? Localize(Resource.String.ui_finding_your_apps) : Localize(Resource.String.ui_no_matches_hidden_apps_can_be_restored_in_settings);

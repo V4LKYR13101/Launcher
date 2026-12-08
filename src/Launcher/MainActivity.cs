@@ -96,18 +96,23 @@ public partial class MainActivity : Activity
             pendingWidget = savedInstanceState.GetInt("pending-widget", -1);
             todayNoteId = savedInstanceState.GetString("today-note");
             attachingTicket = savedInstanceState.GetString("attaching-ticket");
-            page = savedInstanceState.GetString("page") ?? "Tiles";
+            page = CurrentSettingsPage(savedInstanceState.GetString("page") ?? "Tiles");
+            if (IsDrawerPage(page))
+                page = DrawerOpenPage;
+            if (page == AllAppsDrawerPage)
+            {
+                drawerSearchQuery = savedInstanceState.GetString("drawer-search-query") ?? "";
+                drawerSearchActive = savedInstanceState.GetBoolean("drawer-search-active") || drawerSearchQuery.Length > 0;
+            }
             drawerListPosition = savedInstanceState.GetInt("drawer-list-position", 0);
             drawerListOffset = savedInstanceState.GetInt("drawer-list-offset", 0);
             firstPagedRow = savedInstanceState.GetInt("drawer-page-row", 0);
-            if (savedInstanceState.GetString("last-drawer-page") is { } drawerPage && IsDrawerPage(drawerPage))
-                lastDrawerPage = drawerPage;
             var scrollPages = savedInstanceState.GetStringArray("scroll-pages") ?? ["Root", "Tiles", "Conversations", GroupedDrawerPage, AllAppsDrawerPage];
             foreach (string name in scrollPages)
                 homeScrollPositions[name] = Math.Max(0, savedInstanceState.GetInt("scroll:" + name, 0));
             settingsQuery = savedInstanceState.GetString("settings-query") ?? "";
             foreach (var name in (savedInstanceState.GetStringArray("settings-back") ?? []).Reverse())
-                settingsBackPages.Push(name);
+                settingsBackPages.Push(CurrentSettingsPage(name));
             if (page == "Root" && savedInstanceState.GetStringArray("today-edit-order") is { } draft)
                 todayLayoutEditor = new TodayLayoutEditor(this, draft);
         }
@@ -124,7 +129,8 @@ public partial class MainActivity : Activity
         media = new MediaMonitor(this, MediaChanged);
         root = new FrameLayout(this);
         root.SetOnApplyWindowInsetsListener(new InsetListener(
-            () => state.MinimalStatusBar && IsHomePage && state.StatusPlacement == "Top", ApplyQuickPanelBottomInset));
+            () => UsesLauncherStatusBar && state.StatusPlacement == "Top", ApplyQuickPanelBottomInset,
+            (view, insets) => launcherKeyboard?.ObserveSystemKeyboard(view, insets)));
         // Android 15+ enforces edge-to-edge; older versions opt in here.
         if (OperatingSystem.IsAndroidVersionAtLeast(30) && !OperatingSystem.IsAndroidVersionAtLeast(35))
             Window!.SetDecorFitsSystemWindows(false);
@@ -183,10 +189,14 @@ public partial class MainActivity : Activity
         outState.PutString("pending-theme-export", pendingThemeExportId);
         outState.PutString("page", previewingHomeNotification ? HomeNotificationSettingsPage :
             pageSlide is { } slide && (pageSwipeActive || slide.ReturnToOrigin) ? slide.Origin : page);
-        outState.PutString("last-drawer-page", lastDrawerPage);
         outState.PutInt("drawer-list-position", drawerListPosition);
         outState.PutInt("drawer-list-offset", drawerListOffset);
         outState.PutInt("drawer-page-row", firstPagedRow);
+        if (page == AllAppsDrawerPage && drawerSearchActive)
+        {
+            outState.PutString("drawer-search-query", drawerSearchQuery);
+            outState.PutBoolean("drawer-search-active", true);
+        }
         base.OnSaveInstanceState(outState);
     }
     protected override void OnStart()
@@ -274,7 +284,9 @@ public partial class MainActivity : Activity
             if (homePreview is not null && previewMinute != now.Ticks / TimeSpan.TicksPerMinute)
                 RefreshHomePreview();
             string time = StatusClockText(now);
-            if (statusTime is not null && statusTime.Text != time)
+            if (statusTime is HomeClockDepthText homeClock && state.HomeClockStyle != "Classic")
+                UpdateHomeClockFace(homeClock, now);
+            else if (statusTime is not null && statusTime.Text != time)
             {
                 statusTime.Text = time;
                 MatchHomeDateWidth();
@@ -449,11 +461,16 @@ public partial class MainActivity : Activity
             HideHomeNotification();
             return;
         }
-        if (!searching && IsDrawerPage(page) && state.OpenKeyboardOnDrawerSwipe &&
-            OperatingSystem.IsAndroidVersionAtLeast(30) && root.RootWindowInsets?.IsVisible(WindowInsets.Type.Ime()) == true)
+        if (launcherKeyboard?.Hide() == true)
+            return;
+        if (page == AllAppsDrawerPage && LauncherKeyboard.SystemKeyboardVisible(root))
         {
             HideKeyboard();
-            searchInput?.ClearFocus();
+            return;
+        }
+        if (page == AllAppsDrawerPage && drawerSearchActive)
+        {
+            CloseDrawerSearch();
             return;
         }
         if (page == PermissionSetupPage)
@@ -481,10 +498,7 @@ public partial class MainActivity : Activity
         }
         if (searching)
         {
-            HideKeyboard();
-            searching = false;
-            query = "";
-            Render();
+            CloseSearch();
             return;
         }
         if (page == "Root" && todayNoteId is not null && !state.CollapsedCards.GetValueOrDefault("notes"))
@@ -576,7 +590,7 @@ public partial class MainActivity : Activity
             successful = true;
             if (resumed && (catalogBodyDirty || (drawerUsageDirty && IsDrawerPage(page) && !searching && state.ShowUsage)))
             {
-                if (searching && IsAppsSurface)
+                if (UsesSearchList)
                 {
                     searchOpening = false;
                     if (appSearchAdapter is not null)
@@ -674,7 +688,7 @@ public partial class MainActivity : Activity
         view.Typeface = strong ? bold : regular;
         view.SetTextColor(color ?? palette.Text);
         view.SetIncludeFontPadding(false);
-        if (state.LiquidGlassCards) Com.Kevlog.Launcher.Glass.GlassInk.Watch(view);
+        if (state.LiquidGlassCards || HasTransparentDrawer) Com.Kevlog.Launcher.Glass.GlassInk.Watch(view);
         return view;
     }
     private TextView Button(string value, Action action, bool filled = false)
@@ -728,14 +742,16 @@ public partial class MainActivity : Activity
         body.AddView(v, Match());
     }
     private void Toast(string message) => Android.Widget.Toast.MakeText(this, message, ToastLength.Short)!.Show();
+    private bool UsesLauncherStatusBar => state.MinimalStatusBar && IsHomePage && page != "Root";
+
     private void ApplySystemBars()
     {
-        bool light = palette.Light && !state.UseWallpaper && !IsWallpaperHome;
+        bool light = palette.Light && !state.UseWallpaper && !IsWallpaperHome && !HasTransparentDrawer;
         if (OperatingSystem.IsAndroidVersionAtLeast(30))
         {
             const int lightStatus = 8, lightNavigation = 16;
             Window!.InsetsController?.SetSystemBarsAppearance(light ? lightStatus | lightNavigation : 0, lightStatus | lightNavigation);
-            if (state.MinimalStatusBar && IsHomePage)
+            if (UsesLauncherStatusBar)
                 Window.InsetsController?.Hide(WindowInsets.Type.StatusBars());
             else
                 Window.InsetsController?.Show(WindowInsets.Type.StatusBars());
@@ -747,7 +763,7 @@ public partial class MainActivity : Activity
             if (light && OperatingSystem.IsAndroidVersionAtLeast(26))
                 flags |= SystemUiFlags.LightNavigationBar;
             Window!.DecorView.SystemUiFlags = flags;
-            if (state.MinimalStatusBar && IsHomePage)
+            if (UsesLauncherStatusBar)
                 Window.AddFlags(WindowManagerFlags.Fullscreen);
             else
                 Window.ClearFlags(WindowManagerFlags.Fullscreen);
@@ -756,8 +772,17 @@ public partial class MainActivity : Activity
     }
     private void Render() => Render(pageTransition: false);
 
-    private void Render(bool pageTransition)
+    private void Render(bool pageTransition, bool openDrawerKeyboard = false)
     {
+        bool drawerPrefersSystemKeyboard = page == AllAppsDrawerPage && drawerSearchInput is not null && launcherKeyboard?.UsesSystemKeyboard == true;
+        bool reopenKeyboard = (searching || page is "Settings" or AllAppsDrawerPage) && launcherKeyboard?.IsOpen == true ||
+            drawerPrefersSystemKeyboard && drawerSearchInput?.HasFocus == true && launcherKeyboard?.SystemKeyboardRequested == true;
+        CancelDrawerSearchRefresh();
+        launcherKeyboard = null;
+        searchInput = null;
+        settingsSearchInput = null;
+        drawerSearchInput = null;
+        updateDrawerSearchHeader = null;
         RestoreHomeNotificationSettingsPage();
         HideHomeEdgeControl(animate: false);
         HideHomeNotification(animate: false);
@@ -765,7 +790,11 @@ public partial class MainActivity : Activity
         SyncWallpaperDepth();
         ClearDrawerDrag();
         if (pageSlide is { } slide && (pageSwipeActive || slide.ReturnToOrigin))
+        {
             page = slide.Origin;
+            reopenKeyboard = slide.OriginKeyboardOpen;
+            openDrawerKeyboard = false;
+        }
         if (!SearchingFiles)
             ResetFileSearch();
         StopPageSlide();
@@ -779,7 +808,6 @@ public partial class MainActivity : Activity
         statusTime = null;
         statusDate = null;
         launcherStatusRow = null;
-        drawerHeader = null;
         homeWeatherSlot = null;
         homeBattery = null;
         homeChargingPeel = null;
@@ -794,7 +822,7 @@ public partial class MainActivity : Activity
         ApplyBackdrop(PageDimming);
         ApplySystemBars();
         homeAccentGlow = null;
-        if (IsHomePage && !searching && (!IsWallpaperHome || state.HomeAccentGlow || pageTransition))
+        if (IsHomePage && !searching && !HasTransparentDrawer && (!IsWallpaperHome || state.HomeAccentGlow || pageTransition))
         {
             homeAccentGlow = new AccentGlowDrawable(Color.ParseColor(palette.SourceAccent), (byte)(palette.Light ? 23 : 40));
             var accentLighting = new View(this)
@@ -805,30 +833,37 @@ public partial class MainActivity : Activity
             root.AddView(accentLighting, new FrameLayout.LayoutParams(-1, -1));
         }
         scene = new FrameLayout(this);
+        if (HasTransparentDrawer) Com.Kevlog.Launcher.Glass.GlassInk.SetSurface(scene, true);
         ConfigureLiquidGlass();
         root.AddView(scene, new FrameLayout.LayoutParams(-1, -1));
         shell = Stack();
         scene.AddView(shell, new FrameLayout.LayoutParams(-1, -1));
-        if (IsHomePage && !IsDrawerPage(page) && (state.MinimalStatusBar || IsWallpaperHome && state.ShowHomeClock))
+        if (IsHomePage && !IsDrawerPage(page) && (UsesLauncherStatusBar || IsWallpaperHome && state.ShowHomeClock))
             AddMinimalStatus();
         if (IsDrawerPage(page) && !searching)
-            AddDrawerHeader();
+            AddDrawerHeader(drawerPrefersSystemKeyboard);
         homePreview = null;
+        quickPanelControls = null;
         setupHeader = setupFooter = null;
         if (page == PermissionSetupPage)
         {
             setupHeader = Stack(true);
             shell.AddView(setupHeader, Match());
         }
-        else if (!IsHomePage && page != "Quick panel")
+        else if (page == "Quick panel")
+        {
+            AddQuickPanelHeader();
+            AddFixedQuickPanelControls();
+        }
+        else if (!IsHomePage)
             AddPageHeader(page);
         if (page == "Settings")
             AddSettingsSearch();
         if (page == "Root")
             AddTodayLayoutControls();
         body = Stack();
-        int side = Math.Max(16, (Resources!.Configuration!.ScreenWidthDp - 720) / 2);
-        body.SetPadding(Dp(side), Dp(12), Dp(side), page == "Quick panel" ? 0 : Dp(12));
+        int side = SurfaceInset;
+        body.SetPadding(side, page is "Root" or "Conversations" ? 0 : Dp(12), side, page == "Quick panel" ? 0 : Dp(12));
 
         body.HapticFeedbackEnabled = false;
         body.LongClick += (_, _) => { if (page == "Tiles" && !searching) { Haptic(body, HapticCue.Hold); QuickControls(); } };
@@ -846,7 +881,7 @@ public partial class MainActivity : Activity
         scroll.SetBackgroundColor(Color.Transparent);
         scroll.SetClipToPadding(false);
         scroll.SetFadingEdgeLength(Dp(14));
-        if ((searching && IsAppsSurface) || page == AllAppsDrawerPage)
+        if (UsesSearchList || page == AllAppsDrawerPage)
             shell.AddView(body, new LinearLayout.LayoutParams(-1, 0, 1));
         else
         {
@@ -861,11 +896,24 @@ public partial class MainActivity : Activity
             setupFooter = Stack();
             shell.AddView(setupFooter, Match());
         }
+        drawerTopMatch = page == AllAppsDrawerPage ? Stack() : null;
         RenderBody();
-        if (todayLayoutEditor is null && IsHomePage && (page != "Tiles" || searching))
+        AddAppPlacementUndo();
+        if (drawerTopMatch is { } match)
+        {
+            match.SetPadding(SurfaceInset, 0, SurfaceInset, Dp(5));
+            shell.AddView(match, Match());
+        }
+        if (todayLayoutEditor is null && page is ("Root" or "Conversations"))
             AddSearchBar();
         if (todayLayoutEditor is null && IsHomePage && !IsDrawerPage(page))
             AddHomeNavigation();
+        if (launcherKeyboard is { } keyboard)
+        {
+            shell.AddView(keyboard, Match());
+            if (openDrawerKeyboard || reopenKeyboard)
+                keyboard.Show(animate: false, focusInput: reopenKeyboard);
+        }
         if (IsWallpaperHome)
             AddHomeControlShortcuts();
         if (batteryIcon is not null || IsWallpaperHome)
@@ -881,7 +929,7 @@ public partial class MainActivity : Activity
 
     private void ApplyWallpaperVisibility(bool pageTransition = false)
     {
-        bool visible = !HasLocalBackground && (IsWallpaperHome || page == HomeSettingsPage || state.UseWallpaper || pageTransition);
+        bool visible = !HasLocalBackground && (IsWallpaperHome || HasTransparentDrawer || page == HomeSettingsPage || state.UseWallpaper || pageTransition);
         if (appliedWallpaper == visible)
             return;
         if (visible)
@@ -919,11 +967,36 @@ public partial class MainActivity : Activity
         root.SetBackgroundColor(color);
         appliedBackdropColor = color.ToArgb();
     }
-    private void AddPageHeader(string title)
+    private int SurfaceInset => Dp(Math.Max(16, (Resources!.Configuration!.ScreenWidthDp - 720) / 2));
+
+    private View HeaderAction(string glyph, string label, Action action, Color? color = null)
+    {
+        var button = IconButton(glyph, label, action, color);
+        button.LayoutParameters = new LinearLayout.LayoutParams(Dp(48), Dp(48));
+        if (OperatingSystem.IsAndroidVersionAtLeast(26)) button.TooltipText = label;
+        return button;
+    }
+
+    private LinearLayout CreateSurfaceHeader(string label, out TextView heading, bool insideBody = false, View? leading = null)
     {
         var row = Stack(true);
+        row.BaselineAligned = false;
+        row.SetMinimumHeight(Dp(56));
+        row.SetPaddingRelative(insideBody ? 0 : SurfaceInset, 0, insideBody ? 0 : SurfaceInset, 0);
         row.SetGravity(GravityFlags.CenterVertical);
-        row.AddView(IconButton("back", Localize(Resource.String.ui_back), HandleBack), new LinearLayout.LayoutParams(Dp(52), Dp(52)));
+        if (leading is not null) row.AddView(leading);
+        heading = Text(label, 24, true);
+        heading.SetMaxLines(2);
+        heading.Ellipsize = Android.Text.TextUtils.TruncateAt.End;
+        heading.SetPaddingRelative(0, Dp(4), Dp(8), Dp(4));
+        if (OperatingSystem.IsAndroidVersionAtLeast(28))
+            heading.AccessibilityHeading = true;
+        row.AddView(heading, new LinearLayout.LayoutParams(0, -2, 1));
+        return row;
+    }
+
+    private void AddPageHeader(string title)
+    {
         string label = title switch
         {
             "Updates" => Localize(Resource.String.ui_app_updates),
@@ -934,14 +1007,10 @@ public partial class MainActivity : Activity
             PermissionSetupPage => Localize(Resource.String.ui_setup_permissions),
             _ => PageLabel(title)
         };
-        var heading = Text(label, 22, true);
-        heading.SetMaxLines(2);
-        heading.Ellipsize = Android.Text.TextUtils.TruncateAt.End;
-        heading.SetPadding(0, Dp(10), Dp(16), Dp(10));
-        if (OperatingSystem.IsAndroidVersionAtLeast(28))
-            heading.AccessibilityHeading = true;
-        row.AddView(heading, new LinearLayout.LayoutParams(0, -2, 1));
-        row.SetMinimumHeight(Dp(58));
+        var row = CreateSurfaceHeader(label, out var heading, leading: HeaderAction("back", Localize(Resource.String.ui_back), HandleBack));
+        TrackPageText(heading, palette.Text);
+        if (IsSettingsPage(title) && title is not ("Settings" or PermissionSetupPage))
+            row.AddView(HeaderAction("search", Localize(Resource.String.ui_search_settings), OpenSettingsSearch));
         shell.AddView(row, Match());
     }
     private void RenderBody()
@@ -984,6 +1053,8 @@ public partial class MainActivity : Activity
         groupedDrawerRows = null;
         drawerList = null;
         drawerPager = null;
+        drawerAlphabetRail = null;
+        ShowDrawerTopMatch(null);
         body.RemoveAllViews();
         badgeViews.Clear();
         drawerBadgeUpdates.Clear();
@@ -998,7 +1069,7 @@ public partial class MainActivity : Activity
         body.SetGravity(GravityFlags.Top);
         if (searching)
         {
-            if (IsAppsSurface)
+            if (UsesSearchList)
             {
                 RenderAppSearch();
                 return;
@@ -1054,8 +1125,17 @@ public partial class MainActivity : Activity
             case "Appearance":
                 RenderAppearance();
                 break;
+            case TodaySettingsPage:
+                RenderTodaySettings();
+                break;
+            case DeviceSettingsPage:
+                RenderDeviceSettings();
+                break;
             case "Apps & drawers":
                 RenderAppsAndDrawersSettings();
+                break;
+            case KeyboardSettingsPage:
+                RenderKeyboardSettings();
                 break;
             case "Image search":
                 RenderImageSearchSettings();
@@ -1081,17 +1161,8 @@ public partial class MainActivity : Activity
             case HomeNotificationSettingsPage:
                 RenderHomeNotificationSettings();
                 break;
-            case "Theme & wallpaper":
-                RenderAppearanceSection(AddAppearanceThemeSettings);
-                break;
-            case "Tiles & icons":
-                RenderAppearanceSection(AddAppearanceTileSettings);
-                break;
             case "Motion & depth":
-                RenderAppearanceSection(AddAppearanceMotionSettings);
-                break;
-            case "Navigation & status":
-                RenderAppearanceSection(AddAppearanceNavigationSettings);
+                AddAppearanceMotionSettings(AddSettingsCard(), action => action());
                 break;
             case "Automatic theme":
                 RenderAutomaticTheme();
@@ -1125,15 +1196,20 @@ public partial class MainActivity : Activity
         pill.SetGravity(GravityFlags.CenterVertical);
         if (!ApplyGlassCard(pill, 30, persistent: true))
             pill.Background = Background(palette.Card, 30);
-        if (IsAppsSurface)
-            AddSearchModeToggle(pill);
-        bool inlineDrawerSearch = IsDrawerPage(page) && !searching && state.OpenKeyboardOnDrawerSwipe;
-        if (searching || inlineDrawerSearch)
+        bool today = page == "Root";
+        if (searching)
         {
-            var close = IconButton(IsAppsSurface ? "close" : "back", Localize(Resource.String.ui_close_search), HandleBack);
-            if (!IsAppsSurface)
-                pill.AddView(close, new LinearLayout.LayoutParams(Dp(44), Dp(barHeight)));
-            var input = new EditText(this) { Text = query, Hint = SearchingDownloads ? Localize(Resource.String.ui_paste_a_download_url) : SearchingFiles ? Localize(Resource.String.ui_search_files) : page == "Conversations" ? Localize(Resource.String.ui_search_notifications) : page == "Root" ? Localize(Resource.String.ui_type_a_command) : Localize(Resource.String.ui_search_apps), TextSize = 15, Typeface = regular };
+            pill.AddView(IconButton("back", Localize(Resource.String.ui_close_search), CloseSearch), new LinearLayout.LayoutParams(Dp(44), Dp(barHeight)));
+            if (today)
+                AddSearchModeToggle(pill);
+            int hint = today ? searchMode switch
+            {
+                SearchMode.Files => Resource.String.ui_search_files,
+                SearchMode.Download => Resource.String.ui_paste_a_download_url,
+                SearchMode.Apps => Resource.String.ui_search_apps,
+                _ => Resource.String.ui_type_a_command
+            } : Resource.String.ui_search_notifications;
+            var input = new EditText(this) { Text = query, Hint = Localize(hint), TextSize = 15, Typeface = regular };
             if (SearchingDownloads)
             {
                 input.InputType = Android.Text.InputTypes.ClassText | Android.Text.InputTypes.TextVariationUri;
@@ -1145,10 +1221,10 @@ public partial class MainActivity : Activity
             searchInput.SetHintTextColor(palette.Muted);
             searchInput.Background = null;
             StyleEntry(input);
-            searchInput.SetPadding(Dp(4), 0, IsAppsSurface ? 0 : Dp(12), 0);
+            searchInput.SetPadding(Dp(4), 0, Dp(12), 0);
             searchInput.ImeOptions = SearchingDownloads ? ImeAction.Go : ImeAction.Search;
             View? downloadButton = null;
-            if (SearchingDownloads)
+            if (IsDownloadInput && DownloadRequest.Enabled(this))
             {
                 downloadButton = IconButton("download", Localize(Resource.String.ui_download_file), DownloadSearchUrl, palette.Accent);
                 UpdateDownloadButton(downloadButton);
@@ -1157,70 +1233,51 @@ public partial class MainActivity : Activity
             {
                 if (!ReferenceEquals(input, searchInput)) return;
                 query = input.Text ?? "";
-                if (inlineDrawerSearch && !searching)
-                {
-                    if (query.Length == 0) return;
-                    // Leave the focused editor attached so the IME keeps its input connection,
-                    // including the composing text and caret maintained by third-party keyboards.
-                    searching = true;
-                    searchMode = AppSearchMode.Apps;
-                    searchOpening = false;
-                    if (drawerHeader is { } header) header.Visibility = ViewStates.Gone;
-                    if (ReferenceEquals(body.Parent, scroll))
-                    {
-                        int position = shell.IndexOfChild(scroll);
-                        scroll.RemoveView(body);
-                        shell.RemoveView(scroll);
-                        shell.AddView(body, position, new LinearLayout.LayoutParams(-1, 0, 1));
-                    }
-                    close.Visibility = ViewStates.Visible;
-                    RenderBody();
-                    return;
-                }
-                if (downloadButton is not null)
-                {
-                    UpdateDownloadButton(downloadButton);
-                    return;
-                }
+                if (downloadButton is not null) UpdateDownloadButton(downloadButton);
+                if (SearchingDownloads) return;
                 if (pendingSearch is not null)
                     handler.RemoveCallbacks(pendingSearch);
-                pendingSearch = () => { pendingSearch = null; if (searching) { if (IsAppsSurface) RefreshAppSearch(); else RenderBody(); } };
+                pendingSearch = () => { pendingSearch = null; if (searching) { if (UsesSearchList) RefreshAppSearch(); else RenderBody(); } };
                 handler.PostDelayed(pendingSearch, 40);
             };
+            void SubmitSearch()
+            {
+                if (SearchingDownloads || IsDownloadInput && DirectFileTransfer.TryGetUrl(query, out _))
+                    DownloadSearchUrl();
+                else if (UsesSearchList)
+                    OpenFirstSearchResult();
+                else if (today)
+                    ExecuteRootCommand(query);
+                else
+                    HideKeyboard();
+            }
+            launcherKeyboard = new LauncherKeyboard(input, state, palette, regular, SampleKeyboardBackdrop,
+                Localize(SearchingDownloads ? Resource.String.ui_download : Resource.String.ui_search), SubmitSearch, searchWithSystemKeyboard);
             searchInput.EditorAction += (_, e) =>
             {
-                if (SearchingDownloads)
-                    DownloadSearchUrl();
-                else if (page == "Root")
-                    ExecuteRootCommand(query);
-                else if (page != "Conversations")
-                {
-                    OpenFirstSearchResult();
-                }
+                SubmitSearch();
                 e.Handled = true;
             };
             pill.AddView(searchInput, new LinearLayout.LayoutParams(0, Dp(barHeight), 1));
             if (downloadButton is not null)
                 pill.AddView(downloadButton, new LinearLayout.LayoutParams(Dp(44), Dp(barHeight)));
-            if (IsAppsSurface)
-            {
-                close.Visibility = inlineDrawerSearch ? ViewStates.Gone : ViewStates.Visible;
-                pill.AddView(close, new LinearLayout.LayoutParams(Dp(44), Dp(barHeight)));
-            }
         }
         else
         {
-            if (!IsAppsSurface)
+            if (today)
+                AddSearchModeToggle(pill);
+            else
             {
                 var control = IconButton("search", Localize(Resource.String.ui_search_hold_for_launcher_controls), StartSearch);
                 BindHoldHaptics(control);
                 control.LongClick += (_, _) => QuickControls();
                 pill.AddView(control, new LinearLayout.LayoutParams(Dp(44), Dp(barHeight)));
             }
-            var prompt = Text(FontScale >= 1.4f ? Localize(Resource.String.ui_search) : page == "Conversations" ? Localize(Resource.String.ui_search_notifications) : page == "Root" ? Localize(Resource.String.ui_type_a_command) : Localize(Resource.String.ui_search_apps), 15, color: palette.Muted);
+            var prompt = Text(Localize(FontScale >= 1.4f ? Resource.String.ui_search : today
+                ? Resource.String.ui_type_a_command : Resource.String.ui_search_notifications), 15, color: palette.Muted);
             prompt.SetSingleLine(true);
             prompt.Ellipsize = Android.Text.TextUtils.TruncateAt.End;
-            prompt.ContentDescription = page == "Root" ? Localize(Resource.String.ui_search_today_or_enter_a_command) : page == "Conversations" ? Localize(Resource.String.ui_search_notifications) : Localize(Resource.String.ui_search_apps);
+            prompt.ContentDescription = Localize(today ? Resource.String.ui_search_today_or_enter_a_command : Resource.String.ui_search_notifications);
             prompt.SetPadding(Dp(4), 0, Dp(12), 0);
             prompt.Gravity = GravityFlags.CenterVertical;
             BindTapHaptics(prompt);
@@ -1232,18 +1289,33 @@ public partial class MainActivity : Activity
         bottom.AddView(pill, Match(Dp(barHeight)));
         shell.AddView(bottom, Match());
     }
-    private void StartSearch() => BeginSearch(AppSearchMode.Apps, keepQuery: false);
+    private void StartSearch() => BeginSearch(SearchMode.Commands, keepQuery: false);
 
-    private void BeginSearch(AppSearchMode mode, bool keepQuery)
+    private LauncherKeyboard? launcherKeyboard;
+    private bool searchWithSystemKeyboard;
+
+    private void CloseSearch()
     {
+        HideKeyboard();
+        searching = false;
+        query = "";
+        Render();
+    }
+
+    private void BeginSearch(SearchMode mode, bool keepQuery)
+    {
+        if (page is not ("Root" or "Conversations"))
+            return;
+
         if (pendingSearch is not null)
         {
             handler.RemoveCallbacks(pendingSearch);
             pendingSearch = null;
         }
+        searchWithSystemKeyboard = searching && launcherKeyboard?.UsesSystemKeyboard == true;
         searching = true;
         searchMode = mode;
-        bool files = mode == AppSearchMode.Files;
+        bool files = mode == SearchMode.Files;
         fileSearchAccess = files && SharedStorage.CanRead(this);
         searchOpening = true;
         if (!keepQuery)
@@ -1266,16 +1338,25 @@ public partial class MainActivity : Activity
         input?.RequestFocus();
         input?.Post(() =>
         {
-            if ((!searching && !(IsDrawerPage(page) && state.OpenKeyboardOnDrawerSwipe)) ||
+            if (!searching ||
                 !ReferenceEquals(searchInput, input) || !input.IsAttachedToWindow || IsDestroyed)
                 return;
-            ((InputMethodManager?)GetSystemService(InputMethodService))?.ShowSoftInput(input, ShowFlags.Implicit);
+            launcherKeyboard?.Show();
             searchOpening = false;
-            if (!IsAppsSurface)
+            if (!UsesSearchList)
                 handler.Post(() => { if (searching) RenderBody(); });
         });
     }
-    private void HideKeyboard() => ((InputMethodManager?)GetSystemService(InputMethodService))?.HideSoftInputFromWindow(root.WindowToken, HideSoftInputFlags.None);
+    private void HideKeyboard()
+    {
+        if (launcherKeyboard is { } keyboard)
+        {
+            keyboard.Hide();
+            keyboard.HideSystemKeyboard();
+        }
+        else
+            ((InputMethodManager?)GetSystemService(InputMethodService))?.HideSoftInputFromWindow(root.WindowToken, HideSoftInputFlags.None);
+    }
     public override bool DispatchTouchEvent(MotionEvent? ev)
     {
         if (previewingHomeNotification && ev is not null)
@@ -1358,7 +1439,8 @@ public partial class MainActivity : Activity
         return true;
     }
 
-    private sealed class InsetListener(Func<bool>? drawAtTop = null, Func<int, bool>? drawAtBottom = null) : Java.Lang.Object, View.IOnApplyWindowInsetsListener
+    private sealed class InsetListener(Func<bool>? drawAtTop = null, Func<int, bool>? drawAtBottom = null,
+        Action<View, WindowInsets>? insetsChanged = null) : Java.Lang.Object, View.IOnApplyWindowInsetsListener
     {
         public WindowInsets OnApplyWindowInsets(View? v, WindowInsets? insets)
         {
@@ -1377,6 +1459,7 @@ public partial class MainActivity : Activity
                 v?.SetPadding(insets.SystemWindowInsetLeft, insets.SystemWindowInsetTop, insets.SystemWindowInsetRight, insets.SystemWindowInsetBottom);
 #pragma warning restore CA1422
             }
+            if (v is not null) insetsChanged?.Invoke(v, insets);
             return insets;
         }
     }

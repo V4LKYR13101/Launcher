@@ -178,8 +178,8 @@ public partial class MainActivity
         }
         else
         {
-            body.AddView(art, Match(Dp(compact ? 104 : Math.Clamp(config.ScreenHeightDp / 3, 155, 265))));
-            Gap(body, compact ? 12 : 24);
+            body.AddView(art, Match(Dp(compact ? 104 : welcome ? 142 : Math.Clamp(config.ScreenHeightDp / 3, 155, 265))));
+            Gap(body, compact || welcome ? 12 : 24);
         }
         if (step is not null)
         {
@@ -204,6 +204,7 @@ public partial class MainActivity
         var description = Text(Localize(step?.Instructions ?? (welcome ? Resource.String.ui_setup_intro : Resource.String.ui_setup_finished)), 16, color: palette.Muted);
         description.SetLineSpacing(Dp(3), 1);
         copy.AddView(description, Match());
+        if (welcome) AddSetupDrawerChoice(copy);
         bool granted = step?.Granted() == true;
         if (step is not null && (granted || setupAttempted))
         {
@@ -226,6 +227,40 @@ public partial class MainActivity
         setupFooter.AddView(button, ActionSize());
         if (step is not null && !granted && !wide)
             setupFooter.AddView(SetupTextButton(Localize(Resource.String.ui_setup_skip_step), AdvancePermissionSetup), Match());
+    }
+
+    private void AddSetupDrawerChoice(LinearLayout parent)
+    {
+        Gap(parent, 14);
+        var heading = Text(Localize(Resource.String.setup_drawer_title), 17, true);
+        if (OperatingSystem.IsAndroidVersionAtLeast(28)) heading.AccessibilityHeading = true;
+        parent.AddView(heading, Match());
+        var options = new RadioGroup(this) { Orientation = Orientation.Vertical };
+        foreach (var (style, label, description) in new[]
+        {
+            ("AllApps", Resource.String.ui_all_apps, Resource.String.setup_drawer_all_apps),
+            ("Drawers", Resource.String.setup_drawer_groups, Resource.String.setup_drawer_grouped)
+        })
+        {
+            string title = Localize(label), detail = Localize(description);
+            var choice = new RadioButton(this)
+            {
+                Id = View.GenerateViewId(), Text = title + "\n" + detail, TextSize = 14, Typeface = regular,
+                ContentDescription = title + ", " + detail, ButtonTintList = AccentTint()
+            };
+            choice.SetTextColor(palette.Text);
+            choice.SetMinimumHeight(Dp(56));
+            choice.SetPaddingRelative(Dp(6), Dp(5), Dp(5), Dp(5));
+            options.AddView(choice, new RadioGroup.LayoutParams(-1, -2));
+            if (state.EffectiveDrawerStyle == style) options.Check(choice.Id);
+            BindToggleHaptics(choice);
+            choice.Click += (_, _) =>
+            {
+                state.DrawerStyle = style;
+                Save();
+            };
+        }
+        parent.AddView(options, Match());
     }
 
     private TextView SetupTextButton(string label, Action action)

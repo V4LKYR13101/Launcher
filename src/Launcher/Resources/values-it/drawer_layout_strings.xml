@@ -1,12 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="drawer_layout" formatted="false">"Layout del cassetto delle app"</string>
+    <string name="drawer_jump_letter" formatted="false">"Vai alle app che iniziano con {0}"</string>
+    <string name="drawer_jump_symbols" formatted="false">"Vai alle app che iniziano con numeri o simboli"</string>
+    <string name="drawer_alphabet_index">Indice alfabetico</string>
+    <string name="drawer_alphabet_index_keywords">Tutte le app lettere lato destro barra di scorrimento salta</string>
+    <string name="drawer_appearance" formatted="false">"Aspetto del cassetto"</string>
+    <string name="drawer_background" formatted="false">"Sfondo delle icone del cassetto"</string>
+    <string name="drawer_background_cards" formatted="false">"Schede"</string>
+    <string name="drawer_background_transparent" formatted="false">"Trasparente"</string>
+    <string name="drawer_style">Stile</string>
+    <string name="drawer_style_keywords">vista predefinita app raggruppate modalità di apertura</string>
+    <string name="drawer_layout" formatted="false">"Layout di Tutte le app"</string>
     <string name="drawer_last_used" formatted="false">"Ultimo cassetto utilizzato"</string>
     <string name="drawer_vertical" formatted="false">"Verticale"</string>
     <string name="drawer_horizontal" formatted="false">"Pagine orizzontali"</string>
     <string name="drawer_category" formatted="false">"Categorie"</string>
-    <string name="drawer_swipe_keyboard" formatted="false">"Apri la tastiera scorrendo verso l’alto"</string>
-    <string name="drawer_swipe_keyboard_detail" formatted="false">"Attiva la ricerca delle app quando scorri verso l’alto dalla Home."</string>
     <string name="drawer_work_profile" formatted="false">"Lavoro"</string>
     <string name="drawer_app_info" formatted="false">"Info"</string>
     <string name="drawer_accessibility" formatted="false">"Accessibilità"</string>
@@ -20,4 +28,13 @@
     <string name="drawer_previous" formatted="false">"Pagina precedente"</string>
     <string name="drawer_next" formatted="false">"Pagina successiva"</string>
     <string name="drawer_page_count" formatted="false">"Pagina {0} di {1}"</string>
+    <string name="app_placement_moved">App spostata</string>
+    <string name="app_placement_hidden">App nascosta</string>
+    <string name="app_placement_shown">App visibile</string>
+    <string name="drawer_clear_search">Cancella ricerca</string>
+    <string name="drawer_no_search_results">Nessuna app corrisponde alla ricerca.</string>
+    <string name="drawer_no_visible_apps">Nessuna app visibile.</string>
+    <string name="drawer_is_empty">Questo cassetto è vuoto.</string>
+    <string name="drawer_add_apps">Aggiungi app</string>
+    <string name="drawer_show_all_apps">Mostra tutte le app</string>
 </resources>

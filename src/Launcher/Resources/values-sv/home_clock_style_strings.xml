@@ -1,0 +1,19 @@
+<resources>
+    <string name="home_clock_style">Klockstil</string>
+    <string name="home_clock_classic">Klassisk</string>
+    <string name="home_clock_stacked">Stapel</string>
+    <string name="home_clock_greeting">Hälsning</string>
+    <string name="home_clock_weekday">Veckodag</string>
+    <string name="home_clock_calendar">Kalender</string>
+    <string name="home_clock_flip">Sifferpaneler</string>
+    <string name="home_clock_good_morning">God morgon</string>
+    <string name="home_clock_good_afternoon">God eftermiddag</string>
+    <string name="home_clock_good_evening">God kväll</string>
+    <string name="home_clock_split_weekday">Delad veckodag</string>
+    <string name="home_clock_words">Ordklocka</string>
+    <string name="home_clock_opacity">Klockans opacitet</string>
+    <string name="home_clock_weather">Väder på klockan</string>
+    <string name="home_clock_options">Klockalternativ</string>
+    <string name="home_clock_options_summary">Synlighet, justering, typsnitt och storlek</string>
+    <string name="home_clock_position_reset">Återställ position</string>
+</resources>

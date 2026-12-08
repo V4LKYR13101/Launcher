@@ -3,7 +3,7 @@
     <string name="setup_export">"Esporta configurazione"</string>
     <string name="setup_import">"Importa configurazione"</string>
     <string name="setup_ready">"Configurazione salvata in Studio. Salva o condividi una copia .launcher."</string>
-    <string name="setup_contents">"Include le impostazioni di sfondo, orologio, colore d’accento, vetro, icone, meteo e indicatore della batteria. Il file può contenere anche un’immagine della schermata Home con le icone del dock. Le icone personalizzate includono gli identificativi delle relative app."</string>
+    <string name="setup_contents">"Include le impostazioni di sfondo, orologio, colore d’accento, vetro, icone, cassetto delle app, tastiera, meteo e indicatore della batteria. Il file può contenere anche un’immagine della schermata Home con le icone del dock. Le icone personalizzate includono gli identificativi delle relative app."</string>
     <string name="setup_save_file">"Salva file"</string>
     <string name="setup_share_file">"Condividi file"</string>
     <string name="setup_saved">"Configurazione di Launcher salvata."</string>
@@ -32,4 +32,13 @@
     <string name="studio_save_import">"Salva in Studio"</string>
     <string name="studio_depth_downloading">"Download dei file per attivare la profondità"</string>
     <string name="studio_depth_download_failed">"Impossibile scaricare i file di profondità. Tocca di nuovo la configurazione per riprovare."</string>
+    <string name="drawer_open_match" formatted="false">"Apri {0}"</string>
+    <string name="setup_drawer_title" formatted="false">"Come vuoi aprire il cassetto delle app?"</string>
+    <string name="setup_drawer_groups" formatted="false">"Cassetti delle app"</string>
+    <string name="setup_drawer_all_apps" formatted="false">"Sfoglia tutte le app in un unico elenco"</string>
+    <string name="setup_drawer_grouped" formatted="false">"Sfoglia le app nei cassetti che organizzi"</string>
+    <string name="studio_preview_look" formatted="false">"Anteprima dello stile"</string>
+    <string name="studio_preview_current" formatted="false">"Anteprima dello stile attuale"</string>
+    <string name="studio_preview_home" formatted="false">"Home"</string>
+    <string name="studio_preview_agenda_empty" formatted="false">"Nessun evento in programma"</string>
 </resources>

@@ -1,0 +1,17 @@
+<resources>
+    <string name="settings_today_title" formatted="false">"Idag och widgetar"</string>
+    <string name="settings_search_title" formatted="false">"Sökning och hämtningar"</string>
+    <string name="settings_apps_summary" formatted="false">"Applådans layout, brickor, ikoner och dolda appar"</string>
+    <string name="settings_visual_summary" formatted="false">"Tema, bakgrund, glas och rörelse"</string>
+    <string name="settings_today_summary" formatted="false">"Kort, nyhetsflöden och väder"</string>
+    <string name="settings_notifications_summary" formatted="false">"Aviseringar, snabbkontroller och systempanel"</string>
+    <string name="settings_device_summary" formatted="false">"Behörigheter, integritet, säkerhetskopior, språk och klocka"</string>
+    <string name="settings_search_summary" formatted="false">"Hämtningar och sökning bland filer, foton och dokument"</string>
+    <string name="settings_effects_title" formatted="false">"Effekter"</string>
+    <string name="settings_layout_title" formatted="false">"Layout"</string>
+    <string name="settings_device_title" formatted="false">"Allmänt"</string>
+    <string name="settings_motion_keywords" formatted="false">"rörelse animering övergång vibration haptik"</string>
+    <string name="settings_theme_keywords" formatted="false">"färg accent tema ljust mörkt"</string>
+    <string name="settings_opacity_keywords" formatted="false">"opacitet genomskinlighet dimning bakgrund"</string>
+    <string name="settings_columns_keywords" formatted="false">"kolumner rader rutnät ett två objekt per rad"</string>
+</resources>

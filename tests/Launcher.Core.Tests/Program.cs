@@ -99,6 +99,10 @@ Check(WallpaperOcclusion.FindCutoff([3000, 3000, 52000, 52000, 3000, 3000, 56000
     "wallpaper depth adjusts an aggressive cutoff while keeping every digit readable");
 Check(WallpaperOcclusion.FindCutoff([3300, 3400, 3400, 6400, 3500, 3500, 6700, 3400], sampleInk, clockColumns) is not null,
     "wallpaper depth preserves small but distinct local foreground layers");
+Check(WallpaperOcclusion.FindCutoff([3000, 3000, 52000, 52000, 3000, 3000, 56000, 3000],
+    sampleInk, [0, 1, 2, 3], 4, groupsByRow: true) is { } stackedCutoff &&
+    stackedCutoff.Opacity(52000) is > 0 and <= 127 && stackedCutoff.Opacity(56000) == 255,
+    "wallpaper depth keeps each line of a stacked clock readable");
 Check(WallpaperOcclusion.FindCutoff([3000, 3000, 2990, 3010, 3000, 3000, 3000, 3000], sampleInk, clockColumns) is null,
     "wallpaper depth skips flat depth maps");
 var framed = new LauncherState { BackgroundSource = "Photo", BackgroundPhoto = Guid.NewGuid().ToString("N"),
@@ -168,6 +172,8 @@ var sourceSetup = new LauncherState
     HomeClockVisible = false, ShowHomeBattery = false, Weather = new() { Enabled = false, City = "private city" },
     Accent = "#BADA55", UseArtworkPalette = true, AccentAppLabelsAndIcons = true,
     GlassAppearance = legacyGlass with { BackgroundColour = "#42ABAC", BackgroundOpacity = 0 },
+    TransparentDrawerBackground = true, DrawerStyle = "Drawers", DrawerLayout = "Category", ShowDrawerAlphabetIndex = false,
+    LauncherKeyboardEnabled = false, AutoKeyboardInAllApps = false, TransparentKeyboardBackground = false, KeyboardTextColour = "White",
     PinnedIconGlass = false, IconPack = "example.icons", IconStyle = "Grayscale", TileIconScale = 123,
     Note = "private note that must not be exported"
 };
@@ -192,7 +198,8 @@ var sharedSetup = LauncherThemePackage.Read(setupArchive);
 string importedPhoto = Guid.NewGuid().ToString("N");
 var recipient = new LauncherState
 {
-    SetupCompleted = true, SystemPanelEnabled = true, Notes = [new WorkspaceNote { Text = "keep this note" }],
+    SetupCompleted = true, SystemPanelEnabled = true, DrawerStyle = "AllApps", DrawerLayout = "Horizontal",
+    Notes = [new WorkspaceNote { Text = "keep this note" }],
     Weather = new() { Enabled = true, City = "Recipient City", Fahrenheit = true }
 };
 recipient.Apps[setupApps[0].Id] = new() { Pinned = true, DrawerId = "essentials", SearchAliases = "keep this alias" };
@@ -208,8 +215,41 @@ Check(appliedSetup.HomeClockPosition == sourceSetup.HomeClockPosition && applied
 Check(appliedSetup.SetupCompleted && appliedSetup.SystemPanelEnabled && appliedSetup.Notes.Single().Text == "keep this note" &&
     appliedSetup.Apps[setupApps[0].Id].Pinned && appliedSetup.Apps[setupApps[0].Id].DrawerId == "essentials" &&
     appliedSetup.Apps[setupApps[0].Id].SearchAliases == "keep this alias" && appliedSetup.Apps[setupApps[0].Id].IconResource == "maps_alt",
-    "import changes only appearance and keeps existing app organisation and device settings");
+    "import keeps existing app organisation, notes and permissions");
 Check(appliedSetup.Apps.Count == 1, "theme icon choices apply only to matching personal apps");
+Check(appliedSetup is { TransparentDrawerBackground: true, EffectiveDrawerStyle: "Drawers",
+        DrawerLayout: "Category", ShowDrawerAlphabetIndex: false },
+    "drawer icon background, view, layout and disabled alphabetical index survive export and import");
+Check(appliedSetup is { LauncherKeyboardEnabled: false, AutoKeyboardInAllApps: false,
+        TransparentKeyboardBackground: false, KeyboardTextColour: "White" },
+    "keyboard toggles and text colour survive export and import");
+using (var legacyArchive = new MemoryStream())
+{
+    using (var zip = new ZipArchive(legacyArchive, ZipArchiveMode.Create, leaveOpen: true))
+    using (var manifest = new StreamWriter(zip.CreateEntry("setup.json").Open()))
+        manifest.Write("""{"Version":1,"Theme":{"Accent":"#112233"}}""");
+    legacyArchive.Position = 0;
+    var legacyApplied = LauncherThemePackage.Read(legacyArchive).Theme.ApplyTo(appliedSetup, setupApps, null);
+    Check(legacyApplied is { Accent: "#112233", TransparentDrawerBackground: true, EffectiveDrawerStyle: "Drawers",
+            DrawerLayout: "Category", ShowDrawerAlphabetIndex: false, LauncherKeyboardEnabled: false,
+            AutoKeyboardInAllApps: false, TransparentKeyboardBackground: false, KeyboardTextColour: "White" },
+        "older files with missing drawer and keyboard settings preserve device preferences");
+}
+using (var defaultLayoutArchive = new MemoryStream())
+{
+    var defaultLayout = LauncherTheme.Capture(new LauncherState { DrawerStyle = "AllApps", KeyboardTextColour = "Black" }, []);
+    new LauncherThemePackage(defaultLayout, null).Write(defaultLayoutArchive);
+    defaultLayoutArchive.Position = 0;
+    var defaultsApplied = LauncherThemePackage.Read(defaultLayoutArchive).Theme.ApplyTo(appliedSetup, setupApps, null);
+    Check(defaultsApplied is { TransparentDrawerBackground: false, EffectiveDrawerStyle: "AllApps",
+            DrawerLayout: "Vertical", ShowDrawerAlphabetIndex: true, LauncherKeyboardEnabled: true,
+            AutoKeyboardInAllApps: true, TransparentKeyboardBackground: true, KeyboardTextColour: "Black" },
+        "explicit theme defaults override previously customised drawer and keyboard settings");
+}
+var invalidDrawerOptions = new LauncherTheme { DrawerStyle = "invalid", DrawerLayout = "invalid", KeyboardTextColour = "invalid" };
+Check(invalidDrawerOptions.ApplyTo(recipient, setupApps, null) is
+    { EffectiveDrawerStyle: "AllApps", DrawerLayout: "Horizontal", KeyboardTextColour: "Automatic" },
+    "unrecognised theme settings use supported drawer layouts and keyboard colours");
 Check(!appliedSetup.ShowHomeClock && !appliedSetup.ShowHomeBattery && !appliedSetup.Weather.Enabled &&
     appliedSetup.Weather.City == "Recipient City" && appliedSetup.Weather.Fahrenheit,
     "clock, battery and weather visibility transfer while the recipient keeps their weather location and units");
@@ -288,10 +328,31 @@ Check(LauncherState.Deserialize("""{"HomeClockPosition":{"X":-1,"Y":2}}""").Home
 Check(homeDefaults.LiquidGlassCards && !homeDefaults.SwipeRightOpensDiscover, "glass defaults on and Today remains the default Home swipe");
 var homePreferences = LauncherState.Deserialize("{\"LiquidGlassNotifications\":false,\"SwipeRightOpensDiscover\":true}");
 var restoredHomePreferences = LauncherState.Deserialize(homePreferences.Serialize());
-Check(homeDefaults.AutoKeyboardInAllApps && homeDefaults.HomeClockFont == "Default" && homeDefaults.HomeClockSize == 100 && homeDefaults.HomeClockWeight == 100, "older layouts get keyboard on and retain the original home clock");
-var homeClock = new LauncherState { AutoKeyboardInAllApps = false, HomeClockFont = "Mono", HomeClockSize = 115, HomeClockWeight = 700 };
+Check(homeDefaults.HomeClockFont == "Default" && homeDefaults.HomeClockSize == 100 && homeDefaults.HomeClockWeight == 100, "older layouts retain the original home clock");
+var homeClock = new LauncherState { HomeClockFont = "Mono", HomeClockSize = 115, HomeClockWeight = 700 };
 var restoredHomeClock = LauncherState.Deserialize(homeClock.Serialize());
-Check(!restoredHomeClock.AutoKeyboardInAllApps && restoredHomeClock.HomeClockFont == "Mono" && restoredHomeClock.HomeClockSize == 115 && restoredHomeClock.HomeClockWeight == 700, "drawer keyboard and clock customisation survive backup");
+Check(restoredHomeClock.HomeClockFont == "Mono" && restoredHomeClock.HomeClockSize == 115 && restoredHomeClock.HomeClockWeight == 700, "clock customisation survives backup");
+Check(homeDefaults.HomeClockStyle == "Classic" &&
+    LauncherState.Deserialize("""{"HomeClockStyle":"Unknown"}""").HomeClockStyle == "Classic",
+    "older and unknown clock styles use the original clock");
+Check(homeDefaults.HomeClockOpacity == 100 &&
+    LauncherState.Deserialize("""{"HomeClockOpacity":-1}""").HomeClockOpacity == 0 &&
+    LauncherState.Deserialize("""{"HomeClockOpacity":101}""").HomeClockOpacity == 100,
+    "clock opacity is full by default and bounded after restore");
+var translucentClock = LauncherState.Deserialize(new LauncherState { HomeClockOpacity = 37 }.Serialize());
+Check(LauncherTheme.Capture(translucentClock, []).ApplyTo(new LauncherState(), [], null).HomeClockOpacity == 37,
+    "clock opacity survives backup and theme restore");
+var splitWeather = new LauncherState { HomeClockStyle = "SplitWeekday" };
+splitWeather.Weather.Enabled = false;
+Check(splitWeather.UseHomeClockWeather &&
+    !new LauncherState { HomeClockStyle = "SplitWeekday", HomeClockVisible = false }.UseHomeClockWeather,
+    "weather in Split weekday is independent of the weather strip and follows clock visibility");
+foreach (string style in new[] { "Classic", "Stacked", "Greeting", "Weekday", "Calendar", "Flip", "SplitWeekday", "Words" })
+{
+    var clock = LauncherState.Deserialize(new LauncherState { HomeClockStyle = style }.Serialize());
+    Check(LauncherTheme.Capture(clock, []).ApplyTo(new LauncherState(), [], null).HomeClockStyle == style,
+        "clock style survives backup and theme restore: " + style);
+}
 var invalidClock = LauncherState.Deserialize("{\"HomeClockFont\":\"Invalid\",\"HomeClockSize\":900,\"HomeClockWeight\":123}");
 Check(invalidClock.HomeClockFont == "Default" && invalidClock.HomeClockSize == 130 && invalidClock.HomeClockWeight == 100, "invalid clock settings normalize");
 Check(!restoredHomePreferences.LiquidGlassCards && restoredHomePreferences.SwipeRightOpensDiscover, "restore preserves glass opt-out and Discover selection");
@@ -310,12 +371,26 @@ Check(LauncherState.Deserialize(iconState.Serialize()).TileIconScale == 135, "ic
 Check(LauncherState.Deserialize("{\"TileIconScale\":900}").TileIconScale == 150 && LauncherState.Deserialize("{\"TileIconScale\":1}").TileIconScale == 60, "imported icon size is bounded");
 var state = new LauncherState();
 AppEntry[] apps = [new("phone/main", "com.android.dialer", "main", "Phone"), new("chat/main", "org.telegram.messenger", "main", "Telegram"), new("video/main", "com.youtube", "main", "YouTube"), new("video/second", "com.youtube", "second", "YouTube Studio")];
-Check(LauncherState.Deserialize("{}").DrawerLayout is null && !LauncherState.Deserialize("{}").OpenKeyboardOnDrawerSwipe, "legacy drawer surface and swipe keyboard default are preserved");
+Check(LauncherState.Deserialize("{}").DrawerLayout is null, "legacy drawer surface default is preserved");
+Check(LauncherState.Deserialize("{}").EffectiveDrawerStyle == "Drawers" &&
+    LauncherState.Deserialize("""{"DrawerLayout":"Horizontal"}""").EffectiveDrawerStyle == "AllApps",
+    "legacy drawer settings keep their opening surface");
+Check(LauncherState.Deserialize(new LauncherState { DrawerStyle = "Drawers", DrawerLayout = "Horizontal" }.Serialize())
+    is { EffectiveDrawerStyle: "Drawers", DrawerLayout: "Horizontal" },
+    "the drawer style is independent of the saved All apps layout");
+Check(LauncherState.Deserialize("{}").ShowDrawerAlphabetIndex &&
+    !LauncherState.Deserialize(new LauncherState { ShowDrawerAlphabetIndex = false }.Serialize()).ShowDrawerAlphabetIndex,
+    "the drawer alphabet index defaults to visible and persists an opt-out");
 foreach (string layout in new[] { "Vertical", "Horizontal", "Category" })
 {
-    var preferences = LauncherState.Deserialize(new LauncherState { DrawerLayout = layout, OpenKeyboardOnDrawerSwipe = true }.Serialize());
-    Check(preferences.DrawerLayout == layout && preferences.OpenKeyboardOnDrawerSwipe, "drawer layout and swipe keyboard survive restore: " + layout);
+    var preferences = LauncherState.Deserialize(new LauncherState { DrawerLayout = layout }.Serialize());
+    Check(preferences.DrawerLayout == layout, "drawer layout survives restore: " + layout);
 }
+Check(LauncherState.Deserialize("{}").AutoKeyboardInAllApps &&
+    !LauncherState.Deserialize("""{"AutoKeyboardInAllApps":false}""").AutoKeyboardInAllApps,
+    "All apps opens the keyboard by default and respects a saved opt-out");
+Check(LauncherState.Deserialize("""{"DrawerLayout":"Vertical","OpenKeyboardOnDrawerSwipe":true}""").DrawerLayout == "Vertical",
+    "older swipe preferences do not prevent restoring a drawer layout");
 Check(LauncherState.Deserialize("""{"DrawerLayout":"Unknown"}""").DrawerLayout is null, "invalid drawer layout returns to legacy surface");
 var categories = new[] { "games", "audio", "video", "images", "social", "news", "maps", "productivity", "accessibility" };
 for (int i = 0; i < categories.Length; i++)
@@ -329,6 +404,14 @@ packing.Apps[apps[1].Id].Wide = true;
 var packedRows = AppOrganization.TileRows(packing, apps, 3).ToArray();
 Check(packedRows.Select(r => r.Length).SequenceEqual(new[] { 1, 2, 1 }) && packedRows.SelectMany(r => r).SequenceEqual(apps),
     "wide apps keep their full span across row and page boundaries without losing app order");
+var singleColumnRows = AppOrganization.TileRows(packing, apps, 1).ToArray();
+Check(singleColumnRows.All(row => row.Length == 1) && singleColumnRows.SelectMany(row => row).SequenceEqual(apps)
+    && AppOrganization.TileSpan(packing.Apps[apps[0].Id], 1) == 1, "single-column rows fit every app, including wide apps");
+var doubleColumnRows = AppOrganization.TileRows(packing, apps, 2).ToArray();
+Check(doubleColumnRows.Select(row => row.Length).SequenceEqual(new[] { 1, 1, 2 })
+    && doubleColumnRows.SelectMany(row => row).SequenceEqual(apps), "two-column rows keep wide apps full width and pair regular apps");
+Check(LauncherState.Deserialize(new LauncherState { Columns = 1 }.Serialize()).Columns == 1
+    && LauncherState.Deserialize(new LauncherState { Columns = 2 }.Serialize()).Columns == 2, "one and two columns survive backup and restore");
 AppOrganization.Reconcile(state, apps);
 Check(state.Apps.Count == 4, "separate launcher components are retained");
 Check(AppOrganization.GuessDrawer(new("a/b", "com.jbl.headphones", "b", "JBL Headphones")) != "essentials", "headphones aren't mistaken for Phone");

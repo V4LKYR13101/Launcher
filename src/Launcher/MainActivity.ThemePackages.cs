@@ -180,8 +180,7 @@ public partial class MainActivity
         if (IsDestroyed || IsFinishing) return;
         Sheet(Localize(Resource.String.studio_import_preview), (panel, _) =>
         {
-            panel.AddView(CreateStudioPreview(() => incoming.Package, StudioPreviewApps(),
-                Math.Clamp(Resources!.Configuration!.ScreenHeightDp / 2, 200, 420)));
+            AddStudioLookPreview(panel, new Lazy<LauncherThemePackage>(() => incoming.Package));
             var caption = Text(incoming.Name, 13, true, palette.Muted);
             caption.Gravity = GravityFlags.Center;
             panel.AddView(caption, Match());
@@ -299,7 +298,7 @@ public partial class MainActivity
         bool reopenStudio = studioDialog?.IsShowing == true;
         if (reopenStudio) studioDialog!.Dismiss();
         Render();
-        if (state.Weather.Enabled) RefreshWeather();
+        RefreshWeather();
         if (oldPhoto != newPhoto) RemoveUnusedPhoto(oldPhoto);
         Toast(Localize(Resource.String.setup_applied));
         if (package.Preview is null)

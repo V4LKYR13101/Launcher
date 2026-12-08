@@ -38,7 +38,6 @@ public sealed class SystemPanelService : AccessibilityService
     private TextView? panelClock, panelDate;
     private FrameLayout? replyOverlay;
     private NotificationReplyCard? replyCard;
-    private IDisposable? replyMaterial;
     private bool replying => replyOverlay is not null;
     private readonly HashSet<string> expanded = [];
     private readonly HashSet<string> expandedNotificationApps = [];
@@ -440,7 +439,7 @@ public sealed class SystemPanelService : AccessibilityService
         panel.AddView(footer);
         shade.KeyPress += (_, e) => { if (e.KeyCode == Keycode.Back) { if (e.Event?.Action == KeyEventActions.Up) BackFromPanel(); e.Handled = true; } };
         var window = WindowParams(-1, Math.Max(D(120), Resources!.DisplayMetrics!.HeightPixels - NativeTop), true, true);
-        if (liquidGlass is not null)
+        if (OperatingSystem.IsAndroidVersionAtLeast(31))
             window.Flags |= WindowManagerFlags.HardwareAccelerated;
         window.Y = NativeTop;
         Add(shade, window);
@@ -702,43 +701,36 @@ public sealed class SystemPanelService : AccessibilityService
             return;
         }
 
-        var overlay = new FrameLayout(this) { Clickable = true };
-        overlay.SetBackgroundColor(new Color(0, 0, 0, state.LiquidGlassCards ? 15 : 42));
-        overlay.Click += (_, _) => CloseReply();
-        var card = new NotificationReplyCard(this, palette, state.LiquidGlassCards, regular, bold, AppName(item.Package), item.Title,
-            Action, value =>
+        bool blurred = NotificationReplyCard.SetBackdropBlur(panel, true);
+        float dimming = NotificationReplyCard.BackdropDimming(blurred);
+        var keyboardBackdrop = AccentGlowDrawable.Blend(palette.Base, Color.Black, dimming);
+        var card = new NotificationReplyCard(this, state, palette, keyboardBackdrop, regular, bold, AppName(item.Package), item.Title,
+            item.Text, Action, value =>
             {
                 if (Locked || !ConversationService.Reply(this, item, value)) return false;
                 Notice(Localize(Resource.String.ui_reply_passed_to_the_app));
                 return true;
             }, () => CloseReply());
-        var width = Math.Min(D(374), shade.Width - D(32));
-        overlay.AddView(card, new FrameLayout.LayoutParams(width, -2, GravityFlags.Center)
-        {
-            TopMargin = D(8), BottomMargin = D(8)
-        });
+        int width = Math.Min(D(374), Math.Max(1, shade.Width - D(32)));
+        var overlay = card.CreateOverlay(width, () => CloseReply(), NavigationBottom);
         replyOverlay = overlay;
         replyCard = card;
         panel.ImportantForAccessibility = ImportantForAccessibility.NoHideDescendants;
         panel.DescendantFocusability = DescendantFocusability.BlockDescendants;
+        overlay.SetBackgroundColor(new Color(0, 0, 0, (int)MathF.Round(255 * dimming)));
         shade.AddView(overlay, new FrameLayout.LayoutParams(-1, -1));
-        if (OperatingSystem.IsAndroidVersionAtLeast(33) && liquidGlass is { } glass)
-        {
-            replyMaterial = glass.AddFloatingPanel(card, NotificationReplyCard.Radius, null);
-        }
     }
 
     private void CloseReply(bool refresh = true)
     {
         if (replyOverlay is not { } overlay) return;
         replyCard?.HideKeyboard();
-        replyMaterial?.Dispose();
-        replyMaterial = null;
         shade?.RemoveView(overlay);
         replyCard = null;
         replyOverlay = null;
         if (panel is not null)
         {
+            NotificationReplyCard.SetBackdropBlur(panel, false);
             panel.ImportantForAccessibility = ImportantForAccessibility.Auto;
             panel.DescendantFocusability = DescendantFocusability.BeforeDescendants;
         }

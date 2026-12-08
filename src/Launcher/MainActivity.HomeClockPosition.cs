@@ -30,8 +30,9 @@ public partial class MainActivity
         int Pixels(int dp) => (int)(dp * density + .5f);
     }
 
-    private void ShowHomeClockPositionEditor(System.Action reopenClockSettings)
+    private void ShowHomeClockEditor()
     {
+        SyncWallpaperDepth();
         var dialog = new Dialog(this, Android.Resource.Style.ThemeMaterialNoActionBar);
         var screen = new FrameLayout(this);
         LauncherWallpaperDrawable? photo = launcherWallpaperBitmap is { } original && state.BackgroundSource == "Photo"
@@ -46,7 +47,10 @@ public partial class MainActivity
         var stage = new FrameLayout(this);
         stage.SetOnApplyWindowInsetsListener(new InsetListener(() => state.MinimalStatusBar && state.StatusPlacement == "Top"));
         screen.AddView(stage, new FrameLayout.LayoutParams(-1, -1));
-        var draft = state.HomeClockPosition;
+        var draftPosition = state.HomeClockPosition;
+        string draftStyle = state.HomeClockStyle;
+        int draftOpacity = state.HomeClockOpacity;
+        bool depthUpdateQueued = false;
         var ink = AccentGlowDrawable.Blend(palette.Text, palette.Accent, palette.Light ? .17f : .3f);
         var dateInk = palette.Muted;
         var depthStatus = Text("", 13, color: palette.Muted);
@@ -55,12 +59,16 @@ public partial class MainActivity
         var labelLocation = new int[2];
         HomeClockDepthText? editingClock = null;
         editingClock = CreateHomeClock(screen, ink, RefreshDepthStatus);
+        editingClock.DetailWallpaper = photo;
         labels.Add((editingClock, ink));
         var timeSlot = Stack(true);
         timeSlot.SetGravity(GravityFlags.Center);
         timeSlot.SetPadding(Dp(12), 0, Dp(12), 0);
         timeSlot.AddView(editingClock, new LinearLayout.LayoutParams(-2, -2));
         var date = Text(HomeStatusDateText(DateTime.Now), 11, color: dateInk);
+        date.Alpha = state.HomeClockOpacity / 100f;
+        if (state.HomeClockStyle != "Classic")
+            date.Visibility = ViewStates.Gone;
         date.SetSingleLine(true);
         date.Gravity = GravityFlags.Center;
         MatchDateToClock(editingClock, date);
@@ -89,6 +97,8 @@ public partial class MainActivity
         stage.AddView(drag, new FrameLayout.LayoutParams(-2, -2, GravityFlags.Top | GravityFlags.Left));
 
         var panel = Stack();
+        var panelPosition = new FrameLayout.LayoutParams(Dp(340), -2, GravityFlags.Bottom | GravityFlags.CenterHorizontal)
+            { TopMargin = Dp(10), BottomMargin = Dp(10) };
         const int panelRadius = 24;
         var card = palette.Card;
         panel.Background = state.LiquidGlassCards
@@ -98,32 +108,67 @@ public partial class MainActivity
         panel.SetPadding(Dp(16), Dp(8), Dp(16), Dp(12));
         var heading = Stack(true);
         heading.SetGravity(GravityFlags.CenterVertical);
-        var title = Text(Localize(Resource.String.home_clock_reposition), 19, true);
+        var title = Text(Localize(Resource.String.ui_home_settings_clock), 19, true);
         if (OperatingSystem.IsAndroidVersionAtLeast(28)) title.AccessibilityHeading = true;
         heading.AddView(title, new LinearLayout.LayoutParams(0, -2, 1));
         heading.AddView(IconButton("close", Localize(Resource.String.ui_cancel), dialog.Cancel),
             new LinearLayout.LayoutParams(Dp(48), Dp(48)));
         panel.AddView(heading, Match());
         Paragraph(Localize(Resource.String.home_clock_drag_hint), panel);
+        var styleRow = Stack();
+        panel.AddView(styleRow, Match());
+        void AddStyleRow()
+        {
+            styleRow.RemoveAllViews();
+            SettingRow(styleRow, Localize(Resource.String.home_clock_style), ClockStyleLabel(draftStyle),
+                () => ShowHomeClockStylePicker(draftStyle, style =>
+                {
+                    if (style == draftStyle) return;
+                    draftStyle = style;
+                    RefreshFace();
+                    AddStyleRow();
+                }), "clock");
+        }
+        AddStyleRow();
+        Gap(panel, 12);
+        AddPercentSlider(panel, Resource.String.home_clock_opacity, 100, draftOpacity, value =>
+        {
+            draftOpacity = value;
+            editingClock.Alpha = date.Alpha = draftOpacity / 100f;
+            UpdatePreviewDepth();
+        });
         panel.AddView(depthStatus, Match());
         Gap(panel, 8);
-        DialogActions(panel, (Localize(Resource.String.ui_reset), () =>
+        DialogActions(panel, (Localize(Resource.String.home_clock_position_reset), () =>
         {
-            draft = null;
+            draftPosition = null;
             Place();
         }), (Localize(Resource.String.wallpaper_apply), () =>
         {
-            if (state.HomeClockPosition != draft)
+            dialog.Dismiss();
+            if (state.HomeClockPosition != draftPosition || state.HomeClockStyle != draftStyle || state.HomeClockOpacity != draftOpacity)
             {
-                state.HomeClockPosition = draft;
+                state.HomeClockPosition = draftPosition;
+                state.HomeClockStyle = draftStyle;
+                state.HomeClockOpacity = draftOpacity;
                 Save();
                 RefreshHomeClockSurface();
+                if (state.UseHomeClockWeather) RefreshWeather();
             }
-            dialog.Dismiss();
         }));
-        var panelPosition = new FrameLayout.LayoutParams(Dp(340), -2, GravityFlags.Bottom | GravityFlags.CenterHorizontal)
-            { BottomMargin = Dp(10) };
         stage.AddView(panel, panelPosition);
+
+        void RefreshFace()
+        {
+            var now = DateTime.Now;
+            if (HomeClockFace.Create(draftStyle, now, UiCulture, HomeClockGreeting(now), temperature: ClockTemperature()) is { } face)
+                editingClock.ShowFace(face);
+            else
+                editingClock.ShowClassic(now.ToString("HH:mm", UiCulture));
+            date.Visibility = draftStyle == "Classic" ? ViewStates.Visible : ViewStates.Gone;
+            MatchDateToClock(editingClock, date);
+            editingClock.Post(Place);
+        }
 
         (int Left, int Top, int Width, int Height) Bounds()
         {
@@ -139,7 +184,7 @@ public partial class MainActivity
             if (stage.Width <= 0 || timeSlot.Width <= 0) return;
             var bounds = Bounds();
             int x, y;
-            if (draft is { } position)
+            if (draftPosition is { } position)
             {
                 x = bounds.Left + (int)MathF.Round(bounds.Width * position.X);
                 y = bounds.Top + (int)MathF.Round(bounds.Height * position.Y);
@@ -156,24 +201,44 @@ public partial class MainActivity
             }
             drag.TranslationX = x - drag.Left - timeSlot.Left;
             drag.TranslationY = y - drag.Top - timeSlot.Top;
-            if (photo is not null)
+            float clockBottom = y + timeSlot.Height + detailSlot.Height;
+            var edge = clockBottom > stage.Height - stage.PaddingBottom - panel.Height - Dp(16)
+                ? GravityFlags.Top : GravityFlags.Bottom;
+            var gravity = edge | GravityFlags.CenterHorizontal;
+            if (panelPosition.Gravity != gravity)
             {
-                using var inkArea = new Rect();
-                screen.GetLocationInWindow(screenLocation);
-                foreach (var (label, originalInk) in labels)
-                {
-                    if (label.Visibility != ViewStates.Visible || label.Width <= 0 || label.Height <= 0) continue;
-                    label.GetLocationInWindow(labelLocation);
-                    int left = labelLocation[0] - screenLocation[0], top = labelLocation[1] - screenLocation[1];
-                    inkArea.Set(left, top, left + label.Width, top + label.Height);
-                    if (photo.SampleBehind(inkArea, screen.Width, screen.Height) is not { } backdrop) continue;
-                    var color = Palette.ReadableOn(originalInk, backdrop);
-                    if (label.CurrentTextColor != color.ToArgb()) label.SetTextColor(color);
-                }
+                panelPosition.Gravity = gravity;
+                panel.LayoutParameters = panelPosition;
             }
+            using var inkArea = new Rect();
+            screen.GetLocationInWindow(screenLocation);
+            foreach (var (label, originalInk) in labels)
+            {
+                if (label.Visibility != ViewStates.Visible || label.Width <= 0 || label.Height <= 0) continue;
+                label.GetLocationInWindow(labelLocation);
+                int left = labelLocation[0] - screenLocation[0], top = labelLocation[1] - screenLocation[1];
+                inkArea.Set(left, top, left + label.Width, top + label.Height);
+                var backdrop = photo?.SampleBehind(inkArea, screen.Width, screen.Height) ?? WallpaperColours()?.Dominant ?? palette.Base;
+                var color = Palette.ReadableOn(originalInk, backdrop);
+                if (label.CurrentTextColor != color.ToArgb()) label.SetTextColor(color);
+            }
+            UpdatePreviewDepth();
+        }
+
+        void UpdatePreviewDepth()
+        {
             editingClock.PostInvalidateOnAnimation();
             weatherSlot.PostInvalidateOnAnimation();
             detailSlot.PostInvalidateOnAnimation();
+            if (photo is null || !state.WallpaperDepth || depthUpdateQueued) return;
+            depthUpdateQueued = true;
+            editingClock.PostOnAnimation(new Java.Lang.Runnable(() =>
+            {
+                depthUpdateQueued = false;
+                if (!editingClock.IsAttachedToWindow) return;
+                editingClock.GetForeground();
+                RefreshDepthStatus();
+            }));
         }
 
         drag.Move = (dx, dy) =>
@@ -183,8 +248,8 @@ public partial class MainActivity
             float y = drag.Top + drag.TranslationY + timeSlot.Top + dy;
             var next = new HomeClockPosition(bounds.Width == 0 ? .5f : Math.Clamp((x - bounds.Left) / bounds.Width, 0, 1),
                 bounds.Height == 0 ? .5f : Math.Clamp((y - bounds.Top) / bounds.Height, 0, 1));
-            if (draft == next) return false;
-            draft = next;
+            if (draftPosition == next) return false;
+            draftPosition = next;
             Place();
             return true;
         };
@@ -199,6 +264,12 @@ public partial class MainActivity
             Place();
         };
         drag.LayoutChange += (_, _) => Place();
+        panel.LayoutChange += (_, _) => Place();
+        wallpaper.LayoutChange += (_, _) =>
+        {
+            photo?.SetBounds(0, 0, wallpaper.Width, wallpaper.Height);
+            UpdatePreviewDepth();
+        };
 
         void RefreshDepthStatus()
         {
@@ -206,10 +277,11 @@ public partial class MainActivity
             editingClock?.SetDepth(useDepth ? wallpaperDepthMap : null, useDepth ? photo : null);
             depthStatus.Visibility = useDepth ? ViewStates.Visible : ViewStates.Gone;
             if (!useDepth) return;
-            depthStatus.Text = Localize(wallpaperDepthFailed ? Resource.String.wallpaper_depth_analysis_failed
+            string description = Localize(wallpaperDepthFailed ? Resource.String.wallpaper_depth_analysis_failed
                 : !WallpaperDepth.HasModel(ApplicationContext!) ? Resource.String.home_clock_depth_download_needed
                 : wallpaperDepthMap is null ? Resource.String.wallpaper_depth_analyzing
                 : DepthStatus(editingClock));
+            if (depthStatus.Text != description) depthStatus.Text = description;
         }
 
         WallpaperDepthSettingsChanged += RefreshDepthStatus;
@@ -221,7 +293,6 @@ public partial class MainActivity
         dialog.DismissEvent += (_, _) =>
         {
             WallpaperDepthSettingsChanged -= RefreshDepthStatus;
-            if (!IsDestroyed && !IsFinishing) reopenClockSettings();
         };
     }
 

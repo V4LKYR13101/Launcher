@@ -1,11 +1,19 @@
 <resources>
-    <string name="drawer_layout" formatted="false">"App drawer layout"</string>
+    <string name="drawer_jump_letter" formatted="false">"Jump to apps starting with {0}"</string>
+    <string name="drawer_jump_symbols" formatted="false">"Jump to apps starting with numbers or symbols"</string>
+    <string name="drawer_alphabet_index">Alphabet index</string>
+    <string name="drawer_alphabet_index_keywords">All apps alphabetical letters right side scroller scrollbar jump</string>
+    <string name="drawer_appearance" formatted="false">"Drawer appearance"</string>
+    <string name="drawer_background" formatted="false">"Drawer icon background"</string>
+    <string name="drawer_background_cards" formatted="false">"Cards"</string>
+    <string name="drawer_background_transparent" formatted="false">"Transparent"</string>
+    <string name="drawer_style">Style</string>
+    <string name="drawer_style_keywords">default drawer view grouped apps opening mode</string>
+    <string name="drawer_layout" formatted="false">"All apps layout"</string>
     <string name="drawer_last_used" formatted="false">"Last used drawer"</string>
     <string name="drawer_vertical" formatted="false">"Vertical"</string>
     <string name="drawer_horizontal" formatted="false">"Horizontal pages"</string>
     <string name="drawer_category" formatted="false">"Categories"</string>
-    <string name="drawer_swipe_keyboard" formatted="false">"Open keyboard on swipe up"</string>
-    <string name="drawer_swipe_keyboard_detail" formatted="false">"Focus app search when you swipe up from Home."</string>
     <string name="drawer_work_profile" formatted="false">"Work"</string>
     <string name="drawer_app_info" formatted="false">"Info"</string>
     <string name="drawer_accessibility" formatted="false">"Accessibility"</string>
@@ -19,4 +27,13 @@
     <string name="drawer_previous" formatted="false">"Previous page"</string>
     <string name="drawer_next" formatted="false">"Next page"</string>
     <string name="drawer_page_count" formatted="false">"Page {0} of {1}"</string>
+    <string name="app_placement_moved">App moved</string>
+    <string name="app_placement_hidden">App hidden</string>
+    <string name="app_placement_shown">App shown</string>
+    <string name="drawer_clear_search">Clear search</string>
+    <string name="drawer_no_search_results">No apps match your search.</string>
+    <string name="drawer_no_visible_apps">No apps are visible.</string>
+    <string name="drawer_is_empty">This drawer is empty.</string>
+    <string name="drawer_add_apps">Add apps</string>
+    <string name="drawer_show_all_apps">Show all apps</string>
 </resources>

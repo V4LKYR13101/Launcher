@@ -134,21 +134,53 @@ public partial class MainActivity
                 _ => GravityFlags.Top
             });
 
-        if (apps.Count == 0)
+        if (loading && apps.Count == 0)
         {
-            Paragraph(loading ? Localize(Resource.String.ui_finding_your_apps) : Localize(Resource.String.ui_installed_apps_will_appear_here));
+            Paragraph(Localize(Resource.String.ui_finding_your_apps));
             return;
         }
         var visible = VisibleDrawerApps();
-        if (visible.Length == 0)
-            Paragraph(Localize(Resource.String.ui_no_apps_are_visible_restore_hidden_apps_in_settings));
         if (page == AllAppsDrawerPage)
+        {
+            if (HasDrawerFilter)
+            {
+                var matches = AppSearchMatches(visible, drawerSearchQuery);
+                if (matches.Length == 0)
+                    AddDrawerEmptyAction(Resource.String.drawer_no_search_results, Resource.String.drawer_clear_search, ClearDrawerSearch, body);
+                else
+                {
+                    ShowDrawerTopMatch(matches[0]);
+                    if (matches.Length > 1)
+                        AddFilteredDrawerApps(matches[1..]);
+                }
+                return;
+            }
+            if (visible.Length == 0)
+            {
+                if (apps.Any(app => !app.PrivateProfile && state.Apps[app.Id].Hidden))
+                    AddDrawerEmptyAction(Resource.String.drawer_no_visible_apps, Resource.String.ui_hidden_apps, () => Navigate("Hidden"), body);
+                else
+                    AddDrawerEmptyAction(Resource.String.ui_installed_apps_will_appear_here, Resource.String.ui_refresh, () => RefreshApps(true), body);
+            }
             AddAllApps(visible);
+        }
         else
         {
             AddGroupedApps(visible);
             RenderPrivateSpace();
         }
+    }
+
+    private void AddDrawerEmptyAction(int message, int label, Action action, LinearLayout parent)
+    {
+        var content = Stack();
+        content.SetPadding(Dp(4), Dp(9), Dp(4), Dp(10));
+        var caption = Text(Localize(message), 14, color: palette.Muted);
+        TrackPageText(caption, palette.Muted);
+        content.AddView(caption, Match());
+        Gap(content, 4);
+        content.AddView(Button(Localize(label), action), new LinearLayout.LayoutParams(-2, -2));
+        parent.AddView(content, Match());
     }
 
     private void AddGroupedApps(AppEntry[] visible)
@@ -159,14 +191,13 @@ public partial class MainActivity
         foreach (var drawer in state.Drawers)
         {
             var contents = groups[drawer.Id].ToArray();
-            if (contents.Length == 0)
-                continue;
             var heading = new FrameLayout(this) { ContentDescription = DrawerName(drawer) + (drawer.Expanded ? Localize(Resource.String.ui_expanded) : Localize(Resource.String.ui_collapsed)) };
             heading.SetPaddingRelative(Dp(4), 0, Dp(4), 0);
             if (OperatingSystem.IsAndroidVersionAtLeast(28))
                 heading.AccessibilityHeading = true;
             int detailWidth = (int)(54 + Math.Max(0, FontScale - 1) * 24), headingInset = FontScale > 1.15f ? detailWidth + 8 : 40;
             var name = Text(DrawerName(drawer), state.CenterHeadings ? 21 : 23, true);
+            TrackPageText(name, palette.Text);
             name.Gravity = state.CenterHeadings ? GravityFlags.Center : GravityFlags.CenterVertical;
             name.SetPaddingRelative(state.CenterHeadings ? Dp(headingInset) : 0, 0, state.CenterHeadings ? Dp(headingInset) : Dp(detailWidth + 28), 0);
             name.SetSingleLine(true);
@@ -177,6 +208,7 @@ public partial class MainActivity
             heading.AddView(DrawerIconView(drawer), iconPosition);
             bool showDuration = showUsage;
             var detail = Text(showDuration ? AppOrganization.FormatDuration(contents.Select(a => a.PackageName).Distinct().Sum(p => usage.GetValueOrDefault(p))) : contents.Length.ToString(), showDuration ? 9 : 11, true);
+            TrackPageText(detail, palette.Muted);
             detail.ContentDescription = showDuration ? Localize(Resource.String.ui_drawer_usage) + detail.Text : Counted(contents.Length, Resource.Plurals.app);
             if (!showDuration)
                 detail.SetPadding(Dp(6), 0, Dp(6), 0);
@@ -190,8 +222,13 @@ public partial class MainActivity
             drawerContent.SetClipChildren(true);
             void Populate()
             {
-                grouped.Add(drawerContent, contents);
-                Gap(drawerContent, 2);
+                if (contents.Length == 0)
+                    AddDrawerEmptyAction(Resource.String.drawer_is_empty, Resource.String.drawer_add_apps, () => SelectDrawerApps(drawer), drawerContent);
+                else
+                {
+                    grouped.Add(drawerContent, contents);
+                    Gap(drawerContent, 2);
+                }
             }
             heading.Click += (_, _) => FoldDrawer(drawer, drawerContent, heading, Populate);
             BindHoldHaptics(heading);
@@ -324,7 +361,11 @@ public partial class MainActivity
     }
 
     private int EffectiveColumns => Math.Min(state.Columns, FontScale >= 1.8f ? 2 : FontScale >= 1.3f ? 3 : state.Columns);
-    private int RequestedTileIconSize(int percent, bool wide = false) => Math.Min((int)Math.Round((wide ? 44 : EffectiveColumns >= 6 ? 38 : EffectiveColumns == 5 ? 44 : 52) * percent / 100d),
+    private bool UseDrawerListRows => EffectiveColumns == 1;
+    private const int ListRowLabelSize = 15;
+    private int RequestedTileIconSize(int percent, bool wide = false) => UseDrawerListRows
+        ? (int)Math.Round(30 * percent / 100d)
+        : Math.Min((int)Math.Round((wide ? 44 : EffectiveColumns >= 6 ? 38 : EffectiveColumns == 5 ? 44 : 52) * percent / 100d),
         Math.Max(24, wide ? (Math.Min(720, Resources!.Configuration!.ScreenWidthDp) - 32) * 2 / EffectiveColumns - 72 : (Math.Min(720, Resources!.Configuration!.ScreenWidthDp) - 32) / EffectiveColumns - 20));
     private int TileIconSize => RequestedTileIconSize(state.TileIconScale);
     private Action<int> FitTileIcon(FrameLayout slot, View icon, int size)
@@ -353,6 +394,12 @@ public partial class MainActivity
     {
         get
         {
+            if (UseDrawerListRows)
+            {
+                float textHeight = (state.ShowLabels ? ListRowLabelSize : 0) + (state.ShowUsage ? 11 : 0);
+                float contentHeight = Math.Max(TileIconSize, textHeight * FontScale * 1.3f);
+                return Math.Max(Math.Max(48, state.TileHeight / 2f), contentHeight + 12);
+            }
             if (FontScale <= 1.1f)
                 return state.TileHeight;
             int icon = RequestedTileIconSize(100);
@@ -635,20 +682,29 @@ public partial class MainActivity
         var surface = colours.Surface;
         var border = outlined && !rule.Highlight ? palette.Muted : (Color?)null;
         bool customTint = rule.TileStyle is "Light" or "Dark" or "Accent" || rule.TileStyle == "Default" && rule.Highlight;
-        bool glass = state.DrawerIconGlass && ApplyGlassCard(tile, state.CornerRadius,
+        bool transparent = HasTransparentDrawer;
+        bool glass = !transparent && state.DrawerIconGlass && ApplyGlassCard(tile, state.CornerRadius,
             customTint && !locked ? surface : null, recycled: recycled, appIcon: true);
-        if (glass && (!customTint || locked))
+        if (transparent || glass && (!customTint || locked))
             foreground = palette.Text;
+        if (transparent && rule.Highlight)
+            border = palette.Accent;
         Color appInk = state.AccentAppLabelsAndIcons
-            ? AppInk(foreground, glass ? GlassAppSurface(customTint && !locked ? surface : null) : surface) : foreground;
+            ? AppInk(foreground, glass || transparent ? GlassAppSurface(glass && customTint && !locked ? surface : null) : surface) : foreground;
+        Color? labelTint = glass ? customTint && !locked ? surface : palette.Card : null;
+        Color preferredLabel = state.AccentAppLabelsAndIcons ? Color.ParseColor(palette.SourceAccent) : foreground;
         Color iconInk = state.IconStyle == "Monochrome" ? appInk : foreground;
+        var fill = glass || transparent ? Color.Transparent : surface;
         tile.Background = locked
-            ? new FingerprintDrawable(glass ? Color.Transparent : surface,
-                glass || !rule.Highlight ? palette.Accent : palette.OnAccent, Dp(state.CornerRadius), border)
-            : outlined ? Background(glass ? Color.Transparent : surface, state.CornerRadius, border)
-            : glass ? null : Surface(surface, state.CornerRadius, rule.Highlight);
+            ? new FingerprintDrawable(fill, glass || transparent || !rule.Highlight ? palette.Accent : palette.OnAccent, Dp(state.CornerRadius), border)
+            : outlined || transparent && border.HasValue ? Background(fill, state.CornerRadius, border)
+            : glass || transparent ? null : Surface(surface, state.CornerRadius, rule.Highlight);
 
-        tile.SetPadding(Dp(6), Dp(6), Dp(6), Dp(10));
+        bool listRow = UseDrawerListRows;
+        if (listRow)
+            tile.SetPaddingRelative(Dp(12), Dp(6), Dp(12), Dp(6));
+        else
+            tile.SetPadding(Dp(6), Dp(6), Dp(6), Dp(10));
 
         tile.SetGravity(GravityFlags.Center);
 
@@ -656,37 +712,31 @@ public partial class MainActivity
             AppOrganization.DisplayName(state, app)
             + (locked ? Localize(Resource.String.ui_locked) : "")
             + (state.LayeredInterface ? Localize(Resource.String.ui_hold_for_app_actions) : Localize(Resource.String.ui_hold_to_customize));
-        if (rule.Wide)
+        if (listRow || rule.Wide)
         {
             var top = Stack(true);
             top.SetGravity(GravityFlags.CenterVertical);
-            var wideIcon = new FrameLayout(this);
-            FitTileIcon(wideIcon, DrawerAppIcon(app, iconInk), RequestedTileIconSize(state.TileIconScale, true));
-            top.AddView(wideIcon, new LinearLayout.LayoutParams(Dp(RequestedTileIconSize(state.TileIconScale, true)), -1));
+            var iconBox = new FrameLayout(this);
+            int size = RequestedTileIconSize(state.TileIconScale, wide: !listRow);
+            FitTileIcon(iconBox, DrawerAppIcon(app, iconInk), size);
+            top.AddView(iconBox, new LinearLayout.LayoutParams(Dp(size), listRow ? Dp(size) : -1));
             var labels = Stack();
-            labels.SetPadding(Dp(10), 0, 0, 0);
-            var label = Text(AppOrganization.DisplayName(state, app), 14, true, foreground);
-            StyleAppLabel(label, appInk, state.AccentAppLabelsAndIcons);
-            label.SetSingleLine(true);
-            label.Ellipsize = Android.Text.TextUtils.TruncateAt.End;
-            labels.AddView(label, Match());
+            labels.SetPaddingRelative(Dp(listRow ? 14 : 10), 0, listRow && state.ShowNotificationBadges ? Dp(24) : 0, 0);
+            if (!listRow || state.ShowLabels)
+            {
+                var label = Text(AppOrganization.DisplayName(state, app), listRow ? ListRowLabelSize : 14, !listRow, foreground);
+                StyleAppLabel(label, appInk, state.AccentAppLabelsAndIcons);
+                if (transparent || glass) TrackPageText(label, preferredLabel, labelTint);
+                label.SetSingleLine(true);
+                label.Ellipsize = Android.Text.TextUtils.TruncateAt.End;
+                labels.AddView(label, Match());
+            }
             if (showUsage)
                 labels.AddView(Text(AppOrganization.FormatDuration(duration), 9, color: foreground), Match());
             top.AddView(labels, new LinearLayout.LayoutParams(0, -2, 1));
             tile.AddView(top, new LinearLayout.LayoutParams(-1, 0, 1));
-            var actions = Stack(true);
-            foreach (var (name, action) in new (string, Action)[] { (Localize(Resource.String.ui_open), () => Launch(app)), (Localize(Resource.String.drawer_app_info), () => AppInfo(app)) })
-            {
-                var chip = Text(name, 10, color: foreground);
-                chip.Gravity = GravityFlags.Center;
-                chip.Background = Background(Color.Transparent, 24, foreground);
-                TouchFeedback(chip, 24);
-                chip.Click += (_, _) => action();
-                var cp = new LinearLayout.LayoutParams(0, Dp(48), 1);
-                cp.SetMargins(Dp(2), Dp(4), Dp(2), 0);
-                actions.AddView(chip, cp);
-            }
-            tile.AddView(actions, Match());
+            if (!listRow)
+                AddWideTileActions(tile, app, foreground);
         }
         else
         {
@@ -698,6 +748,7 @@ public partial class MainActivity
             {
                 var label = Text(AppOrganization.DisplayName(state, app), DrawerLabelSize, color: foreground);
                 StyleAppLabel(label, appInk, state.AccentAppLabelsAndIcons);
+                if (transparent || glass) TrackPageText(label, preferredLabel, labelTint);
                 label.Gravity = GravityFlags.Center;
                 label.SetSingleLine(true);
                 label.Ellipsize = Android.Text.TextUtils.TruncateAt.End;
@@ -718,6 +769,23 @@ public partial class MainActivity
         tile.Click += (_, _) => Launch(app);
         tile.LongClick += (_, _) => InspectAppTile(app, wrapped);
         return wrapped;
+    }
+
+    private void AddWideTileActions(LinearLayout tile, AppEntry app, Color foreground)
+    {
+        var actions = Stack(true);
+        foreach (var (name, action) in new (string, Action)[] { (Localize(Resource.String.ui_open), () => Launch(app)), (Localize(Resource.String.drawer_app_info), () => AppInfo(app)) })
+        {
+            var chip = Text(name, 10, color: foreground);
+            chip.Gravity = GravityFlags.Center;
+            chip.Background = Background(Color.Transparent, 24, foreground);
+            TouchFeedback(chip, 24);
+            chip.Click += (_, _) => action();
+            var cp = new LinearLayout.LayoutParams(0, Dp(48), 1);
+            cp.SetMargins(Dp(2), Dp(4), Dp(2), 0);
+            actions.AddView(chip, cp);
+        }
+        tile.AddView(actions, Match());
     }
 
     private View NotificationIcon(string package, Color? iconInk = null)
@@ -823,7 +891,10 @@ public partial class MainActivity
     {
         if (page == "Root")
         {
-            RenderRootCommands();
+            if (SearchingDownloads || DirectFileTransfer.TryGetUrl(query, out _))
+                RenderDownloadSearch();
+            else
+                RenderRootCommands();
             return;
         }
         if (page == "Conversations")
@@ -831,7 +902,6 @@ public partial class MainActivity
             RenderConversations();
             return;
         }
-        RenderAppSearch();
     }
 
     private void AppInfo(AppEntry app) => OpenIntent(new Intent(Android.Provider.Settings.ActionApplicationDetailsSettings, Uri.Parse("package:" + app.PackageName)));
@@ -945,7 +1015,7 @@ public partial class MainActivity
         TrackOpenSheet(dialog);
         if (OperatingSystem.IsAndroidVersionAtLeast(30))
             dialog.Window.InsetsController?.SetSystemBarsAppearance(palette.Light ? 24 : 0, 24);
-        if (OperatingSystem.IsAndroidVersionAtLeast(30) && state.MinimalStatusBar && IsHomePage)
+        if (OperatingSystem.IsAndroidVersionAtLeast(30) && UsesLauncherStatusBar)
             dialog.Window.InsetsController?.Hide(WindowInsets.Type.StatusBars());
         overlay.RequestApplyInsets();
     }
@@ -1029,7 +1099,9 @@ public partial class MainActivity
             Paragraph(Localize(Resource.String.ui_app_lock_protects_launches_and_app_editing_through_launcher), panel);
             SectionCaption(panel, Localize(Resource.String.ui_layout));
             SettingRow(panel, Localize(Resource.String.ui_drawer), state.Drawers.First(d => d.Id == rule.DrawerId).Name, () =>
-                Choose(Resource.String.ui_move_to_drawer, state.Drawers.Select(DrawerName).ToArray(), i => Change(() => rule.DrawerId = state.Drawers[i].Id), state.Drawers.FindIndex(d => d.Id == rule.DrawerId)));
+                Choose(Resource.String.ui_move_to_drawer, state.Drawers.Select(DrawerName).ToArray(), i =>
+                    Change(() => ChangeAppPlacement(Resource.String.app_placement_moved, [app.Id], () => rule.DrawerId = state.Drawers[i].Id)),
+                    state.Drawers.FindIndex(d => d.Id == rule.DrawerId)));
             SettingRow(panel, Localize(Resource.String.ui_rename), rule.Label ?? app.Label, () => Prompt(Resource.String.ui_app_name, rule.Label ?? app.Label, s => Change(() => rule.Label = LauncherState.CleanName(s, app.Label))));
             SettingRow(panel, Localize(Resource.String.ui_search_aliases), rule.SearchAliases.Length == 0 ? Localize(Resource.String.ui_find_this_app_using_your_own_words) : rule.SearchAliases, () => Prompt(Resource.String.ui_search_aliases, rule.SearchAliases, s => Change(() => rule.SearchAliases = s.Trim()[..Math.Min(s.Trim().Length, 240)])));
             ToggleRow(panel, Localize(Resource.String.ui_expanded_tile), rule.Wide, v => Change(() => rule.Wide = v));
@@ -1038,7 +1110,9 @@ public partial class MainActivity
                 Choose(Resource.String.ui_daily_goal, [Localize(Resource.String.ui_off), Localize(Resource.String.ui_15_minutes), Localize(Resource.String.ui_30_minutes), Localize(Resource.String.ui_45_minutes), Localize(Resource.String.ui_60_minutes), Localize(Resource.String.ui_90_minutes), Localize(Resource.String.ui_120_minutes)], i => Change(() => rule.DailyGoalMinutes = new[] { 0, 15, 30, 45, 60, 90, 120 }[i]), Array.IndexOf(new[] { 0, 15, 30, 45, 60, 90, 120 }, rule.DailyGoalMinutes)));
             var move = Stack(true);
             RootActions(panel, (Localize(Resource.String.ui_move_earlier), () => Change(() => MoveApp(app, -1))), (Localize(Resource.String.ui_move_later), () => Change(() => MoveApp(app, 1))));
-            panel.AddView(Button(rule.Hidden ? Localize(Resource.String.ui_show_app) : Localize(Resource.String.ui_hide_from_launcher), () => Change(() => rule.Hidden = !rule.Hidden)), Match());
+            panel.AddView(Button(rule.Hidden ? Localize(Resource.String.ui_show_app) : Localize(Resource.String.ui_hide_from_launcher), () =>
+                Change(() => ChangeAppPlacement(rule.Hidden ? Resource.String.app_placement_shown : Resource.String.app_placement_hidden,
+                    [app.Id], () => rule.Hidden = !rule.Hidden))), Match());
             Gap(panel);
             panel.AddView(Button(Localize(Resource.String.ui_android_app_info), () => { dialog.Dismiss(); AppInfo(app); }), Match());
             Gap(panel);
@@ -1059,6 +1133,7 @@ public partial class MainActivity
         if (target < 0 || target >= siblings.Count)
             return;
         var other = state.Apps[siblings[target].Id];
-        (other.Order, rule.Order) = (rule.Order, other.Order);
+        ChangeAppPlacement(Resource.String.app_placement_moved, [app.Id, siblings[target].Id],
+            () => (other.Order, rule.Order) = (rule.Order, other.Order));
     }
 }

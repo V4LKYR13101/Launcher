@@ -2,7 +2,7 @@
     <string name="setup_export">Exportera utseende</string>
     <string name="setup_import">Importera utseende</string>
     <string name="setup_ready">Sparat i Studio. Spara eller dela en .launcher-kopia.</string>
-    <string name="setup_contents">Innehåller inställningar för bakgrund, klocka, accentfärg, glas, ikoner, väder och batterivisning. Filen kan även innehålla en bild av hemskärmen med ikonerna i nederkanten. Anpassade ikonval innehåller de apparnas identifierare.</string>
+    <string name="setup_contents">Innehåller inställningar för bakgrund, klocka, accentfärg, glas, ikoner, applåda, tangentbord, väder och batterivisning. Filen kan även innehålla en bild av hemskärmen med ikonerna i nederkanten. Anpassade ikonval innehåller de apparnas identifierare.</string>
     <string name="setup_save_file">Spara fil</string>
     <string name="setup_share_file">Dela fil</string>
     <string name="setup_saved">Launchers utseende sparades.</string>
@@ -31,4 +31,13 @@
     <string name="studio_save_import">Spara i Studio</string>
     <string name="studio_depth_downloading">Hämtar filer för att aktivera bakgrundsdjup</string>
     <string name="studio_depth_download_failed">Det gick inte att hämta djupfilerna. Tryck på utseendet igen för att försöka igen.</string>
+    <string name="drawer_open_match" formatted="false">"Öppna {0}"</string>
+    <string name="setup_drawer_title" formatted="false">"Hur vill du öppna applådan?"</string>
+    <string name="setup_drawer_groups" formatted="false">"Applådor"</string>
+    <string name="setup_drawer_all_apps" formatted="false">"Bläddra bland alla appar i en lista"</string>
+    <string name="setup_drawer_grouped" formatted="false">"Bläddra bland appar i de lådor du ordnar"</string>
+    <string name="studio_preview_look" formatted="false">"Förhandsvisa utseendet"</string>
+    <string name="studio_preview_current" formatted="false">"Förhandsvisa nuvarande utseende"</string>
+    <string name="studio_preview_home" formatted="false">"Hem"</string>
+    <string name="studio_preview_agenda_empty" formatted="false">"Inga kommande händelser"</string>
 </resources>

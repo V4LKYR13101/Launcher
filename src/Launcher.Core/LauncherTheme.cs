@@ -23,6 +23,8 @@ public sealed record LauncherTheme
     public string HomeClockAlignment { get; init; } = "Center";
     public HomeClockPosition? HomeClockPosition { get; init; }
     public string HomeClockFont { get; init; } = "Default";
+    public string HomeClockStyle { get; init; } = "Classic";
+    public int HomeClockOpacity { get; init; } = 100;
     public int HomeClockSize { get; init; } = 100;
     public int HomeClockWeight { get; init; } = 100;
     public bool ShowHomeBattery { get; init; } = true;
@@ -35,6 +37,14 @@ public sealed record LauncherTheme
     public bool LiquidGlassCards { get; init; } = true;
     public GlassAppearance GlassAppearance { get; init; } = GlassAppearance.Default;
     public bool DrawerIconGlass { get; init; } = true;
+    public bool? TransparentDrawerBackground { get; init; }
+    public string? DrawerStyle { get; init; }
+    public string? DrawerLayout { get; init; }
+    public bool? ShowDrawerAlphabetIndex { get; init; }
+    public bool? LauncherKeyboardEnabled { get; init; }
+    public bool? AutoKeyboardInAllApps { get; init; }
+    public bool? TransparentKeyboardBackground { get; init; }
+    public string? KeyboardTextColour { get; init; }
     public bool PinnedIconGlass { get; init; } = true;
     public bool LayeredInterface { get; init; } = true;
     public bool TiltDepth { get; init; }
@@ -79,6 +89,8 @@ public sealed record LauncherTheme
         HomeClockAlignment = state.HomeClockAlignment,
         HomeClockPosition = state.HomeClockPosition,
         HomeClockFont = state.HomeClockFont,
+        HomeClockStyle = state.HomeClockStyle,
+        HomeClockOpacity = state.HomeClockOpacity,
         HomeClockSize = state.HomeClockSize,
         HomeClockWeight = state.HomeClockWeight,
         ShowHomeBattery = state.ShowHomeBattery,
@@ -91,6 +103,14 @@ public sealed record LauncherTheme
         LiquidGlassCards = state.LiquidGlassCards,
         GlassAppearance = state.GlassAppearance,
         DrawerIconGlass = state.DrawerIconGlass,
+        TransparentDrawerBackground = state.TransparentDrawerBackground,
+        DrawerStyle = state.EffectiveDrawerStyle,
+        DrawerLayout = state.DrawerLayout ?? "Vertical",
+        ShowDrawerAlphabetIndex = state.ShowDrawerAlphabetIndex,
+        LauncherKeyboardEnabled = state.LauncherKeyboardEnabled,
+        AutoKeyboardInAllApps = state.AutoKeyboardInAllApps,
+        TransparentKeyboardBackground = state.TransparentKeyboardBackground,
+        KeyboardTextColour = state.KeyboardTextColour,
         PinnedIconGlass = state.PinnedIconGlass != false,
         LayeredInterface = state.LayeredInterface,
         TiltDepth = state.TiltDepth,
@@ -125,6 +145,8 @@ public sealed record LauncherTheme
         state.HomeClockAlignment = HomeClockAlignment;
         state.HomeClockPosition = HomeClockPosition;
         state.HomeClockFont = HomeClockFont;
+        state.HomeClockStyle = HomeClockStyle;
+        state.HomeClockOpacity = HomeClockOpacity;
         state.HomeClockSize = HomeClockSize;
         state.HomeClockWeight = HomeClockWeight;
         state.ShowHomeBattery = ShowHomeBattery;
@@ -137,6 +159,14 @@ public sealed record LauncherTheme
         state.LiquidGlassCards = LiquidGlassCards;
         state.GlassAppearance = GlassAppearance;
         state.DrawerIconGlass = DrawerIconGlass;
+        state.TransparentDrawerBackground = TransparentDrawerBackground ?? state.TransparentDrawerBackground;
+        state.DrawerStyle = DrawerStyle ?? state.DrawerStyle;
+        state.DrawerLayout = DrawerLayout ?? state.DrawerLayout;
+        state.ShowDrawerAlphabetIndex = ShowDrawerAlphabetIndex ?? state.ShowDrawerAlphabetIndex;
+        state.LauncherKeyboardEnabled = LauncherKeyboardEnabled ?? state.LauncherKeyboardEnabled;
+        state.AutoKeyboardInAllApps = AutoKeyboardInAllApps ?? state.AutoKeyboardInAllApps;
+        state.TransparentKeyboardBackground = TransparentKeyboardBackground ?? state.TransparentKeyboardBackground;
+        state.KeyboardTextColour = KeyboardTextColour ?? state.KeyboardTextColour;
         state.PinnedIconGlass = PinnedIconGlass;
         state.LayeredInterface = LayeredInterface;
         state.TiltDepth = TiltDepth;
@@ -158,6 +188,14 @@ public sealed record LauncherTheme
         appearance.Normalize();
         return CaptureAppearance(appearance) with
         {
+            TransparentDrawerBackground = TransparentDrawerBackground,
+            DrawerStyle = DrawerStyle == appearance.DrawerStyle ? DrawerStyle : null,
+            DrawerLayout = appearance.DrawerLayout,
+            ShowDrawerAlphabetIndex = ShowDrawerAlphabetIndex,
+            LauncherKeyboardEnabled = LauncherKeyboardEnabled,
+            AutoKeyboardInAllApps = AutoKeyboardInAllApps,
+            TransparentKeyboardBackground = TransparentKeyboardBackground,
+            KeyboardTextColour = KeyboardTextColour is null ? null : appearance.KeyboardTextColour,
             AppIcons = (AppIcons ?? []).Where(icon => icon is not null && IsComponentId(icon.AppId))
                 .Select(icon => icon.UseOriginalIcon ? icon with { IconPack = "", IconResource = "" }
                     : icon with { IconPack = IconToken(icon.IconPack), IconResource = IconToken(icon.IconResource) })

@@ -1,0 +1,19 @@
+<resources>
+    <string name="home_clock_style">Clock style</string>
+    <string name="home_clock_classic">Classic</string>
+    <string name="home_clock_stacked">Stacked</string>
+    <string name="home_clock_greeting">Greeting</string>
+    <string name="home_clock_weekday">Weekday</string>
+    <string name="home_clock_calendar">Calendar</string>
+    <string name="home_clock_flip">Flip</string>
+    <string name="home_clock_good_morning">Good morning</string>
+    <string name="home_clock_good_afternoon">Good afternoon</string>
+    <string name="home_clock_good_evening">Good evening</string>
+    <string name="home_clock_split_weekday">Split weekday</string>
+    <string name="home_clock_words">Word clock</string>
+    <string name="home_clock_opacity">Clock opacity</string>
+    <string name="home_clock_weather">Clock weather</string>
+    <string name="home_clock_options">Clock options</string>
+    <string name="home_clock_options_summary">Visibility, alignment, font and size</string>
+    <string name="home_clock_position_reset">Reset position</string>
+</resources>

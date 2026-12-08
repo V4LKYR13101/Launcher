@@ -1138,6 +1138,7 @@
     <string name="ui_swipe_right_on_home" formatted="false">"Svep åt höger på startskärmen"</string>
     <string name="ui_swipe_up_to_close_system_panel" formatted="false">"Svep uppåt för att stänga systempanelen"</string>
     <string name="ui_switch_to_app_search" formatted="false">"Växla till appsökning"</string>
+    <string name="ui_switch_to_commands" formatted="false">"Växla till kommandon"</string>
     <string name="ui_switch_to_dark" formatted="false">"Växla till mörkt tema"</string>
     <string name="ui_switch_to_download" formatted="false">"Växla till hämtning"</string>
     <string name="ui_switch_to_file_search" formatted="false">"Växla till filsökning"</string>
@@ -1503,8 +1504,6 @@
     <string name="ui_play_privacy_device">Launcher använder listan över installerade appar för att bygga startskärmen och applådorna. Layout, anteckningar och inställningar sparas i appen på enheten. Om du ger Launcher aviseringsåtkomst kan du visa och hantera valda aviseringar i appen.</string>
     <string name="ui_play_privacy_network">Om du använder väder, nyheter, hämtningar eller valfria modellpaket ansluter Launcher till den valda tjänsten eller hämtningskällan. Den externa tjänsten får de uppgifter som behövs för begäran, till exempel en väderort, en flödesadress eller en hämtningsadress. Google Discover öppnas med Google-appen.</string>
     <string name="ui_play_privacy_choices">Du kan återkalla valfria behörigheter i Androids inställningar. Du väljer var exporterade layouter och filer sparas. Om du rensar Launchers lagring tas appens lokala data bort. Exporterade kopior och filer som sparats någon annanstans finns kvar. Använd utvecklarens kontaktuppgifter i Google Play om du har frågor.</string>
-    <string name="ui_open_keyboard_in_all_apps" formatted="false">Öppna tangentbordet i Alla appar</string>
-    <string name="ui_open_keyboard_in_all_apps_description" formatted="false">När du går från den grupperade applådan till Alla appar</string>
     <string name="ui_home_clock_font" formatted="false">Startskärmsklockans typsnitt</string>
     <string name="ui_home_clock_size" formatted="false">Startskärmsklockans storlek</string>
     <string name="ui_home_clock_weight" formatted="false">Startskärmsklockans teckenvikt</string>

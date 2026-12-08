@@ -35,6 +35,7 @@ public partial class MainActivity
             (Localize(Resource.String.studio_export_current), ExportCurrentStudioSetup)),
             fixedHeader: (header, _) =>
             {
+                SettingRow(header, Localize(Resource.String.studio_preview_current), "", PreviewCurrentStudioLook, "photo");
                 studioHint = Text(Localize(Resource.String.studio_switch_hint), 13, color: palette.Muted);
                 header.AddView(studioHint, Match());
             },
@@ -126,10 +127,44 @@ public partial class MainActivity
                 caption.AddView(date, Match());
                 haze.AddView(caption, Match());
                 card.AddView(haze, new FrameLayout.LayoutParams(-1, -2, GravityFlags.Bottom));
+                var inspect = IconButton("photo", Localize(Resource.String.studio_preview_look) + " " + name,
+                    () => PreviewSavedStudioLook(setup), Color.White);
+                inspect.Background = Background(Color.Argb(176, 0, 0, 0), 18);
+                card.AddView(inspect, new FrameLayout.LayoutParams(Dp(48), Dp(48), GravityFlags.Top | GravityFlags.End)
+                {
+                    TopMargin = Dp(5),
+                    MarginEnd = Dp(5)
+                });
                 row.AddView(card, layout);
             }
             gallery.AddView(row, new LinearLayout.LayoutParams(-1, -2) { BottomMargin = i + 2 < setups.Count ? gap : 0 });
         }
+    }
+
+    private void PreviewCurrentStudioLook()
+    {
+        var theme = LauncherTheme.Capture(state, apps);
+        string photoKey = state.BackgroundPhoto;
+        var context = ApplicationContext!;
+        var look = new Lazy<LauncherThemePackage>(() => new(theme, theme.BackgroundSource == "Photo"
+            ? LauncherBackgroundPhoto.ReadSetupPhoto(context, photoKey) : null));
+        Sheet(Localize(Resource.String.studio_preview_current), (panel, _) => AddStudioLookPreview(panel, look),
+            allowSceneGlass: true);
+    }
+
+    private void PreviewSavedStudioLook(StudioSetup setup)
+    {
+        var library = Studio;
+        var look = new Lazy<LauncherThemePackage>(() =>
+        {
+            using var input = library.Open(setup);
+            return LauncherThemePackage.Read(input);
+        });
+        Sheet(StudioName(setup.Name), (panel, _) => AddStudioLookPreview(panel, look),
+            (footer, dialog) => DialogActions(footer,
+                (Localize(Resource.String.ui_cancel), dialog.Dismiss),
+                (Localize(Resource.String.setup_apply), () => { dialog.Dismiss(); SwitchStudioSetup(setup); })),
+            allowSceneGlass: true);
     }
 
     private sealed class StudioGrid(Context context) : LinearLayout(context)

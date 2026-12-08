@@ -1,0 +1,17 @@
+<resources>
+    <string name="settings_today_title" formatted="false">"Hoy y widgets"</string>
+    <string name="settings_search_title" formatted="false">"Búsqueda y descargas"</string>
+    <string name="settings_apps_summary" formatted="false">"Diseño del cajón, mosaicos, iconos y aplicaciones ocultas"</string>
+    <string name="settings_visual_summary" formatted="false">"Tema, fondo, cristal y movimiento"</string>
+    <string name="settings_today_summary" formatted="false">"Tarjetas, noticias y tiempo"</string>
+    <string name="settings_notifications_summary" formatted="false">"Notificaciones, controles rápidos y panel del sistema"</string>
+    <string name="settings_device_summary" formatted="false">"Permisos, privacidad, copias, idioma y reloj"</string>
+    <string name="settings_search_summary" formatted="false">"Descargas y búsqueda de archivos, fotos y documentos"</string>
+    <string name="settings_effects_title" formatted="false">"Efectos"</string>
+    <string name="settings_layout_title" formatted="false">"Diseño"</string>
+    <string name="settings_device_title" formatted="false">"General"</string>
+    <string name="settings_motion_keywords" formatted="false">"movimiento animación transición vibración háptica"</string>
+    <string name="settings_theme_keywords" formatted="false">"color acento tema claro oscuro"</string>
+    <string name="settings_opacity_keywords" formatted="false">"opacidad transparencia atenuación fondo"</string>
+    <string name="settings_columns_keywords" formatted="false">"columnas filas cuadrícula una dos elementos por fila"</string>
+</resources>

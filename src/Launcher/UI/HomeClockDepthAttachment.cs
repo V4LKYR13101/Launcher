@@ -15,6 +15,14 @@ internal sealed class WallpaperDepthGeometry(View root)
     private readonly int[] viewLocation = new int[2], rootLocation = new int[2];
     private readonly RectF image = new();
 
+    internal Color? SampleBehind(View view, LauncherWallpaperDrawable wallpaper, Rect area)
+    {
+        view.GetLocationInWindow(viewLocation);
+        root.GetLocationInWindow(rootLocation);
+        area.Offset(viewLocation[0] - rootLocation[0], viewLocation[1] - rootLocation[1]);
+        return wallpaper.SampleBehind(area, root.Width, root.Height);
+    }
+
     internal WallpaperDepthProjection? Project(View view, LauncherWallpaperDrawable wallpaper)
     {
         if (view.Width <= 0 || view.Height <= 0 || wallpaper.Bounds.IsEmpty) return null;
@@ -106,7 +114,7 @@ internal sealed class HomeClockDepthAttachment(Context context, View root, HomeC
                 {
                     // Keep smaller labels and icons readable even when a foreground object covers them entirely.
                     mask = WallpaperDepthProjection.CreateMask(projection.Sample(foreground.Map, width, height),
-                        width, height, foreground.Cutoff, 127);
+                        width, height, foreground.Cutoff, 48);
                 }
                 catch (Exception error) when (error is Java.Lang.RuntimeException or Java.Lang.OutOfMemoryError or OutOfMemoryException)
                 {

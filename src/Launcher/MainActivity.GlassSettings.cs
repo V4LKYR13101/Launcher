@@ -74,7 +74,7 @@ public partial class MainActivity
             }), Match());
 
             SeekBar AddSlider(int labelId, int max, int initial, Func<int, GlassAppearance> change)
-                => GlassSlider(advanced, labelId, max, initial, value =>
+                => AddPercentSlider(advanced, labelId, max, initial, value =>
                 {
                     draft = change(value);
                     previewGlass.SetAppearance(draft);
@@ -130,7 +130,7 @@ public partial class MainActivity
             if (group.GetChildAt(i) is { } child) SetControlEnabled(child, enabled);
     }
 
-    private SeekBar GlassSlider(LinearLayout panel, int labelId, int max, int initial, Action<int> change)
+    private SeekBar AddPercentSlider(LinearLayout panel, int labelId, int max, int initial, Action<int> change)
     {
         string label = Localize(labelId);
         var heading = Stack(true);
@@ -217,7 +217,7 @@ public partial class MainActivity
         var custom = Stack();
         custom.SetPaddingRelative(Dp(12), Dp(8), Dp(12), 0);
         panel.AddView(custom, Match());
-        var opacity = GlassSlider(custom, Resource.String.glass_opacity, 100, initial.BackgroundOpacity,
+        var opacity = AddPercentSlider(custom, Resource.String.glass_opacity, 100, initial.BackgroundOpacity,
             value => change(selected, value));
         var hex = new EditText(this)
         {

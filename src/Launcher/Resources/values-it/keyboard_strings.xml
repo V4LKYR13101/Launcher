@@ -1,0 +1,22 @@
+<resources>
+    <string name="keyboard_open_in_all_apps" formatted="false">"Apri la tastiera in Tutte le app"</string>
+    <string name="keyboard_open_in_all_apps_detail" formatted="false">"Digitando si apre la barra dei comandi in Oggi"</string>
+    <string name="keyboard_enabled" formatted="false">"Usa la tastiera di Launcher"</string>
+    <string name="keyboard_enabled_detail" formatted="false">"Usa per la ricerca e le risposte alle notifiche"</string>
+    <string name="keyboard_system_active" formatted="false">"Tastiera Android"</string>
+    <string name="keyboard_title" formatted="false">"Tastiera"</string>
+    <string name="keyboard_settings_summary" formatted="false">"Sfondo e colore del testo"</string>
+    <string name="keyboard_background" formatted="false">"Sfondo della tastiera"</string>
+    <string name="keyboard_solid" formatted="false">"Tinta unita"</string>
+    <string name="keyboard_text_colour" formatted="false">"Colore del testo"</string>
+    <string name="keyboard_automatic" formatted="false">"Automatico"</string>
+    <string name="keyboard_black" formatted="false">"Nero"</string>
+    <string name="keyboard_white" formatted="false">"Bianco"</string>
+    <string name="keyboard_preview" formatted="false">"Prova la tastiera"</string>
+    <string name="keyboard_shift" formatted="false">"Maiuscole"</string>
+    <string name="keyboard_backspace" formatted="false">"Cancella"</string>
+    <string name="keyboard_symbols" formatted="false">"Simboli"</string>
+    <string name="keyboard_letters" formatted="false">"Lettere"</string>
+    <string name="keyboard_space" formatted="false">"Spazio"</string>
+    <string name="keyboard_use_system" formatted="false">"Usa la tastiera di sistema"</string>
+</resources>

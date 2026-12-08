@@ -41,7 +41,7 @@ public partial class MainActivity
 
     private bool HasSearchablePhotos => ImageSearch.Enabled && ImageSearch.HasIndex ||
         PhotoSearchPack.Text(this).Searchable || PhotoSearchPack.Faces(this).Searchable;
-    private bool SearchingFiles => searching && IsAppsSurface && searchMode == AppSearchMode.Files;
+    private bool SearchingFiles => IsTodaySearch && searchMode == SearchMode.Files;
 
     private void RequestFileSearchAccess()
     {

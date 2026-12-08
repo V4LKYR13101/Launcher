@@ -1,0 +1,19 @@
+<resources>
+    <string name="home_clock_style">Stile dell’orologio</string>
+    <string name="home_clock_classic">Classico</string>
+    <string name="home_clock_stacked">Sovrapposto</string>
+    <string name="home_clock_greeting">Saluto</string>
+    <string name="home_clock_weekday">Giorno della settimana</string>
+    <string name="home_clock_calendar">Calendario</string>
+    <string name="home_clock_flip">A riquadri</string>
+    <string name="home_clock_good_morning">Buongiorno</string>
+    <string name="home_clock_good_afternoon">Buon pomeriggio</string>
+    <string name="home_clock_good_evening">Buonasera</string>
+    <string name="home_clock_split_weekday">Giorno diviso</string>
+    <string name="home_clock_words">Orologio in parole</string>
+    <string name="home_clock_opacity">Opacità dell’orologio</string>
+    <string name="home_clock_weather">Meteo sull’orologio</string>
+    <string name="home_clock_options">Opzioni dell’orologio</string>
+    <string name="home_clock_options_summary">Visibilità, allineamento, carattere e dimensione</string>
+    <string name="home_clock_position_reset">Ripristina posizione</string>
+</resources>

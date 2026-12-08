@@ -215,7 +215,9 @@ public partial class MainActivity
         title.Ellipsize = Android.Text.TextUtils.TruncateAt.End;
         summary.AddView(title, new LinearLayout.LayoutParams(0, -2, 1));
         var posted = DateTimeOffset.FromUnixTimeMilliseconds(item.Time).ToLocalTime();
-        var time = Text(posted.ToString(posted.Date == DateTime.Today ? "HH:mm" : "d MMM"), 11, color: palette.Muted);
+        var time = Text(posted.ToString(posted.Date == DateTime.Today ? "HH:mm" : "d MMM", UiCulture), 11,
+            color: Palette.ReadableOn(palette.Muted, palette.Card));
+        if (liquidGlass is not null) TrackPageText(time, palette.Muted, palette.Card);
         time.SetPaddingRelative(Dp(8), Dp(2), 0, 0);
         time.ContentDescription = posted.ToString("f", UiCulture);
         summary.AddView(time);

@@ -1,11 +1,19 @@
 <resources>
+    <string name="drawer_jump_letter" formatted="false">"Ir a las aplicaciones que empiezan por {0}"</string>
+    <string name="drawer_jump_symbols" formatted="false">"Ir a las aplicaciones que empiezan por números o símbolos"</string>
+    <string name="drawer_alphabet_index">Índice alfabético</string>
+    <string name="drawer_alphabet_index_keywords">Todas las aplicaciones letras lado derecho barra de desplazamiento saltar</string>
+    <string name="drawer_appearance" formatted="false">"Apariencia del cajón"</string>
+    <string name="drawer_background" formatted="false">"Fondo de los iconos del cajón"</string>
+    <string name="drawer_background_cards" formatted="false">"Tarjetas"</string>
+    <string name="drawer_background_transparent" formatted="false">"Transparente"</string>
     <string name="drawer_last_used" formatted="false">"Último cajón utilizado"</string>
-    <string name="drawer_layout" formatted="false">"Diseño del cajón de aplicaciones"</string>
+    <string name="drawer_style">Estilo</string>
+    <string name="drawer_style_keywords">vista predeterminada aplicaciones agrupadas modo de apertura</string>
+    <string name="drawer_layout" formatted="false">"Diseño de Todas las aplicaciones"</string>
     <string name="drawer_vertical" formatted="false">"Vertical"</string>
     <string name="drawer_horizontal" formatted="false">"Páginas horizontales"</string>
     <string name="drawer_category" formatted="false">"Categorías"</string>
-    <string name="drawer_swipe_keyboard" formatted="false">"Abrir el teclado al deslizar hacia arriba"</string>
-    <string name="drawer_swipe_keyboard_detail" formatted="false">"Activa la búsqueda de aplicaciones al deslizar hacia arriba desde el inicio."</string>
     <string name="drawer_work_profile" formatted="false">"Trabajo"</string>
     <string name="drawer_app_info" formatted="false">"Información"</string>
     <string name="drawer_accessibility" formatted="false">"Accesibilidad"</string>
@@ -19,4 +27,13 @@
     <string name="drawer_previous" formatted="false">"Página anterior"</string>
     <string name="drawer_next" formatted="false">"Página siguiente"</string>
     <string name="drawer_page_count" formatted="false">"Página {0} de {1}"</string>
+    <string name="app_placement_moved">Aplicación movida</string>
+    <string name="app_placement_hidden">Aplicación oculta</string>
+    <string name="app_placement_shown">Aplicación visible</string>
+    <string name="drawer_clear_search">Borrar búsqueda</string>
+    <string name="drawer_no_search_results">Ninguna aplicación coincide con la búsqueda.</string>
+    <string name="drawer_no_visible_apps">No hay aplicaciones visibles.</string>
+    <string name="drawer_is_empty">Este cajón está vacío.</string>
+    <string name="drawer_add_apps">Añadir aplicaciones</string>
+    <string name="drawer_show_all_apps">Mostrar todas las aplicaciones</string>
 </resources>
