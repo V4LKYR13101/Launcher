@@ -89,7 +89,8 @@ public partial class MainActivity
     private async void RefreshWeather(bool force = false)
     {
         var w = state.Weather;
-        if (!w.Enabled || w.Latitude is null || w.Longitude is null || weatherLoading)
+        bool Needed() => force || w.Enabled || state.UseHomeClockWeather;
+        if (!Needed() || w.Latitude is null || w.Longitude is null || weatherLoading)
             return;
         if (!force && (w.RefreshMinutes == 0 || Now - weatherAttemptAt < 5 * 60_000L || w.Hours.Count > 0 && w.UpdatedAt > 0 && Now - w.UpdatedAt < w.RefreshMinutes * 60_000L))
             return;
@@ -101,7 +102,8 @@ public partial class MainActivity
         try
         {
             var reading = await WeatherClient.Fetch(latitude, longitude);
-            if (IsDestroyed || request != weatherRequest || !ReferenceEquals(w, state.Weather) || !w.Enabled || w.Latitude != latitude || w.Longitude != longitude)
+            if (IsDestroyed || request != weatherRequest || !ReferenceEquals(w, state.Weather) ||
+                !Needed() || w.Latitude != latitude || w.Longitude != longitude)
                 return;
             state.Weather.Temperature = reading.Temperature;
             state.Weather.High = reading.High;

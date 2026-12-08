@@ -8,7 +8,9 @@ namespace LauncherApp;
 public partial class MainActivity
 {
     private readonly Stack<string> layoutUndo = [];
-    private List<string> TodayOrder() => state.RootOrder.Where(id => id != "overview").Concat(new[] { "calendar", "weather", "media", "focus", "notes", "timers", "reminders", "calculator", "feeds", "tickets", "resources" }).Concat(state.ExtraCards.Select(c => c.Id)).Concat(state.Widgets.Select(w => "widget:" + w.Id)).Distinct().ToList();
+    private List<string> TodayOrder() => PrioritizeDefaultTodayCards(state.RootOrder.Where(id => id != "overview")
+        .Concat(new[] { "calendar", "weather", "media", "focus", "notes", "timers", "reminders", "calculator", "feeds", "tickets", "resources" })
+        .Concat(state.ExtraCards.Select(c => c.Id)).Concat(state.Widgets.Select(w => "widget:" + w.Id)).Distinct()).ToList();
     private void MoveTodayCard(string id, int direction)
     {
         var order = TodayOrder();
@@ -175,7 +177,18 @@ public partial class MainActivity
                 Toast(Localize(Resource.String.ui_select_at_least_one_app));
                 return;
             }
-            WithProtectedSettings(() => Choose(Resource.String.ui_destination_drawer, state.Drawers.Select(DrawerName).ToArray(), index => { RememberLayout(); foreach (string id in selected) state.Apps[id].DrawerId = state.Drawers[index].Id; Save(); DismissSheets(); RenderBody(); Toast(Counted(selected.Count, Resource.Plurals.app) + Localize(Resource.String.ui_moved)); }));
+            WithProtectedSettings(() => Choose(Resource.String.ui_destination_drawer, state.Drawers.Select(DrawerName).ToArray(), index =>
+            {
+                RememberLayout();
+                ChangeAppPlacement(Resource.String.app_placement_moved, selected, () =>
+                {
+                    foreach (string id in selected)
+                        if (state.Apps.TryGetValue(id, out var rule)) rule.DrawerId = state.Drawers[index].Id;
+                });
+                Save();
+                DismissSheets();
+                Render();
+            }));
         }
         )));
     }

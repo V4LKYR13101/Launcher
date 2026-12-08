@@ -1,0 +1,17 @@
+<resources>
+    <string name="settings_today_title" formatted="false">"Today &amp; widgets"</string>
+    <string name="settings_search_title" formatted="false">"Search &amp; downloads"</string>
+    <string name="settings_apps_summary" formatted="false">"Drawer layout, tiles, icons and hidden apps"</string>
+    <string name="settings_visual_summary" formatted="false">"Theme, wallpaper, glass and motion"</string>
+    <string name="settings_today_summary" formatted="false">"Cards, feeds and weather"</string>
+    <string name="settings_notifications_summary" formatted="false">"Notifications, quick controls and system panel"</string>
+    <string name="settings_device_summary" formatted="false">"Permissions, privacy, backups, language and watch"</string>
+    <string name="settings_search_summary" formatted="false">"App downloads and file, photo and document search"</string>
+    <string name="settings_effects_title" formatted="false">"Effects"</string>
+    <string name="settings_layout_title" formatted="false">"Layout"</string>
+    <string name="settings_device_title" formatted="false">"General"</string>
+    <string name="settings_motion_keywords" formatted="false">"motion animation transition vibration haptics"</string>
+    <string name="settings_theme_keywords" formatted="false">"colour color accent theme light dark"</string>
+    <string name="settings_opacity_keywords" formatted="false">"opacity transparency dimming background"</string>
+    <string name="settings_columns_keywords" formatted="false">"columns cols rows grid one two items per row"</string>
+</resources>

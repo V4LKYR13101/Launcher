@@ -11,19 +11,24 @@ public static class WallpaperOcclusion
     }
 
     public static DepthCutoff? FindCutoff(ReadOnlySpan<ushort> depth, ReadOnlySpan<int> ink, ReadOnlySpan<int> digitAtColumn)
+        => FindCutoff(depth, ink, digitAtColumn, DigitCount, groupsByRow: false);
+
+    public static DepthCutoff? FindCutoff(ReadOnlySpan<ushort> depth, ReadOnlySpan<int> ink,
+        ReadOnlySpan<int> groups, int groupCount, bool groupsByRow)
     {
-        int width = digitAtColumn.Length;
-        if (width == 0 || depth.Length != ink.Length || depth.Length % width != 0) return null;
+        if (groups.IsEmpty || depth.IsEmpty || depth.Length != ink.Length || depth.Length % groups.Length != 0 ||
+            groupCount is < 1 or > DigitCount) return null;
+        int width = groupsByRow ? depth.Length / groups.Length : groups.Length;
         Span<int> histogram = stackalloc int[1024];
-        Span<long> inkByDigit = stackalloc long[DigitCount];
+        Span<long> inkByDigit = stackalloc long[groupCount];
         histogram.Clear();
         inkByDigit.Clear();
         int totalInk = 0;
         int closest = 0;
         for (int i = 0; i < depth.Length; i++)
         {
-            int digit = digitAtColumn[i % width];
-            if ((uint)digit >= DigitCount) continue;
+            int digit = groups[groupsByRow ? i / width : i % width];
+            if ((uint)digit >= groupCount) continue;
             int alpha = (int)((uint)ink[i] >> 24);
             if (alpha == 0) continue;
             histogram[depth[i] / BinWidth] += alpha;
@@ -41,34 +46,34 @@ public static class WallpaperOcclusion
         int feather = Math.Clamp(spread * 12 / 100, BinWidth, 1600);
         int low = far + spread * 54 / 100;
         int high = closest + feather;
-        Span<long> hidden = stackalloc long[DigitCount];
+        Span<long> hidden = stackalloc long[groupCount];
         while (low < high)
         {
             int middle = (low + high) / 2;
-            MeasureHiddenInk(depth, ink, digitAtColumn, new(middle, feather), hidden);
+            MeasureHiddenInk(depth, ink, groups, width, groupsByRow, new(middle, feather), hidden);
             bool readable = true;
-            for (int digit = 0; digit < DigitCount; digit++)
+            for (int digit = 0; digit < groupCount; digit++)
                 readable &= hidden[digit] * 2 <= inkByDigit[digit] * 255;
             if (readable) high = middle;
             else low = middle + 1;
         }
         var cutoff = new DepthCutoff(low, feather);
-        MeasureHiddenInk(depth, ink, digitAtColumn, cutoff, hidden);
+        MeasureHiddenInk(depth, ink, groups, width, groupsByRow, cutoff, hidden);
         long hiddenInk = 0;
         foreach (long weight in hidden) hiddenInk += weight;
         return hiddenInk * 100 >= totalInk * 255L * 3 ? cutoff : null;
     }
 
-    private static void MeasureHiddenInk(ReadOnlySpan<ushort> depth, ReadOnlySpan<int> ink, ReadOnlySpan<int> digits,
-        DepthCutoff cutoff, Span<long> hidden)
+    private static void MeasureHiddenInk(ReadOnlySpan<ushort> depth, ReadOnlySpan<int> ink, ReadOnlySpan<int> groups,
+        int width, bool groupsByRow, DepthCutoff cutoff, Span<long> hidden)
     {
         hidden.Clear();
         for (int i = 0; i < depth.Length; i++)
         {
             int alpha = (int)((uint)ink[i] >> 24);
             if (alpha == 0) continue;
-            int digit = digits[i % digits.Length];
-            if ((uint)digit < DigitCount) hidden[digit] += alpha * cutoff.Opacity(depth[i]);
+            int digit = groups[groupsByRow ? i / width : i % width];
+            if ((uint)digit < hidden.Length) hidden[digit] += alpha * cutoff.Opacity(depth[i]);
         }
     }
 

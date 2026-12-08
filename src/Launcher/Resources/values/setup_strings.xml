@@ -2,7 +2,7 @@
     <string name="setup_export">Export setup</string>
     <string name="setup_import">Import setup</string>
     <string name="setup_ready">Saved in Studio. Save or share a .launcher copy.</string>
-    <string name="setup_contents">Includes wallpaper, clock, accent, glass, icon, weather and battery display settings. The file can also include an image of your Home screen showing your dock icons. Custom icon choices include the identifiers of those apps.</string>
+    <string name="setup_contents">Includes wallpaper, clock, accent, glass, icons, app drawer, keyboard, weather and battery display settings. The file can also include an image of your Home screen showing your dock icons. Custom icon choices include the identifiers of those apps.</string>
     <string name="setup_save_file">Save file</string>
     <string name="setup_share_file">Share file</string>
     <string name="setup_saved">Launcher setup saved.</string>
@@ -31,4 +31,13 @@
     <string name="studio_save_import">Save to Studio</string>
     <string name="studio_depth_downloading">Downloading files to activate depth</string>
     <string name="studio_depth_download_failed">Couldn’t download the depth files. Tap the setup again to retry.</string>
+    <string name="drawer_open_match" formatted="false">"Open {0}"</string>
+    <string name="setup_drawer_title" formatted="false">"How should your app drawer open?"</string>
+    <string name="setup_drawer_groups" formatted="false">"App drawers"</string>
+    <string name="setup_drawer_all_apps" formatted="false">"Browse every app in one list"</string>
+    <string name="setup_drawer_grouped" formatted="false">"Browse apps in the drawers you organize"</string>
+    <string name="studio_preview_look" formatted="false">"Preview look"</string>
+    <string name="studio_preview_current" formatted="false">"Preview current look"</string>
+    <string name="studio_preview_home" formatted="false">"Home"</string>
+    <string name="studio_preview_agenda_empty" formatted="false">"No upcoming events"</string>
 </resources>

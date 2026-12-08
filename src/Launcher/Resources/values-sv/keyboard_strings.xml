@@ -1,0 +1,22 @@
+<resources>
+    <string name="keyboard_open_in_all_apps" formatted="false">"Öppna tangentbordet i Alla appar"</string>
+    <string name="keyboard_open_in_all_apps_detail" formatted="false">"När du skriver öppnas kommandofältet på Idag"</string>
+    <string name="keyboard_enabled" formatted="false">"Använd Launchers tangentbord"</string>
+    <string name="keyboard_enabled_detail" formatted="false">"Använd för sökning och svar på aviseringar"</string>
+    <string name="keyboard_system_active" formatted="false">"Android-tangentbord"</string>
+    <string name="keyboard_title" formatted="false">"Tangentbord"</string>
+    <string name="keyboard_settings_summary" formatted="false">"Bakgrund och textfärg"</string>
+    <string name="keyboard_background" formatted="false">"Tangentbordets bakgrund"</string>
+    <string name="keyboard_solid" formatted="false">"Enfärgad"</string>
+    <string name="keyboard_text_colour" formatted="false">"Textfärg"</string>
+    <string name="keyboard_automatic" formatted="false">"Automatisk"</string>
+    <string name="keyboard_black" formatted="false">"Svart"</string>
+    <string name="keyboard_white" formatted="false">"Vit"</string>
+    <string name="keyboard_preview" formatted="false">"Prova tangentbordet"</string>
+    <string name="keyboard_shift" formatted="false">"Skift"</string>
+    <string name="keyboard_backspace" formatted="false">"Backsteg"</string>
+    <string name="keyboard_symbols" formatted="false">"Symboler"</string>
+    <string name="keyboard_letters" formatted="false">"Bokstäver"</string>
+    <string name="keyboard_space" formatted="false">"Mellanslag"</string>
+    <string name="keyboard_use_system" formatted="false">"Använd systemets tangentbord"</string>
+</resources>

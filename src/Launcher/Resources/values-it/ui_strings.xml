@@ -1138,6 +1138,7 @@
     <string name="ui_swipe_right_on_home" formatted="false">"Scorri a destra su Home"</string>
     <string name="ui_swipe_up_to_close_system_panel" formatted="false">"Scorri fino a chiudere il pannello di sistema"</string>
     <string name="ui_switch_to_app_search" formatted="false">"Passa alla ricerca app"</string>
+    <string name="ui_switch_to_commands" formatted="false">"Passa ai comandi"</string>
     <string name="ui_switch_to_dark" formatted="false">"Passa a Dark"</string>
     <string name="ui_switch_to_download" formatted="false">"Passa al download"</string>
     <string name="ui_switch_to_file_search" formatted="false">"Passa alla ricerca file"</string>
@@ -1503,8 +1504,6 @@
     <string name="ui_play_privacy_network">"Quando usi il meteo, le notizie, i download o i pacchetti di modelli facoltativi, Launcher si collega al servizio o alla fonte di download selezionati. Il servizio esterno riceve le informazioni necessarie alla richiesta, per esempio la località per il meteo, l’URL del feed o l’indirizzo del download. Google Discover si apre con l’app Google."</string>
     <string name="ui_play_privacy_wear">"Launcher sincronizza il colore d’accento e la lingua con Launcher per Wear OS sull’orologio abbinato. Se attivi l’attività del telefono, Launcher invia anche il numero e lo stato dei download e l’orario di scadenza dei timer. Questi dati possono passare tramite Google Play Services con crittografia end-to-end. I nomi dei file e dei timer rimangono sul telefono."</string>
     <string name="ui_play_privacy_choices">"Puoi revocare i permessi facoltativi nelle impostazioni di Android. Scegli tu dove conservare i layout esportati o i file. Cancellando i dati di Launcher, rimuovi i dati locali dell’app. Le copie esportate e i file salvati altrove restano disponibili. Per domande, usa il contatto dello sviluppatore nella scheda di Google Play."</string>
-    <string name="ui_open_keyboard_in_all_apps" formatted="false">"Apri tastiera in tutte le applicazioni"</string>
-    <string name="ui_open_keyboard_in_all_apps_description" formatted="false">"Quando ti muovi dal cassetto raggruppato in tutte le applicazioni"</string>
     <string name="ui_home_clock_font" formatted="false">"Carattere dell\'orologio domestico"</string>
     <string name="ui_home_clock_size" formatted="false">"Dimensione dell\'orologio domestico"</string>
     <string name="ui_home_clock_weight" formatted="false">"Peso dell\'orologio domestico"</string>

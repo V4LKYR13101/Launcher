@@ -19,9 +19,10 @@ public partial class MainActivity
     private string conversationFilter = "All";
     private HorizontalScrollView? conversationFilterScroll;
 
-    private void RootCard(string id, string title, string glyph, Action<LinearLayout> build, string? summary = null, Func<string>? liveSummary = null, LinearLayout? parent = null)
+    private void RootCard(string id, string title, string glyph, Action<LinearLayout> build, string? summary = null,
+        Func<string>? liveSummary = null, LinearLayout? parent = null, bool collapseByDefault = false)
     {
-        bool IsCollapsed() => state.CollapsedCards.GetValueOrDefault(id, id == "weather");
+        bool IsCollapsed() => state.CollapsedCards.GetValueOrDefault(id, collapseByDefault || id == "weather");
         bool collapsed = IsCollapsed();
         var card = Stack();
         card.Tag = "root-card:" + id;
@@ -151,18 +152,23 @@ public partial class MainActivity
     private void RenderRootSettings()
     {
         Title(Localize(Resource.String.ui_root_cards));
-        ToggleRow(body, Localize(Resource.String.ui_calendar_card), state.CalendarVisible, v => { state.CalendarVisible = v; Save(); });
-        ToggleRow(body, Localize(Resource.String.ui_focus_card), state.FocusCardVisible, v => { state.FocusCardVisible = v; Save(); });
-        ToggleRow(body, Localize(Resource.String.ui_notes_card), state.NotesVisible, v => { state.NotesVisible = v; Save(); });
-        ToggleRow(body, Localize(Resource.String.ui_phone_resources_card), state.ResourcesVisible, v => { state.ResourcesVisible = v; if (v) state.RootHidden.Remove("resources"); Save(); });
-        ToggleRow(body, Localize(Resource.String.ui_calculator_card), state.CalculatorVisible, v => { state.CalculatorVisible = v; Save(); });
-        SettingRow(body, Localize(Resource.String.ui_manage_cards), Localize(Resource.String.ui_restore_hidden_cards), ManageRootCards, "grid");
+        AddTodayCardVisibilitySettings(body);
         Gap(body);
         body.AddView(Button(Localize(Resource.String.ui_add_android_widget_action), AddWidget, true), Match());
         Gap(body);
         Paragraph(Localize(Resource.String.ui_your_installed_apps_provide_android_widgets_tap_a_widget));
         foreach (var slot in state.Widgets.ToArray())
             SettingRow(body, WidgetLabel(slot.Id), slot.Height + Localize(Resource.String.ui_dp), () => WidgetOptions(slot));
+    }
+
+    private void AddTodayCardVisibilitySettings(LinearLayout parent)
+    {
+        ToggleRow(parent, Localize(Resource.String.ui_calendar_card), state.CalendarVisible, v => { state.CalendarVisible = v; Save(); });
+        ToggleRow(parent, Localize(Resource.String.ui_focus_card), state.FocusCardVisible, v => { state.FocusCardVisible = v; Save(); });
+        ToggleRow(parent, Localize(Resource.String.ui_notes_card), state.NotesVisible, v => { state.NotesVisible = v; Save(); });
+        ToggleRow(parent, Localize(Resource.String.ui_phone_resources_card), state.ResourcesVisible, v => { state.ResourcesVisible = v; if (v) state.RootHidden.Remove("resources"); Save(); });
+        ToggleRow(parent, Localize(Resource.String.ui_calculator_card), state.CalculatorVisible, v => { state.CalculatorVisible = v; Save(); });
+        SettingRow(parent, Localize(Resource.String.ui_manage_cards), Localize(Resource.String.ui_restore_hidden_cards), ManageRootCards, "grid");
     }
 
     private string WidgetLabel(int id) => WidgetLabel(AppWidgetManager.GetInstance(this)?.GetAppWidgetInfo(id));
@@ -380,16 +386,10 @@ public partial class MainActivity
 
     private void RenderConversations()
     {
-        var conversationHeader = Stack(true);
-        conversationHeader.SetGravity(GravityFlags.CenterVertical);
-        var heading = Text(Localize(Resource.String.ui_notifications), 27, true);
-        heading.Gravity = GravityFlags.CenterVertical;
-        heading.SetMinimumHeight(Math.Max(Dp(52), Dp(27 * FontScale * 1.25f + 12)));
-        if (OperatingSystem.IsAndroidVersionAtLeast(28))
-            heading.AccessibilityHeading = true;
-        conversationHeader.AddView(heading, new LinearLayout.LayoutParams(0, -2, 1));
-        conversationHeader.AddView(IconButton("settings", Localize(Resource.String.ui_launcher_settings), () => Navigate("Settings"), palette.Accent), new LinearLayout.LayoutParams(Dp(48), Dp(48)));
-        conversationHeader.AddView(IconButton("filter", Localize(Resource.String.ui_filter_notification_apps), PickConversationSources), new LinearLayout.LayoutParams(Dp(48), Dp(48)));
+        var conversationHeader = CreateSurfaceHeader(Localize(Resource.String.ui_notifications), out var heading, insideBody: true);
+        TrackPageText(heading, palette.Text);
+        conversationHeader.AddView(HeaderAction("settings", Localize(Resource.String.ui_launcher_settings), () => Navigate("Settings"), palette.Accent));
+        conversationHeader.AddView(HeaderAction("filter", Localize(Resource.String.ui_filter_notification_apps), PickConversationSources));
         body.AddView(conversationHeader, Match());
         if (!ConversationService.Enabled(this))
         {
@@ -430,7 +430,15 @@ public partial class MainActivity
         var visible = messages.Where(m => (conversationFilter == "All" || m.Package == conversationFilter)
             && (ConcealPreview(m.Package) ? PackageLabel(m.Package).Contains(query, StringComparison.CurrentCultureIgnoreCase) : m.Title.Contains(query, StringComparison.CurrentCultureIgnoreCase) || m.Text.Contains(query, StringComparison.CurrentCultureIgnoreCase))).ToArray();
         if (visible.Length == 0)
+        {
             Paragraph(query.Trim().Length > 0 ? Localize(Resource.String.ui_no_notifications_match_your_search) : Localize(Resource.String.ui_no_notifications_from_the_selected_apps_use_the_filter));
+            if (query.Trim().Length > 0)
+                body.AddView(Button(Localize(Resource.String.drawer_clear_search), () => { if (searchInput is { } input) input.Text = ""; }),
+                    new LinearLayout.LayoutParams(-2, -2));
+            else if (conversationFilter != "All")
+                body.AddView(Button(Localize(Resource.String.drawer_show_all_apps), () => { conversationFilter = "All"; RenderBody(); }),
+                    new LinearLayout.LayoutParams(-2, -2));
+        }
         AddNotificationGroups(body, visible, actions: true);
     }
 

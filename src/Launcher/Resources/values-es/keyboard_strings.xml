@@ -1,0 +1,22 @@
+<resources>
+    <string name="keyboard_open_in_all_apps" formatted="false">"Abrir el teclado en Todas las aplicaciones"</string>
+    <string name="keyboard_open_in_all_apps_detail" formatted="false">"Al escribir se abre la barra de comandos de Hoy"</string>
+    <string name="keyboard_enabled" formatted="false">"Usar el teclado de Launcher"</string>
+    <string name="keyboard_enabled_detail" formatted="false">"Usar en búsquedas y respuestas a notificaciones"</string>
+    <string name="keyboard_system_active" formatted="false">"Teclado de Android"</string>
+    <string name="keyboard_title" formatted="false">"Teclado"</string>
+    <string name="keyboard_settings_summary" formatted="false">"Fondo y color del texto"</string>
+    <string name="keyboard_background" formatted="false">"Fondo del teclado"</string>
+    <string name="keyboard_solid" formatted="false">"Sólido"</string>
+    <string name="keyboard_text_colour" formatted="false">"Color del texto"</string>
+    <string name="keyboard_automatic" formatted="false">"Automático"</string>
+    <string name="keyboard_black" formatted="false">"Negro"</string>
+    <string name="keyboard_white" formatted="false">"Blanco"</string>
+    <string name="keyboard_preview" formatted="false">"Prueba el teclado"</string>
+    <string name="keyboard_shift" formatted="false">"Mayúsculas"</string>
+    <string name="keyboard_backspace" formatted="false">"Borrar"</string>
+    <string name="keyboard_symbols" formatted="false">"Símbolos"</string>
+    <string name="keyboard_letters" formatted="false">"Letras"</string>
+    <string name="keyboard_space" formatted="false">"Espacio"</string>
+    <string name="keyboard_use_system" formatted="false">"Usar el teclado del sistema"</string>
+</resources>

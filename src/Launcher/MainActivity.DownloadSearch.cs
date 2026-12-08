@@ -8,34 +8,45 @@ namespace LauncherApp;
 
 public partial class MainActivity
 {
-    private enum AppSearchMode { Apps, Files, Download }
+    private enum SearchMode { Commands, Apps, Files, Download }
     private const string DownloadsSettingsPage = "Downloads";
     internal const string DownloadHomeExtra = "open_home_after_download";
-    private AppSearchMode searchMode;
+    private SearchMode searchMode;
     private System.Uri? pendingDownloadUrl;
     private string searchBeforeDownload = "";
 
-    private bool SearchingDownloads => searching && IsAppsSurface && searchMode == AppSearchMode.Download;
+    private bool IsTodaySearch => searching && page == "Root";
+    private bool UsesSearchList => IsTodaySearch && searchMode is SearchMode.Apps or SearchMode.Files;
+    private bool IsDownloadInput => IsTodaySearch && searchMode is SearchMode.Commands or SearchMode.Download;
+    private bool SearchingDownloads => IsTodaySearch && searchMode == SearchMode.Download;
 
     private void AddSearchModeToggle(LinearLayout pill)
     {
-        var next = !searching ? AppSearchMode.Files : searchMode switch
+        var next = !searching ? SearchMode.Files : searchMode switch
         {
-            AppSearchMode.Apps => AppSearchMode.Files,
-            AppSearchMode.Files when DownloadRequest.Enabled(this) => AppSearchMode.Download,
-            _ => AppSearchMode.Apps
+            SearchMode.Commands => SearchMode.Files,
+            SearchMode.Files when DownloadRequest.Enabled(this) => SearchMode.Download,
+            SearchMode.Files or SearchMode.Download => SearchMode.Apps,
+            _ => SearchMode.Commands
         };
-        string glyph = SearchingDownloads ? "download" : !searching || SearchingFiles ? "file" : "search";
+        string glyph = (searching ? searchMode : SearchMode.Files) switch
+        {
+            SearchMode.Files => "file",
+            SearchMode.Download => "download",
+            SearchMode.Apps => "grid",
+            _ => "typeface"
+        };
         var toggle = new FrameLayout(this)
         {
             ContentDescription = next switch
             {
-                AppSearchMode.Files => searching ? Localize(Resource.String.ui_switch_to_file_search) : Localize(Resource.String.ui_search_files),
-                AppSearchMode.Download => Localize(Resource.String.ui_switch_to_download),
-                _ => Localize(Resource.String.ui_switch_to_app_search)
+                SearchMode.Files => searching ? Localize(Resource.String.ui_switch_to_file_search) : Localize(Resource.String.ui_search_files),
+                SearchMode.Download => Localize(Resource.String.ui_switch_to_download),
+                SearchMode.Apps => Localize(Resource.String.ui_switch_to_app_search),
+                _ => Localize(Resource.String.ui_switch_to_commands)
             }
         };
-        var icon = new GlyphView(this, glyph, SearchingDownloads || SearchingFiles ? palette.Accent : palette.Text)
+        var icon = new GlyphView(this, glyph, searching && searchMode != SearchMode.Commands ? palette.Accent : palette.Text)
         {
             ImportantForAccessibility = ImportantForAccessibility.No
         };
@@ -43,7 +54,7 @@ public partial class MainActivity
         TouchFeedback(toggle, 24);
         toggle.Click += (_, _) =>
         {
-            if (next == AppSearchMode.Download)
+            if (next == SearchMode.Download)
             {
                 searchBeforeDownload = query;
                 BeginSearch(next, keepQuery: false);
@@ -64,10 +75,25 @@ public partial class MainActivity
     private void UpdateDownloadButton(View button) =>
         button.Visibility = DirectFileTransfer.TryGetUrl(query, out _) ? ViewStates.Visible : ViewStates.Gone;
 
+    private void RenderDownloadSearch()
+    {
+        Title(Localize(Resource.String.ui_download));
+        bool enabled = DownloadRequest.Enabled(this);
+        Paragraph(Localize(enabled ? Resource.String.ui_save_a_file_from_a_direct_link_to_downloads
+            : Resource.String.ui_downloads_are_off_in_launcher_settings));
+        if (!enabled)
+            body.AddView(Button(PageLabel(DownloadsSettingsPage), () => Navigate(DownloadsSettingsPage)), Match());
+    }
+
     private void DownloadSearchUrl()
     {
-        if (!SearchingDownloads || !DirectFileTransfer.TryGetUrl(query, out var url))
+        if (!IsDownloadInput || !DirectFileTransfer.TryGetUrl(query, out var url))
             return;
+        if (!DownloadRequest.Enabled(this))
+        {
+            Toast(Localize(Resource.String.ui_downloads_are_off_in_launcher_settings));
+            return;
+        }
         if (pendingDownloadUrl is not null)
             return;
         pendingDownloadUrl = url;
@@ -96,9 +122,7 @@ public partial class MainActivity
 
     private void RenderDownloadsSettings()
     {
-        var options = AddSettingsCard();
-        ToggleRow(options, Localize(Resource.String.ui_enable_downloads), DownloadRequest.Enabled(this), enabled => DownloadRequest.SetEnabled(this, enabled));
-
+        AddDownloadOptions(AddSettingsCard());
         var history = AddSettingsCard(Localize(Resource.String.ui_download_history));
         var entries = DownloadHistory.Read(this);
         if (entries.Length == 0)
@@ -106,6 +130,10 @@ public partial class MainActivity
         foreach (var entry in entries)
             SettingRow(history, entry.Name, entry.CompletedAt.ToLocalTime().ToString("g", UiCulture), () => OpenDownload(entry), "file");
     }
+
+    private void AddDownloadOptions(LinearLayout parent) =>
+        ToggleRow(parent, Localize(Resource.String.ui_enable_downloads), DownloadRequest.Enabled(this),
+            enabled => DownloadRequest.SetEnabled(this, enabled));
 
     private void RefreshDownloadHistory()
     {

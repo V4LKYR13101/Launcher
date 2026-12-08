@@ -182,14 +182,26 @@ public sealed class LauncherState
     public bool ShowHomeBattery { get; set; } = true;
     public bool HomeControlEdgeSwipes { get; set; }
     public string StatusPlacement { get; set; } = "Top";
-    public bool AutoKeyboardInAllApps { get; set; } = true;
-    public bool OpenKeyboardOnDrawerSwipe { get; set; }
-    // Existing installations open the last manually selected drawer surface.
+    // Older installations with an explicit layout opened directly into All apps.
+    public string? DrawerStyle { get; set; }
+    [JsonIgnore]
+    public string EffectiveDrawerStyle => DrawerStyle is "Drawers" or "AllApps"
+        ? DrawerStyle : DrawerLayout is null ? "Drawers" : "AllApps";
     public string? DrawerLayout { get; set; }
+    public bool ShowDrawerAlphabetIndex { get; set; } = true;
+    public bool TransparentDrawerBackground { get; set; }
+    public bool AutoKeyboardInAllApps { get; set; } = true;
+    public bool LauncherKeyboardEnabled { get; set; } = true;
+    public bool TransparentKeyboardBackground { get; set; } = true;
+    public string KeyboardTextColour { get; set; } = "Automatic";
     public string HomeClockFont { get; set; } = "Default";
+    public string HomeClockStyle { get; set; } = "Classic";
+    public int HomeClockOpacity { get; set; } = 100;
     public bool? HomeClockVisible { get; set; }
     [JsonIgnore]
     public bool ShowHomeClock => HomeClockVisible ?? MinimalStatusBar;
+    [JsonIgnore]
+    public bool UseHomeClockWeather => ShowHomeClock && HomeClockStyle == "SplitWeekday";
     public string HomeClockAlignment { get; set; } = "Center";
     public HomeClockPosition? HomeClockPosition { get; set; }
     public int HomeClockSize { get; set; } = 100;
@@ -306,7 +318,7 @@ public sealed class LauncherState
             shortcut.Package = shortcut.Package[..Math.Min(250, shortcut.Package.Length)];
             shortcut.ShortcutId = shortcut.ShortcutId[..Math.Min(1000, shortcut.ShortcutId.Length)];
         }
-        Columns = Math.Clamp(Columns, 3, 6);
+        Columns = Math.Clamp(Columns, 1, 6);
         CalendarIds = (CalendarIds ?? []).Where(id => id >= 0).Distinct().Take(100).ToList();
         FeedArticleCount = Math.Clamp(FeedArticleCount, 1, 50);
         TileHeight = Math.Clamp(TileHeight, 84, 156);
@@ -347,6 +359,9 @@ public sealed class LauncherState
             Alignment = "Top";
         if (DrawerLayout is not ("Vertical" or "Horizontal" or "Category"))
             DrawerLayout = null;
+        DrawerStyle = EffectiveDrawerStyle;
+        if (KeyboardTextColour is not ("Automatic" or "Black" or "White"))
+            KeyboardTextColour = "Automatic";
         if (StatusPlacement is not ("Top" or "Safe"))
             StatusPlacement = "Top";
         if (HomeClockAlignment is not ("Left" or "Center" or "Right"))
@@ -357,6 +372,9 @@ public sealed class LauncherState
                 : null;
         if (HomeClockFont is not ("Default" or "Sans" or "Serif" or "Mono"))
             HomeClockFont = "Default";
+        if (HomeClockStyle is not ("Classic" or "Stacked" or "Greeting" or "Weekday" or "Calendar" or "Flip" or "SplitWeekday" or "Words"))
+            HomeClockStyle = "Classic";
+        HomeClockOpacity = Math.Clamp(HomeClockOpacity, 0, 100);
         HomeClockSize = Math.Clamp(HomeClockSize, 70, 130);
         if (HomeClockWeight is not (100 or 400 or 700))
             HomeClockWeight = 100;
@@ -572,13 +590,15 @@ public sealed record AppEntry(string Id, string PackageName, string ActivityName
 
 public static class AppOrganization
 {
+    public static int TileSpan(AppRule rule, int columns) => columns > 1 && rule.Wide ? 2 : 1;
+
     public static IEnumerable<AppEntry[]> TileRows(LauncherState state, IEnumerable<AppEntry> apps, int columns)
     {
         var row = new List<AppEntry>(columns);
         int used = 0;
         foreach (var app in apps)
         {
-            int span = state.Apps[app.Id].Wide ? 2 : 1;
+            int span = TileSpan(state.Apps[app.Id], columns);
             if (row.Count > 0 && used + span > columns)
             {
                 yield return row.ToArray();

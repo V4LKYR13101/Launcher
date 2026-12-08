@@ -1,4 +1,6 @@
 using Android.App;
+using Android.Graphics;
+using Android.Graphics.Drawables;
 using Android.Widget;
 using Android.Views;
 using LauncherApp.Services;
@@ -62,13 +64,31 @@ public partial class MainActivity
     {
         if (!ConversationService.CanReply(notification.Key)) { Toast(Localize(Resource.String.ui_this_reply_action_is_no_longer_available_open_the)); return; }
         var dialog = new TouchGlowDialog(this, Resource.Style.VolumeGlassDialog);
-        var card = new NotificationReplyCard(this, palette, state.LiquidGlassCards, regular, bold, PackageLabel(notification.Package),
-            notification.Title, Button, value =>
+        var backdrop = root;
+        bool blurred = NotificationReplyCard.SetBackdropBlur(backdrop, true);
+        float dimming = NotificationReplyCard.BackdropDimming(blurred);
+        if (blurred)
+            dialog.DismissEvent += (_, _) => NotificationReplyCard.SetBackdropBlur(backdrop, false);
+        var keyboardBackdrop = AccentGlowDrawable.Blend(GlassAppSurface(), Color.Black, dimming);
+        var card = new NotificationReplyCard(this, state, palette, keyboardBackdrop, regular, bold, PackageLabel(notification.Package),
+            notification.Title, notification.Text, Button, value =>
             {
                 if (!ConversationService.Reply(this, notification, value)) return false;
                 Toast(Localize(Resource.String.ui_reply_passed_to_the_app));
                 return true;
             }, dialog.Dismiss);
-        ShowFloatingGlassDialog(dialog, card, NotificationReplyCard.Radius, editor: true);
+        int availableWidth = root.Width > 0 ? root.Width - root.PaddingLeft - root.PaddingRight : Resources!.DisplayMetrics!.WidthPixels;
+        int cardWidth = Math.Min(Dp(374), Math.Max(1, availableWidth - Dp(32)));
+        var overlay = card.CreateOverlay(cardWidth, dialog.Dismiss);
+        dialog.SetContentView(overlay);
+        var window = dialog.Window!;
+        window.SetBackgroundDrawable(new ColorDrawable(Color.Transparent));
+        window.SetSoftInputMode(SoftInput.AdjustResize);
+        window.AddFlags(WindowManagerFlags.DimBehind);
+        window.SetDimAmount(dimming);
+        dialog.Show();
+        window.DecorView.SetPadding(0, 0, 0, 0);
+        window.SetLayout(-1, -1);
+        TrackOpenSheet(dialog);
     });
 }

@@ -2,7 +2,7 @@
     <string name="setup_export">Exportar diseño</string>
     <string name="setup_import">Importar diseño</string>
     <string name="setup_ready">Guardado en Studio. Guarda o comparte una copia .launcher.</string>
-    <string name="setup_contents">Incluye los ajustes del fondo, reloj, color de acento, cristal, iconos, tiempo y batería. El archivo también puede incluir una imagen de tu pantalla de inicio con los iconos de la barra inferior. Las opciones de iconos personalizados incluyen los identificadores de esas aplicaciones.</string>
+    <string name="setup_contents">Incluye los ajustes del fondo, reloj, color de acento, cristal, iconos, cajón de aplicaciones, teclado, tiempo y batería. El archivo también puede incluir una imagen de tu pantalla de inicio con los iconos de la barra inferior. Las opciones de iconos personalizados incluyen los identificadores de esas aplicaciones.</string>
     <string name="setup_save_file">Guardar archivo</string>
     <string name="setup_share_file">Compartir archivo</string>
     <string name="setup_saved">Diseño de Launcher guardado.</string>
@@ -31,4 +31,13 @@
     <string name="studio_save_import">Guardar en Studio</string>
     <string name="studio_depth_downloading">Descargando archivos para activar la profundidad</string>
     <string name="studio_depth_download_failed">No se pudieron descargar los archivos de profundidad. Toca el diseño de nuevo para reintentar.</string>
+    <string name="drawer_open_match" formatted="false">"Abrir {0}"</string>
+    <string name="setup_drawer_title" formatted="false">"¿Cómo quieres abrir el cajón de aplicaciones?"</string>
+    <string name="setup_drawer_groups" formatted="false">"Cajones de aplicaciones"</string>
+    <string name="setup_drawer_all_apps" formatted="false">"Explora todas las aplicaciones en una lista"</string>
+    <string name="setup_drawer_grouped" formatted="false">"Explora las aplicaciones en los cajones que organices"</string>
+    <string name="studio_preview_look" formatted="false">"Vista previa del estilo"</string>
+    <string name="studio_preview_current" formatted="false">"Vista previa del estilo actual"</string>
+    <string name="studio_preview_home" formatted="false">"Inicio"</string>
+    <string name="studio_preview_agenda_empty" formatted="false">"No hay próximos eventos"</string>
 </resources>

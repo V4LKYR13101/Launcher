@@ -13,19 +13,26 @@ public partial class MainActivity
 {
     private readonly HashSet<Dialog> activeSheets = [];
     private string settingsQuery = "";
+    private EditText? settingsSearchInput;
     private bool FilteringSettings => page == "Settings" && settingsQuery.Trim().Length > 0;
     private bool SettingMatches(string text)
     {
         if (!FilteringSettings)
             return true;
-        return UiCulture.CompareInfo.IndexOf(text.Replace("*", ""), settingsQuery.Trim(),
-            System.Globalization.CompareOptions.IgnoreCase | System.Globalization.CompareOptions.IgnoreNonSpace) >= 0;
+        string searchable = (text + " " + settingsResultPath).Replace("*", "");
+        var comparer = UiCulture.CompareInfo;
+        const System.Globalization.CompareOptions comparison =
+            System.Globalization.CompareOptions.IgnoreCase | System.Globalization.CompareOptions.IgnoreNonSpace;
+        return settingsQuery.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries)
+            .All(word => comparer.IndexOf(searchable, word, comparison) >= 0);
     }
 
     private static string SettingsAliases(string title)
     {
         if (title == Localize(Resource.String.ui_appearance))
-            return Localize(Resource.String.ui_accent_color_colour_theme_columns_page_tabs_navigation_icons);
+            return Localize(Resource.String.settings_theme_keywords) + " " + Localize(Resource.String.settings_opacity_keywords);
+        if (title == Localize(Resource.String.ui_apps_drawers))
+            return Localize(Resource.String.settings_columns_keywords);
         if (title == Localize(Resource.String.ui_setup_feature_health))
             return Localize(Resource.String.ui_recovery_permissions_support_battery_sensor);
         if (title == Localize(Resource.String.ui_root))
@@ -43,14 +50,14 @@ public partial class MainActivity
         "Settings" => Localize(Resource.String.ui_settings),
         HomeSettingsPage => Localize(Resource.String.ui_home_settings_title),
         "Appearance" => Localize(Resource.String.ui_appearance),
-        "Theme & wallpaper" => Localize(Resource.String.ui_theme_wallpaper),
-        "Tiles & icons" => Localize(Resource.String.ui_tiles_icons),
         "Motion & depth" => Localize(Resource.String.ui_motion_depth),
-        "Navigation & status" => Localize(Resource.String.ui_navigation_status),
         "Apps & drawers" => Localize(Resource.String.ui_apps_drawers),
+        TodaySettingsPage => Localize(Resource.String.settings_today_title),
+        DeviceSettingsPage => Localize(Resource.String.ui_device_data),
+        KeyboardSettingsPage => Localize(Resource.String.keyboard_title),
         "Notifications & panels" => Localize(Resource.String.ui_notifications_panels),
         HomeNotificationSettingsPage => Localize(Resource.String.home_notification_popups),
-        SearchSettingsPage => Localize(Resource.String.ui_search_settings_title),
+        SearchSettingsPage => Localize(Resource.String.settings_search_title),
         "Image search" => Localize(Resource.String.ui_image_search),
         "Document search" => Localize(Resource.String.ui_document_search),
         "People" => Localize(Resource.String.ui_people),
@@ -129,6 +136,7 @@ public partial class MainActivity
         var row = new FrameLayout(this);
         row.SetPadding(Dp(inset), 0, Dp(inset), Dp(4));
         var input = new EditText(this) { Text = settingsQuery, Hint = Localize(Resource.String.ui_search_settings), TextSize = 16, ContentDescription = Localize(Resource.String.ui_search_settings) };
+        settingsSearchInput = input;
         input.SetSingleLine(true);
         input.SetMinimumHeight(Dp(48));
         input.Background = Surface(palette.Card, 16);
@@ -145,20 +153,37 @@ public partial class MainActivity
             RenderBody();
             RestoreHomeScroll();
         };
+        input.ImeOptions = Android.Views.InputMethods.ImeAction.Done;
+        input.EditorAction += (_, e) =>
+        {
+            HideKeyboard();
+            e.Handled = true;
+        };
+        launcherKeyboard = new LauncherKeyboard(input, state, palette, regular, SampleKeyboardBackdrop,
+            Localize(Resource.String.ui_done), HideKeyboard);
         shell.AddView(row, Match());
+    }
+
+    private void OpenSettingsSearch()
+    {
+        Navigate("Settings");
+        var input = settingsSearchInput;
+        input?.Post(() =>
+        {
+            if (ReferenceEquals(input, settingsSearchInput))
+                launcherKeyboard?.Show();
+        });
     }
     private void AddTodayHeader()
     {
         var header = Stack();
-        header.SetPadding(Dp(16), Dp(6), Dp(4), Dp(16));
-        var row = Stack(true);
-        row.SetGravity(GravityFlags.CenterVertical);
-        var title = Text(Localize(Resource.String.ui_today), 28, true);
-        if (OperatingSystem.IsAndroidVersionAtLeast(28))
-            title.AccessibilityHeading = true;
-        row.AddView(title, new LinearLayout.LayoutParams(0, -2, 1));
+        header.SetPadding(0, 0, 0, Dp(16));
+        var row = CreateSurfaceHeader(Localize(Resource.String.ui_today), out var title, insideBody: true);
+        TrackPageText(title, palette.Text);
         header.AddView(row, Match());
-        header.AddView(Text(DateTime.Today.ToString("dddd, d MMMM", UiCulture), 17), Match());
+        var date = Text(DateTime.Today.ToString("dddd, d MMMM", UiCulture), 17, color: palette.Muted);
+        TrackPageText(date, palette.Muted);
+        header.AddView(date, Match());
 
         var actions = Stack(true);
         actions.SetGravity(GravityFlags.End);
@@ -192,13 +217,22 @@ public partial class MainActivity
             return OverviewHighlight(Localize(Resource.String.ui_running_timer), countdown, timer.Title, Localize(Resource.String.ui_pause_timer), () => ToggleTimer(timer));
         }
 
-        if (!state.CalendarVisible || state.RootHidden.Contains("calendar") || !AgendaReader.Allowed(this))
-            return null;
+        if (state.CalendarVisible && !state.RootHidden.Contains("calendar") && AgendaReader.Allowed(this))
+        {
+            var next = agendaEvents.FirstOrDefault(item => item.Ends > now && item.Begins < now + 24 * 60 * 60 * 1000);
+            if (next is not null)
+                return OverviewHighlight(next.Begins <= now && !next.AllDay ? Localize(Resource.String.ui_on_now) : Localize(Resource.String.ui_on_your_agenda),
+                    Text(next.Title, 24, true), AgendaTime(next), Localize(Resource.String.ui_open_in_calendar), () => OpenAgendaEvent(next));
+        }
 
-        RefreshAgenda();
-        var next = agendaEvents.FirstOrDefault(item => item.Ends > now && item.Begins < now + 24 * 60 * 60 * 1000);
-        return next is null ? null : OverviewHighlight(next.Begins <= now && !next.AllDay ? Localize(Resource.String.ui_on_now) : Localize(Resource.String.ui_on_your_agenda),
-            Text(next.Title, 24, true), AgendaTime(next), Localize(Resource.String.ui_open_in_calendar), () => OpenAgendaEvent(next));
+        var today = DateTime.Today;
+        long start = new DateTimeOffset(today).ToUnixTimeMilliseconds();
+        long end = new DateTimeOffset(today.AddDays(1)).ToUnixTimeMilliseconds();
+        var reminder = state.RootHidden.Contains("reminders") ? null :
+            state.Reminders.Where(item => !item.Completed && item.DueAt >= start && item.DueAt < end).MinBy(item => item.DueAt);
+        return reminder is null ? null : OverviewHighlight(Localize(Resource.String.ui_reminder), Text(reminder.Title, 24, true),
+            DateTimeOffset.FromUnixTimeMilliseconds(reminder.DueAt).ToLocalTime().ToString("t", UiCulture),
+            Localize(Resource.String.ui_edit_reminder), () => EditReminder(reminder));
     }
 
     private LinearLayout OverviewHighlight(string caption, TextView title, string detail, string actionLabel, System.Action action)

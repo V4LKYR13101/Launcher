@@ -1138,6 +1138,7 @@
     <string name="ui_swipe_right_on_home" formatted="false">"Girar derecho en casa"</string>
     <string name="ui_swipe_up_to_close_system_panel" formatted="false">"Desliza hacia arriba para cerrar el panel del sistema"</string>
     <string name="ui_switch_to_app_search" formatted="false">"Cambiar a la búsqueda de aplicaciones"</string>
+    <string name="ui_switch_to_commands" formatted="false">"Cambiar a comandos"</string>
     <string name="ui_switch_to_dark" formatted="false">"Cambiar a Oscuro"</string>
     <string name="ui_switch_to_download" formatted="false">"Cambiar a descargar"</string>
     <string name="ui_switch_to_file_search" formatted="false">"Cambiar a búsqueda de archivos"</string>
@@ -1503,8 +1504,6 @@
     <string name="ui_play_privacy_device">Launcher usa la lista de apps instaladas para crear la pantalla de inicio y los cajones. El diseño, las notas y las preferencias se guardan en tu dispositivo. El acceso opcional a notificaciones permite mostrar y gestionar las notificaciones en Launcher.</string>
     <string name="ui_play_privacy_network">Si usas el tiempo, las noticias, las descargas o los modelos opcionales, Launcher se conecta al servicio o a la fuente de descarga elegida. El proveedor recibe los datos necesarios para responder, como la ubicación del tiempo, la dirección de la fuente o el enlace de descarga. Google Discover usa la aplicación de Google.</string>
     <string name="ui_play_privacy_choices">Puedes revocar los permisos opcionales en los ajustes de Android. Tú eliges dónde guardar los diseños exportados y los archivos. Borrar el almacenamiento de Launcher elimina sus datos locales, no las copias exportadas ni los archivos guardados en otro lugar. Para consultas, usa el contacto del desarrollador en Google Play.</string>
-    <string name="ui_open_keyboard_in_all_apps" formatted="false">Abrir el teclado en Todas las apps</string>
-    <string name="ui_open_keyboard_in_all_apps_description" formatted="false">Al pasar del cajón agrupado a Todas las apps</string>
     <string name="ui_home_clock_font" formatted="false">Fuente del reloj de inicio</string>
     <string name="ui_home_clock_size" formatted="false">Tamaño del reloj de inicio</string>
     <string name="ui_home_clock_weight" formatted="false">Grosor del reloj de inicio</string>

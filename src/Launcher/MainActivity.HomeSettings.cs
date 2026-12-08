@@ -12,10 +12,74 @@ public partial class MainActivity
     private const string HomeSettingsPage = "Home screen";
     private FrameLayout? homePreview;
     private long previewMinute;
+    private static readonly (string Style, int Label)[] homeClockStyles =
+    [
+        ("Classic", Resource.String.home_clock_classic), ("Stacked", Resource.String.home_clock_stacked),
+        ("Greeting", Resource.String.home_clock_greeting), ("Weekday", Resource.String.home_clock_weekday),
+        ("Calendar", Resource.String.home_clock_calendar), ("Flip", Resource.String.home_clock_flip),
+        ("SplitWeekday", Resource.String.home_clock_split_weekday), ("Words", Resource.String.home_clock_words)
+    ];
+
+    private static string ClockStyleLabel(string style) =>
+        Localize(homeClockStyles.FirstOrDefault(entry => entry.Style == style, homeClockStyles[0]).Label);
 
     private void AddHomeSettingsLink(LinearLayout parent) =>
         SettingRow(parent, PageLabel(HomeSettingsPage), Localize(Resource.String.ui_home_settings_summary),
             () => Navigate(HomeSettingsPage), "clock", Localize(Resource.String.ui_home_settings_keywords));
+
+    private void ShowHomeClockStylePicker(string selected, Action<string> choose) =>
+        Sheet(Localize(Resource.String.home_clock_style), (panel, dialog) =>
+        {
+            var now = DateTime.Now;
+            var background = WallpaperColours()?.Dominant ?? palette.Base;
+            for (int first = 0; first < homeClockStyles.Length; first += 2)
+            {
+                var row = Stack(true);
+                panel.AddView(row, Match());
+                for (int i = first; i < Math.Min(first + 2, homeClockStyles.Length); i++)
+                {
+                    var (style, labelId) = homeClockStyles[i];
+                    string label = Localize(labelId);
+                    bool active = style == selected;
+                    var card = Stack();
+                    card.SetPadding(Dp(5), Dp(5), Dp(5), Dp(5));
+                    card.Background = Background(palette.Card, 14, active ? palette.Accent : palette.Divider);
+                    card.ContentDescription = label + (active ? Localize(Resource.String.ui_selected) : "");
+                    card.Selected = active;
+                    card.Focusable = true;
+                    card.ClipToOutline = true;
+                    card.AddView(CreateClockSwatch(style, now, 26, background), Match(Dp(99)));
+                    var caption = Text(label, 13, active, active ? palette.Accent : palette.Text);
+                    caption.Gravity = GravityFlags.Center;
+                    caption.SetPadding(Dp(2), Dp(6), Dp(2), Dp(2));
+                    caption.ImportantForAccessibility = ImportantForAccessibility.No;
+                    card.AddView(caption, Match());
+                    TouchFeedback(card, 14);
+                    card.Click += (_, _) => { dialog.Dismiss(); choose(style); };
+                    row.AddView(card, new LinearLayout.LayoutParams(0, -2, 1)
+                        { LeftMargin = Dp(4), RightMargin = Dp(4), BottomMargin = Dp(8) });
+                }
+            }
+        }, floating: true);
+
+    private FrameLayout CreateClockSwatch(string style, DateTime now, float size, Color background)
+    {
+        var preview = new FrameLayout(this)
+        {
+            Background = Background(background, 10),
+            ImportantForAccessibility = ImportantForAccessibility.NoHideDescendants
+        };
+        var ink = Palette.ReadableOn(AccentGlowDrawable.Blend(palette.Text, palette.Accent, palette.Light ? .17f : .3f), background);
+        var clock = new HomeClockDepthText(this, preview, static () => { });
+        Text("", size, color: ink, view: clock);
+        clock.Typeface = CreateHomeClockTypeface();
+        clock.TextScaleX = 1.12f;
+        clock.ShowFace(HomeClockFace.Create(style, now, UiCulture, HomeClockGreeting(now),
+            previewClassic: true, temperature: ClockTemperature(-4))!);
+        preview.AddView(clock, new FrameLayout.LayoutParams(-2, -2, GravityFlags.Center)
+            { LeftMargin = Dp(8), RightMargin = Dp(8), TopMargin = Dp(6), BottomMargin = Dp(6) });
+        return preview;
+    }
 
     private void AddHomePreviewLayout()
     {
@@ -59,15 +123,20 @@ public partial class MainActivity
     private void RenderHomeSettings()
     {
         RefreshHomePreview();
-        var details = AddSettingsCard(Localize(Resource.String.ui_home_settings_details));
-        SettingRow(details, Localize(Resource.String.ui_home_settings_clock), "", ShowHomeClockSettings, "clock");
+        AddHomeDetailsSettings(AddSettingsCard(Localize(Resource.String.ui_home_settings_details)));
+        AddHomeNavigationSettings(AddSettingsCard(Localize(Resource.String.ui_home_settings_navigation)));
+    }
+
+    private void AddHomeDetailsSettings(LinearLayout details)
+    {
+        SettingRow(details, Localize(Resource.String.ui_home_settings_clock), ClockStyleLabel(state.HomeClockStyle), ShowHomeClockEditor, "clock");
+        SettingRow(details, Localize(Resource.String.home_clock_options), Localize(Resource.String.home_clock_options_summary), ShowHomeClockOptions, "settings");
         ToggleRow(details, Localize(Resource.String.ui_minimal_status_bar), state.MinimalStatusBar, value =>
         {
             state.MinimalStatusBar = value;
             Save();
             RenderBody();
         });
-        AddGlassSetting(details);
         ToggleRow(details, Localize(Resource.String.ui_home_accent_glow), state.HomeAccentGlow, value =>
         {
             state.HomeAccentGlow = value;
@@ -89,10 +158,15 @@ public partial class MainActivity
         });
         SettingRow(details, Localize(Resource.String.ui_weather), string.IsNullOrEmpty(state.Weather.City)
             ? Localize(Resource.String.ui_choose_city_and_units) : state.Weather.City, () => Navigate("Weather"), "cloud");
-        var navigation = AddSettingsCard(Localize(Resource.String.ui_home_settings_navigation));
+    }
+
+    private void AddHomeNavigationSettings(LinearLayout navigation)
+    {
+        AddEditLayoutSetting(navigation);
+        AddStatusRowSetting(navigation, action => action());
         AddHomeControlShortcutSetting(navigation);
         SettingRow(navigation, Localize(Resource.String.ui_quick_access), Localize(Resource.String.ui_choose_up_to_five_apps_for_the_home_dock),
-            ShowQuickAccess, "pin");
+            ShowQuickAccess, "pin", Localize(Resource.String.ui_favorites_favourites_pinned_apps));
         ToggleRow(navigation, Localize(Resource.String.ui_show_page_tabs), state.ShowHomeNavigation, value =>
         {
             state.ShowHomeNavigation = value;
@@ -146,17 +220,20 @@ public partial class MainActivity
         }
         if (state.MinimalStatusBar || state.ShowHomeClock)
         {
-            var clock = MiniText(now.ToString("HH:mm", UiCulture), 30 * (state.HomeClockSize / 100f),
-                AccentGlowDrawable.Blend(palette.Text, palette.Accent, palette.Light ? .17f : .3f));
-            clock.Typeface = CreateHomeClockTypeface();
-            clock.TextScaleX = FontScale >= 1.4f ? 1.07f : 1.16f;
+            var background = WallpaperColours()?.Dominant ?? palette.Base;
+            var clockInk = AccentGlowDrawable.Blend(palette.Text, palette.Accent, palette.Light ? .17f : .3f);
+            var clock = CreateHomeClock(preview, Palette.ReadableOn(clockInk, background), static () => { });
+            clock.SetTextSize(Android.Util.ComplexUnitType.Dip, 30 * (state.HomeClockSize / 100f));
+            clock.SetIncludeFontPadding(false);
             if (state.ShowHomeClock)
                 center.AddView(clock, AlignedPreviewClock());
-            var date = MiniText(HomeStatusDateText(now), 9, palette.Muted);
-            float dateWidth = date.Paint!.MeasureText(date.Text ?? "");
-            if (dateWidth > 0)
-                date.SetTextSize(Android.Util.ComplexUnitType.Px, date.TextSize * clock.Paint!.MeasureText(clock.Text ?? "") / dateWidth);
-            center.AddView(date, AlignedPreviewClock());
+            if (!state.ShowHomeClock || state.HomeClockStyle == "Classic")
+            {
+                var date = MiniText(HomeStatusDateText(now), 9, Palette.ReadableOn(palette.Muted, background));
+                date.Alpha = state.HomeClockOpacity / 100f;
+                MatchDateToClock(clock, date);
+                center.AddView(date, AlignedPreviewClock());
+            }
             if (state.ShowHomeBattery)
             {
                 var battery = Stack(true);

@@ -10,8 +10,8 @@
     <ApplicationId Condition="'$(LauncherDistribution)' == 'Kevlog'">com.launcher.home</ApplicationId>
     <ApplicationVersion>99</ApplicationVersion>
     <ApplicationDisplayVersion>2.2.2</ApplicationDisplayVersion>
-    <ApplicationVersion Condition="'$(LauncherDistribution)' == 'Play'">100</ApplicationVersion>
-    <ApplicationDisplayVersion Condition="'$(LauncherDistribution)' == 'Play'">2.2.3</ApplicationDisplayVersion>
+    <ApplicationVersion Condition="'$(LauncherDistribution)' == 'Play'">101</ApplicationVersion>
+    <ApplicationDisplayVersion Condition="'$(LauncherDistribution)' == 'Play'">2.2.4</ApplicationDisplayVersion>
     <RuntimeIdentifiers Condition="'$(ApplicationId)' != 'com.kevlog.launcher.volumeqa'">android-arm64;android-x64</RuntimeIdentifiers>
     <RuntimeIdentifiers Condition="'$(ApplicationId)' == 'com.kevlog.launcher.volumeqa'">android-arm64</RuntimeIdentifiers>
     <!--
@@ -36,6 +36,10 @@
     <Compile Include="../Launcher.Wear/RollSync.cs" Link="Services/RollSync.cs" />
     <Compile Include="../Launcher.Wear/RollAppearance.cs" Link="Services/RollAppearance.cs" />
     <ProjectReference Include="../Launcher.Core/Launcher.Core.csproj" />
+    <PackageReference Include="Humanizer.Core" Version="3.0.10" />
+    <PackageReference Include="Humanizer.Core.es" Version="3.0.10" />
+    <PackageReference Include="Humanizer.Core.it" Version="3.0.10" />
+    <PackageReference Include="Humanizer.Core.sv" Version="3.0.10" />
     <PackageReference Include="QRCoder" Version="1.8.1" />
     <PackageReference Include="Xamarin.GooglePlayServices.Wearable" Version="120.0.1.1" />
   </ItemGroup>

@@ -30,7 +30,8 @@ public partial class MainActivity
         public float Distance(float dx, float dy) => -(Horizontal ? dx : dy) * IncomingFrom;
     }
 
-    private sealed record PageSlide(string Origin, SwipeRoute Route, View Previous, View? HomeStatus, float Travel)
+    private sealed record PageSlide(string Origin, SwipeRoute Route, View Previous, View? HomeStatus, float Travel,
+        bool OpenDrawerKeyboard, bool OriginKeyboardOpen)
     {
         public bool OpeningPanel => Origin == "Tiles";
         public bool UsesHomeBackdrop => Origin == "Tiles" || Route.Target == "Tiles";
@@ -53,7 +54,8 @@ public partial class MainActivity
             return;
         }
         renderedHomeScroll = scroll;
-        renderedHomePage = todayLayoutEditor is not null ? TodayEditScrollKey : FilteringSettings ? SettingsSearchScrollKey : page;
+        renderedHomePage = todayLayoutEditor is not null ? TodayEditScrollKey : FilteringSettings ? SettingsSearchScrollKey
+            : page == "Quick panel" ? "Quick panel notifications" : page;
         var target = scroll;
         string name = page;
         string key = renderedHomePage;
@@ -70,13 +72,11 @@ public partial class MainActivity
             return new(target, false, target == "Quick panel" ? -1 : 1);
         if ((IsDrawerPage(page) || page == "Quick panel") && target == "Tiles")
             return new(target, false, page == "Quick panel" ? 1 : -1);
-        if (IsDrawerPage(page) && IsDrawerPage(target) && page != target)
-            return new(target, true, target == AllAppsDrawerPage ? 1 : -1);
         int from = HomePageIndex(page), to = HomePageIndex(target);
         return from >= 0 && to >= 0 && from != to ? new(target, true, Math.Sign(to - from)) : null;
     }
 
-    private void Navigate(string target, bool returningFromSettings = false, bool focusDrawerSearch = false)
+    private void Navigate(string target, bool returningFromSettings = false)
     {
         EndPageSlideForInterruption();
         RememberHomeScroll();
@@ -87,31 +87,20 @@ public partial class MainActivity
         }
         if (!returningFromSettings)
             TrackSettingsNavigation(target);
-        if (IsDrawerPage(target))
-            lastDrawerPage = target;
+        if (page == AllAppsDrawerPage && target != page)
+            ResetDrawerSearch();
         if (RouteTo(target) is { } route && BeginPageSlide(route))
         {
-            FinishPageSlide(true, focusDrawerSearch);
+            FinishPageSlide(true);
             return;
         }
-        string origin = page;
+        bool openDrawerKeyboard = !returningFromSettings && OpensWithDrawerKeyboard(target);
         HideKeyboard();
-        searching = false;
+        searching = searchOpening = false;
         query = "";
         page = target;
-        if (!TryOpenAllAppsKeyboard(origin))
-        {
-            Render();
-            if (focusDrawerSearch) FocusSearchInput();
-        }
-    }
-
-    private bool TryOpenAllAppsKeyboard(string origin)
-    {
-        if (!state.AutoKeyboardInAllApps || origin != GroupedDrawerPage || page != AllAppsDrawerPage || searching)
-            return false;
-        StartSearch();
-        return true;
+        Render(pageTransition: false, openDrawerKeyboard: openDrawerKeyboard);
+        if (openDrawerKeyboard) launcherKeyboard?.Show(animate: false);
     }
 
     private bool BeginPageSlide(SwipeRoute route)
@@ -121,19 +110,24 @@ public partial class MainActivity
                 ? root.Height - root.PaddingTop : scene.Height;
         if (!LayerMotionEnabled || !state.PageTransitions || !resumed || searching || travel <= 0)
             return false;
+        bool openDrawerKeyboard = OpensWithDrawerKeyboard(route.Target);
+        if (openDrawerKeyboard && !state.LauncherKeyboardEnabled)
+            return false;
 
         string origin = page;
+        bool originKeyboardOpen = launcherKeyboard?.IsOpen == true;
         var previous = scene;
         var previousStatus = launcherStatusRow;
         (statusTime as UI.HomeClockDepthText)?.SetDepth(null, null);
         page = route.Target;
         bool homeBackdrop = origin == "Tiles" || page == "Tiles";
-        Render(pageTransition: homeBackdrop);
+        Render(pageTransition: homeBackdrop, openDrawerKeyboard: openDrawerKeyboard);
         previous.ImportantForAccessibility = ImportantForAccessibility.NoHideDescendants;
         bool closingPanel = !route.Horizontal && origin != "Tiles";
         int index = closingPanel ? root.ChildCount : root.IndexOfChild(scene);
         root.AddView(previous, index, new FrameLayout.LayoutParams(-1, -1));
-        pageSlide = new PageSlide(origin, route, previous, origin == "Tiles" ? previousStatus : launcherStatusRow, travel);
+        pageSlide = new PageSlide(origin, route, previous, origin == "Tiles" ? previousStatus : launcherStatusRow, travel,
+            openDrawerKeyboard, originKeyboardOpen);
         UpdateHomeClockDepth();
         PaintPageSlide(pageSlide, 0);
         return true;
@@ -206,7 +200,7 @@ public partial class MainActivity
         UpdateHomeClockDepth();
     }
 
-    private void FinishPageSlide(bool commit, bool focusDrawerSearch = false)
+    private void FinishPageSlide(bool commit)
     {
         if (pageSlide is not { } slide)
             return;
@@ -217,7 +211,7 @@ public partial class MainActivity
             if (commit)
             {
                 StopPageSlide();
-                if (!TryOpenAllAppsKeyboard(slide.Origin) && focusDrawerSearch) FocusSearchInput();
+                if (slide.OpenDrawerKeyboard) launcherKeyboard?.Show(animate: false);
             }
             else
                 Render();
@@ -286,12 +280,15 @@ public partial class MainActivity
         pageSwipeActive = false;
         if (pageSlide is { } slide && (slide.ReturnToOrigin || pageSlideAnimation is null))
         {
-            page = slide.Origin;
-            StopPageSlide();
+            slide.ReturnToOrigin = true;
             Render();
         }
         else
+        {
+            bool openDrawerKeyboard = pageSlide?.OpenDrawerKeyboard == true;
             StopPageSlide();
+            if (openDrawerKeyboard) launcherKeyboard?.Show(animate: false);
+        }
     }
 
     private SwipeRoute? SwipeTarget(float dx, float dy)
@@ -306,10 +303,8 @@ public partial class MainActivity
                 return new(GoogleDiscover, true, -1);
             if (swipeInFilter && conversationFilterScroll?.CanScrollHorizontally(direction) == true)
                 return null;
-            if (swipeInDrawerPager)
-                return null;
-            string[] pages = IsDrawerPage(page) ? [GroupedDrawerPage, AllAppsDrawerPage] : ["Root", "Tiles", "Conversations"];
-            int current = Array.IndexOf(pages, page);
+            string[] pages = ["Root", "Tiles", "Conversations"];
+            int current = HomePageIndex(page);
             int next = current + direction;
             return current >= 0 && next >= 0 && next < pages.Length ? RouteTo(pages[next]) : null;
         }
@@ -343,8 +338,9 @@ public partial class MainActivity
         {
             swipeOnNotification = false;
             EndPageSlideForInterruption();
-            swipePending = !TouchWithin(mediaProgress, ev) && !TouchWithinHomeEdgeControl(ev) && !TouchWithinHomeNotification(ev) &&
-                todayLayoutEditor is null && !searching && openSheetCount == 0 && (IsHomePage || page == "Quick panel");
+            swipePending = !TouchWithin(launcherKeyboard, ev) && !TouchWithin(drawerAlphabetRail, ev) &&
+                !TouchWithin(mediaProgress, ev) && !TouchWithinHomeEdgeControl(ev) && !TouchWithinHomeNotification(ev) &&
+                todayLayoutEditor is null && !searching && !drawerSearchActive && openSheetCount == 0 && (IsHomePage || page == "Quick panel");
             if (swipePending)
             {
                 homeControlSwipeTarget = FindHomeControlSwipeArea(ev);
@@ -353,7 +349,6 @@ public partial class MainActivity
                 swipeStarted = ev.EventTime;
                 swipeInQuickPanelScroll = page == "Quick panel" && QuickPanelShouldScroll(ev);
                 swipeInFilter = page == "Conversations" && TouchWithin(conversationFilterScroll, ev);
-                swipeInDrawerPager = page == AllAppsDrawerPage && TouchWithin(drawerPager, ev);
             }
             return false;
         }
@@ -392,6 +387,8 @@ public partial class MainActivity
                 }
                 CancelPageSwipeTouches(ev);
                 pageSwipeActive = true;
+                if (OpensWithDrawerKeyboard(route.Target) && !state.LauncherKeyboardEnabled)
+                    return true;
                 if (page == "Tiles" && IsDrawerPage(route.Target) && LayerMotionEnabled && state.PageTransitions)
                     StartDrawerDrag(route);
                 else if (route.Target != GoogleDiscover)
@@ -437,18 +434,13 @@ public partial class MainActivity
             bool commit = ev.ActionMasked == MotionEventActions.Up
                 && (distance >= Dp(58) || distance >= Dp(22) && speed >= Dp(480));
             if (commit)
-            {
                 Haptic(root, HapticCue.Commit);
-                if (IsDrawerPage(route.Target))
-                    lastDrawerPage = route.Target;
-            }
-            bool focusDrawerSearch = commit && state.OpenKeyboardOnDrawerSwipe && !route.Horizontal && IsDrawerPage(route.Target);
             if (pageSlide is not null)
-                FinishPageSlide(commit, focusDrawerSearch);
+                FinishPageSlide(commit);
             else if (commit && route.Target == GoogleDiscover)
                 OpenGoogleDiscover();
             else if (commit)
-                Navigate(route.Target, focusDrawerSearch: focusDrawerSearch);
+                Navigate(route.Target);
             return true;
         }
         return pageSwipeActive;

@@ -63,7 +63,11 @@ public partial class MainActivity
             if (state.UseArtworkPalette && state.BackgroundSource == "System")
                 RefreshMediaAppearance();
             if (state.BackgroundSource == "System")
+            {
+                if (launcherKeyboard is { Visibility: ViewStates.Visible } keyboard) keyboard.RefreshInk();
+                HomeBackdropChanged?.Invoke();
                 SyncRollAppearance();
+            }
         });
         manager.AddOnColorsChangedListener(wallpaperAccentListener, handler);
     }
@@ -113,6 +117,7 @@ public partial class MainActivity
         mediaColours = SampleArtwork(artwork);
         if (!state.UseMediaArtworkWallpaper || !MediaWallpaperPage) return;
         ApplyBackdrop(PageDimming);
+        if (launcherKeyboard is { Visibility: ViewStates.Visible } keyboard) keyboard.RefreshInk();
         HomeBackdropChanged?.Invoke();
         if (OperatingSystem.IsAndroidVersionAtLeast(33) && (liquidGlass ?? dockGlass) is { } glass)
             LoadGlassWallpaper(glass);

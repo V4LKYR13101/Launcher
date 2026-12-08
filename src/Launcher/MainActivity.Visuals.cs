@@ -172,19 +172,17 @@ public partial class MainActivity
         };
         handler.PostDelayed(pendingBodyRefresh, 80);
     }
-    private void ShowFloatingGlassDialog(Android.App.Dialog dialog, View card, int radius, bool editor = false)
+    private void ShowFloatingGlassDialog(Android.App.Dialog dialog, View card, int radius)
     {
         dialog.SetContentView(card);
         dialog.SetCanceledOnTouchOutside(true);
         var window = dialog.Window!;
-        // The optical rim is drawn in the launcher scene. A second outline or
-        // opaque dialog background would sit on top of its moving highlights.
+        // A transparent window lets the card supply its own shape.
         window.SetBackgroundDrawable(Background(Color.Transparent, radius));
         window.DecorView.SetPadding(0, 0, 0, 0);
         int hostWidth = root.Width > 0 ? root.Width : Resources!.DisplayMetrics!.WidthPixels;
         window.SetLayout(Math.Min(Dp(374), Math.Max(1, hostWidth - Dp(32))), -2);
         window.SetGravity(GravityFlags.Center);
-        if (editor) window.SetSoftInputMode(SoftInput.AdjustResize | SoftInput.StateAlwaysVisible);
         window.AddFlags(WindowManagerFlags.DimBehind);
         window.SetDimAmount(state.LiquidGlassCards ? .06f : .16f);
         if (OperatingSystem.IsAndroidVersionAtLeast(31) && state.LiquidGlassCards && !HasLocalBackground && (state.UseWallpaper || IsWallpaperHome)

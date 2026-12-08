@@ -13,7 +13,7 @@ public partial class MainActivity
     private bool photoUnavailable;
     private int photoEdit;
     private bool HasLocalBackground => state.BackgroundSource == "Colour" || state.BackgroundSource == "Photo" && !photoUnavailable;
-    private bool ShowPageBackground => HasLocalBackground || state.UseWallpaper;
+    private bool ShowPageBackground => HasLocalBackground || state.UseWallpaper || HasTransparentDrawer;
 
     private void SetRenderedPhoto(Bitmap? bitmap)
     {

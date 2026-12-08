@@ -20,11 +20,16 @@ public partial class MainActivity
     private bool documentQueryFailed, documentEncoderUsed;
 
     private void AddSearchSettingsLink(LinearLayout parent) => SettingRow(parent, PageLabel(SearchSettingsPage),
-        Localize(Resource.String.ui_files_image_search_and_document_search), () => Navigate(SearchSettingsPage), "search");
+        Localize(Resource.String.settings_search_summary), () => Navigate(SearchSettingsPage), "search");
 
     private void RenderSearchSettings()
     {
-        var sources = AddSettingsCard();
+        AddSearchOptions(AddSettingsCard(Localize(Resource.String.ui_search_settings_title)));
+        AddDownloadsSettingsLink(AddSettingsCard());
+    }
+
+    private void AddSearchOptions(LinearLayout sources)
+    {
         AddImageSearchSetting(sources);
         AddDocumentSearchSetting(sources);
         displayedSearchAccess = SharedStorage.CanRead(this);

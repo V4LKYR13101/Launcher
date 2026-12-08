@@ -12,13 +12,36 @@ public partial class MainActivity
 {
     private readonly List<(WorkspaceTimer Timer, TextView Text)> workspaceTimerViews = [];
     private (WorkspaceTimer Timer, TextView Text)? overviewTimerView;
+    private static readonly string[] DefaultTodayOrder = new LauncherState().RootOrder.ToArray();
+    private bool EmptyAgenda => state.CalendarVisible && AgendaReader.Allowed(this) &&
+        agendaUpdated > 0 && !agendaLoading && agendaError is null && agendaEvents.Length == 0;
+
+    private bool QuietTodayCard(string id) => id switch
+    {
+        "calendar" => EmptyAgenda,
+        "notes" => state.Notes.Count == 0,
+        "timers" => state.Timers.Count == 0,
+        "reminders" => state.Reminders.All(reminder => reminder.Completed),
+        _ => false
+    };
+
+    private IEnumerable<string> PrioritizeDefaultTodayCards(IEnumerable<string> order) =>
+        state.RootOrder.Where(id => id != "overview").SequenceEqual(DefaultTodayOrder)
+            ? order.OrderBy(id => !state.RootPinned.Contains(id) && QuietTodayCard(id))
+            : order;
+
     private void RenderWorkspace()
     {
         workspaceTimerViews.Clear();
         overviewTimerView = null;
         var cards = new Dictionary<string, Action>();
+        if (state.CalendarVisible && !state.RootHidden.Contains("calendar")) RefreshAgenda();
+        bool emptyAgenda = EmptyAgenda;
         if (state.CalendarVisible)
-            cards["calendar"] = () => RootCard("calendar", Localize(Resource.String.ui_agenda), "calendar", BuildAgenda, agendaEvents.FirstOrDefault()?.Title ?? Localize(Resource.String.ui_your_upcoming_events));
+            cards["calendar"] = () => RootCard("calendar", Localize(Resource.String.ui_agenda), "calendar", BuildAgenda,
+                agendaEvents.FirstOrDefault()?.Title ?? Localize(emptyAgenda ?
+                    Resource.String.ui_no_upcoming_events_in_the_next_seven_days : Resource.String.ui_your_upcoming_events),
+                collapseByDefault: emptyAgenda);
         if (!string.IsNullOrEmpty(state.Weather.City))
             cards["weather"] = () => RootCard("weather", Localize(Resource.String.ui_weather), "cloud", panel => BuildForecast(panel, details: true));
         if (state.ShowMediaCard && media.Controller is not null)
@@ -53,7 +76,7 @@ public partial class MainActivity
         }, FocusTime());
         if (state.NotesVisible)
             cards["notes"] = () => RootCard("notes", Localize(Resource.String.ui_notes), "note", BuildTodayNotes,
-                liveSummary: () => Counted(state.Notes.Count, Resource.Plurals.saved_note));
+                liveSummary: () => Counted(state.Notes.Count, Resource.Plurals.saved_note), collapseByDefault: QuietTodayCard("notes"));
         cards["timers"] = () => RootCard("timers", Localize(Resource.String.ui_timers), "clock", panel =>
         {
             TodayActions(panel, ("plus", Resource.String.ui_new_timer_action, () => Prompt(Resource.String.ui_timer_duration, "10 min", CreateTimer)));
@@ -72,9 +95,11 @@ public partial class MainActivity
                     ("trash", Resource.String.ui_remove, () => { TimerAlerts.Cancel(this, item); state.Timers.Remove(item); Save(); RenderBody(); }
                 ));
             }
-        }, Localize(Resource.String.ui_value_running_value_timers, state.Timers.Count(t => t.EndsAt > 0), state.Timers.Count));
+        }, Localize(Resource.String.ui_value_running_value_timers, state.Timers.Count(t => t.EndsAt > 0), state.Timers.Count),
+            collapseByDefault: QuietTodayCard("timers"));
         if (state.Reminders.Count > 0)
-            cards["reminders"] = () => RootCard("reminders", Localize(Resource.String.ui_reminders), "clock", BuildReminders, Counted(state.Reminders.Count(r => !r.Completed), Resource.Plurals.upcoming_reminder));
+            cards["reminders"] = () => RootCard("reminders", Localize(Resource.String.ui_reminders), "clock", BuildReminders,
+                Counted(state.Reminders.Count(r => !r.Completed), Resource.Plurals.upcoming_reminder), collapseByDefault: QuietTodayCard("reminders"));
         if (state.CalculatorVisible)
             cards["calculator"] = () => RootCard("calculator", Localize(Resource.String.ui_calculator), "calculator", panel =>
         {
@@ -100,7 +125,8 @@ public partial class MainActivity
             var item = widget;
             cards["widget:" + item.Id] = () => RenderWidget(item);
         }
-        var order = state.RootOrder.Concat(cards.Keys).Distinct().Where(cards.ContainsKey).OrderByDescending(k => state.RootPinned.Contains(k)).ToArray();
+        var order = PrioritizeDefaultTodayCards(state.RootOrder.Concat(cards.Keys).Distinct().Where(cards.ContainsKey)
+            .OrderByDescending(key => state.RootPinned.Contains(key)));
         if (todayLayoutEditor is { } editor)
         {
             editor.Render(cards, order.Where(key => !state.RootHidden.Contains(key)).ToArray());
@@ -109,8 +135,8 @@ public partial class MainActivity
         if (!state.RootHidden.Contains("overview"))
             AddTodayHeader();
         foreach (string key in order)
-        if (!state.RootHidden.Contains(key))
-            cards[key]();
+            if (!state.RootHidden.Contains(key))
+                cards[key]();
         TodayActions(body, ("plus", Resource.String.ui_add_card_action, ShowAddCard), ("grip", Resource.String.ui_arrange, BeginTodayLayout), ("grid", Resource.String.ui_add_widget_action, AddWidget));
     }
     private void RootOptions(string id, string title) => Choose(title, [state.RootPinned.Contains(id) ? Localize(Resource.String.ui_unpin) : Localize(Resource.String.ui_pin_to_top), Localize(Resource.String.ui_move_earlier), Localize(Resource.String.ui_move_later), Localize(Resource.String.ui_hide_card), Localize(Resource.String.ui_remove_card)], i =>

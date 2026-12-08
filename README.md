@@ -86,24 +86,24 @@ to expose it in the language picker. English supplies any missing strings.
   apps, reorder or remove the drawer. Removing a drawer rehomes apps to App box.
 - Tap a tile to launch its real Android activity. Hold to rename, move, highlight,
   pin, expand, hide, reorder or set a daily usage goal.
-- The bottom search pill searches installed apps, original names and custom
-  labels. Use its files toggle to search shared storage on the device after
-  granting Android file access. Hidden apps remain excluded from app search.
+- Today's command bar also opens app search and file search through its mode
+  button. File search uses the edition's existing storage access. Paste a direct
+  file link into the command bar and tap Download to save it.
 - Swipe up from Home to open the app drawer, swipe left to open **Notifications**,
   or swipe right to open **Today** (the Root page). **Settings → Swipe right on
   Home** can open Google Discover through the installed Google app. Today remains
   available in the Launcher menu.
-- Hold the file-search icon on Apps or the search icon on Today or Notifications
-  for quick theme and focus controls.
+- Hold the file-search icon on Today or the search icon on Notifications for
+  quick theme and focus controls.
 - Pull down within Tiles when scrolled to the top, or tap the small status row,
   to open **Launcher's quick panel**. Controls and notifications scroll together.
-- Settings offers Classic/Studio presets, 3–6 columns, tile heights and corners,
+- Settings offers Classic/Studio presets, 1–6 columns, tile heights and corners,
   custom accent colors, heading alignment, labels, actual monochrome/grayscale/
   original app icons, system wallpaper and a minimal status row.
 - **Settings → Appearance → Liquid glass cards** controls the glass appearance
   of Today cards, notification groups, app tiles, dock icons and search bars on
   Android 13 and later. It defaults to on when no preference has been saved.
-- **Settings → Appearance → Home screen** previews clock styles, glow, battery,
+- **Settings → Home screen** previews clock styles, glow, battery,
   weather and dock changes over your wallpaper. Hold the clock on Home to open
   this page directly. Tap the clock to open your alarm app, or swipe down on
   Home for the quick panel. **Liquid glass icons**
@@ -126,7 +126,7 @@ to expose it in the language picker. English supplies any missing strings.
 - An active media session appears below weather with artwork, metadata, seek/time
   display and playback controls. Repeat depends on the player's exposed actions;
   unavailable actions are disabled.
-- **Settings → Appearance → Navigation & status** selects the status row's top-corner or below-cutout
+- **Settings → Home screen → Status row position** selects the status row's top-corner or below-cutout
   position. The accent battery icon follows the actual level and pulses while charging.
 - App tiles and pinned apps show accent-colored notification counts when optional
   notification access is enabled. Counts reflect active clearable notifications,
