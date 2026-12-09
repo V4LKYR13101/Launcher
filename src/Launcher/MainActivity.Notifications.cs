@@ -137,6 +137,24 @@ public partial class MainActivity
         catch (Android.Content.PM.PackageManager.NameNotFoundException) { label = package.Split('.').Last(); }
         return packageLabels[package] = string.IsNullOrWhiteSpace(label) ? package : label;
     }
+
+    private LinearLayout CreateNotificationAppHeader(string package, string label, Color ink)
+    {
+        var header = Stack(true);
+        header.SetGravity(GravityFlags.CenterVertical);
+        header.SetMinimumHeight(Dp(48));
+        header.SetPaddingRelative(Dp(4), Dp(6), Dp(4), Dp(6));
+        var icon = NotificationIcon(package);
+        icon.ImportantForAccessibility = ImportantForAccessibility.No;
+        header.AddView(icon, new LinearLayout.LayoutParams(Dp(24), Dp(24)));
+        var name = Text(label, 14, true, ink);
+        name.SetPaddingRelative(Dp(10), 0, Dp(8), 0);
+        name.SetMaxLines(2);
+        name.Ellipsize = Android.Text.TextUtils.TruncateAt.End;
+        header.AddView(name, new LinearLayout.LayoutParams(0, -2, 1));
+        return header;
+    }
+
     private void AddNotificationGroups(LinearLayout feed, IEnumerable<Conversation> notifications, bool actions = false)
     {
         // GroupBy keeps the order of first occurrence, so the latest item sets the app's position.
@@ -147,19 +165,7 @@ public partial class MainActivity
             var section = Stack();
             section.Tag = "notification-group:" + group.Key;
             bool glass = liquidGlass is not null;
-            section.SetPaddingRelative(Dp(11), Dp(4), Dp(11), Dp(6));
-            var header = Stack(true);
-            header.SetGravity(GravityFlags.CenterVertical);
-            header.SetMinimumHeight(Dp(48));
-            header.SetPaddingRelative(Dp(4), Dp(6), Dp(4), Dp(6));
-            var icon = NotificationIcon(group.Key);
-            icon.ImportantForAccessibility = ImportantForAccessibility.No;
-            header.AddView(icon, new LinearLayout.LayoutParams(Dp(24), Dp(24)));
-            var name = Text(label, 14, true, actions ? palette.Text : palette.Accent);
-            name.SetPaddingRelative(Dp(10), 0, Dp(8), 0);
-            name.SetMaxLines(2);
-            name.Ellipsize = Android.Text.TextUtils.TruncateAt.End;
-            header.AddView(name, new LinearLayout.LayoutParams(0, -2, 1));
+            var header = CreateNotificationAppHeader(group.Key, label, actions ? palette.Text : palette.Accent);
             int total = items.Length;
             View? chevron = null;
             if (total > 1)
@@ -187,11 +193,9 @@ public partial class MainActivity
             section.AddView(header, Match());
             (View Row, Action<bool> SetCollapsed)? front = actions && total > 1
                 ? NotificationCard(items[0], label, actions) : null;
-            var stack = NotificationGroup.AddRows(section, header, chevron, label, items, expandedNotificationApps,
-                item => NotificationCard(item, label, actions).Row, palette.Muted, glass,
-                () => LayerMotionEnabled && state.PageTransitions, front: front);
-            if (!ApplyGlassCard(section, stack: stack))
-                section.Background = Background(palette.Card, 22, palette.Divider);
+            NotificationGroup.AddRows(section, header, chevron, label, items, expandedNotificationApps,
+                item => NotificationCard(item, label, actions).Row, palette.Muted, glass: false,
+                animate: () => LayerMotionEnabled && state.PageTransitions, front: front, rowSpacing: Dp(6));
             var layout = Match();
             layout.BottomMargin = Dp(HomeCardSpacingDp);
             feed.AddView(section, layout);
@@ -205,8 +209,10 @@ public partial class MainActivity
             () => Toast(Localize(Resource.String.ui_android_keeps_this_notification_while_its_service_is_active)),
             (view, success) => Haptic(view, success ? HapticCue.Commit : HapticCue.Reject), () => swipeOnNotification = true);
         card.SetMinimumHeight(Dp(48));
-        card.SetPaddingRelative(Dp(38), Dp(4), Dp(4), Dp(7));
+        card.SetPaddingRelative(Dp(14), Dp(10), Dp(14), Dp(10));
         card.Tag = "notification:" + item.Key;
+        if (!ApplyGlassCard(card, 16, recycled: true))
+            card.Background = Background(palette.Card, 16, palette.Divider);
         TouchFeedback(card);
         var summary = Stack(true);
         summary.BaselineAligned = false;

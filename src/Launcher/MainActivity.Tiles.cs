@@ -1015,7 +1015,7 @@ public partial class MainActivity
         TrackOpenSheet(dialog);
         if (OperatingSystem.IsAndroidVersionAtLeast(30))
             dialog.Window.InsetsController?.SetSystemBarsAppearance(palette.Light ? 24 : 0, 24);
-        if (OperatingSystem.IsAndroidVersionAtLeast(30) && UsesLauncherStatusBar)
+        if (OperatingSystem.IsAndroidVersionAtLeast(30) && HidesAndroidStatusBar)
             dialog.Window.InsetsController?.Hide(WindowInsets.Type.StatusBars());
         overlay.RequestApplyInsets();
     }

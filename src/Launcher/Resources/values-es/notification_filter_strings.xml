@@ -9,4 +9,6 @@
     <string name="notification_dismiss">Descartar notificación</string>
     <string name="notification_persistent">Notificación permanente</string>
     <string name="notification_snooze">Posponer una hora</string>
+    <string name="quick_expand_controls">Expandir los controles del panel rápido</string>
+    <string name="quick_collapse_controls">Contraer los controles del panel rápido</string>
 </resources>

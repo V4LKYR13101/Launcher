@@ -24,7 +24,16 @@ public partial class MainActivity
         Gap(panel, 8);
         panel.AddView(Button(Localize(Resource.String.ui_open_saved_conversations), () => { dialog.Dismiss(); ShowMessageHistory(); }), Match());
         Gap(panel, 8);
-        panel.AddView(Button(Localize(Resource.String.ui_clear_saved_history), () => Confirm(Localize(Resource.String.ui_clear_saved_history_2), Localize(Resource.String.ui_delete_all_messages_saved_by_launcher_messages_in_the), Localize(Resource.String.ui_clear_history), () => { using var history = new MessageHistory(this); history.Clear(); dialog.Dismiss(); Toast(Localize(Resource.String.ui_saved_history_cleared)); })), Match());
+        panel.AddView(Button(Localize(Resource.String.ui_clear_saved_history), () => Confirm(Localize(Resource.String.ui_clear_saved_history_2),
+            Localize(Resource.String.ui_delete_all_messages_saved_by_launcher_messages_in_the), Localize(Resource.String.ui_clear_history), () =>
+            {
+                using var history = new MessageHistory(this);
+                history.Clear();
+                viewedConversationMessages.Clear();
+                dialog.Dismiss();
+                RenderBody();
+                Toast(Localize(Resource.String.ui_saved_history_cleared));
+            })), Match());
     });
     private void ShowMessageHistory(string? package = null, string? thread = null)
     {
@@ -48,7 +57,7 @@ public partial class MainActivity
                 }
             else
             {
-                foreach (var message in messages.Reverse())
+                foreach (var message in ConversationTimeline.Merge([], messages, Localize(Resource.String.ui_you), limit: 500))
                 {
                     var text = Text((message.Outgoing ? Localize(Resource.String.ui_you) : message.Sender) + " · " + DateTimeOffset.FromUnixTimeMilliseconds(message.Time).ToLocalTime().ToString("g", UiCulture), 11, true, message.Outgoing ? palette.Accent : palette.Muted);
                     panel.AddView(text, Match());

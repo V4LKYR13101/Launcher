@@ -16,7 +16,6 @@ public partial class MainActivity
             .Concat(ConversationService.NotificationSnapshot().Select(n => (Package: n.Package, Name: apps.FirstOrDefault(a => a.PackageName == n.Package)?.Label ?? n.Package)))
             .DistinctBy(p => p.Package).OrderBy(p => p.Name).ToArray();
         var excluded = new HashSet<string>(quickPanel ? state.QuickPanelExcludedApps : state.ConversationExcludedApps);
-        bool messagesOnly = state.ConversationMessagesOnly;
         bool hidePersistent = state.QuickPanelHidePersistent, hideSilent = state.QuickPanelHideSilent;
         Sheet(Localize(quickPanel ? Resource.String.quick_notification_filters : Resource.String.ui_notification_sources), (panel, dialog) =>
         {
@@ -58,8 +57,6 @@ public partial class MainActivity
                 }), Match());
                 SectionCaption(panel, Localize(Resource.String.ui_notification_sources));
             }
-            else
-                ToggleRow(panel, Localize(Resource.String.ui_messages_only), messagesOnly, v => messagesOnly = v);
             controls.AddView(Button(Localize(Resource.String.ui_select_all), () => { excluded.Clear(); Rebuild(); }), new LinearLayout.LayoutParams(0, -2, 1));
             controls.AddView(Button(Localize(Resource.String.ui_clear), () => { excluded.UnionWith(options.Select(o => o.Package)); Rebuild(); }), new LinearLayout.LayoutParams(0, -2, 1));
             panel.AddView(controls, Match());
@@ -86,7 +83,6 @@ public partial class MainActivity
             else
             {
                 state.ConversationExcludedApps = excluded.ToList();
-                state.ConversationMessagesOnly = messagesOnly;
                 conversationFilter = "All";
             }
             Save();

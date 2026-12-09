@@ -9,4 +9,6 @@
     <string name="notification_dismiss">Avvisa avisering</string>
     <string name="notification_persistent">Permanent avisering</string>
     <string name="notification_snooze">Skjut upp i en timme</string>
+    <string name="quick_expand_controls">Visa fler snabbpanelskontroller</string>
+    <string name="quick_collapse_controls">Fäll ihop snabbpanelskontroller</string>
 </resources>

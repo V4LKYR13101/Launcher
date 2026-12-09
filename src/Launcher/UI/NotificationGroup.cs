@@ -12,7 +12,7 @@ internal static class NotificationGroup
     public static StackDepth? AddRows(LinearLayout section, LinearLayout header, View? chevron, string appName,
         IReadOnlyList<Conversation> items, HashSet<string> expandedApps, Func<Conversation, View> row,
         Color edgeColor, bool glass, Func<bool> animate, Func<bool>? canToggle = null,
-        (View Row, Action<bool> SetCollapsed)? front = null)
+        (View Row, Action<bool> SetCollapsed)? front = null, int rowSpacing = 0)
     {
         if (OperatingSystem.IsAndroidVersionAtLeast(28))
             header.AccessibilityHeading = true;
@@ -45,7 +45,7 @@ internal static class NotificationGroup
             if (older.ChildCount > 0)
                 return;
             for (int i = 1; i < items.Count; i++)
-                older.AddView(row(items[i]), new LinearLayout.LayoutParams(-1, -2));
+                older.AddView(row(items[i]), new LinearLayout.LayoutParams(-1, -2) { TopMargin = rowSpacing });
         }
 
         void UpdateHeader()

@@ -7,6 +7,7 @@
   </PropertyGroup>
   <ItemGroup><ProjectReference Include="../../src/Launcher.Core/Launcher.Core.csproj" /></ItemGroup>
   <ItemGroup>
+    <Compile Include="../../src/Launcher/Services/ConversationTimeline.cs" Link="ConversationTimeline.cs" />
     <Compile Include="../../src/Launcher/Services/WearAccentSync.cs" Link="WearAccentSync.cs" />
     <Compile Include="../../src/Launcher.Wear/AccentData.cs" Link="AccentData.cs" />
     <Compile Include="../../src/Launcher.Wear/RollAppearance.cs" Link="RollAppearance.cs" />

@@ -135,6 +135,8 @@ public partial class MainActivity
         {
             state.MinimalStatusBar = value;
             Save();
+            ApplySystemBars();
+            root.RequestApplyInsets();
             RenderBody();
         });
         ToggleRow(details, Localize(Resource.String.ui_home_accent_glow), state.HomeAccentGlow, value =>

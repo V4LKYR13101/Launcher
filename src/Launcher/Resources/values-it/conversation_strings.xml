@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="thread_conversations">Conversazioni</string>
+    <string name="thread_reply_preview" formatted="false">Hai risposto · {0}</string>
+    <string name="thread_no_conversations">Le nuove notifiche dei messaggi appariranno qui per conversazione.</string>
+    <string name="thread_no_recent_messages">Non ci sono messaggi recenti disponibili in Launcher.</string>
+    <string name="thread_open_in_app">Apri in {0}</string>
+    <string name="thread_notification_options">Opzioni delle notifiche</string>
+</resources>

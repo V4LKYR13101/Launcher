@@ -47,7 +47,8 @@ public partial class MainActivity
 
     private void RestoreHomeScroll()
     {
-        if ((!IsHomePage && page != "Quick panel" && !IsSettingsPage(page)) || searching || !ReferenceEquals(ContentViewport, scroll))
+        if (page == ConversationThreadPage || (!IsHomePage && page != "Quick panel" && !IsSettingsPage(page)) ||
+            searching || !ReferenceEquals(ContentViewport, scroll))
         {
             renderedHomeScroll = null;
             renderedHomePage = null;
@@ -80,6 +81,8 @@ public partial class MainActivity
     {
         EndPageSlideForInterruption();
         RememberHomeScroll();
+        if (page == ConversationThreadPage && target != ConversationThreadPage)
+            ResetConversationThread();
         if (target != "Root" && todayLayoutEditor is { } editor)
         {
             editor.StopDrag();
@@ -98,6 +101,8 @@ public partial class MainActivity
         HideKeyboard();
         searching = searchOpening = false;
         query = "";
+        if (target == "Quick panel" && page != target)
+            quickPanelControlsExpanded = false;
         page = target;
         Render(pageTransition: false, openDrawerKeyboard: openDrawerKeyboard);
         if (openDrawerKeyboard) launcherKeyboard?.Show(animate: false);
@@ -119,6 +124,8 @@ public partial class MainActivity
         var previous = scene;
         var previousStatus = launcherStatusRow;
         (statusTime as UI.HomeClockDepthText)?.SetDepth(null, null);
+        if (route.Target == "Quick panel" && origin != route.Target)
+            quickPanelControlsExpanded = false;
         page = route.Target;
         bool homeBackdrop = origin == "Tiles" || page == "Tiles";
         Render(pageTransition: homeBackdrop, openDrawerKeyboard: openDrawerKeyboard);
@@ -274,6 +281,7 @@ public partial class MainActivity
     {
         ClearDrawerDrag();
         swipePending = false;
+        swipeOnQuickPanelCaret = quickPanelCaretDragged = false;
         homeControlSwipeTarget = null;
         homeControlSwipeClaimed = false;
         activeSwipe = null;
@@ -347,6 +355,7 @@ public partial class MainActivity
                 swipeX = ev.RawX;
                 swipeY = ev.RawY;
                 swipeStarted = ev.EventTime;
+                swipeOnQuickPanelCaret = page == "Quick panel" && TouchWithin(quickPanelCaret, ev);
                 swipeInQuickPanelScroll = page == "Quick panel" && QuickPanelShouldScroll(ev);
                 swipeInFilter = page == "Conversations" && TouchWithin(conversationFilterScroll, ev);
             }
@@ -356,6 +365,9 @@ public partial class MainActivity
             return false;
 
         float dx = ev.RawX - swipeX, dy = ev.RawY - swipeY;
+        if (swipeOnQuickPanelCaret)
+            return HandleQuickPanelCaretSwipe(ev, dx, dy);
+
         if (ev.ActionMasked == MotionEventActions.Move)
         {
             if (homeControlSwipeClaimed) return true;

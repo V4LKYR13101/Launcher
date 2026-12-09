@@ -415,7 +415,7 @@ public partial class MainActivity
         AddNotificationAccessSetting(Group(Localize(Resource.String.ui_permissions)));
 
         var sources = Group(Localize(Resource.String.ui_sources_panels));
-        SettingRow(sources, Localize(Resource.String.ui_notification_sources), state.ConversationMessagesOnly ? Localize(Resource.String.ui_messages_only_choose_apps) : Localize(Resource.String.ui_all_notification_types_choose_apps),
+        SettingRow(sources, Localize(Resource.String.ui_notification_sources), Localize(Resource.String.ui_filter_notification_apps),
             PickConversationSources, "filter", Localize(Resource.String.ui_conversations_messages_filters));
         SettingRow(sources, Localize(Resource.String.ui_quick_panel), Localize(Resource.String.ui_open_launcher_controls_and_current_notifications),
             () => Navigate("Quick panel"), "down");

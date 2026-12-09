@@ -386,11 +386,7 @@ public partial class MainActivity
 
     private void RenderConversations()
     {
-        var conversationHeader = CreateSurfaceHeader(Localize(Resource.String.ui_notifications), out var heading, insideBody: true);
-        TrackPageText(heading, palette.Text);
-        conversationHeader.AddView(HeaderAction("settings", Localize(Resource.String.ui_launcher_settings), () => Navigate("Settings"), palette.Accent));
-        conversationHeader.AddView(HeaderAction("filter", Localize(Resource.String.ui_filter_notification_apps), PickConversationSources));
-        body.AddView(conversationHeader, Match());
+        AddNotificationHeader();
         if (!ConversationService.Enabled(this))
         {
             Paragraph(Localize(Resource.String.ui_your_messages_in_one_quiet_place_connect_android_notifications));
@@ -405,10 +401,12 @@ public partial class MainActivity
             Paragraph(Localize(Resource.String.ui_unlock_your_phone_to_view_message_previews));
             return;
         }
-        var messages = (state.ConversationMessagesOnly ? ConversationService.Snapshot() : ConversationService.NotificationSnapshot())
-            .Where(m => !state.ConversationExcludedApps.Contains(m.Package)).ToArray();
         if (state.ConversationMessagesOnly)
-            Paragraph(Localize(Resource.String.ui_messages_only));
+        {
+            RenderConversationInbox();
+            return;
+        }
+        var messages = ConversationService.NotificationSnapshot().Where(m => !state.ConversationExcludedApps.Contains(m.Package)).ToArray();
         if (conversationFilter != "All" && !messages.Any(m => m.Package == conversationFilter))
             conversationFilter = "All";
         var filters = Stack(true);

@@ -4,7 +4,6 @@ using System.Security.Cryptography;
 using System.Text;
 namespace LauncherApp.Services;
 
-public sealed record SavedMessage(string Package, string Thread, string Title, string Sender, string Text, long Time, bool Outgoing);
 public sealed class MessageHistory(Context context) : SQLiteOpenHelper(context, "message-history.db", null, 1)
 {
     private static readonly object Gate = new();

@@ -9,4 +9,6 @@
     <string name="notification_dismiss">Dismiss notification</string>
     <string name="notification_persistent">Persistent notification</string>
     <string name="notification_snooze">Snooze for one hour</string>
+    <string name="quick_expand_controls">Expand Quick panel controls</string>
+    <string name="quick_collapse_controls">Collapse Quick panel controls</string>
 </resources>

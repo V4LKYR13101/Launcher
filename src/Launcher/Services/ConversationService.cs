@@ -11,6 +11,8 @@ public sealed record Conversation(string Key, string Package, string Title, stri
     bool Dismissible = true, bool Ongoing = false, bool Silent = false, bool Secret = false)
 {
     public bool CanPreviewOnHome => Dismissible && !Ongoing && !Silent && !Secret;
+    internal string? ThreadId { get; init; }
+    internal IReadOnlyList<SavedMessage> ThreadMessages { get; init; } = [];
 }
 
 [Service(Label = "@string/ui_launcher_notifications", Permission = "android.permission.BIND_NOTIFICATION_LISTENER_SERVICE", Exported = true)]
@@ -21,8 +23,9 @@ public sealed class ConversationService : NotificationListenerService
     private static readonly Dictionary<string, Conversation> Messages = new();
     private static readonly Dictionary<string, Conversation> Notifications = new();
     private static readonly Dictionary<string, BadgeSignal> BadgeSignals = new();
-    private static readonly Dictionary<string, Notification.Action> ReplyActions = new();
-    private static readonly Dictionary<string, string> Threads = new();
+    private static readonly Dictionary<string, ConversationReplyTarget<Notification.Action>> ReplyActions = new();
+    private static (Conversation Source, ConversationReplyTarget<Notification.Action> Target)? followUpReply;
+    private static readonly List<SavedMessage> RecentReplies = [];
     public static event Action? Changed;
     public static event Action<Conversation>? HomeAlertPosted;
     private static ConversationService? current;
@@ -32,6 +35,15 @@ public sealed class ConversationService : NotificationListenerService
         lock (Gate)
             return Messages.Values.OrderByDescending(m => m.Time).Take(100).ToArray();
     }
+
+    internal static Conversation[] ThreadSnapshot(string package, string thread)
+    {
+        lock (Gate)
+            return Messages.Values.Concat(Notifications.Values)
+                .Where(item => item.Package == package && Thread(item) == thread)
+                .DistinctBy(item => item.Key).OrderByDescending(item => item.Time).ToArray();
+    }
+
     public static IReadOnlyList<Conversation> NotificationSnapshot(LauncherState? quickPanel = null)
     {
         lock (Gate)
@@ -97,11 +109,11 @@ public sealed class ConversationService : NotificationListenerService
             Notifications.Clear();
             BadgeSignals.Clear();
             ReplyActions.Clear();
-            Threads.Clear();
+            followUpReply = null;
         }
         var rankings = CurrentRanking;
         foreach (var notification in GetActiveNotifications() ?? [])
-            Capture(notification, rankings);
+            Capture(notification, rankings, out _);
         Changed?.Invoke();
     }
 
@@ -112,9 +124,9 @@ public sealed class ConversationService : NotificationListenerService
 
         var previous = sbn.Key is { } key ? FindNotification(key) : null;
         var rankings = CurrentRanking;
-        var entry = Capture(sbn, rankings);
+        var entry = Capture(sbn, rankings, out bool replyUpdate);
         Changed?.Invoke();
-        if (entry is { CanPreviewOnHome: true } &&
+        if (!replyUpdate && entry is { CanPreviewOnHome: true } &&
             (previous is null || (sbn.Notification?.Flags & NotificationFlags.OnlyAlertOnce) == 0 &&
                 (previous.Title != entry.Title || previous.Text != entry.Text)))
         {
@@ -127,7 +139,8 @@ public sealed class ConversationService : NotificationListenerService
 
         // Optional spoken announcement.
         // Filtering, deduplication and errors are handled internally.
-        NotificationWhispers.Handle(this, sbn);
+        if (!replyUpdate)
+            NotificationWhispers.Handle(this, sbn);
     }
 
     public override void OnInterruptionFilterChanged(InterruptionFilterType interruptionFilter) => Changed?.Invoke();
@@ -142,7 +155,6 @@ public sealed class ConversationService : NotificationListenerService
             Notifications.Remove(sbn.Key!);
             BadgeSignals.Remove(sbn.Key!);
             ReplyActions.Remove(sbn.Key!);
-            Threads.Remove(sbn.Key!);
         }
         Changed?.Invoke();
     }
@@ -156,7 +168,8 @@ public sealed class ConversationService : NotificationListenerService
             Notifications.Clear();
             BadgeSignals.Clear();
             ReplyActions.Clear();
-            Threads.Clear();
+            RecentReplies.Clear();
+            followUpReply = null;
         }
         Changed?.Invoke();
         base.OnListenerDisconnected();
@@ -186,94 +199,197 @@ public sealed class ConversationService : NotificationListenerService
                 if (entry.Silent == silent)
                     continue;
                 Notifications[key] = entry with { Silent = silent };
-                if (Messages.ContainsKey(key)) Messages[key] = Notifications[key];
+                if (Messages.TryGetValue(key, out var conversation))
+                    Messages[key] = conversation with { Silent = silent };
                 changed = true;
             }
         }
         if (changed) Changed?.Invoke();
     }
 
-    private static Conversation? Capture(StatusBarNotification sbn, RankingMap? rankings)
+    private static Conversation? Capture(StatusBarNotification sbn, RankingMap? rankings, out bool replyUpdate)
     {
+        replyUpdate = false;
         var n = sbn.Notification;
         if (n is null)
             return null;
-        lock (Gate)
-        {
-            BadgeSignals[sbn.Key!] = new(sbn.Key!, sbn.PackageName!, sbn.GroupKey ?? sbn.Key!, n.Number,
-                (n.Flags & NotificationFlags.GroupSummary) != 0, sbn.IsClearable);
-            if (BadgeSignals.Count > 500)
-                BadgeSignals.Remove(BadgeSignals.Keys.First());
-        }
-        if ((n.Flags & NotificationFlags.GroupSummary) != 0)
+        string key = sbn.Key!;
+        var badge = new BadgeSignal(key, sbn.PackageName!, sbn.GroupKey ?? key, n.Number,
+            (n.Flags & NotificationFlags.GroupSummary) != 0, sbn.IsClearable);
+        if (badge.Summary)
         {
             lock (Gate)
             {
-                Notifications.Remove(sbn.Key!);
-                Messages.Remove(sbn.Key!);
-                ReplyActions.Remove(sbn.Key!);
-                Threads.Remove(sbn.Key!);
+                TrackBadge(badge);
+                Notifications.Remove(key);
+                Messages.Remove(key);
+                ReplyActions.Remove(key);
             }
             return null;
         }
         var extras = n.Extras;
+        string selfLabel = Localize(Resource.String.ui_you);
         var title = extras?.GetCharSequence("android.conversationTitle")?.ToString()
             ?? extras?.GetCharSequence(Notification.ExtraTitle)?.ToString() ?? Localize(Resource.String.ui_message);
         var body = extras?.GetCharSequence(Notification.ExtraText)?.ToString()
             ?? (n.Category == Notification.CategoryMessage ? Localize(Resource.String.notification_new_message) : "");
         title = title[..Math.Min(300, title.Length)];
         body = body[..Math.Min(4000, body.Length)];
-        string thread = OperatingSystem.IsAndroidVersionAtLeast(26) ? n.ShortcutId ?? title : title;
+        string? shortcut = OperatingSystem.IsAndroidVersionAtLeast(26) ? n.ShortcutId : null;
+        // The inbox also scopes by package. Titles can identify multiple chats.
+        string? scope = ThreadScope(current, sbn.User);
+        string thread = (scope ?? "notification-thread:unknown:") + (scope is not null && !string.IsNullOrEmpty(shortcut)
+            ? "shortcut:" + shortcut : "key:" + sbn.Key + ":" + title);
+        bool remoteReplyPreview = body.Length > 0 && OperatingSystem.IsAndroidVersionAtLeast(24) &&
+            extras?.GetCharSequenceArray(Notification.ExtraRemoteInputHistory)?.FirstOrDefault()?.ToString() == body;
+        // A reply echo can replace the title of a notification with the user's own label.
+        if (body.Length > 0 && ConversationTimeline.IsSelfLabel(title, selfLabel))
+        {
+            lock (Gate)
+            {
+                var original = Messages.GetValueOrDefault(key) ??
+                    (followUpReply is { } retained && retained.Source.Key == key ? retained.Source : null);
+                if (original is not null && original.Package == sbn.PackageName &&
+                    (string.IsNullOrEmpty(shortcut) || Thread(original) == thread))
+                {
+                    var echo = new SavedMessage(original.Package, Thread(original), title, title, body, sbn.PostTime, false);
+                    if (RecentReplies.Any(sent => ConversationTimeline.IsSameReply(echo, sent)))
+                    {
+                        title = original.Title;
+                        thread = echo.Thread;
+                        remoteReplyPreview = true;
+                    }
+                }
+            }
+        }
+        bool messageNotification = n.Category is Notification.CategoryMessage or Notification.CategoryEmail ||
+            extras?.ContainsKey("android.messages") == true || remoteReplyPreview;
+        int historicCount = 0;
+        var items = messageNotification ? ReadThreadMessages(sbn, extras, thread, title, body, remoteReplyPreview, out historicCount) : [];
+        if (items.Length > 0)
+        {
+            SavedMessage[] sent;
+            lock (Gate)
+                sent = RecentReplies.Where(reply => reply.Package == sbn.PackageName && reply.Thread == thread).ToArray();
+            var echoes = ConversationTimeline.FindReplyEchoes(items, sent, selfLabel);
+            items = items.Select(item => echoes.Contains(item) ? item with { Sender = "You", Outgoing = true } : item).ToArray();
+        }
+        var preview = ConversationTimeline.NotificationPreview(items.Skip(historicCount), body);
+        replyUpdate = preview.ReplyUpdate;
+#pragma warning disable CA1422 // Before channels, Android delivered the posting app's priority.
+        bool lowPriority = !OperatingSystem.IsAndroidVersionAtLeast(26) && n.Priority < (int)NotificationPriority.Default;
+#pragma warning restore CA1422
+        var entry = new Conversation(key, sbn.PackageName!, title, body, sbn.PostTime, n.ContentIntent,
+            sbn.IsClearable, sbn.IsOngoing, Silent(rankings, sbn.Key!, lowPriority), n.Visibility == NotificationVisibility.Secret)
+            { ThreadId = thread, ThreadMessages = items };
+        var notification = !replyUpdate ? entry : preview.Incoming is { } incoming
+            ? entry with { Text = incoming.Text, Time = incoming.Time } : null;
         lock (Gate)
         {
-            Threads[sbn.Key!] = thread;
-            var reply = n.Actions?.FirstOrDefault(a => a.GetRemoteInputs()?.Any(i => i.AllowFreeFormInput) == true);
-            if (reply is not null)
-                ReplyActions[sbn.Key!] = reply;
+            TrackBadge(badge with { Hidden = notification is null });
+            if (notification is not null)
+                Notifications[key] = notification;
             else
-                ReplyActions.Remove(sbn.Key!);
+                Notifications.Remove(key);
+            if (messageNotification)
+                Messages[key] = entry;
+            else
+                Messages.Remove(key);
+            if (Messages.Count > 100)
+                Messages.Remove(Messages.Values.MinBy(m => m.Time)!.Key);
+            var reply = n.Actions?.FirstOrDefault(a => a.ActionIntent is not null &&
+                a.GetRemoteInputs()?.Any(i => i.AllowFreeFormInput) == true);
+            if (followUpReply is { } retained && retained.Target.IsRetargeted(entry.Package, thread,
+                key == retained.Source.Key || reply?.ActionIntent?.Equals(retained.Target.Action.ActionIntent) == true))
+            {
+                if (ReplyActions.TryGetValue(retained.Source.Key, out var oldTarget) &&
+                    (key == retained.Source.Key || reply?.ActionIntent?.Equals(oldTarget.Action.ActionIntent) == true))
+                    ReplyActions.Remove(retained.Source.Key);
+                followUpReply = null;
+            }
+            var target = ConversationReplyTarget<Notification.Action>.ForUpdate(ReplyActions.GetValueOrDefault(key),
+                entry.Package, Thread(entry), reply);
+            if (target is not null)
+                ReplyActions[key] = target;
+            else
+                ReplyActions.Remove(key);
         }
-        if (current is { } service)
+        if (items.Length > 0 && current is { } service)
         {
             var state = new StateStore(service).Load();
             bool protectedSource = state.HideProtectedPreviews && state.Apps.Any(p => p.Key.StartsWith(sbn.PackageName + "/", StringComparison.Ordinal) && p.Value.BiometricLocked);
-            if (state.KeepMessageHistory && !protectedSource && !state.ConversationExcludedApps.Contains(sbn.PackageName!) && (n.Category == Notification.CategoryMessage || extras?.ContainsKey("android.messages") == true))
+            if (state.KeepMessageHistory && !protectedSource && !state.ConversationExcludedApps.Contains(sbn.PackageName!))
             {
                 try
                 {
                     using var history = new MessageHistory(service);
-                    bool added = false;
-#pragma warning disable CA1422
-                    foreach (var value in (extras?.GetParcelableArray("android.messages") ?? []).TakeLast(50))
-#pragma warning restore CA1422
-                        if (value is Bundle message && message.GetCharSequence("text")?.ToString() is { } text)
-                        {
-                            string sender = message.GetCharSequence("sender")?.ToString() ?? title;
-                            history.Add(new(sbn.PackageName!, thread, title, sender, text, message.GetLong("time", sbn.PostTime), false));
-                            added = true;
-                        }
-                    if (!added && body.Length > 0)
-                        history.Add(new(sbn.PackageName!, thread, title, title, body, sbn.PostTime, false));
+                    foreach (var item in items)
+                        history.Add(item);
                 }
                 catch (Java.Lang.RuntimeException) { }
             }
         }
-        lock (Gate)
+        return notification;
+    }
+
+    // The caller holds Gate while updating notification state.
+    private static void TrackBadge(BadgeSignal badge)
+    {
+        BadgeSignals[badge.Key] = badge;
+        if (BadgeSignals.Count > 500)
+            BadgeSignals.Remove(BadgeSignals.Keys.First());
+    }
+
+    private static SavedMessage[] ReadThreadMessages(StatusBarNotification notification, Bundle? extras, string thread,
+        string title, string preview, bool remoteReplyPreview, out int historicCount)
+    {
+        historicCount = 0;
+        var items = new List<SavedMessage>();
+        try
         {
-#pragma warning disable CA1422 // Before channels, Android delivered the posting app's priority.
-            bool lowPriority = !OperatingSystem.IsAndroidVersionAtLeast(26) && n.Priority < (int)NotificationPriority.Default;
+#pragma warning disable CA1422 // Keep compatibility with notifications posted before Android 13.
+            var recent = extras?.GetParcelableArray("android.messages") ?? [];
+            var earlier = extras?.GetParcelableArray("android.messages.historic") ?? [];
+            var self = OperatingSystem.IsAndroidVersionAtLeast(28)
+                ? extras?.GetParcelable(Notification.ExtraMessagingPerson) as Person : null;
+            string? selfName = OperatingSystem.IsAndroidVersionAtLeast(28) ? self?.Name : null;
+            selfName ??= extras?.GetCharSequence(Notification.ExtraSelfDisplayName)?.ToString();
+            foreach (var (value, historic) in earlier.Select(value => (value, true))
+                         .Concat(recent.Select(value => (value, false))).TakeLast(50))
+            {
+                if (value is not Bundle message || message.GetCharSequence("text")?.ToString() is not { Length: > 0 } text)
+                    continue;
+                var person = OperatingSystem.IsAndroidVersionAtLeast(28)
+                    ? message.GetParcelable("sender_person") as Person : null;
+                string? sender = (OperatingSystem.IsAndroidVersionAtLeast(28) ? person?.Name : null)
+                    ?? message.GetCharSequence("sender")?.ToString();
+                bool outgoing = sender is null || (OperatingSystem.IsAndroidVersionAtLeast(28) && person is not null && self is not null
+                    ? IsMessagingUser(person, self) : sender == selfName);
+                long time = message.GetLong("time", notification.PostTime);
+                if (time is <= 0 or > 253402300799999) time = notification.PostTime;
+                string author = outgoing ? "You" : sender!;
+                items.Add(new(notification.PackageName!, thread, title, author[..Math.Min(300, author.Length)],
+                    text[..Math.Min(4000, text.Length)], time, outgoing));
+                if (historic)
+                    historicCount++;
+            }
 #pragma warning restore CA1422
-            var entry = new Conversation(sbn.Key!, sbn.PackageName!, title, body, sbn.PostTime, n.ContentIntent,
-                sbn.IsClearable, sbn.IsOngoing, Silent(rankings, sbn.Key!, lowPriority), n.Visibility == NotificationVisibility.Secret);
-            Notifications[sbn.Key!] = entry;
-            if (n.Category == Notification.CategoryMessage || extras?.ContainsKey("android.messages") == true)
-                Messages[sbn.Key!] = entry;
-            else
-                Messages.Remove(sbn.Key!);
-            if (Messages.Count > 100)
-                Messages.Remove(Messages.Values.MinBy(m => m.Time)!.Key);
-            return entry;
         }
+        catch (Java.Lang.RuntimeException) { }
+        if (items.Count == historicCount && preview.Length > 0)
+            items.Add(new(notification.PackageName!, thread, title, remoteReplyPreview ? "You" : title, preview,
+                notification.PostTime, remoteReplyPreview));
+        return items.ToArray();
+    }
+
+    [System.Runtime.Versioning.SupportedOSPlatform("android28.0")]
+    private static bool IsMessagingUser(Person sender, Person self)
+    {
+        if (!string.IsNullOrEmpty(sender.Key) && !string.IsNullOrEmpty(self.Key))
+            return sender.Key == self.Key;
+        if (!string.IsNullOrEmpty(sender.Uri) && !string.IsNullOrEmpty(self.Uri))
+            return sender.Uri == self.Uri;
+        return sender.Name == self.Name;
     }
 
     public static bool Dismiss(string key)
@@ -304,33 +420,92 @@ public sealed class ConversationService : NotificationListenerService
         }
         catch (Java.Lang.RuntimeException) { return false; }
     }
-    public static string Thread(Conversation notification)
+    public static string Thread(Conversation notification) => notification.ThreadId ?? notification.Title;
+
+    internal static string? ThreadScope(Context? context, UserHandle? profile)
     {
-        lock (Gate)
-            return Threads.GetValueOrDefault(notification.Key, notification.Title);
+        if (profile is null || context?.GetSystemService(Context.UserService) is not UserManager users)
+            return null;
+        try
+        {
+            long serial = users.GetSerialNumberForUser(profile);
+            return serial >= 0 ? $"notification-thread:{serial}:" : null;
+        }
+        catch (Java.Lang.SecurityException) { return null; }
     }
     public static bool CanReply(string key)
     {
         lock (Gate)
             return ReplyActions.ContainsKey(key);
     }
+
+    internal static bool CanContinueReply(string package, string thread)
+    {
+        lock (Gate)
+            return followUpReply is { } retained && retained.Target.Matches(package, thread);
+    }
+
+    internal static void EndReplySession()
+    {
+        lock (Gate)
+            followUpReply = null;
+    }
+
+    internal static bool ReplyInThread(Context context, string package, string thread, string text, out SavedMessage? sent)
+    {
+        Conversation? source;
+        lock (Gate)
+        {
+            source = ThreadSnapshot(package, thread).FirstOrDefault(item => ReplyActions.ContainsKey(item.Key));
+            if (source is null && followUpReply is { } retained && retained.Target.Matches(package, thread))
+                source = retained.Source;
+        }
+        sent = null;
+        return source is not null && Reply(context, source, text, out sent, keepForFollowUp: true);
+    }
+
     public static void CaptureAvailableHistory()
     {
         var service = current;
         var rankings = service?.CurrentRanking;
         foreach (var item in service?.GetActiveNotifications() ?? [])
-            Capture(item, rankings);
+            Capture(item, rankings, out _);
     }
-    public static bool Reply(Context context, Conversation notification, string text)
+    public static bool Reply(Context context, Conversation notification, string text) => Reply(context, notification, text, out _);
+
+    private static bool Reply(Context context, Conversation notification, string text, out SavedMessage? sent, bool keepForFollowUp = false)
     {
+        sent = null;
         if (((KeyguardManager?)context.GetSystemService(Context.KeyguardService))?.IsDeviceLocked == true)
             return false;
-        Notification.Action? action;
+        ConversationReplyTarget<Notification.Action> target;
+        PendingIntent pending;
+        RemoteInput[] inputs;
+        var reply = new SavedMessage(notification.Package, Thread(notification), notification.Title, "You", text,
+            DateTimeOffset.Now.ToUnixTimeMilliseconds(), true);
         lock (Gate)
-            ReplyActions.TryGetValue(notification.Key, out action);
-        var inputs = action?.GetRemoteInputs()?.Where(i => i.AllowFreeFormInput).ToArray();
-        if (action?.ActionIntent is null || inputs is not { Length: > 0 })
-            return false;
+        {
+            var continued = keepForFollowUp && followUpReply is { } retained && retained.Source.Key == notification.Key
+                ? retained.Target : null;
+            var candidate = ConversationReplyTarget<Notification.Action>.ForThread(ReplyActions.GetValueOrDefault(notification.Key),
+                continued, notification.Package, reply.Thread);
+            if (candidate?.Action.ActionIntent is not { } actionIntent ||
+                candidate.Action.GetRemoteInputs()?.Where(i => i.AllowFreeFormInput).ToArray() is not { Length: > 0 } remoteInputs)
+                return false;
+            target = candidate;
+            pending = actionIntent;
+            inputs = remoteInputs;
+            // The app can remove the notification as soon as it receives the reply.
+            if (keepForFollowUp)
+            {
+                bool shared = ReplyActions.Values.Any(other => !other.Matches(notification.Package, reply.Thread) &&
+                    pending.Equals(other.Action.ActionIntent));
+                followUpReply = shared ? null : (notification, target);
+            }
+            RecentReplies.Add(reply);
+            if (RecentReplies.Count > 64)
+                RecentReplies.RemoveAt(0);
+        }
         try
         {
             using var fill = new Intent();
@@ -338,9 +513,21 @@ public sealed class ConversationService : NotificationListenerService
             foreach (var input in inputs)
                 results.PutCharSequence(input.ResultKey, text);
             RemoteInput.AddResultsToIntent(inputs, fill, results);
-            action.ActionIntent.Send(context, 0, fill);
+            pending.Send(context, 0, fill);
         }
-        catch (Exception e) when (e is PendingIntent.CanceledException or Java.Lang.RuntimeException) { return false; }
+        catch (Exception e) when (e is PendingIntent.CanceledException or Java.Lang.RuntimeException)
+        {
+            lock (Gate)
+            {
+                RecentReplies.Remove(reply);
+                if (ReplyActions.TryGetValue(notification.Key, out var latest) && ReferenceEquals(latest, target))
+                    ReplyActions.Remove(notification.Key);
+                if (followUpReply is { } retained && ReferenceEquals(retained.Target, target))
+                    followUpReply = null;
+            }
+            return false;
+        }
+        sent = reply;
         // The PendingIntent has already been sent; a local history error must never invite a duplicate reply.
         try
         {
@@ -349,7 +536,7 @@ public sealed class ConversationService : NotificationListenerService
             if (saved.KeepMessageHistory && !protectedSource)
             {
                 using var history = new MessageHistory(context);
-                history.Add(new(notification.Package, Thread(notification), notification.Title, "You", text, DateTimeOffset.Now.ToUnixTimeMilliseconds(), true));
+                history.Add(sent);
             }
         }
         catch (Exception e) when (e is IOException or Java.Lang.RuntimeException) { }

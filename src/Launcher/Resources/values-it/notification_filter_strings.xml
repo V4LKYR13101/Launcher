@@ -10,4 +10,6 @@
     <string name="notification_dismiss">"Ignora notifica"</string>
     <string name="notification_persistent">"Notifica permanente"</string>
     <string name="notification_snooze">"Posticipa di un’ora"</string>
+    <string name="quick_expand_controls">Espandi i controlli del pannello rapido</string>
+    <string name="quick_collapse_controls">Comprimi i controlli del pannello rapido</string>
 </resources>

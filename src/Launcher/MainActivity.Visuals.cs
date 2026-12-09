@@ -153,6 +153,7 @@ public partial class MainActivity
                 return;
             }
             int y = target.ScrollY, offset = 0;
+            bool followThread = page == ConversationThreadPage && !target.CanScrollVertically(1);
             string? anchor = null;
             for (int i = 0; i < body.ChildCount; i++)
             if (body.GetChildAt(i) is { } child && child.Bottom > y && child.Tag is { } tag)
@@ -166,7 +167,8 @@ public partial class MainActivity
             {
                 if (IsDestroyed || !ReferenceEquals(scroll, target) || page != requestedPage)
                     return;
-                int position = anchor is not null && body.FindViewWithTag(anchor) is { } same ? same.Top + offset : y;
+                int position = followThread ? body.Height :
+                    anchor is not null && body.FindViewWithTag(anchor) is { } same ? same.Top + offset : y;
                 target.ScrollTo(0, Math.Max(0, position));
             });
         };

@@ -3,6 +3,7 @@ using Android.Animation;
 using Android.Content.Res;
 using Android.Graphics;
 using Android.Graphics.Drawables;
+using Android.OS;
 using Android.Views;
 using Android.Views.Animations;
 using Android.Views.InputMethods;
@@ -16,6 +17,7 @@ internal sealed class LauncherKeyboard : FrameLayout
     private static readonly string[] Letters = ["qwertyuiop", "asdfghjkl", "zxcvbnm"];
     private static readonly string[] Symbols = ["1234567890", "@#$%&-_+=", "!?/:;'\""];
     private static readonly string[] MoreSymbols = ["~`|\\^*°€£¥", "()[]{}<>…", "©®÷×•¢§"];
+    private static readonly string[] Punctuation = [",", "?", "!", ":", ";", "'", "\"", "-"];
 
     private readonly EditText input;
     private readonly Palette palette;
@@ -33,6 +35,12 @@ internal sealed class LauncherKeyboard : FrameLayout
     private string? actionTarget;
     private bool caps, symbols, moreSymbols, useSystemKeyboard;
     private bool nativeWasVisible;
+    private LinearLayout? punctuationMenu;
+    private int highlightedPunctuation = -1;
+    private bool punctuationDragged;
+    private readonly int[] touchLocation = new int[2];
+    private readonly Handler keyRepeats = new(Looper.MainLooper!);
+    private Action? backspaceRepeat;
     private ValueAnimator? heightAnimation;
     internal bool IsOpen { get; private set; }
     internal bool UsesSystemKeyboard => useSystemKeyboard;
@@ -94,6 +102,8 @@ internal sealed class LauncherKeyboard : FrameLayout
 
     internal bool Hide(bool animate = true)
     {
+        DismissPunctuationMenu();
+        StopBackspaceRepeat();
         if (!IsOpen) return false;
         IsOpen = false;
         AnimateHeight(0, animate);
@@ -176,6 +186,8 @@ internal sealed class LauncherKeyboard : FrameLayout
 
     private void SuspendBuiltIn()
     {
+        DismissPunctuationMenu();
+        StopBackspaceRepeat();
         StopHeightAnimation();
         FinishHeight(0);
     }
@@ -230,6 +242,8 @@ internal sealed class LauncherKeyboard : FrameLayout
 
     protected override void OnDetachedFromWindow()
     {
+        DismissPunctuationMenu();
+        StopBackspaceRepeat();
         StopHeightAnimation();
         base.OnDetachedFromWindow();
     }
@@ -239,6 +253,8 @@ internal sealed class LauncherKeyboard : FrameLayout
     protected override void OnSizeChanged(int width, int height, int previousWidth, int previousHeight)
     {
         base.OnSizeChanged(width, height, previousWidth, previousHeight);
+        if (width != previousWidth)
+            DismissPunctuationMenu();
         if (width > 0 && height == PanelHeight)
             RefreshInk();
     }
@@ -260,10 +276,12 @@ internal sealed class LauncherKeyboard : FrameLayout
     private static Color AutomaticInk(Color surface) =>
         ColorContrast.UseDarkText($"#{surface.R:X2}{surface.G:X2}{surface.B:X2}") ? Color.Black : Color.White;
 
-    private void StyleInk(Button key)
+    private void StyleInk(Button key) => StyleInk(key, ink);
+
+    private void StyleInk(Button key, Color color)
     {
-        key.SetTextColor(ink);
-        key.SetShadowLayer(Dp(2), 0, Dp(1), ink == Color.Black ? Color.White : Color.Black);
+        key.SetTextColor(color);
+        key.SetShadowLayer(Dp(2), 0, Dp(1), color == Color.Black ? Color.White : Color.Black);
     }
 
     private void BuildKeys()
@@ -285,7 +303,7 @@ internal sealed class LauncherKeyboard : FrameLayout
                 characterKeys.Add((key, rowIndex, columnIndex));
             }
             if (index == 2)
-                AddKey(row, "⌫", Localize(Resource.String.keyboard_backspace), Backspace, 1.4f);
+                AddBackspaceKey(row);
         }
 
         var controls = new LinearLayout(Context);
@@ -307,7 +325,14 @@ internal sealed class LauncherKeyboard : FrameLayout
         AddKey(controls, ",", null, () => ReplaceSelection(","));
         string space = Localize(Resource.String.keyboard_space);
         AddKey(controls, space, space, () => ReplaceSelection(" "), 3.8f);
-        AddKey(controls, ".", null, () => ReplaceSelection("."));
+        var period = AddKey(controls, ".", null, () => ReplaceSelection("."));
+        period.LongClick += (_, e) => e.Handled = ShowPunctuationMenu(period);
+        period.Touch += (_, e) =>
+        {
+            if (e.Event is { } touch)
+                TrackPunctuationDrag(period, touch);
+            e.Handled = false;
+        };
         submit = AddKey(controls, "↵", actionLabel, action, 1.4f);
         UpdateActionKey();
         UpdateKeys();
@@ -337,10 +362,18 @@ internal sealed class LauncherKeyboard : FrameLayout
 
     private Button AddKey(LinearLayout row, string label, string? description, Action onClick, float weight = 1)
     {
+        var key = CreateKey(label, description, onClick, ink);
+        keys.Add(key);
+        row.AddView(key, new LinearLayout.LayoutParams(0, KeyHeight, weight));
+        return key;
+    }
+
+    private Button CreateKey(string label, string? description, Action onClick, Color color)
+    {
         var mask = new GradientDrawable();
         mask.SetColor(Color.White);
         mask.SetCornerRadius(Dp(8));
-        var ripple = new Color(ink.R, ink.G, ink.B, (byte)45);
+        var ripple = new Color(color.R, color.G, color.B, (byte)45);
         var key = new Button(Context)
         {
             Text = label,
@@ -356,11 +389,136 @@ internal sealed class LauncherKeyboard : FrameLayout
         key.SetMinimumWidth(0);
         key.SetMinimumHeight(0);
         key.SetPadding(0, 0, 0, 0);
-        StyleInk(key);
-        keys.Add(key);
+        StyleInk(key, color);
         key.Click += (_, _) => onClick();
-        row.AddView(key, new LinearLayout.LayoutParams(0, KeyHeight, weight));
         return key;
+    }
+
+    private bool ShowPunctuationMenu(Button period)
+    {
+        if (!IsOpen || !IsShown || Width <= Dp(12))
+            return false;
+        DismissPunctuationMenu();
+        int inset = Dp(4);
+        int width = Math.Min(Width - 2 * inset, Dp(42) * Punctuation.Length + 2 * inset);
+        int height = KeyHeight + 2 * inset;
+        period.GetLocationInWindow(touchLocation);
+        int x = touchLocation[0] + period.Width / 2 - width / 2;
+        int y = touchLocation[1] - height - inset;
+        GetLocationInWindow(touchLocation);
+
+        var menu = punctuationMenu = new LinearLayout(Context) { Elevation = Dp(8) };
+        menu.SetPadding(inset, inset, inset, inset);
+        var background = new GradientDrawable();
+        background.SetColor(palette.Panel);
+        background.SetCornerRadius(Dp(14));
+        background.SetStroke(Dp(1), palette.Divider);
+        menu.Background = background;
+        if (OperatingSystem.IsAndroidVersionAtLeast(28))
+            menu.AccessibilityPaneTitle = Localize(Resource.String.keyboard_punctuation);
+        var menuInk = AutomaticInk(palette.Panel);
+        foreach (string symbol in Punctuation)
+        {
+            var key = CreateKey(symbol, null, () => InsertPunctuation(symbol), menuInk);
+            var highlight = new GradientDrawable();
+            highlight.SetColor(palette.Accent);
+            highlight.SetCornerRadius(Dp(8));
+            var selection = new StateListDrawable();
+            int[] selected = [Android.Resource.Attribute.StateSelected];
+            selection.AddState(selected, highlight);
+            selection.AddState([], new ColorDrawable(Color.Transparent));
+            key.Background = selection;
+            key.SetTextColor(new ColorStateList([selected, []], [palette.OnAccent, menuInk]));
+            key.SetShadowLayer(0, 0, 0, Color.Transparent);
+            menu.AddView(key, new LinearLayout.LayoutParams(0, KeyHeight, 1));
+        }
+
+        AddView(menu, new FrameLayout.LayoutParams(width, height, GravityFlags.Top | GravityFlags.Left)
+        {
+            LeftMargin = Math.Clamp(x - touchLocation[0], inset, Width - width - inset),
+            TopMargin = Math.Max(0, y - touchLocation[1])
+        });
+        return true;
+    }
+
+    private void TrackPunctuationDrag(Button period, MotionEvent touch)
+    {
+        if (punctuationMenu is not { } menu)
+            return;
+        if (touch.ActionMasked is MotionEventActions.Cancel or MotionEventActions.PointerDown)
+        {
+            DismissPunctuationMenu();
+            return;
+        }
+        if (touch.ActionMasked is not (MotionEventActions.Move or MotionEventActions.Up))
+            return;
+
+        int index = PunctuationAt(menu, touch);
+        bool onPeriod = ContainsTouch(period, touch);
+        if (touch.ActionMasked == MotionEventActions.Up)
+        {
+            if (index >= 0)
+                InsertPunctuation(Punctuation[index]);
+            else if (punctuationDragged || !onPeriod)
+                DismissPunctuationMenu();
+            return;
+        }
+        punctuationDragged |= !onPeriod;
+        if (highlightedPunctuation == index)
+            return;
+        if (highlightedPunctuation >= 0 && menu.GetChildAt(highlightedPunctuation) is { } previous)
+            previous.Selected = false;
+        highlightedPunctuation = index;
+        if (index >= 0 && menu.GetChildAt(index) is { } selected)
+            selected.Selected = true;
+    }
+
+    private bool ContainsTouch(View view, MotionEvent touch)
+    {
+        view.GetLocationOnScreen(touchLocation);
+        float x = touch.RawX - touchLocation[0], y = touch.RawY - touchLocation[1];
+        return x >= 0 && x < view.Width && y >= 0 && y < view.Height;
+    }
+
+    private int PunctuationAt(LinearLayout menu, MotionEvent touch)
+    {
+        if (!ContainsTouch(menu, touch))
+            return -1;
+        float x = touch.RawX - touchLocation[0], y = touch.RawY - touchLocation[1];
+        for (int i = 0; i < menu.ChildCount; i++)
+            if (menu.GetChildAt(i) is { } key && x >= key.Left && x < key.Right && y >= key.Top && y < key.Bottom)
+                return i;
+        return -1;
+    }
+
+    internal bool DismissPunctuationMenu()
+    {
+        if (punctuationMenu is not { } menu)
+            return false;
+        punctuationMenu = null;
+        highlightedPunctuation = -1;
+        punctuationDragged = false;
+        RemoveView(menu);
+        return true;
+    }
+
+    internal void DismissPunctuationOnOutsideTap(MotionEvent touch)
+    {
+        if (touch.ActionMasked == MotionEventActions.Down && punctuationMenu is { } menu && !ContainsTouch(menu, touch))
+            DismissPunctuationMenu();
+    }
+
+    public override bool DispatchTouchEvent(MotionEvent? touch)
+    {
+        if (touch is not null)
+            DismissPunctuationOnOutsideTap(touch);
+        return base.DispatchTouchEvent(touch);
+    }
+
+    private void InsertPunctuation(string symbol)
+    {
+        DismissPunctuationMenu();
+        ReplaceSelection(symbol);
     }
 
     private char Character(int row, int column)
@@ -399,6 +557,50 @@ internal sealed class LauncherKeyboard : FrameLayout
     }
 
     private void Backspace() => ReplaceSelection("", backspace: true);
+
+    private void AddBackspaceKey(LinearLayout row)
+    {
+        var key = AddKey(row, "⌫", Localize(Resource.String.keyboard_backspace), Backspace, 1.4f);
+        key.LongClick += (_, e) =>
+        {
+            StopBackspaceRepeat();
+            if (key.Pressed)
+            {
+                backspaceRepeat = RepeatBackspace;
+                RepeatBackspace();
+            }
+            else
+                Backspace();
+            e.Handled = true;
+        };
+        key.Touch += (_, e) =>
+        {
+            if (e.Event is { } touch && (touch.ActionMasked is MotionEventActions.Up or MotionEventActions.Cancel or MotionEventActions.PointerDown ||
+                (touch.ActionMasked == MotionEventActions.Move && !ContainsTouch(key, touch))))
+                StopBackspaceRepeat();
+            e.Handled = false;
+        };
+    }
+
+    private void RepeatBackspace()
+    {
+        if (backspaceRepeat is null || !IsShown || !input.HasFocus || string.IsNullOrEmpty(input.Text))
+        {
+            StopBackspaceRepeat();
+            return;
+        }
+        Backspace();
+        if (backspaceRepeat is { } next)
+            keyRepeats.PostDelayed(next, 65);
+    }
+
+    private void StopBackspaceRepeat()
+    {
+        if (backspaceRepeat is not { } pending)
+            return;
+        backspaceRepeat = null;
+        keyRepeats.RemoveCallbacks(pending);
+    }
 
     private void ReplaceSelection(string value, bool backspace = false)
     {
