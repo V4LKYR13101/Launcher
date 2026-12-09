@@ -10,8 +10,8 @@
     <ApplicationId Condition="'$(LauncherDistribution)' == 'Kevlog'">com.launcher.home</ApplicationId>
     <ApplicationVersion>99</ApplicationVersion>
     <ApplicationDisplayVersion>2.2.2</ApplicationDisplayVersion>
-    <ApplicationVersion Condition="'$(LauncherDistribution)' == 'Play'">102</ApplicationVersion>
-    <ApplicationDisplayVersion Condition="'$(LauncherDistribution)' == 'Play'">2.2.5</ApplicationDisplayVersion>
+    <ApplicationVersion Condition="'$(LauncherDistribution)' == 'Play'">103</ApplicationVersion>
+    <ApplicationDisplayVersion Condition="'$(LauncherDistribution)' == 'Play'">2.2.6</ApplicationDisplayVersion>
     <RuntimeIdentifiers Condition="'$(ApplicationId)' != 'com.kevlog.launcher.volumeqa'">android-arm64;android-x64</RuntimeIdentifiers>
     <RuntimeIdentifiers Condition="'$(ApplicationId)' == 'com.kevlog.launcher.volumeqa'">android-arm64</RuntimeIdentifiers>
     <!--

@@ -17,7 +17,7 @@ public partial class MainActivity
     private PageSlide? pageSlide;
     private ValueAnimator? pageSlideAnimation;
     private SwipeRoute? activeSwipe;
-    private bool swipePending, pageSwipeActive, swipeInQuickPanelScroll, swipeInFilter;
+    private bool swipePending, pageSwipeActive, swipeInQuickPanelScroll, swipeInFilter, swipeInConversationAvatars;
     private bool swipeOnNotification;
     private float swipeX, swipeY;
     private long swipeStarted;
@@ -31,7 +31,7 @@ public partial class MainActivity
     }
 
     private sealed record PageSlide(string Origin, SwipeRoute Route, View Previous, View? HomeStatus, float Travel,
-        bool OpenDrawerKeyboard, bool OriginKeyboardOpen)
+        bool OpenDrawerKeyboard, bool OriginKeyboardOpen, int PreviousTopInset)
     {
         public bool OpeningPanel => Origin == "Tiles";
         public bool UsesHomeBackdrop => Origin == "Tiles" || Route.Target == "Tiles";
@@ -123,6 +123,7 @@ public partial class MainActivity
         bool originKeyboardOpen = launcherKeyboard?.IsOpen == true;
         var previous = scene;
         var previousStatus = launcherStatusRow;
+        int previousTopInset = root.PaddingTop;
         (statusTime as UI.HomeClockDepthText)?.SetDepth(null, null);
         if (route.Target == "Quick panel" && origin != route.Target)
             quickPanelControlsExpanded = false;
@@ -134,10 +135,30 @@ public partial class MainActivity
         int index = closingPanel ? root.ChildCount : root.IndexOfChild(scene);
         root.AddView(previous, index, new FrameLayout.LayoutParams(-1, -1));
         pageSlide = new PageSlide(origin, route, previous, origin == "Tiles" ? previousStatus : launcherStatusRow, travel,
-            openDrawerKeyboard, originKeyboardOpen);
+            openDrawerKeyboard, originKeyboardOpen, previousTopInset);
+        if (route.Horizontal)
+        {
+            root.SetClipToPadding(false);
+            UpdateOutgoingPageTopInset();
+        }
         UpdateHomeClockDepth();
         PaintPageSlide(pageSlide, 0);
         return true;
+    }
+
+    private void UpdateOutgoingPageTopInset()
+    {
+        if (pageSlide is not { Route.Horizontal: true } slide ||
+            slide.Previous.LayoutParameters is not FrameLayout.LayoutParams layout)
+            return;
+
+        // Each page keeps its own cutout spacing while both share the root container.
+        int topMargin = slide.PreviousTopInset - root.PaddingTop;
+        if (layout.TopMargin != topMargin)
+        {
+            layout.TopMargin = topMargin;
+            slide.Previous.LayoutParameters = layout;
+        }
     }
 
     private void PaintPageSlide(PageSlide slide, float progress)
@@ -152,10 +173,10 @@ public partial class MainActivity
         }
         if (slide.Route.Horizontal)
         {
-            scene.TranslationX = direction * slide.Travel * (1 - progress);
-            scene.Alpha = Math.Min(1, .55f + progress);
-            slide.Previous.TranslationX = -direction * slide.Travel * .32f * progress;
-            slide.Previous.Alpha = 1 - .45f * progress;
+            float distance = direction * slide.Travel;
+            slide.Previous.TranslationX = -distance * progress;
+            slide.Previous.Alpha = 1 - progress;
+            scene.TranslationX = slide.Previous.TranslationX + distance;
             return;
         }
 
@@ -275,6 +296,8 @@ public partial class MainActivity
             status.Alpha = 1;
         }
         root.RemoveView(slide.Previous);
+        if (slide.Route.Horizontal)
+            root.SetClipToPadding(true);
     }
 
     private void EndPageSlideForInterruption()
@@ -303,7 +326,7 @@ public partial class MainActivity
     {
         if (Math.Abs(dx) > Math.Abs(dy) * 1.3f)
         {
-            if (swipeOnNotification) return null;
+            if (swipeOnNotification || swipeInConversationAvatars) return null;
             int direction = dx < 0 ? 1 : -1;
             if (page == "Root" && direction < 0 && GoogleDiscoverEnabled)
                 return new(GoogleDiscover, true, -1);
@@ -358,6 +381,7 @@ public partial class MainActivity
                 swipeOnQuickPanelCaret = page == "Quick panel" && TouchWithin(quickPanelCaret, ev);
                 swipeInQuickPanelScroll = page == "Quick panel" && QuickPanelShouldScroll(ev);
                 swipeInFilter = page == "Conversations" && TouchWithin(conversationFilterScroll, ev);
+                swipeInConversationAvatars = page == "Conversations" && TouchWithin(conversationAvatarStrip, ev);
             }
             return false;
         }

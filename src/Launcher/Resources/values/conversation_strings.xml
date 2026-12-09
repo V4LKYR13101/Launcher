@@ -1,9 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="thread_filter_conversation_apps">Filter conversation apps</string>
+    <string name="thread_sources_show_all">Show all</string>
+    <string name="thread_sources_hide_all">Hide all</string>
+    <string name="thread_source_shown">Shown</string>
+    <string name="thread_source_hidden">Hidden</string>
     <string name="thread_conversations">Conversations</string>
+    <string name="thread_avatar_strip">Avatar strip</string>
+    <string name="thread_active_tabs">Active tabs</string>
+    <string name="thread_both_tabs">Both</string>
     <string name="thread_reply_preview" formatted="false">You replied · {0}</string>
     <string name="thread_no_conversations">New message notifications will appear here by conversation.</string>
     <string name="thread_no_recent_messages">There are no recent messages available in Launcher.</string>
     <string name="thread_open_in_app">Open in {0}</string>
     <string name="thread_notification_options">Notification options</string>
+    <plurals name="thread_active_notifications">
+        <item quantity="one">{0} active notification</item>
+        <item quantity="other">{0} active notifications</item>
+    </plurals>
 </resources>

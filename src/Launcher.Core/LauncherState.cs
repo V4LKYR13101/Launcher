@@ -211,7 +211,23 @@ public sealed class LauncherState
     {
         get; set;
     }
+    public string ConversationTabMode { get; set; } = "Both";
+    public string ConversationAvatarPosition { get; set; } = "Top";
+    [JsonIgnore]
+    public bool ShowsConversationMessages => ConversationTabMode switch
+    {
+        "Conversations" => true,
+        "Notifications" => false,
+        _ => ConversationMessagesOnly
+    };
     public List<string> ConversationExcludedApps { get; set; } = new();
+    private HashSet<string>? notificationExcludedApps;
+    public HashSet<string> NotificationExcludedApps
+    {
+        // Older layouts used the Conversations list for both views.
+        get => notificationExcludedApps ??= new(ConversationExcludedApps ?? [], StringComparer.Ordinal);
+        set => notificationExcludedApps = value;
+    }
     public bool HomeNotificationPopups { get; set; } = true;
     public bool HomeNotificationNotchSpacing { get; set; } = true;
     public string HomeNotificationStyle { get; set; } = "Compact";
@@ -378,7 +394,12 @@ public sealed class LauncherState
         HomeClockSize = Math.Clamp(HomeClockSize, 70, 130);
         if (HomeClockWeight is not (100 or 400 or 700))
             HomeClockWeight = 100;
+        if (ConversationTabMode is not ("Conversations" or "Notifications" or "Both"))
+            ConversationTabMode = "Both";
+        if (ConversationAvatarPosition is not ("Top" or "Bottom" or "Off"))
+            ConversationAvatarPosition = "Top";
         ConversationExcludedApps = (ConversationExcludedApps ?? []).Where(p => !string.IsNullOrWhiteSpace(p)).Distinct().Take(3000).ToList();
+        NotificationExcludedApps = NotificationExcludedApps.Where(p => !string.IsNullOrWhiteSpace(p)).Take(3000).ToHashSet(StringComparer.Ordinal);
         QuickPanelExcludedApps = (QuickPanelExcludedApps ?? []).Where(p => !string.IsNullOrWhiteSpace(p)).ToHashSet(StringComparer.Ordinal);
         if (IconStyle is not ("Monochrome" or "Grayscale" or "Original"))
             IconStyle = "Monochrome";

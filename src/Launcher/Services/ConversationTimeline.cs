@@ -2,6 +2,17 @@ namespace LauncherApp.Services;
 
 public sealed record SavedMessage(string Package, string Thread, string Title, string Sender, string Text, long Time, bool Outgoing);
 
+internal sealed record ConversationInboxBadge(string Thread, string Text, long Time, bool ReplyUpdate, bool Answered = false)
+{
+    internal bool Counted => !ReplyUpdate && !Answered;
+
+    internal bool SameIncomingAs(ConversationInboxBadge other) =>
+        Thread == other.Thread && Text == other.Text && Time == other.Time;
+
+    internal ConversationInboxBadge PreserveAnswerFrom(ConversationInboxBadge? previous) =>
+        previous is { Answered: true } && SameIncomingAs(previous) ? this with { Answered = true } : this;
+}
+
 internal sealed record ConversationReplyTarget<TAction>(string Package, string Thread, TAction Action) where TAction : class
 {
     internal bool Matches(string package, string thread) => Package == package && Thread == thread;
@@ -59,12 +70,14 @@ internal static class ConversationTimeline
         return echoes;
     }
 
-    internal static (bool ReplyUpdate, SavedMessage? Incoming) NotificationPreview(IEnumerable<SavedMessage> currentMessages, string preview)
+    internal static (bool ReplyUpdate, SavedMessage? Incoming) NotificationPreview(IEnumerable<SavedMessage> currentMessages,
+        string preview, bool remoteReplyPreview = false)
     {
         var ordered = currentMessages.OrderBy(message => message.Time).ToArray();
         if (ordered.LastOrDefault() is not { } latest)
             return (false, null);
-        bool replyUpdate = latest.Outgoing || (latest.Text != preview && ordered.Any(message => message.Outgoing && message.Text == preview));
+        bool replyUpdate = latest.Outgoing || (latest.Text != preview &&
+            (remoteReplyPreview || ordered.Any(message => message.Outgoing && message.Text == preview)));
         return (replyUpdate, replyUpdate ? ordered.LastOrDefault(message => !message.Outgoing) : null);
     }
 

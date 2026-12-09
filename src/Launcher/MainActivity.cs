@@ -131,7 +131,11 @@ public partial class MainActivity : Activity
         root.SetOnApplyWindowInsetsListener(new InsetListener(
             () => HidesAndroidStatusBar && (IsQuickPanelOrSettings || IsNotificationSurface || page == "Root" || state.StatusPlacement == "Top"),
             ApplyQuickPanelBottomInset,
-            (view, insets) => launcherKeyboard?.ObserveSystemKeyboard(view, insets)));
+            (view, insets) =>
+            {
+                UpdateOutgoingPageTopInset();
+                launcherKeyboard?.ObserveSystemKeyboard(view, insets);
+            }));
         // Android 15+ enforces edge-to-edge; older versions opt in here.
         if (OperatingSystem.IsAndroidVersionAtLeast(30) && !OperatingSystem.IsAndroidVersionAtLeast(35))
             Window!.SetDecorFitsSystemWindows(false);
@@ -797,6 +801,7 @@ public partial class MainActivity : Activity
         CancelDrawerSearchRefresh();
         launcherKeyboard = null;
         threadReplyInput = null;
+        threadReplyField = null;
         threadSendButton = threadOpenAppButton = null;
         searchInput = null;
         settingsSearchInput = null;
@@ -1051,6 +1056,14 @@ public partial class MainActivity : Activity
         if (OperatingSystem.IsAndroidVersionAtLeast(33))
             (liquidGlass ?? dockGlass)?.ClearPanels(keepPersistent: true);
         conversationFilterScroll = null;
+        if (conversationAvatarStrip is { } previousAvatarStrip)
+        {
+            if (previousAvatarStrip.IsLaidOut)
+                conversationAvatarOffset = previousAvatarStrip.ScrollX;
+            if (previousAvatarStrip.Parent == shell)
+                shell.RemoveView(previousAvatarStrip);
+        }
+        conversationAvatarStrip = null;
         depthHeadings.Clear();
         StopRootFolds();
         scroll.VerticalFadingEdgeEnabled = state.LayeredInterface;
@@ -1319,7 +1332,7 @@ public partial class MainActivity : Activity
         bottom.AddView(pill, Match(Dp(barHeight)));
         shell.AddView(bottom, Match());
     }
-    private bool CanSearchPage => page == "Root" || (page == "Conversations" && !state.ConversationMessagesOnly);
+    private bool CanSearchPage => page == "Root" || (page == "Conversations" && !state.ShowsConversationMessages);
     private void StartSearch() => BeginSearch(SearchMode.Commands, keepQuery: false);
 
     private LauncherKeyboard? launcherKeyboard;

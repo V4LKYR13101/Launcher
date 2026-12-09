@@ -138,7 +138,7 @@ public partial class MainActivity
         return packageLabels[package] = string.IsNullOrWhiteSpace(label) ? package : label;
     }
 
-    private LinearLayout CreateNotificationAppHeader(string package, string label, Color ink)
+    private LinearLayout CreateNotificationAppHeader(string package, string label, Color ink, View? badge = null)
     {
         var header = Stack(true);
         header.SetGravity(GravityFlags.CenterVertical);
@@ -151,7 +151,21 @@ public partial class MainActivity
         name.SetPaddingRelative(Dp(10), 0, Dp(8), 0);
         name.SetMaxLines(2);
         name.Ellipsize = Android.Text.TextUtils.TruncateAt.End;
-        header.AddView(name, new LinearLayout.LayoutParams(0, -2, 1));
+        var nameSpace = new LinearLayout.LayoutParams(0, -2, 1);
+        if (badge is null)
+        {
+            header.AddView(name, nameSpace);
+        }
+        else
+        {
+            var title = Stack(true);
+            title.SetGravity(GravityFlags.CenterVertical);
+            title.AddView(name, new LinearLayout.LayoutParams(-2, -2, 1));
+            title.AddView(badge, new LinearLayout.LayoutParams(-2, -2));
+            var titleSpace = new FrameLayout(this);
+            titleSpace.AddView(title, new FrameLayout.LayoutParams(-2, -2, GravityFlags.Start));
+            header.AddView(titleSpace, nameSpace);
+        }
         return header;
     }
 

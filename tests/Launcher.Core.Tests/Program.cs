@@ -142,6 +142,17 @@ Check(!restoredFilters.ShowsQuickPanelNotification("fixture", true, false) &&
 Check(!restoredFilters.ConversationExcludedApps.Contains("fixture.hidden"), "panel filters keep Notification Centre preferences independent");
 Check(LauncherState.Deserialize("{\"QuickPanelExcludedApps\":null}").ShowsQuickPanelNotification("fixture", false, false),
     "null imported notification filter repairs to show all");
+var legacyAppFilters = LauncherState.Deserialize("""{"ConversationExcludedApps":["fixture.chat","fixture.chat",""]}""");
+Check(legacyAppFilters.NotificationExcludedApps.SetEquals(["fixture.chat"]),
+    "legacy shared app filters migrate to Notifications");
+legacyAppFilters.NotificationExcludedApps.Clear();
+legacyAppFilters.NotificationExcludedApps.Add("fixture.mail");
+var splitAppFilters = LauncherState.Deserialize(legacyAppFilters.Serialize());
+Check(splitAppFilters.ConversationExcludedApps.SequenceEqual(["fixture.chat"]) &&
+    splitAppFilters.NotificationExcludedApps.SetEquals(["fixture.mail"]) &&
+    splitAppFilters.QuickPanelExcludedApps.Count == 0, "each view retains its own app filters");
+Check(LauncherState.Deserialize("""{"ConversationExcludedApps":["fixture.chat"],"NotificationExcludedApps":[]}""")
+    .NotificationExcludedApps.Count == 0, "an explicitly cleared Notifications filter stays cleared");
 Check(LauncherState.Deserialize("{}").TileIconScale == 100, "existing layouts keep their default icon size");
 var homeDefaults = LauncherState.Deserialize("{}");
 var legacyGlass = LauncherState.Deserialize("""{"GlassAppearance":{"EdgeDepth":70,"InteriorBlur":12,"ColourDistortion":120,"BackgroundTint":55}}""").GlassAppearance;
@@ -482,8 +493,21 @@ Check(ConversationTimeline.NotificationPreview([sentReply], sentReply.Text) == (
 var unread = genuineResponse with { Text = "Can we talk?", Time = 90_000 };
 Check(ConversationTimeline.NotificationPreview([unread, sentReply], sentReply.Text) == (true, unread),
     "A reply update keeps the incoming message as the notification preview");
+Check(ConversationTimeline.NotificationPreview([unread], sentReply.Text, remoteReplyPreview: true) == (true, unread) &&
+    ConversationTimeline.NotificationPreview([genuineResponse], genuineResponse.Text, remoteReplyPreview: true) == (false, null),
+    "Android remote reply history identifies a repost without suppressing a matching incoming response");
 Check(ConversationTimeline.NotificationPreview([sentReply, genuineResponse], genuineResponse.Text) == (false, null),
     "A new incoming message with the same text remains a notification");
+var inboxBadge = new ConversationInboxBadge(unread.Thread, unread.Text, unread.Time, ReplyUpdate: false);
+var answeredBadge = inboxBadge with { Answered = true };
+Check(inboxBadge.Counted && !answeredBadge.Counted,
+    "Replying clears the original notification from the Conversations badge");
+Check(!(inboxBadge with { ReplyUpdate = true }).Counted,
+    "An outgoing reply update does not count even when an older received message remains in the preview");
+Check(!inboxBadge.PreserveAnswerFrom(answeredBadge).Counted &&
+    (inboxBadge with { Time = genuineResponse.Time }).PreserveAnswerFrom(answeredBadge).Counted &&
+    (inboxBadge with { Thread = otherThread.Thread }).PreserveAnswerFrom(answeredBadge).Counted,
+    "Reposts preserve the cleared count while new messages and threads count independently");
 Check(ConversationTimeline.Merge([], [unread, sentReply], "You").SequenceEqual([unread, sentReply]),
     "A previously viewed thread can reopen after the active notification is gone");
 Check(NotificationBadges.Count([new("summary", "chat", "g", 2, true, true), new("reply", "chat", "g", 1, false, true, Hidden: true)]).Count == 0,
@@ -524,6 +548,24 @@ var customized = LauncherState.Deserialize(state.Serialize());
 Check(customized.Drawers[0].Icon == "diamond", "drawer icon selection survives restart");
 Check(customized.StatusPlacement == "Safe", "status placement preference persists");
 Check(customized.ConversationExcludedApps.SequenceEqual(new[] { "com.example.mail" }), "conversation source filters persist");
+var oldConversationSettings = LauncherState.Deserialize("""{"ConversationMessagesOnly":true}""");
+Check(oldConversationSettings.ConversationAvatarPosition == "Top" && oldConversationSettings.ConversationTabMode == "Both" &&
+    oldConversationSettings.ShowsConversationMessages, "existing layouts keep both tabs, their selection and the top avatar strip");
+var notificationLayout = LauncherState.Deserialize(new LauncherState
+{
+    ConversationMessagesOnly = true, ConversationTabMode = "Notifications", ConversationAvatarPosition = "Bottom"
+}.Serialize());
+Check(notificationLayout.ConversationAvatarPosition == "Bottom" && notificationLayout.ConversationTabMode == "Notifications" &&
+    !notificationLayout.ShowsConversationMessages, "the avatar placement and only-visible tab survive reload");
+var conversationLayout = LauncherState.Deserialize(new LauncherState
+{
+    ConversationTabMode = "Conversations", ConversationAvatarPosition = "Off"
+}.Serialize());
+Check(conversationLayout.ConversationAvatarPosition == "Off" && conversationLayout.ShowsConversationMessages,
+    "Conversations-only mode overrides the remembered tab and the avatar strip can be disabled");
+var invalidConversationLayout = LauncherState.Deserialize("""{"ConversationTabMode":"invalid","ConversationAvatarPosition":null}""");
+Check(invalidConversationLayout.ConversationTabMode == "Both" && invalidConversationLayout.ConversationAvatarPosition == "Top",
+    "unsupported conversation settings fall back to the established layout");
 Check(customized.Weather.City == "Cape Town" && customized.Weather.Latitude == -33.9, "weather location preference persists");
 Check(WeatherCondition.Label(95) == "Thunderstorms" && WeatherCondition.Glyph(61) == "rain", "weather conditions use actual WMO codes");
 foreach (var (expression, expected) in new[] { ("(24 + 6) × 3", "90"), ("2+3*4", "14"), ("-5 + 10", "5"), ("200 * 15%", "30"), ("1/0", "Check expression"), ("2+", "Check expression"), ("System.IO.File.Delete()", "Check expression"), ("2(3)", "Check expression"), (".5 + .25", "0.75") })
