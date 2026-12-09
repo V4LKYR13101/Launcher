@@ -145,6 +145,9 @@ public sealed class LauncherState
     public int Columns { get; set; } = 4;
     public int TileHeight { get; set; } = 112;
     public int TileIconScale { get; set; } = 100;
+    public int? FavoritesIconScale { get; set; }
+    [JsonIgnore]
+    public int EffectiveFavoritesIconScale => FavoritesIconScale ?? TileIconScale;
     public int CornerRadius { get; set; } = 12;
     public bool CenterHeadings
     {
@@ -339,6 +342,8 @@ public sealed class LauncherState
         FeedArticleCount = Math.Clamp(FeedArticleCount, 1, 50);
         TileHeight = Math.Clamp(TileHeight, 84, 156);
         TileIconScale = Math.Clamp(TileIconScale, 60, 150);
+        if (FavoritesIconScale is { } favoritesScale)
+            FavoritesIconScale = Math.Clamp(favoritesScale, HomeDockLayout.MinimumIconScale, HomeDockLayout.MaximumIconScale);
         CornerRadius = Math.Clamp(CornerRadius, 0, 28);
         WallpaperDim = Math.Clamp(WallpaperDim, 20, 90);
         if (HomeNotificationStyle is not ("Compact" or "Detailed" or "AppOnly")) HomeNotificationStyle = "Compact";
@@ -370,7 +375,7 @@ public sealed class LauncherState
         DarkThemeLux = double.IsFinite(DarkThemeLux) ? Math.Clamp(DarkThemeLux, 0, LightThemeLux - 1) : Math.Min(300, LightThemeLux - 1);
         LightThemeDelaySeconds = Math.Clamp(LightThemeDelaySeconds, 3, 30);
         HomeNavigationPages = (HomeNavigationPages ?? ["Root", "Tiles", "Conversations"]).Where(value => value is "Root" or "Tiles" or "Conversations").Distinct().ToList();
-        QuickAccessApps = QuickAccessApps?.Where(id => !string.IsNullOrWhiteSpace(id)).Distinct().Take(5).ToList();
+        QuickAccessApps = QuickAccessApps?.Where(id => !string.IsNullOrWhiteSpace(id)).Distinct().ToList();
         if (Alignment is not ("Top" or "Center" or "Bottom"))
             Alignment = "Top";
         if (DrawerLayout is not ("Vertical" or "Horizontal" or "Category"))
@@ -611,6 +616,29 @@ public sealed record AppEntry(string Id, string PackageName, string ActivityName
 
 public static class AppOrganization
 {
+    public static AppEntry[] QuickAccessEntries(LauncherState state, AppEntry[] visible)
+    {
+        if (state.QuickAccessApps is { } saved)
+        {
+            var entries = visible.ToDictionary(app => app.Id);
+            return saved.Where(entries.ContainsKey).Select(id => entries[id]).ToArray();
+        }
+
+        var favorites = visible.Where(app => state.Apps[app.Id].Pinned).ToArray();
+        return favorites.Length > 0 ? favorites : visible.Where(app => state.Apps[app.Id].DrawerId == "essentials").Take(5).ToArray();
+    }
+
+    public static void SetFavorite(LauncherState state, string id, bool pinned)
+    {
+        state.Apps[id].Pinned = pinned;
+        if (state.QuickAccessApps is not { } saved)
+            return;
+        if (!pinned)
+            saved.Remove(id);
+        else if (!saved.Contains(id))
+            saved.Add(id);
+    }
+
     public static int TileSpan(AppRule rule, int columns) => columns > 1 && rule.Wide ? 2 : 1;
 
     public static IEnumerable<AppEntry[]> TileRows(LauncherState state, IEnumerable<AppEntry> apps, int columns)

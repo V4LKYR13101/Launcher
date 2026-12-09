@@ -19,6 +19,7 @@ public partial class MainActivity
     private SwipeRoute? activeSwipe;
     private bool swipePending, pageSwipeActive, swipeInQuickPanelScroll, swipeInFilter, swipeInConversationAvatars;
     private bool swipeOnNotification;
+    private bool swipeInFavoritesDock;
     private float swipeX, swipeY;
     private long swipeStarted;
     private View? trackingDrawerHome;
@@ -326,7 +327,7 @@ public partial class MainActivity
     {
         if (Math.Abs(dx) > Math.Abs(dy) * 1.3f)
         {
-            if (swipeOnNotification || swipeInConversationAvatars) return null;
+            if (swipeOnNotification || swipeInConversationAvatars || swipeInFavoritesDock) return null;
             int direction = dx < 0 ? 1 : -1;
             if (page == "Root" && direction < 0 && GoogleDiscoverEnabled)
                 return new(GoogleDiscover, true, -1);
@@ -382,6 +383,8 @@ public partial class MainActivity
                 swipeInQuickPanelScroll = page == "Quick panel" && QuickPanelShouldScroll(ev);
                 swipeInFilter = page == "Conversations" && TouchWithin(conversationFilterScroll, ev);
                 swipeInConversationAvatars = page == "Conversations" && TouchWithin(conversationAvatarStrip, ev);
+                swipeInFavoritesDock = page == "Tiles" && homeFavoritesDock is { } dock &&
+                    (dock.CanScrollHorizontally(-1) || dock.CanScrollHorizontally(1)) && TouchWithin(dock, ev);
             }
             return false;
         }

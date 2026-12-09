@@ -225,7 +225,7 @@
     <string name="ui_choose_the_apps_for_this_drawer" formatted="false">"Välj vilka appar som ska ingå i applådan."</string>
     <string name="ui_choose_the_apps_on_your_home_screen" formatted="false">"Välj appar till startskärmen"</string>
     <string name="ui_choose_the_calendars_to_show_clearing_every_selection_returns" formatted="false">"Välj vilka kalendrar som ska visas. Om du avmarkerar alla visas alla synliga kalendrar igen."</string>
-    <string name="ui_choose_up_to_five_apps_for_the_home_dock" formatted="false">"Välj upp till fem appar till startskärmens docka"</string>
+    <string name="ui_choose_apps_for_the_home_dock" formatted="false">"Välj appar till hemskärmens docka"</string>
     <string name="ui_choose_what_belongs_in_your_workspace" formatted="false">"Välj vad som ska finnas på arbetsytan."</string>
     <string name="ui_choose_which_apps_appear_in_conversations_this_doesnt_change" formatted="false">"Välj vilka appar som visas i Konversationer. Androids aviseringsinställningar påverkas inte."</string>
     <string name="ui_choose_which_buttons_appear_below_home_swipe_between_pages" formatted="false">"Välj vilka knappar som ska visas längst ned på startskärmen. Du kan nå en sida vars knapp är dold genom att svepa eller använda Launcher-menyn."</string>
@@ -934,7 +934,6 @@
     <string name="ui_remove" formatted="false">"Ta bort"</string>
     <string name="ui_remove_2" formatted="false">"Ta bort "</string>
     <string name="ui_remove_a_card_before_adding_another" formatted="false">"Ta bort ett kort innan du lägger till ett nytt."</string>
-    <string name="ui_remove_an_app_before_adding_another" formatted="false">"Ta bort en app innan du lägger till en ny."</string>
     <string name="ui_remove_card" formatted="false">"Ta bort kort"</string>
     <string name="ui_remove_data" formatted="false">"Ta bort data"</string>
     <string name="ui_remove_document_search_data" formatted="false">"Ta bort dokumentsökningens data?"</string>
@@ -975,7 +974,7 @@
     <string name="ui_required_for_notifications_and_media" formatted="false">"Krävs för aviseringar och medier"</string>
     <string name="ui_reset" formatted="false">"Återställ"</string>
     <string name="ui_reset_to_default" formatted="false">"Återställ till standard"</string>
-    <string name="ui_resize_app_icons_inside_standard_and_expanded_tiles_icons" formatted="false">"Ändra storlek på appikoner i vanliga och utfällda paneler. Ikonerna anpassas till utrymmet utan att panelernas mått eller avståndet mellan dem ändras."</string>
+    <string name="ui_resize_tile_icons" formatted="false">"Ändra storlek på ikoner i vanliga och utfällda appaneler."</string>
     <string name="ui_restore" formatted="false">"Återställ "</string>
     <string name="ui_restore_a_backup" formatted="false">"Återställ en säkerhetskopia"</string>
     <string name="ui_restore_hidden_cards" formatted="false">"Återställ dolda kort"</string>
@@ -1157,7 +1156,7 @@
     <string name="ui_temperature_units" formatted="false">"Temperaturenheter"</string>
     <string name="ui_the_feed_returned_invalid_xml_check_its_address_or" formatted="false">"Flödet innehåller ogiltig XML. Kontrollera adressen eller försök igen senare."</string>
     <string name="ui_the_feed_server_returned_value_try_again_later_or" formatted="false">"Flödesservern svarade med {0}. Försök igen senare eller redigera adressen."</string>
-    <string name="ui_the_first_five_visible_favorites_appear_in_the_dock" formatted="false">"De fem första synliga favoriterna visas i dockan. Fästa appar hamnar också högst upp i sin applåda."</string>
+    <string name="ui_favorites_fit_the_dock" formatted="false">"Svep över hemskärmens docka för att visa fler favoriter. Fästa appar hamnar också högst upp i sin applåda."</string>
     <string name="ui_the_google_app_is_unavailable_opening_today" formatted="false">"Google-appen är inte tillgänglig. Öppnar I dag."</string>
     <string name="ui_the_handle_uses_only_its_small_visible_area_the" formatted="false">"Handtaget reagerar bara på sin lilla synliga yta. Statusraden tar inte emot tryck. Androids navigering förblir tillgänglig. Panelen döljs när telefonen låses, skärmen släcks eller Android öppnar skyddade systemkontroller. Funktionen på Samsung behöver fortfarande verifieras på enheten."</string>
     <string name="ui_the_light_level_must_stay_beyond_a_threshold_for" formatted="false">"Ljusnivån måste ligga över eller under en tröskel under hela fördröjningen. Separata trösklar för ljust och mörkt tema förhindrar täta byten. Om du väljer ett tema manuellt stängs automatiskt byte av."</string>
@@ -1313,7 +1312,8 @@
     <string name="ui_value_mb_upper" formatted="false">"{0:0.#} MB"</string>
     <string name="ui_value_needs_value_processing_runs_on_this_device" formatted="false">"{0} behöver {1}. Bearbetningen sker på enheten."</string>
     <string name="ui_value_news_sources_today_cards_and_widgets" formatted="false">"{0} nyhetskällor · kort och widgetar i I dag"</string>
-    <string name="ui_value_of_5_selected" formatted="false">"{0} av 5 valda"</string>
+    <string name="ui_favorites_icon_size">Ikonstorlek för favoriter</string>
+    <string name="ui_value_selected" formatted="false">"{0} valda"</string>
     <string name="ui_value_of_value_processed_indexing_resumes_while_charging" formatted="false">"{0:N0} av {1:N0} bearbetade · indexeringen fortsätter under laddning"</string>
     <string name="ui_value_running_value_timers" formatted="false">"{0} pågår · {1} timrar"</string>
     <string name="ui_value_saved_journeys" formatted="false">"{0} sparade resor"</string>

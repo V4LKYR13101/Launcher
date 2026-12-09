@@ -24,6 +24,8 @@ public partial class MainActivity
             items.Add(new(Resource.String.glass_title, "focus", ShowGlassSettings));
         items.Add(new(Resource.String.studio_title, "photo", ShowStudio));
         items.Add(new(Resource.String.ui_quick_access, "pin", ShowQuickAccess));
+        if (page == "Tiles")
+            items.Add(new(Resource.String.ui_favorites_icon_size, "photo", ShowFavoritesIconSize, FavoritesIconSizeLabel(state.FavoritesIconScale)));
         items.Add(page == "Root" ? new(Resource.String.ui_add_widget, "plus", AddWidget)
             : new(Resource.String.ui_add_drawer, "plus", NewDrawer));
         ShowScreenSettingsMenu(Resource.String.ui_customize_home, items);

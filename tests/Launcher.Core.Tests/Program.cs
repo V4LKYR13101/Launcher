@@ -380,6 +380,23 @@ Check(glassSetup.ShowPinnedIconGlass && !glassSetup.DrawerIconGlass &&
 var iconState = new LauncherState { TileIconScale = 135 };
 Check(LauncherState.Deserialize(iconState.Serialize()).TileIconScale == 135, "icon size survives layout backup");
 Check(LauncherState.Deserialize("{\"TileIconScale\":900}").TileIconScale == 150 && LauncherState.Deserialize("{\"TileIconScale\":1}").TileIconScale == 60, "imported icon size is bounded");
+Check(homeDefaults.EffectiveFavoritesIconScale == 100 &&
+    LauncherState.Deserialize("""{"TileIconScale":135}""").EffectiveFavoritesIconScale == 135,
+    "new Favorites use the current default size and old layouts inherit their tile size");
+iconState.FavoritesIconScale = 60;
+var smallFavorites = LauncherState.Deserialize(iconState.Serialize());
+Check(smallFavorites.EffectiveFavoritesIconScale == 60 && smallFavorites.TileIconScale == 135,
+    "an explicit small Favorites size round-trips independently");
+smallFavorites.FavoritesIconScale = 150;
+Check(LauncherTheme.Capture(smallFavorites, []).ApplyTo(new LauncherState(), [], null).EffectiveFavoritesIconScale == 150,
+    "Studio setups preserve an explicit large Favorites size");
+Check(BackupRestore.Select(iconState, smallFavorites, true, false, false, false).EffectiveFavoritesIconScale == 150 &&
+    BackupRestore.Select(iconState, smallFavorites, false, true, false, false).EffectiveFavoritesIconScale == 60,
+    "backup restore treats Favorites size as appearance");
+smallFavorites.FavoritesIconScale = null;
+Check(LauncherState.Deserialize(smallFavorites.Serialize()).EffectiveFavoritesIconScale == 135 &&
+    LauncherState.Deserialize("""{"TileIconScale":135,"FavoritesIconScale":1000}""").EffectiveFavoritesIconScale == 150,
+    "reset follows the tile size again and out-of-range Favorites sizes are normalized");
 var state = new LauncherState();
 AppEntry[] apps = [new("phone/main", "com.android.dialer", "main", "Phone"), new("chat/main", "org.telegram.messenger", "main", "Telegram"), new("video/main", "com.youtube", "main", "YouTube"), new("video/second", "com.youtube", "second", "YouTube Studio")];
 Check(LauncherState.Deserialize("{}").DrawerLayout is null, "legacy drawer surface default is preserved");
@@ -657,10 +674,32 @@ using (var document = System.Text.Json.JsonDocument.Parse("""{"current":{"temper
 }
 Check(LauncherState.Deserialize("{}").HideProtectedPreviews && !LauncherState.Deserialize("{}").ShowHomeNavigation, "layouts without a page-tab preference default to hidden tabs");
 Check(LauncherState.Deserialize(new LauncherState { ShowHomeNavigation = true }.Serialize()).ShowHomeNavigation, "explicitly enabled page tabs remain enabled after reload");
-Check(LauncherState.Deserialize(new LauncherState { QuickAccessApps = ["b", "a", "b", "", "c", "d", "e", "f"] }.Serialize())
-    .QuickAccessApps!.SequenceEqual(new[] { "b", "a", "c", "d", "e" }), "quick access keeps the first five unique choices in order");
+var favoriteState = LauncherState.Deserialize(new LauncherState { QuickAccessApps = ["b", "a", "b", "", "c", "d", "e", "f"] }.Serialize());
+Check(favoriteState.QuickAccessApps!.SequenceEqual(["b", "a", "c", "d", "e", "f"]), "quick access keeps every unique choice in order");
+Check(BackupRestore.Select(new LauncherState(), favoriteState, false, true, false, false).QuickAccessApps!
+    .SequenceEqual(favoriteState.QuickAccessApps!), "restoring app organisation keeps all chosen favorites");
 Check(LauncherState.Deserialize(new LauncherState { QuickAccessApps = [] }.Serialize()).QuickAccessApps?.Count == 0,
     "an explicitly empty quick access list remains empty");
+var dockApps = new[] { "a", "b", "c", "d", "e", "f", "g" }.Select(id => new AppEntry(id, id, "Main", id)).ToArray();
+var dockState = new LauncherState();
+foreach (var app in dockApps)
+    dockState.Apps.Add(app.Id, new AppRule { DrawerId = "essentials" });
+Check(AppOrganization.QuickAccessEntries(dockState, dockApps).Length == 5, "unpinned layouts retain the Essentials fallback");
+foreach (var app in dockApps.Skip(1))
+    AppOrganization.SetFavorite(dockState, app.Id, true);
+Check(AppOrganization.QuickAccessEntries(dockState, dockApps).SequenceEqual(dockApps.Skip(1)), "the dock considers every explicitly pinned app");
+dockState.QuickAccessApps = [.. favoriteState.QuickAccessApps!];
+AppOrganization.SetFavorite(dockState, "g", true);
+AppOrganization.SetFavorite(dockState, "a", false);
+Check(dockState.QuickAccessApps.SequenceEqual(["b", "c", "d", "e", "f", "g"]), "pin and unpin update the custom dock in order");
+var defaultDock = HomeDockLayout.ForIconScale(100);
+var largeDock = HomeDockLayout.ForIconScale(150);
+Check(HomeDockLayout.Capacity(269, defaultDock.CellWidth) == 4 &&
+    HomeDockLayout.Capacity(320, defaultDock.CellWidth) == 5 &&
+    HomeDockLayout.Capacity(324, defaultDock.CellWidth) == 6, "dock capacity responds to measured width");
+Check(HomeDockLayout.Capacity(360, largeDock.CellWidth) == 5 &&
+    HomeDockLayout.Capacity(360, HomeDockLayout.ForIconScale(60).CellWidth) == 7 &&
+    largeDock.IconSize == 30, "dock capacity responds to icon size without shrinking larger icons");
 Check(SigningTrust.Accepts([SigningTrust.LegacyCertificate], [SigningTrust.LegacyCertificate], []), "bridge update retains current signing identity");
 Check(SigningTrust.Accepts([SigningTrust.LegacyCertificate], [SigningTrust.ProductionCertificate], [SigningTrust.LegacyCertificate, SigningTrust.ProductionCertificate]), "verified production signer rotation is accepted");
 Check(!SigningTrust.Accepts([SigningTrust.LegacyCertificate], [SigningTrust.ProductionCertificate], []), "new signer without verified lineage is rejected");

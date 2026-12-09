@@ -80,7 +80,7 @@ public partial class MainActivity
             var rows = Stack();
             panel.AddView(rows, Match());
             if (!drawers)
-                Paragraph(order.Count == 0 ? Localize(Resource.String.ui_hold_an_app_and_choose_pin_to_favorites_to) : Localize(Resource.String.ui_the_first_five_visible_favorites_appear_in_the_dock), panel);
+                Paragraph(order.Count == 0 ? Localize(Resource.String.ui_hold_an_app_and_choose_pin_to_favorites_to) : Localize(Resource.String.ui_favorites_fit_the_dock), panel);
             void Reorder(string source, string target)
             {
                 int from = order.IndexOf(source), to = order.IndexOf(target);

@@ -52,6 +52,7 @@ public sealed record LauncherTheme
     public string IconStyle { get; init; } = "Monochrome";
     public string IconPack { get; init; } = "";
     public int TileIconScale { get; init; } = 100;
+    public int? FavoritesIconScale { get; init; }
     public bool ShowLabels { get; init; } = true;
     public int Columns { get; init; } = 4;
     public int TileHeight { get; init; } = 112;
@@ -118,6 +119,7 @@ public sealed record LauncherTheme
         IconStyle = state.IconStyle,
         IconPack = state.IconPack,
         TileIconScale = state.TileIconScale,
+        FavoritesIconScale = state.FavoritesIconScale,
         ShowLabels = state.ShowLabels,
         Columns = state.Columns,
         TileHeight = state.TileHeight,
@@ -174,6 +176,7 @@ public sealed record LauncherTheme
         state.IconStyle = IconStyle;
         state.IconPack = IconPack;
         state.TileIconScale = TileIconScale;
+        state.FavoritesIconScale = FavoritesIconScale;
         state.ShowLabels = ShowLabels;
         state.Columns = Columns;
         state.TileHeight = TileHeight;

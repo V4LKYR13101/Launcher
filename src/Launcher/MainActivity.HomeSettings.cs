@@ -167,8 +167,10 @@ public partial class MainActivity
         AddEditLayoutSetting(navigation);
         AddStatusRowSetting(navigation, action => action());
         AddHomeControlShortcutSetting(navigation);
-        SettingRow(navigation, Localize(Resource.String.ui_quick_access), Localize(Resource.String.ui_choose_up_to_five_apps_for_the_home_dock),
+        SettingRow(navigation, Localize(Resource.String.ui_quick_access), Localize(Resource.String.ui_choose_apps_for_the_home_dock),
             ShowQuickAccess, "pin", Localize(Resource.String.ui_favorites_favourites_pinned_apps));
+        SettingRow(navigation, Localize(Resource.String.ui_favorites_icon_size), FavoritesIconSizeLabel(state.FavoritesIconScale),
+            ShowFavoritesIconSize, "photo");
         ToggleRow(navigation, Localize(Resource.String.ui_show_page_tabs), state.ShowHomeNavigation, value =>
         {
             state.ShowHomeNavigation = value;
@@ -270,20 +272,34 @@ public partial class MainActivity
         var dock = Stack(true);
         dock.SetGravity(GravityFlags.Center);
         var visible = AppOrganization.Visible(state, apps).Where(a => !a.PrivateProfile).ToArray();
+        var favorites = AppOrganization.QuickAccessEntries(state, visible);
         var dockInk = FavoriteIconInk;
-        foreach (var app in QuickAccessEntries(visible))
+        var layout = HomeDockLayout.ForIconScale(state.EffectiveFavoritesIconScale);
+        int cellWidth = Dp(layout.CellWidth * .5f);
+        dock.LayoutChange += (_, _) => dock.Post(PopulateDockPreview);
+        if (favorites.Length > 0)
+            bottom.AddView(dock, Match(Dp(30)));
+
+        void PopulateDockPreview()
         {
-            var icon = AppIcon(app, dockInk);
-            if (state.IconStyle == "Monochrome" && !state.AccentAppLabelsAndIcons && icon is ImageView image)
-                image.ImageTintList = Android.Content.Res.ColorStateList.ValueOf(dockInk);
-            var tile = new FrameLayout(this);
-            if (OperatingSystem.IsAndroidVersionAtLeast(33))
-                dockGlass?.AddRecycledPanel(tile, 6);
-            tile.AddView(icon, new FrameLayout.LayoutParams(Dp(13), Dp(13), GravityFlags.Center));
-            dock.AddView(tile, new LinearLayout.LayoutParams(Dp(22), Dp(22))
-                { MarginStart = Dp(2), MarginEnd = Dp(2) });
+            if (!dock.IsAttachedToWindow)
+                return;
+            int homeWidth = root.Width - root.PaddingLeft - root.PaddingRight;
+            int count = Math.Min(favorites.Length, Math.Min(HomeDockLayout.Capacity(homeWidth, Dp(layout.CellWidth)),
+                HomeDockLayout.Capacity(dock.Width, cellWidth)));
+            if (dock.ChildCount > count)
+                dock.RemoveViews(count, dock.ChildCount - count);
+            for (int i = dock.ChildCount; i < count; i++)
+            {
+                var icon = FavoriteAppIcon(favorites[i], dockInk);
+                var tile = new FrameLayout(this);
+                if (OperatingSystem.IsAndroidVersionAtLeast(33))
+                    dockGlass?.AddRecycledPanel(tile, 6);
+                int iconSize = Dp(layout.IconSize * .65f);
+                tile.AddView(icon, new FrameLayout.LayoutParams(iconSize, iconSize, GravityFlags.Center));
+                dock.AddView(tile, new LinearLayout.LayoutParams(cellWidth, Dp(30)));
+            }
         }
-        bottom.AddView(dock);
         bottom.AddView(new GlyphView(this, "up", palette.Muted), new LinearLayout.LayoutParams(Dp(13), Dp(13)));
         if (state.ShowHomeNavigation && state.HomeNavigationPages.Count > 0)
         {
