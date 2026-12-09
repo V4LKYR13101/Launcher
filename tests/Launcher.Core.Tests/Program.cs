@@ -459,6 +459,61 @@ Check(badges["mail"] == 3, "badges don't double-count group summaries");
 Check(badges["chat"] == 4, "summary-only notifications supply a badge count");
 Check(!badges.ContainsKey("player"), "ongoing services don't become unread badges");
 Check(NotificationBadges.Label(120) == "99+", "large badge counts stay compact");
+var sentReply = new SavedMessage("chat.fixture", "thread", "Contact", "You", "Got it", 100_000, true);
+var incomingEcho = sentReply with { Time = 100_900, Outgoing = false };
+var genuineResponse = incomingEcho with { Time = 101_300, Sender = "Contact" };
+Check(ConversationTimeline.Merge([incomingEcho, genuineResponse], [sentReply, sentReply], "You")
+    .SequenceEqual([sentReply, genuineResponse]), "A reposted reply appears once and a matching incoming response from a contact remains");
+Check(ConversationTimeline.Merge([], [incomingEcho, sentReply], "You").SequenceEqual([sentReply]),
+    "Opening saved history removes an existing incoming copy of a sent reply");
+var secondSend = sentReply with { Time = 102_000 };
+var secondEcho = incomingEcho with { Sender = "Du", Time = 102_150 };
+Check(ConversationTimeline.Merge([incomingEcho, secondEcho], [sentReply, secondSend], "Du").SequenceEqual([sentReply, secondSend]),
+    "Repeated replies stay separate when both are reposted as incoming");
+var otherThread = incomingEcho with { Thread = "other thread", Time = 101_000 };
+var laterIncoming = incomingEcho with { Time = 106_000 };
+Check(ConversationTimeline.Merge([incomingEcho, otherThread, laterIncoming], [sentReply], "You")
+    .SequenceEqual([sentReply, otherThread, laterIncoming]), "Reply matching stays within the thread and the repost window");
+var acknowledged = sentReply with { Time = 101_000 };
+Check(ConversationTimeline.Merge([acknowledged], [sentReply], "You").SequenceEqual([acknowledged]),
+    "A correctly attributed notification still replaces the local reply");
+Check(ConversationTimeline.NotificationPreview([sentReply], sentReply.Text) == (true, null),
+    "A sent reply by itself does not produce a launcher notification");
+var unread = genuineResponse with { Text = "Can we talk?", Time = 90_000 };
+Check(ConversationTimeline.NotificationPreview([unread, sentReply], sentReply.Text) == (true, unread),
+    "A reply update keeps the incoming message as the notification preview");
+Check(ConversationTimeline.NotificationPreview([sentReply, genuineResponse], genuineResponse.Text) == (false, null),
+    "A new incoming message with the same text remains a notification");
+Check(ConversationTimeline.Merge([], [unread, sentReply], "You").SequenceEqual([unread, sentReply]),
+    "A previously viewed thread can reopen after the active notification is gone");
+Check(NotificationBadges.Count([new("summary", "chat", "g", 2, true, true), new("reply", "chat", "g", 1, false, true, Hidden: true)]).Count == 0,
+    "A group summary cannot turn a hidden reply into an app badge");
+var replyTarget = ConversationReplyTarget<string>.ForUpdate(null, "chat.fixture", "thread-one", "first action");
+Check(replyTarget is not null &&
+    ReferenceEquals(replyTarget, ConversationReplyTarget<string>.ForUpdate(replyTarget, "chat.fixture", "thread-one", null)),
+    "A media update without an inline action preserves the reply target of the active thread");
+Check(ConversationReplyTarget<string>.ForUpdate(replyTarget, "chat.fixture", "thread-two", null) is null &&
+    ConversationReplyTarget<string>.ForUpdate(replyTarget, "chat.other", "thread-one", null) is null,
+    "A reused notification key cannot carry a reply target into another app or conversation");
+Check(ConversationReplyTarget<string>.ForUpdate(replyTarget, "chat.fixture", "thread-one", "replacement")?.Action == "replacement",
+    "A fresh inline action replaces the previous reply target");
+Check(ReferenceEquals(replyTarget, ConversationReplyTarget<string>.ForThread(null, replyTarget, "chat.fixture", "thread-one")),
+    "A follow-up can use the same thread's reply action after the notification disappears");
+var replacementReply = ConversationReplyTarget<string>.ForUpdate(replyTarget, "chat.fixture", "thread-one", "new action");
+Check(ReferenceEquals(replacementReply, ConversationReplyTarget<string>.ForThread(replacementReply, replyTarget, "chat.fixture", "thread-one")),
+    "A follow-up prefers the current notification action");
+Check(ConversationReplyTarget<string>.ForThread(null, replyTarget, "chat.fixture", "thread-two") is null &&
+    ConversationReplyTarget<string>.ForThread(null, replyTarget, "chat.other", "thread-one") is null,
+    "A follow-up never reuses another app or conversation's action");
+Check(replyTarget is not null && replyTarget.IsRetargeted("chat.fixture", "thread-two", reusesReplyRoute: true) &&
+    !replyTarget.IsRetargeted("chat.fixture", "thread-two", reusesReplyRoute: false) &&
+    !replyTarget.IsRetargeted("chat.fixture", "thread-one", reusesReplyRoute: true),
+    "A follow-up action is invalidated when its route is reused for a different thread");
+Check(ConversationTimeline.RecipientTitle("You", ["You", "Message", "Contact", "Another name"], "You", "Message") == "Contact",
+    "An outgoing preview uses the known recipient name when the notification title is the self label");
+Check(ConversationTimeline.RecipientTitle("Group chat", ["Participant"], "You", "Message") == "Group chat" &&
+    ConversationTimeline.RecipientTitle("Du", [null, "You"], "Du", "Meddelande") == "Meddelande",
+    "An outgoing preview preserves a group title and falls back safely when the recipient is unknown");
 state.Drawers[0].Icon = "diamond";
 state.StatusPlacement = "Safe";
 state.ConversationExcludedApps = ["com.example.mail"];

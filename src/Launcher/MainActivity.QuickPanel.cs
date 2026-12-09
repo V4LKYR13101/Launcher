@@ -379,8 +379,12 @@ public partial class MainActivity
 
 
     private LinearLayout? quickPanelControls;
+    private View? quickPanelCaret;
+    private bool quickPanelControlsExpanded;
+    private bool swipeOnQuickPanelCaret;
+    private bool quickPanelCaretDragged;
 
-    private LinearLayout QuickControlGrid(Android.App.Dialog? dialog = null, bool compact = false)
+    private LinearLayout QuickControlGrid(Android.App.Dialog? dialog = null, bool compact = false, bool connectivityOnly = false)
     {
         var grid = Stack();
         LiquidGlass? tileGlass = null;
@@ -439,6 +443,12 @@ public partial class MainActivity
         }
         var wifi = connections.Wifi();
         var bluetooth = connections.Bluetooth();
+        Pair((Localize(Resource.String.ui_wi_fi), "wifi", wifi.Detail, wifi.Active, () => OpenIntent(new Intent(OperatingSystem.IsAndroidVersionAtLeast(29) ? "android.settings.panel.action.WIFI" : Android.Provider.Settings.ActionWifiSettings))),
+            (Localize(Resource.String.ui_bluetooth), "bluetooth", bluetooth.Detail, bluetooth.Active, () => { if (dialog is null && !connections.CanReadBluetooth) RequestConnectionDetails(); else OpenIntent(new Intent(Android.Provider.Settings.ActionBluetoothSettings)); }
+        ));
+        if (connectivityOnly)
+            return grid;
+
         var sound = ((AudioManager?)GetSystemService(AudioService))?.RingerMode ?? RingerMode.Normal;
         string soundLabel = sound switch
         {
@@ -446,9 +456,6 @@ public partial class MainActivity
             RingerMode.Vibrate => Localize(Resource.String.ui_ringer_vibrate),
             _ => Localize(Resource.String.ui_ringer_normal)
         };
-        Pair((Localize(Resource.String.ui_wi_fi), "wifi", wifi.Detail, wifi.Active, () => OpenIntent(new Intent(OperatingSystem.IsAndroidVersionAtLeast(29) ? "android.settings.panel.action.WIFI" : Android.Provider.Settings.ActionWifiSettings))),
-            (Localize(Resource.String.ui_bluetooth), "bluetooth", bluetooth.Detail, bluetooth.Active, () => { if (dialog is null && !connections.CanReadBluetooth) RequestConnectionDetails(); else OpenIntent(new Intent(Android.Provider.Settings.ActionBluetoothSettings)); }
-        ));
         Pair((Localize(Resource.String.ui_sound), "sound", soundLabel, sound == RingerMode.Normal, () => OpenIntent(new Intent(OperatingSystem.IsAndroidVersionAtLeast(29) ? "android.settings.panel.action.VOLUME" : Android.Provider.Settings.ActionSoundSettings))),
             (Localize(Resource.String.ui_focus), "focus", state.Focus ? Localize(Resource.String.ui_on_outlined_tiles) : Localize(Resource.String.ui_off), state.Focus, () => { state.Focus = !state.Focus; state.FocusEndsAt = 0; Save(); RenderBody(); }
         ));
@@ -481,16 +488,20 @@ public partial class MainActivity
         {
             controls.RemoveAllViews();
             bool compact = Resources!.Configuration!.ScreenHeightDp < 580 || FontScale >= 1.4f;
-            if (!compact)
+            if (quickPanelControlsExpanded && !compact)
             {
                 var now = DateTime.Now;
                 controls.AddView(Text(now.ToString("HH:mm", UiCulture), 36, true), Match());
                 Paragraph(now.ToString("dddd, d MMMM", UiCulture) + "   ·   " + BatteryPercent() + Localize(Resource.String.ui_battery), controls);
                 Gap(controls, 8);
             }
-            controls.AddView(QuickControlGrid(compact: compact), Match());
+            controls.AddView(QuickControlGrid(compact: compact, connectivityOnly: !quickPanelControlsExpanded), Match());
+            var toggle = quickPanelCaret = IconButton(quickPanelControlsExpanded ? "up" : "down",
+                Localize(quickPanelControlsExpanded ? Resource.String.quick_collapse_controls : Resource.String.quick_expand_controls),
+                ToggleQuickPanelControls, palette.Muted);
+            controls.AddView(toggle, new LinearLayout.LayoutParams(Dp(48), Dp(48)) { Gravity = GravityFlags.CenterHorizontal });
         }
-        if (!connections.CanReadBluetooth || !connections.CanReadWifiName)
+        if (quickPanelControlsExpanded && (!connections.CanReadBluetooth || !connections.CanReadWifiName))
         {
             body.AddView(Button(Localize(Resource.String.ui_show_connected_names), RequestConnectionDetails), Match());
             Gap(body, 8);
@@ -517,6 +528,36 @@ public partial class MainActivity
         if (notifications.Count == 0)
             Paragraph(Localize(Resource.String.ui_no_current_notifications));
         AddNotificationGroups(body, notifications);
+    }
+
+    private void ToggleQuickPanelControls()
+    {
+        quickPanelControlsExpanded = !quickPanelControlsExpanded;
+        RenderBody();
+    }
+
+    private bool HandleQuickPanelCaretSwipe(MotionEvent ev, float dx, float dy)
+    {
+        if (!quickPanelCaretDragged && (ev.ActionMasked == MotionEventActions.PointerDown ||
+            (ev.ActionMasked is MotionEventActions.Move or MotionEventActions.Up &&
+             Math.Max(Math.Abs(dx), Math.Abs(dy)) > pageTouchSlop)))
+        {
+            CancelPageSwipeTouches(ev);
+            quickPanelCaretDragged = true;
+        }
+
+        bool dragged = quickPanelCaretDragged;
+        if (ev.ActionMasked is MotionEventActions.Up or MotionEventActions.Cancel or MotionEventActions.PointerDown)
+        {
+            swipePending = swipeOnQuickPanelCaret = quickPanelCaretDragged = false;
+            if (dragged && ev.ActionMasked == MotionEventActions.Up && Math.Abs(dy) >= Dp(24) &&
+                Math.Abs(dy) > Math.Abs(dx) * 1.3f && (dy > 0) != quickPanelControlsExpanded)
+            {
+                Haptic(root, HapticCue.Commit);
+                ToggleQuickPanelControls();
+            }
+        }
+        return dragged;
     }
 
     private const string QuickPanelNotificationsHeading = "quick-panel-notifications-heading";

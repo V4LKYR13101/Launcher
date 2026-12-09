@@ -19,4 +19,5 @@
     <string name="keyboard_letters" formatted="false">"Bokstäver"</string>
     <string name="keyboard_space" formatted="false">"Mellanslag"</string>
     <string name="keyboard_use_system" formatted="false">"Använd systemets tangentbord"</string>
+    <string name="keyboard_punctuation">Skiljetecken</string>
 </resources>

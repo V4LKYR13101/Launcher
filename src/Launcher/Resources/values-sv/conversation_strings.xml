@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="thread_conversations">Konversationer</string>
+    <string name="thread_reply_preview" formatted="false">Du svarade · {0}</string>
+    <string name="thread_no_conversations">Nya meddelandeaviseringar visas här per konversation.</string>
+    <string name="thread_no_recent_messages">Det finns inga senaste meddelanden i Launcher.</string>
+    <string name="thread_open_in_app">Öppna i {0}</string>
+    <string name="thread_notification_options">Aviseringsalternativ</string>
+</resources>

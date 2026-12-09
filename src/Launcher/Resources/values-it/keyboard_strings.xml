@@ -19,4 +19,5 @@
     <string name="keyboard_letters" formatted="false">"Lettere"</string>
     <string name="keyboard_space" formatted="false">"Spazio"</string>
     <string name="keyboard_use_system" formatted="false">"Usa la tastiera di sistema"</string>
+    <string name="keyboard_punctuation">Punteggiatura</string>
 </resources>
