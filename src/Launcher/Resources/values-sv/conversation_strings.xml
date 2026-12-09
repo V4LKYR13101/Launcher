@@ -1,9 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="thread_filter_conversation_apps">Filtrera konversationsappar</string>
+    <string name="thread_sources_show_all">Visa alla</string>
+    <string name="thread_sources_hide_all">Dölj alla</string>
+    <string name="thread_source_shown">Visas</string>
+    <string name="thread_source_hidden">Dold</string>
     <string name="thread_conversations">Konversationer</string>
     <string name="thread_reply_preview" formatted="false">Du svarade · {0}</string>
     <string name="thread_no_conversations">Nya meddelandeaviseringar visas här per konversation.</string>
     <string name="thread_no_recent_messages">Det finns inga senaste meddelanden i Launcher.</string>
     <string name="thread_open_in_app">Öppna i {0}</string>
     <string name="thread_notification_options">Aviseringsalternativ</string>
+    <plurals name="thread_active_notifications">
+        <item quantity="one">{0} aktiv avisering</item>
+        <item quantity="other">{0} aktiva aviseringar</item>
+    </plurals>
+    <string name="thread_avatar_strip">Avatarrad</string>
+    <string name="thread_active_tabs">Aktiva flikar</string>
+    <string name="thread_both_tabs">Båda</string>
 </resources>

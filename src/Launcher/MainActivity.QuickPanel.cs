@@ -49,7 +49,7 @@ public partial class MainActivity
     }
 
 
-    private string StatusClockText(DateTime now) => now.ToString(page == "Tiles" ? "HH:mm" : "HH:mm   ·   ddd, d MMM", UiCulture);
+    private string StatusClockText(DateTime now) => now.ToString(page is "Tiles" or "Quick panel" ? "HH:mm" : "HH:mm   ·   ddd, d MMM", UiCulture);
     private static string HomeStatusDateText(DateTime now) => now.ToString("dddd, dd MMMM", UiCulture);
 
     private Typeface? CreateHomeClockTypeface() => CreateHomeClockTypeface(state.HomeClockFont, state.HomeClockWeight);
@@ -326,7 +326,7 @@ public partial class MainActivity
 
     private void MatchHomeDateWidth()
     {
-        if (statusDate is not { } date || statusTime is not { } clock)
+        if (!IsWallpaperHome || statusDate is not { } date || statusTime is not { } clock)
             return;
         MatchDateToClock(clock, date);
     }
@@ -468,10 +468,35 @@ public partial class MainActivity
 
     private void AddQuickPanelHeader()
     {
-        var header = CreateSurfaceHeader(Localize(Resource.String.ui_quick_panel), out var heading);
-        TrackPageText(heading, palette.Text);
+        var now = DateTime.Now;
+        var header = Stack();
+        header.SetPaddingRelative(SurfaceInset, Dp(4), SurfaceInset, Dp(6));
+
+        var clockRow = Stack(true);
+        clockRow.SetGravity(GravityFlags.CenterVertical);
+        statusTime = Text(StatusClockText(now), 30, true);
+        statusTime.SetSingleLine(true);
+        clockRow.AddView(statusTime, new LinearLayout.LayoutParams(0, -2, 1));
         if (((KeyguardManager?)GetSystemService(KeyguardService))?.IsDeviceLocked != true)
-            header.AddView(HeaderAction("settings", Localize(Resource.String.ui_settings), () => Navigate("Settings")));
+            clockRow.AddView(HeaderAction("settings", Localize(Resource.String.ui_settings), () => Navigate("Settings")));
+        header.AddView(clockRow, Match());
+
+        var details = Stack(true);
+        details.SetGravity(GravityFlags.CenterVertical);
+        statusDate = Text(HomeStatusDateText(now), 13, color: palette.Muted);
+        statusDate.SetMaxLines(2);
+        statusDate.Ellipsize = Android.Text.TextUtils.TruncateAt.End;
+        details.AddView(statusDate, new LinearLayout.LayoutParams(0, -2, 1) { MarginEnd = Dp(12) });
+        batteryIcon = new BatteryView(this, palette.Accent, palette.Text)
+        {
+            ImportantForAccessibility = ImportantForAccessibility.Yes
+        };
+        details.AddView(batteryIcon, new LinearLayout.LayoutParams(Dp(28), Dp(16)));
+        batteryPercentText = Text("", 13, true);
+        batteryPercentText.SetSingleLine(true);
+        batteryPercentText.ImportantForAccessibility = ImportantForAccessibility.No;
+        details.AddView(batteryPercentText, new LinearLayout.LayoutParams(-2, -2) { MarginStart = Dp(8) });
+        header.AddView(details, Match());
         shell.AddView(header, Match());
     }
 
@@ -488,13 +513,6 @@ public partial class MainActivity
         {
             controls.RemoveAllViews();
             bool compact = Resources!.Configuration!.ScreenHeightDp < 580 || FontScale >= 1.4f;
-            if (quickPanelControlsExpanded && !compact)
-            {
-                var now = DateTime.Now;
-                controls.AddView(Text(now.ToString("HH:mm", UiCulture), 36, true), Match());
-                Paragraph(now.ToString("dddd, d MMMM", UiCulture) + "   ·   " + BatteryPercent() + Localize(Resource.String.ui_battery), controls);
-                Gap(controls, 8);
-            }
             controls.AddView(QuickControlGrid(compact: compact, connectivityOnly: !quickPanelControlsExpanded), Match());
             var toggle = quickPanelCaret = IconButton(quickPanelControlsExpanded ? "up" : "down",
                 Localize(quickPanelControlsExpanded ? Resource.String.quick_collapse_controls : Resource.String.quick_expand_controls),

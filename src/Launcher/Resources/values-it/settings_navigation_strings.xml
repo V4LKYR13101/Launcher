@@ -14,4 +14,6 @@
     <string name="settings_theme_keywords" formatted="false">"colore accento tema chiaro scuro"</string>
     <string name="settings_opacity_keywords" formatted="false">"opacità trasparenza oscuramento sfondo"</string>
     <string name="settings_columns_keywords" formatted="false">"colonne righe griglia uno due elementi per riga"</string>
+    <string name="settings_today_menu_title">Impostazioni di Oggi</string>
+    <string name="settings_conversations_menu_title">Impostazioni delle conversazioni</string>
 </resources>

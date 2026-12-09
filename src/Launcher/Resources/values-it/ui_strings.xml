@@ -225,7 +225,7 @@
     <string name="ui_choose_the_apps_for_this_drawer" formatted="false">"Scegli le app per questo cassetto."</string>
     <string name="ui_choose_the_apps_on_your_home_screen" formatted="false">"Scegli le app della schermata Home"</string>
     <string name="ui_choose_the_calendars_to_show_clearing_every_selection_returns" formatted="false">"Scegliere i calendari da mostrare. Cancellare ogni selezione ritorna a tutti i calendari visibili."</string>
-    <string name="ui_choose_up_to_five_apps_for_the_home_dock" formatted="false">"Scegli fino a cinque app per il dock Home"</string>
+    <string name="ui_choose_apps_for_the_home_dock" formatted="false">"Scegli le app per il dock Home"</string>
     <string name="ui_choose_what_belongs_in_your_workspace" formatted="false">"Scegli cosa appartiene al tuo spazio di lavoro."</string>
     <string name="ui_choose_which_apps_appear_in_conversations_this_doesnt_change" formatted="false">"Scegliere quali app appaiono nelle conversazioni. Questo non cambia le impostazioni di notifica Android."</string>
     <string name="ui_choose_which_buttons_appear_below_home_swipe_between_pages" formatted="false">"Scegliere quali pulsanti appaiono sotto casa. Passare tra le pagine o utilizzare il menu Launcher per raggiungere una pagina il cui pulsante è nascosto."</string>
@@ -934,7 +934,6 @@
     <string name="ui_remove" formatted="false">"Rimuovi"</string>
     <string name="ui_remove_2" formatted="false">"Rimozione "</string>
     <string name="ui_remove_a_card_before_adding_another" formatted="false">"Rimuovere una carta prima di aggiungerne un\'altra."</string>
-    <string name="ui_remove_an_app_before_adding_another" formatted="false">"Rimuovere un\'app prima di aggiungerne un\'altra."</string>
     <string name="ui_remove_card" formatted="false">"Rimuovi carta"</string>
     <string name="ui_remove_data" formatted="false">"Rimuovi dati"</string>
     <string name="ui_remove_document_search_data" formatted="false">"Rimuovere i dati di ricerca del documento?"</string>
@@ -975,7 +974,7 @@
     <string name="ui_required_for_notifications_and_media" formatted="false">"Richiesto per le notifiche e i media"</string>
     <string name="ui_reset" formatted="false">"Reimposta"</string>
     <string name="ui_reset_to_default" formatted="false">"Reimposta a default"</string>
-    <string name="ui_resize_app_icons_inside_standard_and_expanded_tiles_icons" formatted="false">"Ridimensiona le icone delle app nelle tessere standard ed espanse. Le icone si adattano allo spazio disponibile e mantengono le dimensioni delle tessere e la spaziatura della griglia."</string>
+    <string name="ui_resize_tile_icons" formatted="false">"Ridimensiona le icone nei riquadri app standard ed espansi."</string>
     <string name="ui_restore" formatted="false">"Ripristina "</string>
     <string name="ui_restore_a_backup" formatted="false">"Ripristina un backup"</string>
     <string name="ui_restore_hidden_cards" formatted="false">"Ripristina carte nascoste"</string>
@@ -1157,7 +1156,7 @@
     <string name="ui_temperature_units" formatted="false">"Unità di temperatura"</string>
     <string name="ui_the_feed_returned_invalid_xml_check_its_address_or" formatted="false">"Il feed ha restituito XML non valido. Controllarne l\'indirizzo o riprovare più tardi."</string>
     <string name="ui_the_feed_server_returned_value_try_again_later_or" formatted="false">"Il server di feed ha restituito {0}. Riprovare più tardi o modificare l\'indirizzo."</string>
-    <string name="ui_the_first_five_visible_favorites_appear_in_the_dock" formatted="false">"I primi cinque preferiti visibili appaiono nel dock. Pinning porta anche le applicazioni in cima al loro cassetto."</string>
+    <string name="ui_favorites_fit_the_dock" formatted="false">"Scorri il dock della schermata Home per vedere altri preferiti. Il fissaggio sposta anche le app in cima al loro cassetto."</string>
     <string name="ui_the_google_app_is_unavailable_opening_today" formatted="false">"L\'app di Google non è disponibile."</string>
     <string name="ui_the_handle_uses_only_its_small_visible_area_the" formatted="false">"L\'handle utilizza solo la sua piccola area visibile. La striscia non accetta tocchi. La navigazione Android rimane disponibile. Il pannello si nasconde quando il telefono si blocca, lo schermo si spegne o Android apre i controlli di sistema protetti. Il comportamento Samsung richiede ancora la verifica del dispositivo."</string>
     <string name="ui_the_light_level_must_stay_beyond_a_threshold_for" formatted="false">"Il livello di luce deve rimanere oltre una soglia per il ritardo scelto. Le soglie separate di luce e buio impediscono il rapido commutazione. Scegliere un tema si spegne automaticamente manualmente."</string>
@@ -1313,7 +1312,8 @@
     <string name="ui_value_mb_upper" formatted="false">"{0:0.#} MB"</string>
     <string name="ui_value_needs_value_processing_runs_on_this_device" formatted="false">"{0} ha bisogno di {1}. L\'elaborazione viene eseguita su questo dispositivo."</string>
     <string name="ui_value_news_sources_today_cards_and_widgets" formatted="false">"Fonti di notizie {0} · Oggi carte e widget"</string>
-    <string name="ui_value_of_5_selected" formatted="false">"{0} di 5 selezionati"</string>
+    <string name="ui_favorites_icon_size">Dimensione icone dei preferiti</string>
+    <string name="ui_value_selected" formatted="false">"{0} selezionati"</string>
     <string name="ui_value_of_value_processed_indexing_resumes_while_charging" formatted="false">"{0:N0} di {1:N0} elaborato · l\'indicizzazione riprende durante la ricarica"</string>
     <string name="ui_value_running_value_timers" formatted="false">"{0} in esecuzione · Timer {1}"</string>
     <string name="ui_value_saved_journeys" formatted="false">"{0} ha salvato i viaggi"</string>

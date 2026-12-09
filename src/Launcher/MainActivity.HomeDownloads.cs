@@ -11,7 +11,8 @@ public partial class MainActivity
 {
     private FrameLayout? homeDownloadRegion;
     private LinearLayout? homeDownloadList;
-    private View? homeFavoritesDock;
+    private HorizontalScrollView? homeFavoritesDock;
+    private int homeFavoritesOffset;
     private readonly List<HomeDownloadCard> homeDownloadCards = [];
 
     private sealed record HomeDownloadCard(long Id, LinearLayout Card, TextView Name, TextView ProgressText, ProgressBar Progress);

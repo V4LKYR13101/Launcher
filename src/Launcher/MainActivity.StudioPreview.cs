@@ -15,11 +15,11 @@ public partial class MainActivity
     private enum StudioSurface { Home, AllApps, Today }
 
     private AppEntry[] StudioPreviewApps() =>
-        QuickAccessEntries(AppOrganization.Visible(state, apps)
+        AppOrganization.QuickAccessEntries(state, AppOrganization.Visible(state, apps)
             .Where(app => app.ProfileSerial < 0 && app.ShortcutId.Length == 0 &&
-                (!state.Apps.TryGetValue(app.Id, out var rule) || !rule.BiometricLocked)).ToArray()).Take(5).ToArray();
+                (!state.Apps.TryGetValue(app.Id, out var rule) || !rule.BiometricLocked)).ToArray());
 
-    private sealed record StudioHomeSample(int Width, int Height, float Density, float FontScale, DateTime Now, string Time,
+    private sealed record StudioHomeSample(int Width, int Height, float DockWidthDp, float Density, float FontScale, DateTime Now, string Time,
         string Date, string Temperature, string Condition, string WeatherIcon, int Battery,
         string AllApps, string Today, string Weather, string Agenda, string EmptyAgenda, bool TransparentDrawer,
         bool AlphabetIndex, string? DrawerLayout);
@@ -68,8 +68,9 @@ public partial class MainActivity
         var now = DateTime.Now;
         var weather = state.Weather;
         bool hasReading = weather.Temperature.HasValue;
-        var home = new StudioHomeSample(Math.Max(1, root.Width > 0 ? root.Width : metrics.WidthPixels),
-            Math.Max(1, root.Height > 0 ? root.Height : metrics.HeightPixels), metrics.Density, FontScale,
+        int screenWidth = Math.Max(1, root.Width > 0 ? root.Width : metrics.WidthPixels);
+        var home = new StudioHomeSample(screenWidth, Math.Max(1, root.Height > 0 ? root.Height : metrics.HeightPixels),
+            (screenWidth - root.PaddingLeft - root.PaddingRight) / metrics.Density, metrics.Density, FontScale,
             now, now.ToString("HH:mm", UiCulture), HomeStatusDateText(now),
             hasReading ? Degrees(weather.Temperature) + (weather.Fahrenheit ? "F" : "C") : "",
             string.IsNullOrEmpty(weather.City) ? "" : hasReading ? WeatherLabel(weather.Code) : Localize(Resource.String.interface_weather_unavailable),
@@ -242,7 +243,7 @@ public partial class MainActivity
             using var region = new Rect(0, contentHeight / 3, width, contentHeight * 2 / 3);
             Color clockBackdrop = paper?.SampleBehind(region, width, height) ?? backdrop;
             DrawStudioHomeStatus(context, canvas, paint, theme, home, shade, clockBackdrop, width, contentHeight, dp);
-            DrawStudioDock(context, canvas, paint, theme, sample, shade, paper, backdrop, width, contentHeight, dp);
+            DrawStudioDock(context, canvas, paint, theme, sample, shade, paper, backdrop, width, contentHeight, dp, home.DockWidthDp);
             DrawStudioGlyph(context, canvas, "sliders-horizontal", shade.Accent, (int)(20 * dp), (int)(18 * dp), (int)(20 * dp));
             DrawStudioGlyph(context, canvas, "speaker-high", shade.Accent, width - (int)(40 * dp), (int)(18 * dp), (int)(20 * dp));
             return bitmap;
@@ -468,14 +469,19 @@ public partial class MainActivity
     }
 
     private static void DrawStudioDock(Context context, Canvas canvas, Paint paint, LauncherTheme theme, AppEntry[] sample,
-        Palette shade, LauncherWallpaperDrawable? paper, Color backdrop, int width, int height, float dp)
+        Palette shade, LauncherWallpaperDrawable? paper, Color backdrop, int width, int height, float dp, float dockWidthDp)
     {
         string[] glyphs = ["phone", "chat-circle", "camera"];
-        float tile = 36 * dp, size = 20 * dp;
-        float step = Math.Clamp((width / dp - 32) / 5, 40, 54) * dp;
-        float x = (width - ((sample.Length - 1) * step + tile)) / 2, y = height - 90 * dp;
+        var layout = HomeDockLayout.ForIconScale(theme.FavoritesIconScale ?? theme.TileIconScale);
+        float tile = layout.PlateSize * dp, size = layout.IconSize * dp, step = layout.CellWidth * dp;
+        float viewport = Math.Clamp(dockWidthDp * dp, 0, width);
+        int count = Math.Min(sample.Length, (int)Math.Ceiling(viewport / step));
+        float x = (width - Math.Min(viewport, sample.Length * step) + step - tile) / 2;
+        float y = height - (72 + layout.PlateSize / 2f) * dp;
         var custom = theme.GlassAppearance;
-        for (int i = 0; i < sample.Length; i++, x += step)
+        canvas.Save();
+        canvas.ClipRect((width - viewport) / 2, 0, (width + viewport) / 2, height);
+        for (int i = 0; i < count; i++, x += step)
         {
             using var bounds = new Rect((int)x, (int)y, (int)(x + tile), (int)(y + tile));
             Color behind = paper?.SampleBehind(bounds, width, height) ?? backdrop;
@@ -496,9 +502,10 @@ public partial class MainActivity
             int left = (int)(x + (tile - size) / 2), top = (int)(y + (tile - size) / 2);
             Color ink = theme.AccentAppLabelsAndIcons && theme.IconStyle == "Monochrome"
                 ? Palette.ReadableOn(shade.Accent, surface) : AccentGlowDrawable.Blend(shade.Muted, shade.Accent, .42f);
-            if (!DrawStudioAppIcon(context, canvas, theme, sample[i], ink, left, top, (int)size))
+            if (!DrawStudioAppIcon(context, canvas, theme, sample[i], ink, left, top, (int)size, tintMonochromeFallback: true))
                 DrawStudioGlyph(context, canvas, glyphs[i % glyphs.Length], ink, left, top, (int)size);
         }
+        canvas.Restore();
         DrawStudioGlyph(context, canvas, "caret-up", shade.Muted, width / 2 - (int)(8 * dp), height - (int)(34 * dp), (int)(16 * dp));
     }
 
@@ -511,7 +518,8 @@ public partial class MainActivity
         glyph.Draw(canvas);
     }
 
-    private static bool DrawStudioAppIcon(Context context, Canvas canvas, LauncherTheme theme, AppEntry app, Color ink, int x, int y, int size)
+    private static bool DrawStudioAppIcon(Context context, Canvas canvas, LauncherTheme theme, AppEntry app, Color ink, int x, int y, int size,
+        bool tintMonochromeFallback = false)
     {
         var icon = theme.AppIcons.FirstOrDefault(icon => icon.AppId == app.Id);
         var choice = new AppIconChoice(theme.IconPack, icon?.UseOriginalIcon ?? false, icon?.IconPack ?? "", icon?.IconResource ?? "");
@@ -530,7 +538,8 @@ public partial class MainActivity
                 iconSurface.SetTint(ink);
             }
             else if (drawable is not FontIconDrawable && theme.IconStyle != "Original")
-                drawable.SetColorFilter(AppIconTone(ink, theme.AccentAppLabelsAndIcons && theme.IconStyle == "Monochrome"));
+                drawable.SetColorFilter(AppIconTone(ink, theme.IconStyle == "Monochrome" &&
+                    (theme.AccentAppLabelsAndIcons || tintMonochromeFallback)));
             iconSurface.SetBounds(x, y, x + size, y + size);
             iconSurface.Draw(canvas);
             return true;

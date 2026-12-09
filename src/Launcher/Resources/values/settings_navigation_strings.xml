@@ -14,4 +14,6 @@
     <string name="settings_theme_keywords" formatted="false">"colour color accent theme light dark"</string>
     <string name="settings_opacity_keywords" formatted="false">"opacity transparency dimming background"</string>
     <string name="settings_columns_keywords" formatted="false">"columns cols rows grid one two items per row"</string>
+    <string name="settings_today_menu_title">Today settings</string>
+    <string name="settings_conversations_menu_title">Conversation settings</string>
 </resources>

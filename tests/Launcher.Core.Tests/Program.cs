@@ -142,6 +142,17 @@ Check(!restoredFilters.ShowsQuickPanelNotification("fixture", true, false) &&
 Check(!restoredFilters.ConversationExcludedApps.Contains("fixture.hidden"), "panel filters keep Notification Centre preferences independent");
 Check(LauncherState.Deserialize("{\"QuickPanelExcludedApps\":null}").ShowsQuickPanelNotification("fixture", false, false),
     "null imported notification filter repairs to show all");
+var legacyAppFilters = LauncherState.Deserialize("""{"ConversationExcludedApps":["fixture.chat","fixture.chat",""]}""");
+Check(legacyAppFilters.NotificationExcludedApps.SetEquals(["fixture.chat"]),
+    "legacy shared app filters migrate to Notifications");
+legacyAppFilters.NotificationExcludedApps.Clear();
+legacyAppFilters.NotificationExcludedApps.Add("fixture.mail");
+var splitAppFilters = LauncherState.Deserialize(legacyAppFilters.Serialize());
+Check(splitAppFilters.ConversationExcludedApps.SequenceEqual(["fixture.chat"]) &&
+    splitAppFilters.NotificationExcludedApps.SetEquals(["fixture.mail"]) &&
+    splitAppFilters.QuickPanelExcludedApps.Count == 0, "each view retains its own app filters");
+Check(LauncherState.Deserialize("""{"ConversationExcludedApps":["fixture.chat"],"NotificationExcludedApps":[]}""")
+    .NotificationExcludedApps.Count == 0, "an explicitly cleared Notifications filter stays cleared");
 Check(LauncherState.Deserialize("{}").TileIconScale == 100, "existing layouts keep their default icon size");
 var homeDefaults = LauncherState.Deserialize("{}");
 var legacyGlass = LauncherState.Deserialize("""{"GlassAppearance":{"EdgeDepth":70,"InteriorBlur":12,"ColourDistortion":120,"BackgroundTint":55}}""").GlassAppearance;
@@ -369,6 +380,23 @@ Check(glassSetup.ShowPinnedIconGlass && !glassSetup.DrawerIconGlass &&
 var iconState = new LauncherState { TileIconScale = 135 };
 Check(LauncherState.Deserialize(iconState.Serialize()).TileIconScale == 135, "icon size survives layout backup");
 Check(LauncherState.Deserialize("{\"TileIconScale\":900}").TileIconScale == 150 && LauncherState.Deserialize("{\"TileIconScale\":1}").TileIconScale == 60, "imported icon size is bounded");
+Check(homeDefaults.EffectiveFavoritesIconScale == 100 &&
+    LauncherState.Deserialize("""{"TileIconScale":135}""").EffectiveFavoritesIconScale == 135,
+    "new Favorites use the current default size and old layouts inherit their tile size");
+iconState.FavoritesIconScale = 60;
+var smallFavorites = LauncherState.Deserialize(iconState.Serialize());
+Check(smallFavorites.EffectiveFavoritesIconScale == 60 && smallFavorites.TileIconScale == 135,
+    "an explicit small Favorites size round-trips independently");
+smallFavorites.FavoritesIconScale = 150;
+Check(LauncherTheme.Capture(smallFavorites, []).ApplyTo(new LauncherState(), [], null).EffectiveFavoritesIconScale == 150,
+    "Studio setups preserve an explicit large Favorites size");
+Check(BackupRestore.Select(iconState, smallFavorites, true, false, false, false).EffectiveFavoritesIconScale == 150 &&
+    BackupRestore.Select(iconState, smallFavorites, false, true, false, false).EffectiveFavoritesIconScale == 60,
+    "backup restore treats Favorites size as appearance");
+smallFavorites.FavoritesIconScale = null;
+Check(LauncherState.Deserialize(smallFavorites.Serialize()).EffectiveFavoritesIconScale == 135 &&
+    LauncherState.Deserialize("""{"TileIconScale":135,"FavoritesIconScale":1000}""").EffectiveFavoritesIconScale == 150,
+    "reset follows the tile size again and out-of-range Favorites sizes are normalized");
 var state = new LauncherState();
 AppEntry[] apps = [new("phone/main", "com.android.dialer", "main", "Phone"), new("chat/main", "org.telegram.messenger", "main", "Telegram"), new("video/main", "com.youtube", "main", "YouTube"), new("video/second", "com.youtube", "second", "YouTube Studio")];
 Check(LauncherState.Deserialize("{}").DrawerLayout is null, "legacy drawer surface default is preserved");
@@ -482,8 +510,21 @@ Check(ConversationTimeline.NotificationPreview([sentReply], sentReply.Text) == (
 var unread = genuineResponse with { Text = "Can we talk?", Time = 90_000 };
 Check(ConversationTimeline.NotificationPreview([unread, sentReply], sentReply.Text) == (true, unread),
     "A reply update keeps the incoming message as the notification preview");
+Check(ConversationTimeline.NotificationPreview([unread], sentReply.Text, remoteReplyPreview: true) == (true, unread) &&
+    ConversationTimeline.NotificationPreview([genuineResponse], genuineResponse.Text, remoteReplyPreview: true) == (false, null),
+    "Android remote reply history identifies a repost without suppressing a matching incoming response");
 Check(ConversationTimeline.NotificationPreview([sentReply, genuineResponse], genuineResponse.Text) == (false, null),
     "A new incoming message with the same text remains a notification");
+var inboxBadge = new ConversationInboxBadge(unread.Thread, unread.Text, unread.Time, ReplyUpdate: false);
+var answeredBadge = inboxBadge with { Answered = true };
+Check(inboxBadge.Counted && !answeredBadge.Counted,
+    "Replying clears the original notification from the Conversations badge");
+Check(!(inboxBadge with { ReplyUpdate = true }).Counted,
+    "An outgoing reply update does not count even when an older received message remains in the preview");
+Check(!inboxBadge.PreserveAnswerFrom(answeredBadge).Counted &&
+    (inboxBadge with { Time = genuineResponse.Time }).PreserveAnswerFrom(answeredBadge).Counted &&
+    (inboxBadge with { Thread = otherThread.Thread }).PreserveAnswerFrom(answeredBadge).Counted,
+    "Reposts preserve the cleared count while new messages and threads count independently");
 Check(ConversationTimeline.Merge([], [unread, sentReply], "You").SequenceEqual([unread, sentReply]),
     "A previously viewed thread can reopen after the active notification is gone");
 Check(NotificationBadges.Count([new("summary", "chat", "g", 2, true, true), new("reply", "chat", "g", 1, false, true, Hidden: true)]).Count == 0,
@@ -524,6 +565,24 @@ var customized = LauncherState.Deserialize(state.Serialize());
 Check(customized.Drawers[0].Icon == "diamond", "drawer icon selection survives restart");
 Check(customized.StatusPlacement == "Safe", "status placement preference persists");
 Check(customized.ConversationExcludedApps.SequenceEqual(new[] { "com.example.mail" }), "conversation source filters persist");
+var oldConversationSettings = LauncherState.Deserialize("""{"ConversationMessagesOnly":true}""");
+Check(oldConversationSettings.ConversationAvatarPosition == "Top" && oldConversationSettings.ConversationTabMode == "Both" &&
+    oldConversationSettings.ShowsConversationMessages, "existing layouts keep both tabs, their selection and the top avatar strip");
+var notificationLayout = LauncherState.Deserialize(new LauncherState
+{
+    ConversationMessagesOnly = true, ConversationTabMode = "Notifications", ConversationAvatarPosition = "Bottom"
+}.Serialize());
+Check(notificationLayout.ConversationAvatarPosition == "Bottom" && notificationLayout.ConversationTabMode == "Notifications" &&
+    !notificationLayout.ShowsConversationMessages, "the avatar placement and only-visible tab survive reload");
+var conversationLayout = LauncherState.Deserialize(new LauncherState
+{
+    ConversationTabMode = "Conversations", ConversationAvatarPosition = "Off"
+}.Serialize());
+Check(conversationLayout.ConversationAvatarPosition == "Off" && conversationLayout.ShowsConversationMessages,
+    "Conversations-only mode overrides the remembered tab and the avatar strip can be disabled");
+var invalidConversationLayout = LauncherState.Deserialize("""{"ConversationTabMode":"invalid","ConversationAvatarPosition":null}""");
+Check(invalidConversationLayout.ConversationTabMode == "Both" && invalidConversationLayout.ConversationAvatarPosition == "Top",
+    "unsupported conversation settings fall back to the established layout");
 Check(customized.Weather.City == "Cape Town" && customized.Weather.Latitude == -33.9, "weather location preference persists");
 Check(WeatherCondition.Label(95) == "Thunderstorms" && WeatherCondition.Glyph(61) == "rain", "weather conditions use actual WMO codes");
 foreach (var (expression, expected) in new[] { ("(24 + 6) × 3", "90"), ("2+3*4", "14"), ("-5 + 10", "5"), ("200 * 15%", "30"), ("1/0", "Check expression"), ("2+", "Check expression"), ("System.IO.File.Delete()", "Check expression"), ("2(3)", "Check expression"), (".5 + .25", "0.75") })
@@ -615,10 +674,32 @@ using (var document = System.Text.Json.JsonDocument.Parse("""{"current":{"temper
 }
 Check(LauncherState.Deserialize("{}").HideProtectedPreviews && !LauncherState.Deserialize("{}").ShowHomeNavigation, "layouts without a page-tab preference default to hidden tabs");
 Check(LauncherState.Deserialize(new LauncherState { ShowHomeNavigation = true }.Serialize()).ShowHomeNavigation, "explicitly enabled page tabs remain enabled after reload");
-Check(LauncherState.Deserialize(new LauncherState { QuickAccessApps = ["b", "a", "b", "", "c", "d", "e", "f"] }.Serialize())
-    .QuickAccessApps!.SequenceEqual(new[] { "b", "a", "c", "d", "e" }), "quick access keeps the first five unique choices in order");
+var favoriteState = LauncherState.Deserialize(new LauncherState { QuickAccessApps = ["b", "a", "b", "", "c", "d", "e", "f"] }.Serialize());
+Check(favoriteState.QuickAccessApps!.SequenceEqual(["b", "a", "c", "d", "e", "f"]), "quick access keeps every unique choice in order");
+Check(BackupRestore.Select(new LauncherState(), favoriteState, false, true, false, false).QuickAccessApps!
+    .SequenceEqual(favoriteState.QuickAccessApps!), "restoring app organisation keeps all chosen favorites");
 Check(LauncherState.Deserialize(new LauncherState { QuickAccessApps = [] }.Serialize()).QuickAccessApps?.Count == 0,
     "an explicitly empty quick access list remains empty");
+var dockApps = new[] { "a", "b", "c", "d", "e", "f", "g" }.Select(id => new AppEntry(id, id, "Main", id)).ToArray();
+var dockState = new LauncherState();
+foreach (var app in dockApps)
+    dockState.Apps.Add(app.Id, new AppRule { DrawerId = "essentials" });
+Check(AppOrganization.QuickAccessEntries(dockState, dockApps).Length == 5, "unpinned layouts retain the Essentials fallback");
+foreach (var app in dockApps.Skip(1))
+    AppOrganization.SetFavorite(dockState, app.Id, true);
+Check(AppOrganization.QuickAccessEntries(dockState, dockApps).SequenceEqual(dockApps.Skip(1)), "the dock considers every explicitly pinned app");
+dockState.QuickAccessApps = [.. favoriteState.QuickAccessApps!];
+AppOrganization.SetFavorite(dockState, "g", true);
+AppOrganization.SetFavorite(dockState, "a", false);
+Check(dockState.QuickAccessApps.SequenceEqual(["b", "c", "d", "e", "f", "g"]), "pin and unpin update the custom dock in order");
+var defaultDock = HomeDockLayout.ForIconScale(100);
+var largeDock = HomeDockLayout.ForIconScale(150);
+Check(HomeDockLayout.Capacity(269, defaultDock.CellWidth) == 4 &&
+    HomeDockLayout.Capacity(320, defaultDock.CellWidth) == 5 &&
+    HomeDockLayout.Capacity(324, defaultDock.CellWidth) == 6, "dock capacity responds to measured width");
+Check(HomeDockLayout.Capacity(360, largeDock.CellWidth) == 5 &&
+    HomeDockLayout.Capacity(360, HomeDockLayout.ForIconScale(60).CellWidth) == 7 &&
+    largeDock.IconSize == 30, "dock capacity responds to icon size without shrinking larger icons");
 Check(SigningTrust.Accepts([SigningTrust.LegacyCertificate], [SigningTrust.LegacyCertificate], []), "bridge update retains current signing identity");
 Check(SigningTrust.Accepts([SigningTrust.LegacyCertificate], [SigningTrust.ProductionCertificate], [SigningTrust.LegacyCertificate, SigningTrust.ProductionCertificate]), "verified production signer rotation is accepted");
 Check(!SigningTrust.Accepts([SigningTrust.LegacyCertificate], [SigningTrust.ProductionCertificate], []), "new signer without verified lineage is rejected");

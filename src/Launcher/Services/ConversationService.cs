@@ -1,5 +1,6 @@
 ﻿using Android.App;
 using Android.Content;
+using Android.Graphics.Drawables;
 using Android.OS;
 using Android.Service.Notification;
 using Launcher.Core;
@@ -13,6 +14,9 @@ public sealed record Conversation(string Key, string Package, string Title, stri
     public bool CanPreviewOnHome => Dismissible && !Ongoing && !Silent && !Secret;
     internal string? ThreadId { get; init; }
     internal IReadOnlyList<SavedMessage> ThreadMessages { get; init; } = [];
+    internal Icon? SenderAvatar { get; init; }
+    internal Icon? NotificationAvatar { get; init; }
+    internal ConversationInboxBadge? InboxBadge { get; init; }
 }
 
 [Service(Label = "@string/ui_launcher_notifications", Permission = "android.permission.BIND_NOTIFICATION_LISTENER_SERVICE", Exported = true)]
@@ -30,10 +34,16 @@ public sealed class ConversationService : NotificationListenerService
     public static event Action<Conversation>? HomeAlertPosted;
     private static ConversationService? current;
 
-    public static IReadOnlyList<Conversation> Snapshot()
+    internal static (Conversation[] Messages, Dictionary<string, int> ActiveCounts,
+        HashSet<(string Package, string Thread)> ActiveThreads) InboxSnapshot()
     {
         lock (Gate)
-            return Messages.Values.OrderByDescending(m => m.Time).Take(100).ToArray();
+        {
+            var active = Notifications.Values.Where(notification => notification.InboxBadge?.Counted == true).ToArray();
+            return (Messages.Values.OrderByDescending(m => m.Time).Take(100).ToArray(),
+                active.GroupBy(notification => notification.Package).ToDictionary(group => group.Key, group => group.Count()),
+                active.Select(notification => (notification.Package, Thread(notification))).ToHashSet());
+        }
     }
 
     internal static Conversation[] ThreadSnapshot(string package, string thread)
@@ -265,30 +275,50 @@ public sealed class ConversationService : NotificationListenerService
         bool messageNotification = n.Category is Notification.CategoryMessage or Notification.CategoryEmail ||
             extras?.ContainsKey("android.messages") == true || remoteReplyPreview;
         int historicCount = 0;
-        var items = messageNotification ? ReadThreadMessages(sbn, extras, thread, title, body, remoteReplyPreview, out historicCount) : [];
+        (SavedMessage Message, Icon? Icon)? latestSender = null;
+        var items = messageNotification
+            ? ReadThreadMessages(sbn, extras, thread, title, body, remoteReplyPreview, out historicCount, out latestSender) : [];
         if (items.Length > 0)
         {
             SavedMessage[] sent;
             lock (Gate)
                 sent = RecentReplies.Where(reply => reply.Package == sbn.PackageName && reply.Thread == thread).ToArray();
             var echoes = ConversationTimeline.FindReplyEchoes(items, sent, selfLabel);
+            if (latestSender is { } sender && echoes.Contains(sender.Message))
+                latestSender = null;
             items = items.Select(item => echoes.Contains(item) ? item with { Sender = "You", Outgoing = true } : item).ToArray();
         }
-        var preview = ConversationTimeline.NotificationPreview(items.Skip(historicCount), body);
+        var preview = ConversationTimeline.NotificationPreview(items.Skip(historicCount), body, remoteReplyPreview);
         replyUpdate = preview.ReplyUpdate;
 #pragma warning disable CA1422 // Before channels, Android delivered the posting app's priority.
         bool lowPriority = !OperatingSystem.IsAndroidVersionAtLeast(26) && n.Priority < (int)NotificationPriority.Default;
 #pragma warning restore CA1422
         var entry = new Conversation(key, sbn.PackageName!, title, body, sbn.PostTime, n.ContentIntent,
             sbn.IsClearable, sbn.IsOngoing, Silent(rankings, sbn.Key!, lowPriority), n.Visibility == NotificationVisibility.Secret)
-            { ThreadId = thread, ThreadMessages = items };
+        {
+            ThreadId = thread,
+            ThreadMessages = items,
+            SenderAvatar = latestSender?.Icon,
+            NotificationAvatar = messageNotification ? n.GetLargeIcon() : null
+        };
         var notification = !replyUpdate ? entry : preview.Incoming is { } incoming
             ? entry with { Text = incoming.Text, Time = incoming.Time } : null;
+        var incomingMessage = preview.Incoming ?? items.Skip(historicCount).Where(message => !message.Outgoing)
+            .MaxBy(message => message.Time);
         lock (Gate)
         {
             TrackBadge(badge with { Hidden = notification is null });
             if (notification is not null)
+            {
+                // A reply update may retain an older incoming preview for the notification feed.
+                var inboxBadge = new ConversationInboxBadge(thread, incomingMessage?.Text ?? notification.Text,
+                    incomingMessage?.Time ?? notification.Time, replyUpdate);
+                notification = notification with
+                {
+                    InboxBadge = inboxBadge.PreserveAnswerFrom(Notifications.GetValueOrDefault(key)?.InboxBadge)
+                };
                 Notifications[key] = notification;
+            }
             else
                 Notifications.Remove(key);
             if (messageNotification)
@@ -341,9 +371,11 @@ public sealed class ConversationService : NotificationListenerService
     }
 
     private static SavedMessage[] ReadThreadMessages(StatusBarNotification notification, Bundle? extras, string thread,
-        string title, string preview, bool remoteReplyPreview, out int historicCount)
+        string title, string preview, bool remoteReplyPreview, out int historicCount,
+        out (SavedMessage Message, Icon? Icon)? latestSender)
     {
         historicCount = 0;
+        latestSender = null;
         var items = new List<SavedMessage>();
         try
         {
@@ -368,8 +400,12 @@ public sealed class ConversationService : NotificationListenerService
                 long time = message.GetLong("time", notification.PostTime);
                 if (time is <= 0 or > 253402300799999) time = notification.PostTime;
                 string author = outgoing ? "You" : sender!;
-                items.Add(new(notification.PackageName!, thread, title, author[..Math.Min(300, author.Length)],
-                    text[..Math.Min(4000, text.Length)], time, outgoing));
+                var item = new SavedMessage(notification.PackageName!, thread, title, author[..Math.Min(300, author.Length)],
+                    text[..Math.Min(4000, text.Length)], time, outgoing);
+                items.Add(item);
+                if (!historic && !outgoing && OperatingSystem.IsAndroidVersionAtLeast(28) &&
+                    (latestSender is null || latestSender.Value.Message.Time <= time))
+                    latestSender = (item, person?.Icon);
                 if (historic)
                     historicCount++;
             }
@@ -481,6 +517,7 @@ public sealed class ConversationService : NotificationListenerService
         ConversationReplyTarget<Notification.Action> target;
         PendingIntent pending;
         RemoteInput[] inputs;
+        ConversationInboxBadge? answeredBadge;
         var reply = new SavedMessage(notification.Package, Thread(notification), notification.Title, "You", text,
             DateTimeOffset.Now.ToUnixTimeMilliseconds(), true);
         lock (Gate)
@@ -495,6 +532,7 @@ public sealed class ConversationService : NotificationListenerService
             target = candidate;
             pending = actionIntent;
             inputs = remoteInputs;
+            answeredBadge = Notifications.GetValueOrDefault(notification.Key)?.InboxBadge;
             // The app can remove the notification as soon as it receives the reply.
             if (keepForFollowUp)
             {
@@ -528,6 +566,17 @@ public sealed class ConversationService : NotificationListenerService
             return false;
         }
         sent = reply;
+        bool badgeChanged = false;
+        lock (Gate)
+        {
+            if (answeredBadge is not null && Notifications.TryGetValue(notification.Key, out var active) &&
+                active.InboxBadge is { Answered: false } currentBadge && currentBadge.SameIncomingAs(answeredBadge))
+            {
+                Notifications[notification.Key] = active with { InboxBadge = currentBadge with { Answered = true } };
+                badgeChanged = currentBadge.Counted;
+            }
+        }
+        if (badgeChanged) Changed?.Invoke();
         // The PendingIntent has already been sent; a local history error must never invite a duplicate reply.
         try
         {

@@ -104,7 +104,7 @@ public partial class MainActivity
         body.AddView(new Space(this), new LinearLayout.LayoutParams(-1, 0, 1));
         if (!capturingStudioHome) AddMediaPlayer(home: true);
         var visible = AppOrganization.Visible(state, apps).Where(a => !a.PrivateProfile).ToArray();
-        AddHomeDock(QuickAccessEntries(visible));
+        AddHomeDock(AppOrganization.QuickAccessEntries(state, visible));
         var open = IconButton("up", Localize(Resource.String.ui_open_app_drawer), () => Navigate(DrawerOpenPage));
         BindHoldHaptics(open);
         open.LongClick += (_, _) => ShowQuickAccess();
@@ -317,46 +317,82 @@ public partial class MainActivity
         icon.SetRenderEffect(combined);
     }
 
-    private FrameLayout AddFavoritePlate(FrameLayout target, bool persistent = false)
+    private FrameLayout AddFavoritePlate(FrameLayout target, bool persistent = false, int size = 36)
     {
         var plate = new FrameLayout(this);
-        if (OperatingSystem.IsAndroidVersionAtLeast(33)) dockGlass?.AddPanel(plate, 12, persistent: persistent, appIcon: true);
-        target.AddView(plate, new FrameLayout.LayoutParams(Dp(36), Dp(36), GravityFlags.Center));
+        if (OperatingSystem.IsAndroidVersionAtLeast(33) && dockGlass is { } glass)
+        {
+            if (persistent)
+                glass.AddPanel(plate, 12, persistent: true, appIcon: true);
+            else
+                glass.AddRecycledPanel(plate, 12, appIcon: true);
+        }
+        target.AddView(plate, new FrameLayout.LayoutParams(Dp(size), Dp(size), GravityFlags.Center));
         TouchFeedback(target, 12);
         return plate;
     }
 
+    private View FavoriteAppIcon(AppEntry app, Color ink) => AppIcon(app, ink, tintMonochromeFallback: true);
+
     private void AddHomeDock(AppEntry[] entries)
     {
-        if (entries.Length > 0)
+        if (entries.Length == 0)
+            return;
+
+        var dock = homeFavoritesDock = new HorizontalScrollView(this)
         {
-            var dock = Stack(true);
-            homeFavoritesDock = dock;
-            dock.LayoutChange += (_, _) => dock.Post(PositionHomeDownloads);
-            dock.SetGravity(GravityFlags.Center);
-            var ink = FavoriteIconInk;
-            int cellWidth = Math.Clamp((Resources!.Configuration!.ScreenWidthDp - 32) / 5, 40, 54);
-            foreach (var app in entries)
+            FillViewport = true,
+            HorizontalScrollBarEnabled = false,
+            OverScrollMode = OverScrollMode.IfContentScrolls
+        };
+        var items = Stack(true);
+        items.SetGravity(GravityFlags.Center);
+        dock.AddView(items, new FrameLayout.LayoutParams(-2, -1));
+        var ink = FavoriteIconInk;
+        var layout = HomeDockLayout.ForIconScale(state.EffectiveFavoritesIconScale);
+        int cellWidth = Dp(layout.CellWidth);
+        foreach (var app in entries)
+        {
+            var icon = new FrameLayout(this)
             {
-                var icon = new FrameLayout(this)
-                {
-                    ContentDescription = AppOrganization.DisplayName(state, app) + (state.Apps[app.Id].Pinned ? Localize(Resource.String.ui_pinned) : ""),
-                    Tag = "app-tile:" + app.Id
-                };
-                var tile = AddFavoritePlate(icon);
-                if (dockGlass is not null && PackageLocked(app.PackageName))
-                    tile.Background = new FingerprintDrawable(Color.Transparent, palette.Accent, Dp(12));
-                var art = AppIcon(app, ink);
-                if (state.IconStyle == "Monochrome" && !state.AccentAppLabelsAndIcons && art is ImageView image)
-                    image.ImageTintList = Android.Content.Res.ColorStateList.ValueOf(ink);
-                tile.AddView(art, new FrameLayout.LayoutParams(Dp(20), Dp(20), GravityFlags.Center));
-                if (!capturingStudioHome) AddBadge(tile, app.PackageName, compact: true);
-                BindHoldHaptics(icon);
-                icon.Click += (_, _) => Launch(app);
-                icon.LongClick += (_, _) => InspectAppTile(app, icon);
-                dock.AddView(icon, new LinearLayout.LayoutParams(Dp(cellWidth), Dp(48)));
-            }
-            body.AddView(dock, Match());
+                ContentDescription = AppOrganization.DisplayName(state, app) + (state.Apps[app.Id].Pinned ? Localize(Resource.String.ui_pinned) : ""),
+                Tag = "app-tile:" + app.Id
+            };
+            var tile = AddFavoritePlate(icon, size: layout.PlateSize);
+            if (dockGlass is not null && PackageLocked(app.PackageName))
+                tile.Background = new FingerprintDrawable(Color.Transparent, palette.Accent, Dp(12));
+            tile.AddView(FavoriteAppIcon(app, ink),
+                new FrameLayout.LayoutParams(Dp(layout.IconSize), Dp(layout.IconSize), GravityFlags.Center));
+            if (!capturingStudioHome) AddBadge(tile, app.PackageName, compact: true);
+            BindHoldHaptics(icon);
+            icon.Click += (_, _) => Launch(app);
+            icon.LongClick += (_, _) => InspectAppTile(app, icon);
+            items.AddView(icon, new LinearLayout.LayoutParams(cellWidth, Dp(48)));
+        }
+        if (!capturingStudioHome)
+        {
+            if (homeFavoritesOffset > 0)
+                dock.LayoutChange += RestoreDockOffset;
+            dock.ScrollChange += (_, e) =>
+            {
+                if (ReferenceEquals(homeFavoritesDock, dock))
+                    homeFavoritesOffset = e.ScrollX;
+            };
+        }
+        if (OperatingSystem.IsAndroidVersionAtLeast(33) && dockGlass is { } glass)
+            dock.ScrollChange += (_, _) => glass.InvalidateSelf();
+        dock.LayoutChange += (_, _) => dock.Post(PositionHomeDownloads);
+        body.SetClipToPadding(false);
+        body.AddView(dock, new LinearLayout.LayoutParams(-1, Dp(48))
+        {
+            MarginStart = -body.PaddingStart,
+            MarginEnd = -body.PaddingEnd
+        });
+
+        void RestoreDockOffset(object? sender, View.LayoutChangeEventArgs e)
+        {
+            dock.LayoutChange -= RestoreDockOffset;
+            dock.ScrollTo(homeFavoritesOffset, 0);
         }
     }
 
@@ -593,7 +629,7 @@ public partial class MainActivity
         return icon;
     }
 
-    private View AppIcon(AppEntry app, Color color)
+    private View AppIcon(AppEntry app, Color color, bool tintMonochromeFallback = false)
     {
         var icon = CreateAppIconView(color);
         try
@@ -604,7 +640,7 @@ public partial class MainActivity
                 CacheIcon(app.Id, result);
                 cached = result.Drawable;
             }
-            return SetAppIcon(icon, app.Id, cached, color) ? icon : IconInitials(app, color, 23);
+            return SetAppIcon(icon, app.Id, cached, color, tintMonochromeFallback) ? icon : IconInitials(app, color, 23);
         }
         catch (Android.Content.PM.PackageManager.NameNotFoundException)
         {
@@ -612,7 +648,7 @@ public partial class MainActivity
         }
     }
 
-    private bool SetAppIcon(ImageView icon, string id, Drawable cached, Color color)
+    private bool SetAppIcon(ImageView icon, string id, Drawable cached, Color color, bool tintMonochromeFallback = false)
     {
         var actual = cached.GetConstantState()?.NewDrawable(Resources)?.Mutate() ?? cached.Mutate();
         if (actual is FontIconDrawable fontIcon)
@@ -633,7 +669,11 @@ public partial class MainActivity
         if (quality.Blank) return false;
         icon.SetImageDrawable(OpticallySized(id + ":full", actual));
         if (state.IconStyle != "Original")
-            icon.SetColorFilter(AppIconTone(color, state.AccentAppLabelsAndIcons && state.IconStyle == "Monochrome"));
+        {
+            // Apply the accent in the same filter that renders icons without a themed mask.
+            bool accented = state.IconStyle == "Monochrome" && (state.AccentAppLabelsAndIcons || tintMonochromeFallback);
+            icon.SetColorFilter(AppIconTone(color, accented));
+        }
         return true;
     }
 
@@ -1105,7 +1145,7 @@ public partial class MainActivity
             SettingRow(panel, Localize(Resource.String.ui_rename), rule.Label ?? app.Label, () => Prompt(Resource.String.ui_app_name, rule.Label ?? app.Label, s => Change(() => rule.Label = LauncherState.CleanName(s, app.Label))));
             SettingRow(panel, Localize(Resource.String.ui_search_aliases), rule.SearchAliases.Length == 0 ? Localize(Resource.String.ui_find_this_app_using_your_own_words) : rule.SearchAliases, () => Prompt(Resource.String.ui_search_aliases, rule.SearchAliases, s => Change(() => rule.SearchAliases = s.Trim()[..Math.Min(s.Trim().Length, 240)])));
             ToggleRow(panel, Localize(Resource.String.ui_expanded_tile), rule.Wide, v => Change(() => rule.Wide = v));
-            ToggleRow(panel, Localize(Resource.String.ui_pin_to_favorites), rule.Pinned, v => Change(() => rule.Pinned = v));
+            ToggleRow(panel, Localize(Resource.String.ui_pin_to_favorites), rule.Pinned, v => Change(() => AppOrganization.SetFavorite(state, app.Id, v)));
             SettingRow(panel, Localize(Resource.String.ui_daily_usage_goal), rule.DailyGoalMinutes == 0 ? Localize(Resource.String.ui_off) : rule.DailyGoalMinutes + Localize(Resource.String.ui_min), () =>
                 Choose(Resource.String.ui_daily_goal, [Localize(Resource.String.ui_off), Localize(Resource.String.ui_15_minutes), Localize(Resource.String.ui_30_minutes), Localize(Resource.String.ui_45_minutes), Localize(Resource.String.ui_60_minutes), Localize(Resource.String.ui_90_minutes), Localize(Resource.String.ui_120_minutes)], i => Change(() => rule.DailyGoalMinutes = new[] { 0, 15, 30, 45, 60, 90, 120 }[i]), Array.IndexOf(new[] { 0, 15, 30, 45, 60, 90, 120 }, rule.DailyGoalMinutes)));
             var move = Stack(true);

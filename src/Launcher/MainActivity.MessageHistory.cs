@@ -80,12 +80,7 @@ public partial class MainActivity
             dialog.DismissEvent += (_, _) => NotificationReplyCard.SetBackdropBlur(backdrop, false);
         var keyboardBackdrop = AccentGlowDrawable.Blend(GlassAppSurface(), Color.Black, dimming);
         var card = new NotificationReplyCard(this, state, palette, keyboardBackdrop, regular, bold, PackageLabel(notification.Package),
-            notification.Title, notification.Text, Button, value =>
-            {
-                if (!ConversationService.Reply(this, notification, value)) return false;
-                Toast(Localize(Resource.String.ui_reply_passed_to_the_app));
-                return true;
-            }, dialog.Dismiss);
+            notification.Title, notification.Text, Button, value => ConversationService.Reply(this, notification, value), dialog.Dismiss);
         int availableWidth = root.Width > 0 ? root.Width - root.PaddingLeft - root.PaddingRight : Resources!.DisplayMetrics!.WidthPixels;
         int cardWidth = Math.Min(Dp(374), Math.Max(1, availableWidth - Dp(32)));
         var overlay = card.CreateOverlay(cardWidth, dialog.Dismiss);

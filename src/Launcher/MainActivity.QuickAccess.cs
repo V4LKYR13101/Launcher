@@ -6,25 +6,15 @@ namespace LauncherApp;
 
 public partial class MainActivity
 {
-    private AppEntry[] QuickAccessEntries(AppEntry[] visible)
-    {
-        if (state.QuickAccessApps is { } saved)
-        {
-            var entries = visible.ToDictionary(app => app.Id);
-            return saved.Where(entries.ContainsKey).Select(id => entries[id]).ToArray();
-        }
-
-        var favorites = visible.Where(app => state.Apps[app.Id].Pinned).Take(5).ToArray();
-        return favorites.Length > 0 ? favorites : visible.Where(app => state.Apps[app.Id].DrawerId == "essentials").Take(5).ToArray();
-    }
-
     private void ShowQuickAccess()
     {
         var available = AppOrganization.Visible(state, apps).Where(app => !app.PrivateProfile).ToArray();
-        var selected = QuickAccessEntries(available).Select(app => app.Id).ToList();
+        var availableIds = available.Select(app => app.Id).ToHashSet(StringComparer.Ordinal);
+        var selected = state.QuickAccessApps?.ToList() ?? AppOrganization.QuickAccessEntries(state, available).Select(app => app.Id).ToList();
         var ordered = available.OrderBy(app => AppOrganization.DisplayName(state, app), StringComparer.CurrentCultureIgnoreCase).ToArray();
         EditText search = null!;
         TextView count = null!;
+        string SelectionLabel() => Localize(Resource.String.ui_value_selected, selected.Count(availableIds.Contains));
         Sheet(Localize(Resource.String.ui_quick_access), (list, dialog) =>
         {
             void RefreshChoices()
@@ -51,20 +41,12 @@ public partial class MainActivity
                     toggle.CheckedChange += (_, e) =>
                     {
                         if (e.IsChecked)
-                        {
-                            if (selected.Count >= 5)
-                            {
-                                toggle.Checked = false;
-                                Toast(Localize(Resource.String.ui_remove_an_app_before_adding_another));
-                                return;
-                            }
                             selected.Add(app.Id);
-                        }
                         else if (!selected.Remove(app.Id))
                             return;
 
                         state.QuickAccessApps = [.. selected];
-                        count.Text = Localize(Resource.String.ui_value_of_5_selected, selected.Count);
+                        count.Text = SelectionLabel();
                         Save();
                     };
                     list.AddView(toggle, Match());
@@ -85,7 +67,7 @@ public partial class MainActivity
             StyleSearchEntry(search, 14, inSheet: true);
             search.SetMinimumHeight(Dp(48));
             header.AddView(search, Match());
-            count = Text(Localize(Resource.String.ui_value_of_5_selected, selected.Count), 12, color: palette.Muted);
+            count = Text(SelectionLabel(), 12, color: palette.Muted);
             count.AccessibilityLiveRegion = AccessibilityLiveRegion.Polite;
             header.AddView(count, Match());
         });

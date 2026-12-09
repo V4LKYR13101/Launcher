@@ -1,4 +1,4 @@
-using Android.App;
+using Android.Graphics;
 using Android.Views;
 using Android.Widget;
 using LauncherApp.Services;
@@ -7,38 +7,82 @@ namespace LauncherApp;
 
 public partial class MainActivity
 {
-    private void PickConversationSources() => PickNotificationSources(false);
-    private void PickQuickPanelSources() => PickNotificationSources(true);
+    private enum NotificationSourceView { Conversations, Notifications, QuickPanel }
 
-    private void PickNotificationSources(bool quickPanel)
+    private void PickConversationSources() => PickSources(NotificationSourceView.Conversations);
+    private void PickNotificationSources() => PickSources(NotificationSourceView.Notifications);
+    private void PickQuickPanelSources() => PickSources(NotificationSourceView.QuickPanel);
+
+    private void PickSources(NotificationSourceView view)
     {
-        var options = apps.Select(a => (Package: a.PackageName, Name: a.Label))
-            .Concat(ConversationService.NotificationSnapshot().Select(n => (Package: n.Package, Name: apps.FirstOrDefault(a => a.PackageName == n.Package)?.Label ?? n.Package)))
-            .DistinctBy(p => p.Package).OrderBy(p => p.Name).ToArray();
-        var excluded = new HashSet<string>(quickPanel ? state.QuickPanelExcludedApps : state.ConversationExcludedApps);
-        bool hidePersistent = state.QuickPanelHidePersistent, hideSilent = state.QuickPanelHideSilent;
-        Sheet(Localize(quickPanel ? Resource.String.quick_notification_filters : Resource.String.ui_notification_sources), (panel, dialog) =>
+        bool quickPanel = view == NotificationSourceView.QuickPanel;
+        var excluded = new HashSet<string>(view switch
         {
-            Paragraph(Localize(quickPanel ? Resource.String.quick_notification_filters_description :
-                Resource.String.ui_choose_which_apps_appear_in_conversations_this_doesnt_change), panel);
+            NotificationSourceView.Conversations => state.ConversationExcludedApps,
+            NotificationSourceView.Notifications => state.NotificationExcludedApps,
+            _ => state.QuickPanelExcludedApps
+        }, StringComparer.Ordinal);
+        var options = apps.Select(app => app.PackageName)
+            .Concat(ConversationService.NotificationSnapshot().Select(notification => notification.Package))
+            .Distinct(StringComparer.Ordinal)
+            .Select(package => (Package: package, Name: PackageLabel(package)))
+            .OrderBy(option => option.Name).ToArray();
+        int title = view switch
+        {
+            NotificationSourceView.Conversations => Resource.String.thread_filter_conversation_apps,
+            NotificationSourceView.Notifications => Resource.String.ui_filter_notification_apps,
+            _ => Resource.String.quick_notification_filters
+        };
+        bool hidePersistent = state.QuickPanelHidePersistent, hideSilent = state.QuickPanelHideSilent;
+        Sheet(Localize(title), (panel, _) =>
+        {
             var controls = Stack(true);
-            LinearLayout list = Stack();
+            var list = Stack();
+            var rowTint = new Color(palette.Muted.R, palette.Muted.G, palette.Muted.B, (byte)18);
             string query = "";
             void Rebuild()
             {
                 list.RemoveAllViews();
                 foreach (var option in options.Where(o => o.Name.Contains(query, StringComparison.CurrentCultureIgnoreCase) || o.Package.Contains(query, StringComparison.OrdinalIgnoreCase)))
                 {
-                    var check = new CheckBox(this) { Text = option.Name, Checked = !excluded.Contains(option.Package), TextSize = 15, Typeface = regular, ButtonTintList = AccentTint() };
-                    BindToggleHaptics(check);
-                    check.SetTextColor(palette.Text);
-                    check.SetMinimumHeight(Dp(50));
-                    check.CheckedChange += (_, e) => { if (e.IsChecked) excluded.Remove(option.Package); else excluded.Add(option.Package); };
-                    list.AddView(check, Match());
+                    var row = CreateNotificationAppHeader(option.Package, option.Name, palette.Text);
+                    row.Background = Background(rowTint, 14);
+                    row.SetPaddingRelative(Dp(10), Dp(4), Dp(10), Dp(4));
+                    row.SetMinimumHeight(Dp(56));
+                    row.ImportantForAccessibility = ImportantForAccessibility.No;
+                    var status = Text("", 12, true);
+                    status.ImportantForAccessibility = ImportantForAccessibility.No;
+                    row.AddView(status, new LinearLayout.LayoutParams(-2, -2) { MarginEnd = Dp(8) });
+                    var toggle = new Switch(this)
+                    {
+                        Checked = !excluded.Contains(option.Package),
+                        ContentDescription = option.Name,
+                        ThumbTintList = AccentTint(),
+                        TrackTintList = SwitchTrackTint()
+                    };
+                    row.AddView(toggle, new LinearLayout.LayoutParams(-2, Dp(48)));
+                    BindToggleHaptics(toggle);
+                    UpdateStatus();
+                    toggle.CheckedChange += (_, e) =>
+                    {
+                        if (e.IsChecked) excluded.Remove(option.Package);
+                        else excluded.Add(option.Package);
+                        UpdateStatus();
+                    };
+                    TouchFeedback(row, 14);
+                    row.Click += (_, _) => toggle.Toggle();
+                    list.AddView(row, new LinearLayout.LayoutParams(-1, -2) { BottomMargin = Dp(4) });
+
+                    void UpdateStatus()
+                    {
+                        status.Text = Localize(toggle.Checked ? Resource.String.thread_source_shown : Resource.String.thread_source_hidden);
+                        status.SetTextColor(toggle.Checked ? palette.Accent : palette.Muted);
+                    }
                 }
             }
             if (quickPanel)
             {
+                Paragraph(Localize(Resource.String.quick_notification_filters_description), panel);
                 var rules = Stack();
                 void ShowRules()
                 {
@@ -57,11 +101,13 @@ public partial class MainActivity
                 }), Match());
                 SectionCaption(panel, Localize(Resource.String.ui_notification_sources));
             }
-            controls.AddView(Button(Localize(Resource.String.ui_select_all), () => { excluded.Clear(); Rebuild(); }), new LinearLayout.LayoutParams(0, -2, 1));
-            controls.AddView(Button(Localize(Resource.String.ui_clear), () => { excluded.UnionWith(options.Select(o => o.Package)); Rebuild(); }), new LinearLayout.LayoutParams(0, -2, 1));
+            controls.AddView(Button(Localize(Resource.String.thread_sources_show_all), () => { excluded.Clear(); Rebuild(); }),
+                new LinearLayout.LayoutParams(0, -2, 1) { MarginEnd = Dp(6) });
+            controls.AddView(Button(Localize(Resource.String.thread_sources_hide_all), () => { excluded.UnionWith(options.Select(o => o.Package)); Rebuild(); }),
+                new LinearLayout.LayoutParams(0, -2, 1));
             panel.AddView(controls, Match());
             Gap(panel);
-            var search = new EditText(this) { Hint = Localize(Resource.String.ui_filter_apps), TextSize = 15, Typeface = regular, Background = Background(palette.Panel, 14) };
+            var search = new EditText(this) { Hint = Localize(Resource.String.ui_search_apps), TextSize = 15, Typeface = regular, Background = Background(palette.Panel, 14) };
             search.SetSingleLine(true);
             search.SetTextColor(palette.Text);
             search.SetHintTextColor(palette.Muted);
@@ -74,16 +120,20 @@ public partial class MainActivity
             Rebuild();
         }, (footer, dialog) => footer.AddView(Button(Localize(Resource.String.ui_apply_filters), () =>
         {
-            if (quickPanel)
+            switch (view)
             {
-                state.QuickPanelExcludedApps = excluded;
-                state.QuickPanelHidePersistent = hidePersistent;
-                state.QuickPanelHideSilent = hideSilent;
-            }
-            else
-            {
-                state.ConversationExcludedApps = excluded.ToList();
-                conversationFilter = "All";
+                case NotificationSourceView.Conversations:
+                    state.ConversationExcludedApps = excluded.ToList();
+                    break;
+                case NotificationSourceView.Notifications:
+                    state.NotificationExcludedApps = excluded;
+                    conversationFilter = "All";
+                    break;
+                case NotificationSourceView.QuickPanel:
+                    state.QuickPanelExcludedApps = excluded;
+                    state.QuickPanelHidePersistent = hidePersistent;
+                    state.QuickPanelHideSilent = hideSilent;
+                    break;
             }
             Save();
             dialog.Dismiss();

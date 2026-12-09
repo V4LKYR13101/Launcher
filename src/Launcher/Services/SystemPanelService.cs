@@ -705,12 +705,7 @@ public sealed class SystemPanelService : AccessibilityService
         float dimming = NotificationReplyCard.BackdropDimming(blurred);
         var keyboardBackdrop = AccentGlowDrawable.Blend(palette.Base, Color.Black, dimming);
         var card = new NotificationReplyCard(this, state, palette, keyboardBackdrop, regular, bold, AppName(item.Package), item.Title,
-            item.Text, Action, value =>
-            {
-                if (Locked || !ConversationService.Reply(this, item, value)) return false;
-                Notice(Localize(Resource.String.ui_reply_passed_to_the_app));
-                return true;
-            }, () => CloseReply());
+            item.Text, Action, value => !Locked && ConversationService.Reply(this, item, value), () => CloseReply());
         int width = Math.Min(D(374), Math.Max(1, shade.Width - D(32)));
         var overlay = card.CreateOverlay(width, () => CloseReply(), NavigationBottom);
         replyOverlay = overlay;

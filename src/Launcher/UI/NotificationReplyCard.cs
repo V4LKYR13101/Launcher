@@ -76,7 +76,8 @@ internal sealed class NotificationReplyCard : ScrollView
         field.SetStroke(D(1), palette.Accent);
         input.Background = field;
         input.SetPadding(D(12), D(10), D(12), D(10));
-        content.AddView(input, new LinearLayout.LayoutParams(-1, -2) { TopMargin = D(14) });
+        var replyField = new ReplyProgressField(input, palette.Text, D(14));
+        content.AddView(replyField, new LinearLayout.LayoutParams(-1, -2) { TopMargin = D(14) });
 
         bool sent = false;
         void Submit()
@@ -86,7 +87,8 @@ internal sealed class NotificationReplyCard : ScrollView
             if (send(value))
             {
                 sent = true;
-                close();
+                input.Text = "";
+                replyField.ShowSubmission(close);
             }
             else
                 input.Error = Localize(Resource.String.ui_this_reply_action_is_no_longer_available_open_the);
@@ -96,7 +98,7 @@ internal sealed class NotificationReplyCard : ScrollView
         var cancel = button(Localize(Resource.String.ui_cancel), close, false);
         var submit = button(Localize(Resource.String.ui_send_reply), Submit, true);
         submit.Enabled = false;
-        input.TextChanged += (_, _) => submit.Enabled = !string.IsNullOrWhiteSpace(input.Text);
+        input.TextChanged += (_, _) => submit.Enabled = !sent && !string.IsNullOrWhiteSpace(input.Text);
         input.EditorAction += (_, e) =>
         {
             if (e.ActionId != ImeAction.Send) return;

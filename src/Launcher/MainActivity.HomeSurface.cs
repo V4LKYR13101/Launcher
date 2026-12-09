@@ -190,7 +190,10 @@ public partial class MainActivity
         actions.AddView(TodayIcon("edit", Resource.String.ui_capture_action, ShowCapture));
         actions.AddView(TodayIcon("search", Resource.String.ui_search, StartSearch));
         actions.AddView(TodayIcon("grip", Resource.String.ui_arrange, BeginTodayLayout));
-        if (FontScale >= 1.4f)
+        actions.AddView(TodayIcon("settings", Resource.String.settings_today_menu_title, ShowTodaySettingsMenu));
+        int available = Dp(Resources!.Configuration!.ScreenWidthDp) - body.PaddingLeft - body.PaddingRight;
+        float titleWidth = title.Paint!.MeasureText(title.Text) + title.PaddingLeft + title.PaddingRight;
+        if (FontScale >= 1.4f || titleWidth + actions.ChildCount * Dp(48) > available)
             header.AddView(actions, Match());
         else
             row.AddView(actions, new LinearLayout.LayoutParams(-2, -2));

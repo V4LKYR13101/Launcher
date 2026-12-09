@@ -112,10 +112,10 @@ public partial class MainActivity
         Resource.String.ui_switching_delay => Array.IndexOf(new[] { 3, 5, 10, 20 }, state.LightThemeDelaySeconds),
         _ => -1
     };
-    private void Choose(int title, string[] options, Action<int> action, int selected = -1, bool floating = false) =>
+    private Dialog Choose(int title, string[] options, Action<int> action, int selected = -1, bool floating = false) =>
         Choose(Localize(title), options, action, selected >= 0 ? selected : SelectedChoice(title), floating);
 
-    private void Choose(string title, string[] options, Action<int> action, int selected = -1, bool floating = false,
+    private Dialog Choose(string title, string[] options, Action<int> action, int selected = -1, bool floating = false,
         Action<LinearLayout, Dialog>? footer = null) => Sheet(title, (panel, dialog) =>
     {
         for (int i = 0; i < options.Length; i++)
@@ -252,65 +252,6 @@ public partial class MainActivity
         ));
     });
 
-    private void QuickControls()
-    {
-        Sheet(Localize(Resource.String.ui_customize_home), (panel, dialog) =>
-        {
-            // Keep contrast protection close to the controls so the rest of the
-            // menu can transmit the wallpaper. The whole row is the touch target.
-            var ink = palette.Light ? Color.Black : Color.White;
-            var backing = palette.Light ? new Color(255, 255, 255, 166) : new Color(0, 0, 0, 166);
-            void Row(string title, string glyph, Action action, string? detail = null, Color? swatch = null)
-            {
-                var row = Stack(true);
-                row.SetGravity(GravityFlags.CenterVertical);
-                row.SetMinimumHeight(Dp(56));
-                var labels = Stack();
-                labels.SetGravity(GravityFlags.CenterVertical);
-                labels.SetPaddingRelative(0, Dp(6), Dp(10), Dp(6));
-                labels.AddView(Text(title, 16, true, ink), Match());
-                if (!string.IsNullOrEmpty(detail))
-                {
-                    var caption = Text(detail, 12, color: ink);
-                    caption.Background = Background(backing, 6);
-                    caption.SetPaddingRelative(Dp(6), Dp(2), Dp(6), Dp(2));
-                    labels.AddView(caption, new LinearLayout.LayoutParams(-2, -2) { TopMargin = Dp(3) });
-                }
-                row.AddView(labels, new LinearLayout.LayoutParams(0, -2, 1));
-                var indicator = new FrameLayout(this) { Background = Background(backing, 16),
-                    ImportantForAccessibility = ImportantForAccessibility.NoHideDescendants };
-                View mark = swatch is { } color
-                    ? new View(this) { Background = Background(color, 10, ink) }
-                    : new GlyphView(this, glyph, ink);
-                indicator.AddView(mark, new FrameLayout.LayoutParams(Dp(19), Dp(19), GravityFlags.Center));
-                row.AddView(indicator, new LinearLayout.LayoutParams(Dp(30), Dp(30)));
-                TouchFeedback(row);
-                row.Click += (_, _) =>
-                {
-                    // Let the outgoing sheet release its glass before choosing the next backdrop.
-                    dialog.DismissEvent += OpenAfterDismiss;
-                    dialog.Dismiss();
-                };
-                panel.AddView(row, Match());
-
-                void OpenAfterDismiss(object? sender, EventArgs args)
-                {
-                    dialog.DismissEvent -= OpenAfterDismiss;
-                    action();
-                }
-            }
-            Row(Localize(Resource.String.wallpaper_title), "photo", ShowWallpaperChoice, WallpaperSummary());
-            Row(Localize(Resource.String.ui_accent), "photo", ShowAccentChoice, AccentChoiceLabel, Color.ParseColor(palette.SourceAccent));
-            if (OperatingSystem.IsAndroidVersionAtLeast(33))
-                Row(Localize(Resource.String.glass_title), "focus", ShowGlassSettings);
-            Row(Localize(Resource.String.studio_title), "photo", ShowStudio);
-            Row(Localize(Resource.String.ui_quick_access), "pin", ShowQuickAccess);
-            Row(page == "Root" ? Localize(Resource.String.ui_add_widget) : Localize(Resource.String.ui_add_drawer), "plus",
-                () => { if (page == "Root") AddWidget(); else NewDrawer(); });
-            Row(Localize(Resource.String.ui_settings), "settings", () => Navigate("Settings"));
-        }, floating: true);
-    }
-
     private sealed class SettingsCard(Context context, bool collectRows) : LinearLayout(context)
     {
         public bool CollectRows { get; } = collectRows;
@@ -415,8 +356,10 @@ public partial class MainActivity
         AddNotificationAccessSetting(Group(Localize(Resource.String.ui_permissions)));
 
         var sources = Group(Localize(Resource.String.ui_sources_panels));
-        SettingRow(sources, Localize(Resource.String.ui_notification_sources), Localize(Resource.String.ui_filter_notification_apps),
+        SettingRow(sources, Localize(Resource.String.thread_filter_conversation_apps), "",
             PickConversationSources, "filter", Localize(Resource.String.ui_conversations_messages_filters));
+        SettingRow(sources, Localize(Resource.String.ui_filter_notification_apps), "",
+            PickNotificationSources, "filter");
         SettingRow(sources, Localize(Resource.String.ui_quick_panel), Localize(Resource.String.ui_open_launcher_controls_and_current_notifications),
             () => Navigate("Quick panel"), "down");
         AddSystemPanelSetting(sources);

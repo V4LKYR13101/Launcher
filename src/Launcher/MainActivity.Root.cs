@@ -401,12 +401,12 @@ public partial class MainActivity
             Paragraph(Localize(Resource.String.ui_unlock_your_phone_to_view_message_previews));
             return;
         }
-        if (state.ConversationMessagesOnly)
+        if (state.ShowsConversationMessages)
         {
             RenderConversationInbox();
             return;
         }
-        var messages = ConversationService.NotificationSnapshot().Where(m => !state.ConversationExcludedApps.Contains(m.Package)).ToArray();
+        var messages = ConversationService.NotificationSnapshot().Where(m => !state.NotificationExcludedApps.Contains(m.Package)).ToArray();
         if (conversationFilter != "All" && !messages.Any(m => m.Package == conversationFilter))
             conversationFilter = "All";
         var filters = Stack(true);

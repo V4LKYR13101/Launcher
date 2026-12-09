@@ -1,9 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="thread_filter_conversation_apps">Filtra app delle conversazioni</string>
+    <string name="thread_sources_show_all">Mostra tutte</string>
+    <string name="thread_sources_hide_all">Nascondi tutte</string>
+    <string name="thread_source_shown">Visibile</string>
+    <string name="thread_source_hidden">Nascosta</string>
     <string name="thread_conversations">Conversazioni</string>
     <string name="thread_reply_preview" formatted="false">Hai risposto · {0}</string>
     <string name="thread_no_conversations">Le nuove notifiche dei messaggi appariranno qui per conversazione.</string>
     <string name="thread_no_recent_messages">Non ci sono messaggi recenti disponibili in Launcher.</string>
     <string name="thread_open_in_app">Apri in {0}</string>
     <string name="thread_notification_options">Opzioni delle notifiche</string>
+    <plurals name="thread_active_notifications">
+        <item quantity="one">{0} notifica attiva</item>
+        <item quantity="other">{0} notifiche attive</item>
+    </plurals>
+    <string name="thread_avatar_strip">Barra degli avatar</string>
+    <string name="thread_active_tabs">Schede attive</string>
+    <string name="thread_both_tabs">Entrambe</string>
 </resources>

@@ -225,7 +225,7 @@
     <string name="ui_choose_the_apps_for_this_drawer" formatted="false">"Choose the apps for this drawer."</string>
     <string name="ui_choose_the_apps_on_your_home_screen" formatted="false">"Choose the apps on your home screen"</string>
     <string name="ui_choose_the_calendars_to_show_clearing_every_selection_returns" formatted="false">"Choose the calendars to show. Clearing every selection returns to all visible calendars."</string>
-    <string name="ui_choose_up_to_five_apps_for_the_home_dock" formatted="false">"Choose up to five apps for the Home dock"</string>
+    <string name="ui_choose_apps_for_the_home_dock" formatted="false">"Choose apps for the Home dock"</string>
     <string name="ui_choose_what_belongs_in_your_workspace" formatted="false">"Choose what belongs in your workspace."</string>
     <string name="ui_choose_which_apps_appear_in_conversations_this_doesnt_change" formatted="false">"Choose which apps appear in Conversations. This doesn’t change Android’s notification settings."</string>
     <string name="ui_choose_which_buttons_appear_below_home_swipe_between_pages" formatted="false">"Choose which buttons appear below home. Swipe between pages or use the Launcher menu to reach a page whose button is hidden."</string>
@@ -934,7 +934,6 @@
     <string name="ui_remove" formatted="false">"Remove"</string>
     <string name="ui_remove_2" formatted="false">"Remove "</string>
     <string name="ui_remove_a_card_before_adding_another" formatted="false">"Remove a card before adding another."</string>
-    <string name="ui_remove_an_app_before_adding_another" formatted="false">"Remove an app before adding another."</string>
     <string name="ui_remove_card" formatted="false">"Remove card"</string>
     <string name="ui_remove_data" formatted="false">"Remove data"</string>
     <string name="ui_remove_document_search_data" formatted="false">"Remove document search data?"</string>
@@ -975,7 +974,7 @@
     <string name="ui_required_for_notifications_and_media" formatted="false">"Required for notifications and media"</string>
     <string name="ui_reset" formatted="false">"Reset"</string>
     <string name="ui_reset_to_default" formatted="false">"Reset to default"</string>
-    <string name="ui_resize_app_icons_inside_standard_and_expanded_tiles_icons" formatted="false">"Resize app icons inside standard and expanded tiles. Icons fit the available space; tile dimensions and grid spacing stay the same."</string>
+    <string name="ui_resize_tile_icons" formatted="false">"Resize icons inside standard and expanded app tiles."</string>
     <string name="ui_restore" formatted="false">"Restore "</string>
     <string name="ui_restore_a_backup" formatted="false">"Restore a backup"</string>
     <string name="ui_restore_hidden_cards" formatted="false">"Restore hidden cards"</string>
@@ -1157,7 +1156,7 @@
     <string name="ui_temperature_units" formatted="false">"Temperature units"</string>
     <string name="ui_the_feed_returned_invalid_xml_check_its_address_or" formatted="false">"The feed returned invalid XML. Check its address or try again later."</string>
     <string name="ui_the_feed_server_returned_value_try_again_later_or" formatted="false">"The feed server returned {0}. Try again later or edit the address."</string>
-    <string name="ui_the_first_five_visible_favorites_appear_in_the_dock" formatted="false">"The first five visible favorites appear in the dock. Pinning also brings apps to the top of their drawer."</string>
+    <string name="ui_favorites_fit_the_dock" formatted="false">"Swipe the Home dock to see more favorites. Pinning also brings apps to the top of their drawer."</string>
     <string name="ui_the_google_app_is_unavailable_opening_today" formatted="false">"The Google app is unavailable. Opening Today."</string>
     <string name="ui_the_handle_uses_only_its_small_visible_area_the" formatted="false">"The handle uses only its small visible area. The strip does not accept touches. Android navigation stays available. The panel hides when the phone locks, the screen turns off or Android opens protected system controls. Samsung behaviour still needs device verification."</string>
     <string name="ui_the_light_level_must_stay_beyond_a_threshold_for" formatted="false">"The light level must stay beyond a threshold for the chosen delay. Separate Light and Dark thresholds prevent rapid switching. Choosing a theme manually turns automatic switching off."</string>
@@ -1313,7 +1312,8 @@
     <string name="ui_value_mb_upper" formatted="false">"{0:0.#} MB"</string>
     <string name="ui_value_needs_value_processing_runs_on_this_device" formatted="false">"{0} needs {1}. Processing runs on this device."</string>
     <string name="ui_value_news_sources_today_cards_and_widgets" formatted="false">"{0} news sources · Today cards and widgets"</string>
-    <string name="ui_value_of_5_selected" formatted="false">"{0} of 5 selected"</string>
+    <string name="ui_favorites_icon_size">Favorites icon size</string>
+    <string name="ui_value_selected" formatted="false">"{0} selected"</string>
     <string name="ui_value_of_value_processed_indexing_resumes_while_charging" formatted="false">"{0:N0} of {1:N0} processed · indexing resumes while charging"</string>
     <string name="ui_value_running_value_timers" formatted="false">"{0} running · {1} timers"</string>
     <string name="ui_value_saved_journeys" formatted="false">"{0} saved journeys"</string>

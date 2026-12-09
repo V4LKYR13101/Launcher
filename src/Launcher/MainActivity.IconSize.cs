@@ -1,6 +1,7 @@
 using Android.Widget;
 using Android.Views;
 using Android.Content.Res;
+using Launcher.Core;
 namespace LauncherApp;
 
 public partial class MainActivity
@@ -23,7 +24,7 @@ public partial class MainActivity
         }
         Sheet(Localize(Resource.String.ui_tile_icon_size), (panel, dialog) =>
         {
-            Paragraph(Localize(Resource.String.ui_resize_app_icons_inside_standard_and_expanded_tiles_icons), panel);
+            Paragraph(Localize(Resource.String.ui_resize_tile_icons), panel);
             value = Text("", 22, true, palette.Accent);
             value.Gravity = GravityFlags.Center;
             panel.AddView(value, Match());
@@ -79,5 +80,89 @@ public partial class MainActivity
             panel.AddView(reset, Match());
             Preview();
         }, (footer, dialog) => DialogActions(footer, (Localize(Resource.String.ui_cancel), dialog.Dismiss), (Localize(Resource.String.ui_save), () => { state.TileIconScale = selected; Save(); dialog.Dismiss(); Render(); })));
+    }
+
+    private string FavoritesIconSizeLabel(int? scale) =>
+        (scale ?? state.TileIconScale).ToString(UiCulture) + "%" + (scale.HasValue ? "" : Localize(Resource.String.ui_default));
+
+    private void ShowFavoritesIconSize()
+    {
+        int? draft = state.FavoritesIconScale;
+        int minimum = HomeDockLayout.MinimumIconScale, maximum = HomeDockLayout.MaximumIconScale;
+        var visible = AppOrganization.Visible(state, apps).Where(app => !app.PrivateProfile).ToArray();
+        var samples = AppOrganization.QuickAccessEntries(state, visible).Concat(visible).DistinctBy(app => app.Id).Take(3).ToArray();
+
+        Sheet(Localize(Resource.String.ui_favorites_icon_size), (panel, _) =>
+        {
+            var value = Text("", 22, true, palette.Accent);
+            value.Gravity = GravityFlags.Center;
+            panel.AddView(value, Match());
+
+            var preview = Stack(true);
+            preview.SetGravity(GravityFlags.Center);
+            preview.SetPadding(0, Dp(8), 0, Dp(8));
+            var slots = new List<(FrameLayout Cell, FrameLayout Plate, View Icon)>();
+            foreach (var app in samples)
+            {
+                var cell = new FrameLayout(this);
+                var plate = new FrameLayout(this);
+                if (state.ShowPinnedIconGlass)
+                    StyleSheetPlate(plate, 12);
+                var icon = FavoriteAppIcon(app, FavoriteIconInk);
+                plate.AddView(icon);
+                cell.AddView(plate);
+                preview.AddView(cell);
+                slots.Add((cell, plate, icon));
+            }
+            if (slots.Count > 0)
+                panel.AddView(preview, Match());
+
+            var slider = new SeekBar(this)
+            {
+                Max = maximum - minimum,
+                Progress = (draft ?? state.TileIconScale) - minimum,
+                ContentDescription = Localize(Resource.String.ui_favorites_icon_size),
+                ProgressTintList = ColorStateList.ValueOf(palette.Accent),
+                ThumbTintList = ColorStateList.ValueOf(palette.Accent),
+                HapticFeedbackEnabled = false
+            };
+            slider.ProgressChanged += (_, e) =>
+            {
+                if (!e.FromUser) return;
+                draft = e.Progress + minimum;
+                UpdatePreview();
+            };
+            slider.StopTrackingTouch += (_, _) => Haptic(slider, HapticCue.Selection);
+            panel.AddView(slider, Match(Dp(48)));
+
+            panel.AddView(Button(Localize(Resource.String.ui_reset_to_default), () =>
+            {
+                draft = null;
+                slider.Progress = state.TileIconScale - minimum;
+                UpdatePreview();
+            }), Match());
+            UpdatePreview();
+
+            void UpdatePreview()
+            {
+                value.Text = FavoritesIconSizeLabel(draft);
+                var layout = HomeDockLayout.ForIconScale(draft ?? state.TileIconScale);
+                foreach (var (cell, plate, icon) in slots)
+                {
+                    cell.LayoutParameters = new LinearLayout.LayoutParams(Dp(layout.CellWidth), Dp(48));
+                    plate.LayoutParameters = new FrameLayout.LayoutParams(Dp(layout.PlateSize), Dp(layout.PlateSize), GravityFlags.Center);
+                    icon.LayoutParameters = new FrameLayout.LayoutParams(Dp(layout.IconSize), Dp(layout.IconSize), GravityFlags.Center);
+                }
+            }
+        }, (footer, dialog) => DialogActions(footer,
+            (Localize(Resource.String.ui_cancel), dialog.Dismiss),
+            (Localize(Resource.String.ui_save), () =>
+            {
+                dialog.Dismiss();
+                if (state.FavoritesIconScale == draft) return;
+                state.FavoritesIconScale = draft;
+                Save();
+                Render();
+            })));
     }
 }
